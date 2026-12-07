@@ -3,13 +3,11 @@
 import { useTranslations } from "next-intl";
 import { ApiError } from "./graphql/errors";
 
-/** The field an API validation error points at, or null. */
+/** The form field an API error points at (`extensions.field`), or null. */
 export function errorField(error: unknown): string | null {
-  if (error instanceof ApiError && error.code === "VALIDATION_FAILED") {
-    const field = error.details.field;
-    return typeof field === "string" ? field : null;
-  }
-  return null;
+  if (!(error instanceof ApiError)) return null;
+  const field = error.details.field;
+  return typeof field === "string" ? field : null;
 }
 
 /** Turns an error from the API into text in the current language. */
@@ -20,7 +18,7 @@ export function useApiErrorText() {
   return (error: unknown): string => {
     if (!(error instanceof ApiError)) return t("UNKNOWN");
     const field = errorField(error);
-    if (field && tf.has(field)) {
+    if (error.code === "VALIDATION_FAILED" && field && tf.has(field)) {
       return t("VALIDATION_FIELD", { field: tf(field) });
     }
     // A refusal by the permission engine says why.
