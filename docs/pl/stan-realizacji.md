@@ -20,7 +20,7 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Kopia zapasowa | ręczny `db:backup` (zip w `backend/_backup/`) i `db:restore` z potwierdzeniem hosta | 90 |
 | Test dymny | kroki 1–2 na produkcji (02.12), kroki 3–4 z awansem do Platinum na lokalnej kopii produkcji (08.12); adres IP w logu poprawiony (`TRUST_PROXY_HOPS=4`), ciasteczko `__Host-sid` z `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
 | Kraj numeru Partnera | wybór z listy krajów grupy SLOS/CLOS organizacji (grupa Polski: 13 krajów), sprawdzany przy rejestracji i przy poprawianiu numeru przez SuperAdministratora | 92 |
-| Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI | – |
+| Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI; przegląd DE i EN interfejsu i e-maili, nazewnictwo i nazwa aplikacji | 93 |
 | Dokumentacja | `docs/pl/` (wiążąca) z tłumaczeniami w `docs/en/` i `docs/de/` | – |
 
 ## Wycięte lub odroczone
@@ -31,7 +31,6 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 ## Zostało do 30.11
 
-- Przegląd tłumaczeń DE i EN.
 - Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/pl/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
 - Poza kodem: plan MailerSend powyżej sandboxa, kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
 

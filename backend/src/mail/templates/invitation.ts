@@ -22,24 +22,24 @@ interface Texts {
 
 const TEXTS: Record<Locale, Texts> = {
   pl: {
-    subject: 'Zaproszenie do dMb Projekt 2027',
+    subject: 'Zaproszenie do dMb Global Projekt 2027',
     greeting: 'Dzień dobry,',
     body: (kind) =>
       kind === 'PLATINUM'
-        ? 'zapraszamy Cię do założenia konta Platyny w aplikacji dMb Projekt 2027.'
-        : 'zapraszamy Cię do założenia konta w aplikacji dMb Projekt 2027.',
+        ? 'zapraszamy Cię do założenia konta Platyny w aplikacji dMb Global Projekt 2027.'
+        : 'zapraszamy Cię do założenia konta w aplikacji dMb Global Projekt 2027.',
     invitedBy: (name) => `Zaprasza Cię: ${name}.`,
     action: 'Załóż konto',
     validUntil: (when) => `Link jest ważny do ${when}.`,
     ignore: 'Jeśli to zaproszenie nie jest dla Ciebie, zignoruj tę wiadomość.',
   },
   de: {
-    subject: 'Einladung zu dMb Projekt 2027',
+    subject: 'Einladung zu dMb Global Projekt 2027',
     greeting: 'Guten Tag,',
     body: (kind) =>
       kind === 'PLATINUM'
-        ? 'wir laden Sie ein, in der Anwendung dMb Projekt 2027 ein Platin-Konto anzulegen.'
-        : 'wir laden Sie ein, in der Anwendung dMb Projekt 2027 ein Konto anzulegen.',
+        ? 'wir laden Sie ein, in der Anwendung dMb Global Projekt 2027 ein Platinum-Konto anzulegen.'
+        : 'wir laden Sie ein, in der Anwendung dMb Global Projekt 2027 ein Konto anzulegen.',
     invitedBy: (name) => `Eingeladen von: ${name}.`,
     action: 'Konto anlegen',
     validUntil: (when) => `Der Link ist gültig bis ${when}.`,
@@ -47,12 +47,12 @@ const TEXTS: Record<Locale, Texts> = {
       'Wenn diese Einladung nicht für Sie bestimmt ist, ignorieren Sie diese Nachricht.',
   },
   en: {
-    subject: 'Invitation to dMb Projekt 2027',
+    subject: 'Invitation to dMb Global Project 2027',
     greeting: 'Hello,',
     body: (kind) =>
       kind === 'PLATINUM'
-        ? 'you are invited to create a Platinum account in the dMb Projekt 2027 application.'
-        : 'you are invited to create an account in the dMb Projekt 2027 application.',
+        ? 'you are invited to create a Platinum account in the dMb Global Project 2027 application.'
+        : 'you are invited to create an account in the dMb Global Project 2027 application.',
     invitedBy: (name) => `Invited by: ${name}.`,
     action: 'Create account',
     validUntil: (when) => `The link is valid until ${when}.`,

@@ -101,7 +101,7 @@ describe('outbox (integration)', () => {
     expect(transport.sent).toHaveLength(1);
     expect(transport.sent[0]).toMatchObject({
       to: 'jan@example.com',
-      subject: 'Invitation to dMb Projekt 2027',
+      subject: 'Invitation to dMb Global Project 2027',
     });
     expect(transport.sent[0]!.text).toContain(PAYLOAD.url);
     const after = await row(id);

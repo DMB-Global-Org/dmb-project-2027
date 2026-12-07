@@ -22,7 +22,7 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 | Backup | manual `db:backup` (zip in `backend/_backup/`) and `db:restore` with host confirmation | 90 |
 | Smoke test | steps 1–2 in production (02.12), steps 3–4 with promotion to Platinum on a local copy of production (08.12); IP address in the log fixed (`TRUST_PROXY_HOPS=4`), `__Host-sid` cookie with `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
 | Country of the Partner number | chosen from the countries of the organization's SLOS/CLOS group (Poland's group: 13 countries), checked at registration and when a SuperAdministrator corrects the number | 92 |
-| Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI | – |
+| Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI; review of the DE and EN interface and e-mails, naming and the application name | 93 |
 | Documentation | `docs/pl/` (binding) with translations in `docs/en/` and `docs/de/` | – |
 
 ## Cut or postponed
@@ -33,7 +33,6 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 
 ## Left until 30.11
 
-- Review of the DE and EN translations.
 - Decisions and items from the "Open items" section in `docs/en/ustalenia-i-kontekst-en.md`, including approval of the working assumptions of decisions 82–89.
 - Outside the code: a MailerSend plan above the sandbox, database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
 
