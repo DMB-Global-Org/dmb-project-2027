@@ -136,6 +136,7 @@
     "INVITATION_INVALID": "Ten link jest nieważny lub wygasł.",
     "EMAIL_TAKEN": "Konto z tym adresem e-mail już istnieje.",
     "PARTNER_NUMBER_TAKEN": "Ten numer Partnera jest już zarejestrowany.",
+    "PARTNER_COUNTRY_NOT_ALLOWED": "Numer Partnera z tego kraju nie może zostać zarejestrowany w tej organizacji.",
     "VALIDATION_FAILED": "Sprawdź poprawność wprowadzonych danych.",
     "VALIDATION_FIELD": "Sprawdź pole: {field}.",
     "NETWORK": "Brak połączenia z serwerem. Spróbuj ponownie.",

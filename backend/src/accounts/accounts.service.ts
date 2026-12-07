@@ -29,6 +29,7 @@ import {
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxService } from '../mail/outbox.service.js';
+import { OrgSchemaService } from '../org/org-schema.service.js';
 import { PromotionService } from './promotion.service.js';
 import {
   RelationLoader,
@@ -87,6 +88,7 @@ export class AccountsService {
     private readonly sessions: SessionService,
     private readonly promotion: PromotionService,
     private readonly config: ConfigService<Env, true>,
+    private readonly orgs: OrgSchemaService,
   ) {}
 
   // ------------------------------------------------------------- queries
@@ -162,7 +164,12 @@ export class AccountsService {
     if (loaded.facts.actorIsAboveOrg) {
       row.detached = await this.promotionOf(loaded.orgSchema);
     }
-    return this.describe(auth.actor, loaded.facts, row);
+    const node = this.describe(auth.actor, loaded.facts, row);
+    // Only the account page edits the number, so only it gets the countries.
+    if (node.allowedActions.includes('CHANGE_PARTNER_NUMBER')) {
+      node.partnerCountries = await this.orgs.countryGroup(loaded.orgSchema);
+    }
+    return node;
   }
 
   async myProfile(auth: AuthContext): Promise<MyProfile | null> {
@@ -437,6 +444,13 @@ export class AccountsService {
           target: target.facts,
         }),
       );
+      // Also a SuperAdministrator stays within the organization's SLOS/CLOS
+      // group (decision 92). For the root this is the group of its current
+      // country, so the organization cannot move to another group.
+      const countries = await this.orgs.countryGroup(target.orgSchema, tx);
+      if (!countries.includes(input.country)) {
+        throw appError('PARTNER_COUNTRY_NOT_ALLOWED', { field: 'country' });
+      }
       const [before] = await tx
         .select({
           partnerNumber: accounts.partnerNumber,
@@ -957,6 +971,7 @@ export class AccountsService {
       createdAt: partner.createdAt,
       allowedActions,
       assignableRoles,
+      partnerCountries: [],
     };
   }
 }

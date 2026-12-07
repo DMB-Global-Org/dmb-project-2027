@@ -38,7 +38,11 @@ export default async function RegisterPage({
         <CardDescription>{t("intro")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <RegisterForm token={token} defaultEmail={invitation.recipientEmail ?? ""} />
+        <RegisterForm
+          token={token}
+          defaultEmail={invitation.recipientEmail ?? ""}
+          countries={invitation.partnerCountries}
+        />
       </CardContent>
     </Card>
   );

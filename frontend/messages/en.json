@@ -135,6 +135,7 @@
     "INVITATION_INVALID": "This link is invalid or has expired.",
     "EMAIL_TAKEN": "An account with this e-mail already exists.",
     "PARTNER_NUMBER_TAKEN": "This Partner number is already registered.",
+    "PARTNER_COUNTRY_NOT_ALLOWED": "A Partner number from this country cannot be registered in this organization.",
     "VALIDATION_FAILED": "Please check the data you entered.",
     "VALIDATION_FIELD": "Please check the field: {field}.",
     "NETWORK": "Cannot reach the server. Please try again.",

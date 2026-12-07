@@ -39,6 +39,7 @@ Te nazwy obowiązują w dokumencie, na tablicy Event Storming i później w kodz
 | Klient | Osoba ze statusem Klienta Amway, posiadająca Numer Klienta (PL) / Customer Number (EN). Ma konto w aplikacji ze wskazaniem Partnera zapraszającego. W każdej chwili może zostać Partnerem. |
 | Kontakt | Osoba poinformowana o możliwościach biznesowych (BOM) lub produktowych (POM) dMb/Amway, niebędąca ani Klientem, ani Partnerem. |
 | Numer Partnera | ABO# / Numer PA / Geschäftspartnernummer, przypisany do kraju nadania. Dawniej „ID w strukturze”. |
+| Grupa krajów (SLOS/CLOS) | Kraje, które Amway połączył w jeden rynek (Single / Consolidated Line of Sponsorship); Partner może rekomendować osoby z krajów swojej grupy. Grupa Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decyzja 92). |
 | Rekomendujący | Partner, który bezpośrednio wprowadził osobę do struktury (zwykle ten, który zaprosił ją na BOM). |
 | Rola | Poziom dostępu do zasobów informacyjnych i edukacyjnych: Ogólne, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
 | Platyna | Osoba z rolą Platinum. Administrator swojej organizacji: aktywuje konta, zmienia role i statusy, promuje do Platinum. Promocja do Platinum wydziela jej organizację do osobnego schematu bazy. |
@@ -112,14 +113,15 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 
 **Pierwsze konta i logowanie**
 
-- Konta powstają z linków rejestracyjnych, nie z ogólnodostępnego formularza. Formularz zawiera: adres e-mail, hasło (z potwierdzeniem), kraj (domyślnie PL) i numer Partnera właściciela konta. Pozostałe dane uzupełnia się przed aktywacją. Link można otwierać wielokrotnie, aby rozpocząć rejestrację, ale traci ważność z chwilą zapisania konta, a bez zapisu po 72 godzinach od wygenerowania. Adresat linku (e-mail lub telefon) jest wymagany przy generowaniu; treść linku widać tylko raz (decyzja 82). Na starcie nie ma importu istniejących struktur, więc konta powstają od góry.
+- Konta powstają z linków rejestracyjnych, nie z ogólnodostępnego formularza. Formularz zawiera: adres e-mail, hasło (z potwierdzeniem), kraj (wybór z listy, domyślnie PL) i numer Partnera właściciela konta. Pozostałe dane uzupełnia się przed aktywacją. Link można otwierać wielokrotnie, aby rozpocząć rejestrację, ale traci ważność z chwilą zapisania konta, a bez zapisu po 72 godzinach od wygenerowania. Adresat linku (e-mail lub telefon) jest wymagany przy generowaniu; treść linku widać tylko raz (decyzja 82). Na starcie nie ma importu istniejących struktur, więc konta powstają od góry.
+- Kraj numeru Partnera (decyzja 92): dwuliterowy kod ISO, wybierany z listy krajów grupy SLOS/CLOS organizacji, czyli grupy kraju jej Platyny w korzeniu (dla organizacji z Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Link rodzaju „Platyna” dopuszcza dowolny skonfigurowany kraj. Numer to same cyfry, 6–12 znaków; para kraj + numer jest unikalna.
 - Link niesie rekomendującego i organizację, więc formularz nie pyta o numer rekomendującego ani Platyny. Bezpośrednia Platyna wynika ze schematu organizacji i nie jest polem konta. Zapraszający może przy generowaniu linku wskazać siebie albo osobę ze swojej dolnej linii jako rekomendującego.
 - Pierwsze konta to Platyny. SuperAdministrator generuje link rodzaju „Platyna”; po wypełnieniu formularza aplikacja tworzy nowy schemat i zakłada w nim konto jako korzeń organizacji z rolą Platinum (promocja organizacji o pustej dolnej linii). Numer rekomendującego Platyny (osoby spoza organizacji, często spoza aplikacji) jest deklaracją uzupełnianą o powiązanie, gdy ta osoba pojawi się w aplikacji. Konto takiej Platyny nie jest aktywne od razu: przechodzi te same dwa etapy co każde konto.
 - Logowanie: e-mail i hasło (przy ustalaniu hasło trzeba potwierdzić), własne rozwiązanie w backendzie. Na start bez weryfikacji adresu e-mail. Powiadomienia i zaproszenia wysyła MailerSend. Resetu hasła e-mailem na 30.11 nie ma: uprawniona osoba wystawia nowy link ustawienia hasła.
 
 **Administrowanie kontem**
 
-- Zmiana i uzupełnianie danych konta: własne dane zawsze właściciel (także przed aktywacją). Imię, nazwisko i telefon cudzego konta poprawia Platyna we własnej organizacji, Administrator w dolnej linii albo SuperAdministrator; numer Partnera i kraj tylko SuperAdministrator (decyzja 85).
+- Zmiana i uzupełnianie danych konta: własne dane zawsze właściciel (także przed aktywacją). Imię, nazwisko i telefon cudzego konta poprawia Platyna we własnej organizacji, Administrator w dolnej linii albo SuperAdministrator; numer Partnera i kraj tylko SuperAdministrator (decyzja 85), także on wyłącznie w obrębie grupy krajów organizacji (decyzja 92).
 - Zgody na 30.11: jedna akceptacja regulaminu i zgód zapisana ze znacznikiem czasu; treści i wersje zgód dojdą z modułem Zgód. Profil jest uzupełniony, gdy są imię, nazwisko, telefon i zgody; wiadomość o tym dostaje Platyna organizacji (gdy to sama Platyna albo jest nieaktywna, SuperAdministratorzy).
 - Każdy aktywny Partner widzi siebie i swoją dolną linię; SuperAdministrator widzi wszystkie organizacje.
 - Zaproszenie unieważnia jego autor albo SuperAdministrator.

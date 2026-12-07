@@ -631,13 +631,13 @@ describe('account administration (integration)', () => {
       const ok = await gql(admin, PNUM, {
         id: a.accountId,
         input: {
-          country: 'de',
+          country: 'cz',
           partnerNumber: ` ${number.slice(0, 3)} ${number.slice(3)} `,
         },
       });
       const taken = await gql(admin, PNUM, {
         id: b.accountId,
-        input: { country: 'DE', partnerNumber: number },
+        input: { country: 'CZ', partnerNumber: number },
       });
       const sameElsewhere = await gql(admin, PNUM, {
         id: b.accountId,
@@ -654,7 +654,7 @@ describe('account administration (integration)', () => {
 
       expect(ok.data!.updatePartnerNumber).toMatchObject({
         partnerNumber: number,
-        partnerCountry: 'DE',
+        partnerCountry: 'CZ',
       });
       expect(errorOf(taken)?.code).toBe('PARTNER_NUMBER_TAKEN');
       // The same digits in another country are another number.
@@ -670,7 +670,7 @@ describe('account administration (integration)', () => {
         .where(eq(accounts.id, a.accountId));
       expect(row).toMatchObject({
         partnerNumber: number,
-        partnerCountry: 'DE',
+        partnerCountry: 'CZ',
       });
       const [entry] = await auditFor(
         a.accountId,
@@ -678,8 +678,64 @@ describe('account administration (integration)', () => {
       );
       expect(entry?.after).toEqual({
         partnerNumber: number,
-        partnerCountry: 'DE',
+        partnerCountry: 'CZ',
       });
+    });
+  });
+
+  describe("the Partner number's country (decision 92)", () => {
+    const VIEW_COUNTRIES = `query ($id: ID!) {
+      account(id: $id) { partnerCountries } }`;
+
+    it("keeps also a SuperAdministrator within the organization's SLOS/CLOS group", async () => {
+      const { root, a } = await newOrg();
+      const superAdmin = await createSuperAdmin(testDb);
+      const admin = await agentFor(superAdmin.email);
+      const number = String(Math.floor(Math.random() * 9e8) + 1e8);
+
+      const outside = await gql(admin, PNUM, {
+        id: a.accountId,
+        input: { country: 'DE', partnerNumber: number },
+      });
+      // The root cannot carry the organization into another group either.
+      const rootOutside = await gql(admin, PNUM, {
+        id: root.accountId,
+        input: { country: 'AT', partnerNumber: number },
+      });
+      const inside = await gql(admin, PNUM, {
+        id: root.accountId,
+        input: { country: 'SK', partnerNumber: number },
+      });
+
+      expect(errorOf(outside)).toMatchObject({
+        code: 'PARTNER_COUNTRY_NOT_ALLOWED',
+        field: 'country',
+      });
+      expect(errorOf(rootOutside)?.code).toBe('PARTNER_COUNTRY_NOT_ALLOWED');
+      expect(inside.errors).toBeUndefined();
+      expect(
+        await auditFor(a.accountId, 'account.partner_number.change'),
+      ).toHaveLength(0);
+    });
+
+    it('lists the countries only for the one who may change the number', async () => {
+      const { root, a } = await newOrg();
+      const superAdmin = await createSuperAdmin(testDb);
+
+      const forAdmin = await gql(
+        await agentFor(superAdmin.email),
+        VIEW_COUNTRIES,
+        { id: a.accountId },
+      );
+      const forPlatinum = await gql(
+        await agentFor(root.email),
+        VIEW_COUNTRIES,
+        { id: a.accountId },
+      );
+
+      expect(forAdmin.data!.account.partnerCountries).toHaveLength(13);
+      expect(forAdmin.data!.account.partnerCountries).toContain('PL');
+      expect(forPlatinum.data!.account.partnerCountries).toEqual([]);
     });
   });
 

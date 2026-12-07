@@ -91,6 +91,10 @@ export class InvitationPreview {
 
   @Field(() => Date)
   expiresAt!: Date;
+
+  /** ISO codes the registration form offers for the Partner number (decision 92). */
+  @Field(() => [String])
+  partnerCountries!: string[];
 }
 
 @InputType()

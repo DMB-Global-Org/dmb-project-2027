@@ -9,7 +9,7 @@ Stan na 20.11.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Fundament | testy integracyjne na prawdziwym Postgresie, CI, schematy organizacji `org_*` i tor ich migracji, rejestr organizacji | 77 |
 | Uprawnienia | silnik `can()` (macierz jako dane) z testem każdej komórki, fakty o relacjach (`RelationLoader`) | 64, 70, 71, 79, 81 |
 | Logowanie | własne: hasła (scrypt), sesje po stronie serwera, ciasteczko `__Host-sid`, ograniczenie prób logowania, pierwszy SuperAdministrator | 63, 80 |
-| Zaproszenia i rejestracja | link 72 h, pokazywany raz, rodzaje Partner/Platyna, rejestracja atomowa, numer Partnera (6–12 cyfr), auto-logowanie | 68, 69, 72–76, 82 |
+| Zaproszenia i rejestracja | link 72 h, pokazywany raz, rodzaje Partner/Platyna, rejestracja atomowa, numer Partnera (6–12 cyfr), kraj numeru z listy grupy SLOS/CLOS organizacji, auto-logowanie | 68, 69, 72–76, 82, 92 |
 | Poczta | skrzynka nadawcza z ponawianiem, adapter MailerSend, szablony PL/DE/EN | 67, 83 |
 | Administrowanie kontem | profil i zgody, aktywacja/dezaktywacja, rola, status, edycja danych, lista struktury, unieważnianie zaproszeń | 73, 85 |
 | Struktura | zmiana rekomendującego, usunięcie ze struktury, blokada zmian drzewa | 71, 72, 79, 86 |

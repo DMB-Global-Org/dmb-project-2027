@@ -9,6 +9,7 @@ export const API_ERROR_CODES = [
   "INVITATION_INVALID",
   "EMAIL_TAKEN",
   "PARTNER_NUMBER_TAKEN",
+  "PARTNER_COUNTRY_NOT_ALLOWED",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number] | "NETWORK" | "UNKNOWN";

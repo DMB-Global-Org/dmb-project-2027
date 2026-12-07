@@ -24,6 +24,7 @@ type AccountNode {
   id: ID!
   isOrgRoot: Boolean!
   lastName: String
+  partnerCountries: [String!]!
   partnerCountry: String
   partnerNumber: String
   phone: String
@@ -82,6 +83,7 @@ type InvitationPreview {
   expiresAt: DateTime!
   kind: InvitationKind!
   locale: String!
+  partnerCountries: [String!]!
   recipientEmail: String
   recipientPhone: String
 }
