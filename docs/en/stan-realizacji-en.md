@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 20.11.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 07.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -20,11 +20,6 @@ Status as of 20.11.2026. Implementation plan: accounts (3 methods), account admi
 | Frontend | login, registration from a link, profile, structure, account details with actions, invitations, mailing, PL/DE/EN, light and dark theme (navy and gold) | 84 |
 | Deployment | `production` branch, domain `project2027.dmbglobal.pl`, versions in the header | 89 |
 | Backup | manual `db:backup` (zip in `backend/_backup/`) and `db:restore` with host confirmation | 90 |
-
-## Ready, awaiting deployment
-
-| Area | Contents | Decisions |
-| --- | --- | --- |
 | Country of the Partner number | chosen from the countries of the organization's SLOS/CLOS group (Poland's group: 13 countries), checked at registration and when a SuperAdministrator corrects the number | 92 |
 | Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI | – |
 | Documentation | `docs/pl/` (binding) with translations in `docs/en/` and `docs/de/` | – |

@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 20.11.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -18,11 +18,6 @@ Stan na 20.11.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Frontend | logowanie, rejestracja z linku, profil, struktura, szczegóły konta z akcjami, zaproszenia, mailing, PL/DE/EN, jasny i ciemny motyw (granat i złoto) | 84 |
 | Wdrożenie | gałąź `production`, domena `project2027.dmbglobal.pl`, wersje w nagłówku | 89 |
 | Kopia zapasowa | ręczny `db:backup` (zip w `backend/_backup/`) i `db:restore` z potwierdzeniem hosta | 90 |
-
-## Gotowe, czeka na wdrożenie
-
-| Obszar | Zawartość | Decyzje |
-| --- | --- | --- |
 | Kraj numeru Partnera | wybór z listy krajów grupy SLOS/CLOS organizacji (grupa Polski: 13 krajów), sprawdzany przy rejestracji i przy poprawianiu numeru przez SuperAdministratora | 92 |
 | Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI | – |
 | Dokumentacja | `docs/pl/` (wiążąca) z tłumaczeniami w `docs/en/` i `docs/de/` | – |
