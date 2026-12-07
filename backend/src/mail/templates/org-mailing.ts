@@ -9,9 +9,10 @@ export interface OrgMailingMailPayload {
 }
 
 const FOOTER: Record<Locale, (sender: string) => string> = {
-  pl: (sender) => `Wiadomość od: ${sender}, w ramach dMb Projekt 2027.`,
-  de: (sender) => `Nachricht von: ${sender}, im Rahmen von dMb Projekt 2027.`,
-  en: (sender) => `Message from: ${sender}, within dMb Projekt 2027.`,
+  pl: (sender) => `Wiadomość od: ${sender}, w ramach dMb Global Projekt 2027.`,
+  de: (sender) =>
+    `Nachricht von: ${sender}, im Rahmen von dMb Global Projekt 2027.`,
+  en: (sender) => `Message from: ${sender}, within dMb Global Project 2027.`,
 };
 
 /** Plain text to HTML: blank lines separate paragraphs, single line breaks stay. */

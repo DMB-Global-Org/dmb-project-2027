@@ -641,9 +641,11 @@ describe('invitations and registration (integration)', () => {
         const { token } = await link(agent);
 
         const preview = await gql(anonymous(), PREVIEW, { token });
-        expect([...preview.data!.invitation.partnerCountries].sort((a, b) => a.localeCompare(b))).toEqual(
-          [...POLAND_GROUP].sort((a, b) => a.localeCompare(b)),
-        );
+        expect(
+          [...preview.data!.invitation.partnerCountries].sort((a, b) =>
+            a.localeCompare(b),
+          ),
+        ).toEqual([...POLAND_GROUP].sort((a, b) => a.localeCompare(b)));
 
         const refused = await register(anonymous(), token, { country: 'de' });
         expect(errorOf(refused)).toMatchObject({
@@ -904,7 +906,7 @@ describe('invitations and registration (integration)', () => {
       await dispatchUntil(app, () => mailbox.some((m) => m.to === email));
 
       const mail = mailbox.find((m) => m.to === email);
-      expect(mail?.subject).toBe('Invitation to dMb Projekt 2027');
+      expect(mail?.subject).toBe('Invitation to dMb Global Project 2027');
       const token = /\/register\/([\w-]+)/.exec(mail!.text)![1]!;
       // Following the link from the e-mail really registers the person.
       const body = await register(anonymous(), token, { email });

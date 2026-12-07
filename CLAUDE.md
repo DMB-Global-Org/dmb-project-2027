@@ -9,7 +9,7 @@ Właściciel produktu: Marek Kustosz. Rozmawiamy po polsku.
 ## Gdzie są wymagania
 
 - `docs/pl/specyfikacja.md`: obowiązująca specyfikacja (role, uprawnienia, konta, Kontakty, mailing, model danych, RODO). Czytaj ją przed każdą większą zmianą.
-- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–92 (które są zastąpione i dlaczego).
+- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–94 (które są zastąpione i dlaczego).
 - `docs/pl/funkcjonalnosci-2026-10-30.md`: zakres na termin **30.11.2026** (wersja DE Marka: `docs/de/funkcjonalnosci-2026-10-30-de.md`).
 - `docs/pl/stan-realizacji.md`: co jest zrobione, wycięte i zostało do 30.11. `docs/pl/wdrozenie.md`: środowiska, adresy, zmienne, procedura wdrożenia, test dymny, znane pułapki.
 - Nie zgaduj reguł biznesowych. Gdy specyfikacja milczy albo jest niejasna, zapytaj i zaproponuj dopisanie decyzji do `docs/pl/`.

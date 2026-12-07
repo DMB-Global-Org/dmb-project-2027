@@ -74,7 +74,7 @@
   "profile": {
     "title": "My profile",
     "none": "The account {email} has no Partner profile.",
-    "fillIn": "Complete your details and accept the consents. An authorised person will then activate your account.",
+    "fillIn": "Complete your details and accept the consents. An authorized person will then activate your account.",
     "waitingActivation": "Your profile is complete. The account is waiting for activation.",
     "saved": "Saved.",
     "save": "Save",
@@ -127,7 +127,7 @@
     "en": "English"
   },
   "errors": {
-    "UNAUTHENTICATED": "Please sign in to continue.",
+    "UNAUTHENTICATED": "Please log in to continue.",
     "FORBIDDEN": "You are not allowed to do this.",
     "NOT_FOUND": "Not found.",
     "INVALID_CREDENTIALS": "Incorrect e-mail or password.",
@@ -225,7 +225,7 @@
   },
   "home": {
     "title": "Welcome to dMb Global Project 2027",
-    "signedOut": "You are not signed in.",
+    "signedOut": "You are not logged in.",
     "apiDown": "Cannot reach the server.",
     "login": "Log in"
   }

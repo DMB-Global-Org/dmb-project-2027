@@ -28,7 +28,7 @@ Status as of 20.11.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 | --- | --- |
 | `DATABASE_URL` | Supabase pooler (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, without a trailing slash; links in e-mails are built from it |
-| `TRUST_PROXY_HOPS` | `2` (Vercel + Render); set manually in Environment, the Blueprint does not offer it |
+| `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare and Render in front of the application; checked 08.12.2026); set manually in Environment, the Blueprint does not offer it |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | frontend address and the pattern of Vercel previews; in production the browser talks through the rewrite, so CORS is not critical |
 | `MAIL_DRIVER` | `mailersend` (default `console`: the message only goes to the log) |
 | `MAILERSEND_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | the "Sending access" token is created by the owner and entered only in Render; sender `project2027@dmbglobal.pl` |
@@ -76,7 +76,7 @@ One entry point: `pnpm local <command>` (from the root directory; decision 91). 
 | Command | What it does |
 | --- | --- |
 | `pnpm local up` | starts the `postgres-dev` container; when the database is empty, runs `pull` |
-| `pnpm local pull` | fetches production (read-only) into `_backup/prod/` and loads it locally, replacing the local data |
+| `pnpm local pull` | fetches production (read-only, address from `.env.production.local`) into `_backup/prod/` and loads it locally, replacing the local data |
 | `pnpm local snap [name]` | snapshot of the local database into `_backup/local/` |
 | `pnpm local restore [name]` | back to a snapshot (without a name: the last one) |
 | `pnpm local reset` | back to the last copy of production |
@@ -94,7 +94,7 @@ Access to the local database from an SQL client (DataGrip in the IDE etc.): host
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **local database** (`localhost:5435/dmb_dev`); never production |
 | `backend/.env.docker` | only the `*:local` commands (`dev:local`, `db:migrate:all:local`) | overlay: wins over `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
-| `backend/.env.production.local` | only `create-superadmin:file` | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` of production |
+| `backend/.env.production.local` | only `create-superadmin:file` and `pnpm local pull` (read) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` of production |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | only `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
 The `.env*` files are outside Git. `.env` must not point to production: every script without the `:local` suffix (including `db:restore` with `--wipe` and the migrations) reads exactly this file. For commands on production use `--url-env` explicitly or `.env.production.local`. Sending mail locally: `MAIL_DRIVER=mailersend` plus `MAILERSEND_API_KEY` and `MAIL_FROM_EMAIL` in `.env` (for `dev:local` in `.env.docker`, because that file takes precedence).
@@ -103,6 +103,7 @@ Notes: never set `MAIL_DRIVER=mailersend` on a copy of production (real addresse
 
 ## Known pitfalls
 
+- **Wrong IP address in the log and sessions:** `TRUST_PROXY_HOPS` counts the proxies in front of the application. Too few gives Cloudflare addresses (104.22.x, 172.64–71.x, 162.158.x), one too few the Vercel address (AWS, e.g. 13.49.x). Check: log in and compare the `ip` of the newest row in `app.sessions` with your own public address. Repeat after every infrastructure change (Vercel, Render, domain).
 - **Login does not work, `/api/graphql` returns 404 with `DNS_HOSTNAME_RESOLVED_PRIVATE`:** the frontend was built without `API_URL` (not set, not rebuilt or filtered out by Turborepo). Set the variable in Vercel, make sure it is in `turbo.json`, redeploy.
 - **Render puts the service to sleep** after about 15 minutes without traffic: the first request takes longer, and sending e-mails (outbox) starts only after it wakes up.
 - **Changing the frontend domain** invalidates sessions (the `__Host-sid` cookie is bound to the host) and requires changing `APP_BASE_URL`.

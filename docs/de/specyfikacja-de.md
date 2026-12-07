@@ -21,7 +21,7 @@ dMb Projekt 2027 ist eine Anwendung für die Struktur von DMB Global (Dynamic Mo
 2. **Strukturverwaltung**: Registrierung und Verifizierung von Partnern, Kontoaktivierung durch ein Platin, einen Administrator oder einen SuperAdministrator, Rollen, Status und Beförderungen, getrennte Speicherung der Platin-Strukturen.
 3. **Kontakte**: die Historie der Personen, die über BOM- und POM-Treffen zur Zusammenarbeit eingeladen wurden (z. B. die Wellbeing-Lösungen MRA und MyBODY.ID), mit dem Ergebnis jeder Interaktion und den Marketing-Einwilligungen.
 
-Zum Start am wichtigsten sind Registrierung, Verifizierung und Aktivierung der Konten sowie die Rolle Platin, denn von ihr hängt die Art der Datenspeicherung ab.
+Zum Start am wichtigsten sind Registrierung, Verifizierung und Aktivierung der Konten sowie die Rolle Platinum, denn von ihr hängt die Art der Datenspeicherung ab.
 
 **Termin**: Die Funktionen aus der Beschreibung vom 30.10.2026 (Konten, Rollen, Status, Kontoverwaltung, Mailing) sollen bis zum 30.11.2026 fertig sein.
 
@@ -63,7 +63,7 @@ Eine Rolle beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen
 3. **Builder**
 4. **Silver**
 5. **Platinum**: Im Moment der Beförderung wird die gesamte Organisation des Benutzers in einen eigenen Bereich abgetrennt und vom Einblick der Benutzer in der oberen Sponsorenlinie abgeschirmt. Gibt praktisch vollen Zugriff auf das Archiv.
-6. **Administrator**: eine Rolle, die einem Benutzer an beliebiger Stelle der Struktur gegeben wird; nur der SuperAdministrator vergibt sie. Gibt Rechte über alle Konten unter ihm, in der gesamten unteren Empfehlungslinie. Die untere Linie endet an der Grenze einer abgetrennten Platin-Organisation, genau wie bei einem gewöhnlichen Partner.
+6. **Administrator**: eine Rolle, die einem Benutzer an beliebiger Stelle der Struktur gegeben wird; nur der SuperAdministrator vergibt sie. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner.
 7. **SuperAdministrator**: ein Konto, das beim Start der Anwendung erstellt wird; legt die ersten Benutzerkonten an.
 
 Die Rolle Gold wurde bewusst entfernt, und die Namen Foundation und Builder haben Bronze Foundation und Bronze Builder ersetzt.
@@ -78,12 +78,12 @@ Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Smaragd, Rubin, sind kein
 
 | Rolle | Legt Konten an | Aktiviert und deaktiviert | Ändert Rollen | Ändert Status | Befördert zu Platinum | Ändert den Sponsor |
 | --- | --- | --- | --- | --- | --- | --- |
-| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | ja, in seiner unteren Linie |
+| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | ja, in seiner Downline |
 | Platinum | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
-| Administrator | ja, in seiner unteren Linie | ja | ja, außer Administrator und SuperAdministrator | ja | ja | ja, in seiner unteren Linie |
+| Administrator | ja, in seiner Downline | ja | ja, außer Administrator und SuperAdministrator | ja | ja | ja, in seiner Downline |
 | SuperAdministrator | ja | ja | ja, außer SuperAdministrator | ja | ja | ja |
 
-Niemand kann seine eigene Rolle ändern, und ein Platin ändert auch seinen eigenen Status nicht. Rolle und Status eines Platins ändert ein Platin in seiner oberen Empfehlungslinie (das nächste oder ein höheres, z. B. das Platin eines Platins), jeder Administrator in der oberen Linie oder der SuperAdministrator. Sie sehen dabei das Konto des Platins selbst, aber nicht seine abgetrennte Organisation. Jede Platin-Struktur ist vollständig getrennt. Das bisherige Platin sieht nur eine Markierung an der Stelle, an der sich die neue Platin-Organisation abgetrennt hat.
+Niemand kann seine eigene Rolle ändern, und ein Platin ändert auch seinen eigenen Status nicht. Rolle und Status eines Platins ändert ein Platin in seiner oberen Empfehlungslinie (das nächste oder ein höheres, z. B. das Platin eines Platins), jeder Administrator in der oberen Linie oder der SuperAdministrator. Sie sehen dabei das Konto des Platins selbst, aber nicht seine abgetrennte Organisation. Jede Platin-Struktur ist vollständig getrennt. Das bisherige Platin sieht nur eine Markierung an der Stelle, an der sich die neue Platinum-Organisation abgetrennt hat.
 
 ## Bereich 1: Dokumentenarchiv
 
@@ -96,7 +96,7 @@ Ein Benutzer sieht nur die Materialien, zu denen ihn seine Rolle berechtigt.
 
 ## Bereich 2: Konten und Struktur
 
-Ein Konto hat drei Zustände: **wartet auf Aktivierung** → **aktiv** ↔ **deaktiviert**. Stufe 1: Ein wartendes Konto kann sich nur anmelden, um das Profil zu vervollständigen; es hat keine operativen Möglichkeiten (Sponsern, Links erzeugen, Konten anlegen usw.) und keinen Zugriff auf das Archiv. Wenn der Inhaber alle erforderlichen Angaben macht und die Einwilligungen erteilt, erhält das Konto automatisch die Markierung „Profil vervollständigt“, und die berechtigte Person (ein Platin in der eigenen Organisation, ein Administrator oder der SuperAdministrator) erhält eine Nachricht. Sie aktiviert das Konto und gibt ihm die passende Rolle; die Aktivierung (Stufe 2) schaltet alle operativen Möglichkeiten und den Zugriff auf die Materialien der Rolle Allgemein frei. Der Kontozustand ist getrennt vom Status, der nur eine vom direkten Platin aktualisierte Information ist. Jeder Partner, unabhängig von der Rolle, sieht die gesamte Struktur unter sich, mit Ausnahme abgetrennter Platin-Organisationen, samt allen Kontodaten.
+Ein Konto hat drei Zustände: **wartet auf Aktivierung** → **aktiv** ↔ **deaktiviert**. Stufe 1: Ein wartendes Konto kann sich nur anmelden, um das Profil zu vervollständigen; es hat keine operativen Möglichkeiten (Sponsern, Links erzeugen, Konten anlegen usw.) und keinen Zugriff auf das Archiv. Wenn der Inhaber alle erforderlichen Angaben macht und die Einwilligungen erteilt, erhält das Konto automatisch die Markierung „Profil vervollständigt“, und die berechtigte Person (ein Platin in der eigenen Organisation, ein Administrator oder der SuperAdministrator) erhält eine Nachricht. Sie aktiviert das Konto und gibt ihm die passende Rolle; die Aktivierung (Stufe 2) schaltet alle operativen Möglichkeiten und den Zugriff auf die Materialien der Rolle Allgemein frei. Der Kontozustand ist getrennt vom Status, der nur eine vom direkten Platin aktualisierte Information ist. Jeder Partner, unabhängig von der Rolle, sieht die gesamte Struktur unter sich, mit Ausnahme abgetrennter Platinum-Organisationen, samt allen Kontodaten.
 
 **Methoden der Kontoerstellung**
 
@@ -110,22 +110,22 @@ Vor der Aktivierung wird das Konto des Partners um die zuvor festgelegten Daten 
 
 - Vor- und Nachname,
 - Partnernummer (ABO# / Numer PA / Geschäftspartnernummer) und das Land, das sie ausgestellt hat,
-- Nummer des direkten Sponsors (bei Einladung per E-Mail oder Link ergibt sie sich aus dem Link: die einladende Person oder eine Person aus ihrer unteren Linie, die beim Erzeugen des Links angegeben wurde),
+- Nummer des direkten Sponsors (bei Einladung per E-Mail oder Link ergibt sie sich aus dem Link: die einladende Person oder eine Person aus ihrer Downline, die beim Erzeugen des Links angegeben wurde),
 - Einwilligungen.
 
 **Erste Konten und Anmeldung**
 
 - Konten entstehen aus Registrierungslinks, nicht aus einem öffentlich zugänglichen Formular. Das Formular enthält: E-Mail-Adresse, Passwort (mit Bestätigung), Land (Auswahl aus einer Liste, standardmäßig PL) und die Partnernummer des Kontoinhabers. Die übrigen Daten werden vor der Aktivierung ergänzt. Der Link kann mehrfach geöffnet werden, um die Registrierung zu beginnen, verliert aber seine Gültigkeit, sobald das Konto gespeichert ist, und ohne Speicherung 72 Stunden nach seiner Erzeugung. Der Empfänger des Links (E-Mail oder Telefon) ist bei der Erzeugung Pflicht; der Link selbst wird nur einmal angezeigt (Entscheidung 82). Zum Start gibt es keinen Import bestehender Strukturen, daher entstehen die Konten von oben.
-- Land der Partnernummer (Entscheidung 92): zweistelliger ISO-Code, ausgewählt aus der Liste der Länder der SLOS/CLOS-Gruppe der Organisation, also der Gruppe des Landes ihres Platins an der Wurzel (für eine Organisation aus Polen: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Ein Link der Art „Platin“ lässt jedes konfigurierte Land zu. Die Nummer besteht nur aus Ziffern, 6–12 Zeichen; das Paar Land + Nummer ist eindeutig.
-- Der Link trägt den Sponsor und die Organisation, daher fragt das Formular nicht nach der Nummer des Sponsors oder des Platins. Das direkte Platin ergibt sich aus dem Organisationsschema und ist kein Kontofeld. Der Einladende kann beim Erzeugen des Links sich selbst oder eine Person aus seiner unteren Linie als Sponsor angeben.
-- Die ersten Konten sind Platins. Der SuperAdministrator erzeugt einen Link der Art „Platin“; nach dem Ausfüllen des Formulars legt die Anwendung ein neues Schema an und erstellt darin das Konto als Wurzel der Organisation mit der Rolle Platinum (Beförderung einer Organisation mit leerer unterer Linie). Die Nummer des Sponsors des Platins (einer Person außerhalb der Organisation, oft außerhalb der Anwendung) ist eine Angabe, die um die Verknüpfung ergänzt wird, sobald diese Person in der Anwendung erscheint. Das Konto eines solchen Platins ist nicht sofort aktiv: Es durchläuft dieselben zwei Stufen wie jedes Konto.
+- Land der Partnernummer (Entscheidungen 92 und 94): zweistelliger ISO-Code, ausgewählt aus der Liste (Eintrag „PL - Polen“: Code und Name in der Sprache der Oberfläche, nach Code sortiert) der Länder der SLOS/CLOS-Gruppe der Organisation, also der Gruppe des Landes ihres Platins an der Wurzel (für eine Organisation aus Polen: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Ein Link der Art „Platinum“ lässt jedes konfigurierte Land zu. Die Nummer besteht nur aus Ziffern, 6–12 Zeichen; das Paar Land + Nummer ist eindeutig.
+- Der Link trägt den Sponsor und die Organisation, daher fragt das Formular nicht nach der Nummer des Sponsors oder des Platins. Das direkte Platin ergibt sich aus dem Organisationsschema und ist kein Kontofeld. Der Einladende kann beim Erzeugen des Links sich selbst oder eine Person aus seiner Downline als Sponsor angeben.
+- Die ersten Konten sind Platins. Der SuperAdministrator erzeugt einen Link der Art „Platin“; nach dem Ausfüllen des Formulars legt die Anwendung ein neues Schema an und erstellt darin das Konto als Wurzel der Organisation mit der Rolle Platinum (Beförderung einer Organisation mit leerer Downline). Die Nummer des Sponsors des Platins (einer Person außerhalb der Organisation, oft außerhalb der Anwendung) ist eine Angabe, die um die Verknüpfung ergänzt wird, sobald diese Person in der Anwendung erscheint. Das Konto eines solchen Platins ist nicht sofort aktiv: Es durchläuft dieselben zwei Stufen wie jedes Konto.
 - Anmeldung: E-Mail und Passwort (beim Festlegen muss das Passwort bestätigt werden), eine eigene Lösung im Backend. Zum Start ohne Verifizierung der E-Mail-Adresse. Benachrichtigungen und Einladungen versendet MailerSend. Einen Passwort-Reset per E-Mail gibt es zum 30.11 nicht: Eine berechtigte Person stellt einen neuen Link zum Setzen des Passworts aus.
 
 **Kontoverwaltung**
 
-- Ändern und Ergänzen der Kontodaten: Die eigenen Daten bearbeitet immer der Inhaber (auch vor der Aktivierung). Vorname, Nachname und Telefon eines fremden Kontos korrigiert ein Platin in der eigenen Organisation, ein Administrator in seiner unteren Linie oder der SuperAdministrator; Partnernummer und Land nur der SuperAdministrator (Entscheidung 85), und auch er nur innerhalb der Ländergruppe der Organisation (Entscheidung 92).
+- Ändern und Ergänzen der Kontodaten: Die eigenen Daten bearbeitet immer der Inhaber (auch vor der Aktivierung). Vorname, Nachname und Telefon eines fremden Kontos korrigiert ein Platin in der eigenen Organisation, ein Administrator in seiner Downline oder der SuperAdministrator; Partnernummer und Land nur der SuperAdministrator (Entscheidung 85), und auch er nur innerhalb der Ländergruppe der Organisation (Entscheidung 92).
 - Einwilligungen zum 30.11: eine einzige Annahme der Nutzungsbedingungen und Einwilligungen, gespeichert mit Zeitstempel; Texte und Versionen der Einwilligungen kommen mit dem Modul Einwilligungen. Das Profil ist vollständig, wenn Vorname, Nachname, Telefon und Einwilligungen vorliegen; das Platin der Organisation erhält darüber eine Nachricht (ist es das Platin selbst oder ist es inaktiv, die SuperAdministratoren).
-- Jeder aktive Partner sieht sich selbst und seine untere Linie; der SuperAdministrator sieht alle Organisationen.
+- Jeder aktive Partner sieht sich selbst und seine Downline; der SuperAdministrator sieht alle Organisationen.
 - Eine Einladung widerruft ihr Urheber oder der SuperAdministrator.
 - Aktivieren und Deaktivieren eines Kontos, Ändern der Rolle, Ändern des Status und Befördern zu Platinum: nur ein Platin in der eigenen Organisation, ein Administrator und der SuperAdministrator.
 - Ein neues Konto erhält die Rolle Allgemein; den Zugriff auf die Materialien dieser Rolle und die operativen Möglichkeiten schaltet erst die Aktivierung frei.
@@ -137,16 +137,16 @@ Bei manueller Kontoerstellung erhält der Inhaber eine Benachrichtigung mit der 
 **Beförderungen und Abtrennung der Struktur**
 
 - Ein Platin ist der Administrator seiner Organisation: Darin vergibt es Rollen, ändert Status und befördert zu Platinum, ausschließlich manuell und ohne Vorschlagslogik in der Anwendung. Es ändert weder seine eigene Rolle noch seinen Status. Personen mit höheren Pins handeln nicht in fremden Strukturen.
-- Ein Administrator kann dasselbe gegenüber allen Konten in seiner unteren Empfehlungslinie tun, unabhängig von seiner Stelle in der Struktur, vergibt aber nicht die Rollen Administrator und SuperAdministrator.
+- Ein Administrator kann dasselbe gegenüber allen Konten in seiner Downline tun, unabhängig von seiner Stelle in der Struktur, vergibt aber nicht die Rollen Administrator und SuperAdministrator.
 - Der SuperAdministrator entsteht beim Start der Anwendung, legt die ersten Konten an und vergibt beliebige Rollen außer SuperAdministrator.
 - Die Beförderung zu Platinum, egal wer sie vergibt, verschiebt die gesamte Organisation dieser Person in ein eigenes Schema in PostgreSQL (das direkte Platin ergibt sich aus dem Schema und ist kein eigenes Kontofeld). Ab diesem Moment verwaltet das neue Platin seine Organisation selbst. Das bisherige Platin sieht nur einen Eintrag: wer wann befördert wurde (Markierung am Konto, Entscheidung 87). Die beförderte Person erhält eine E-Mail, und ungenutzte Registrierungslinks von Einladenden außerhalb ihres Zweigs verfallen. Es gibt keine Daten oder Zusammenfassungen der abgetrennten Organisation.
 - Eine Herabstufung eines Platins sehen wir nicht vor: Die Rolle Platinum kann nicht gesenkt werden (das Konto kann nur deaktiviert werden).
 
 **Wechsel des Sponsors, Entfernung aus der Struktur, Deaktivierung**
 
-- Wechsel des Sponsors: Jeder Partner kann ihn für seine untere Linie vornehmen, unabhängig von der Rolle, sofern er Vorfahre (oder er selbst) sowohl der verschobenen Person als auch des neuen Sponsors ist. Die untere Linie der verschobenen Person geht mit ihr. Der Vorgang wirkt nur innerhalb einer Organisation; der neue Sponsor darf weder die verschobene Person sein noch zu ihrer unteren Linie gehören. Wurzeln von Organisationen (Platins) werden so nicht verschoben. Das Konto behält das feste Feld „eingeladen von“, und der bisherige Sponsor bleibt im Protokoll. Der neue Sponsor muss ein aktives Konto sein. Benachrichtigt werden die verschobene Person und der neue Sponsor (Entscheidung 86).
-- Entfernung aus der Struktur: Die von der entfernten Person gesponserten Personen gehen zu deren Sponsor über. Das Konto wird als aus der Struktur entfernt markiert (Datum, von wem, Sponsor zum Zeitpunkt der Entfernung), deaktiviert und verschwindet aus Baum und Listen; die Zeile bleibt, und die Partnernummer bleibt reserviert. Das ist keine Löschung der Daten der Person (Anonymisierung ist ein eigener Vorgang). Man kann weder sich selbst noch die Wurzel einer Organisation entfernen. Entfernen dürfen ein Platin in seiner Organisation, ein Administrator in seiner unteren Linie und der SuperAdministrator; die Wiederherstellung entfernter Konten ist nicht Teil der Version 1. Die Entfernung versendet keine Nachrichten (Entscheidung 86).
-- Deaktivierung eines Kontos: Deaktivieren und erneut aktivieren dürfen ein Platin in der eigenen Organisation, ein Administrator und der SuperAdministrator. Ein deaktiviertes Konto kann sich nicht anmelden (serverseitige Sitzungen, daher ist die Sperre sofort wirksam), bleibt im Baum mit Rolle, Status und Daten, und seine untere Linie ändert sich nicht. Es fällt aus dem Organisations-Mailing heraus, und seine ungenutzten Registrierungslinks verfallen. Eine erneute Aktivierung erfordert keine Registrierung; Rolle und Status bleiben. Deaktiviertes Platin: Die Organisation arbeitet weiter und wird vom Administrator und SuperAdministrator verwaltet; ein Platin weiter oben in der Linie kann Rolle und Status ändern, aber nicht seine Organisation deaktivieren.
+- Wechsel des Sponsors: Jeder Partner kann ihn für seine Downline vornehmen, unabhängig von der Rolle, sofern er Vorfahre (oder er selbst) sowohl der verschobenen Person als auch des neuen Sponsors ist. Die Downline der verschobenen Person geht mit ihr. Der Vorgang wirkt nur innerhalb einer Organisation; der neue Sponsor darf weder die verschobene Person sein noch zu ihrer Downline gehören. Wurzeln von Organisationen (Platins) werden so nicht verschoben. Das Konto behält das feste Feld „eingeladen von“, und der bisherige Sponsor bleibt im Protokoll. Der neue Sponsor muss ein aktives Konto sein. Benachrichtigt werden die verschobene Person und der neue Sponsor (Entscheidung 86).
+- Entfernung aus der Struktur: Die von der entfernten Person gesponserten Personen gehen zu deren Sponsor über. Das Konto wird als aus der Struktur entfernt markiert (Datum, von wem, Sponsor zum Zeitpunkt der Entfernung), deaktiviert und verschwindet aus Baum und Listen; die Zeile bleibt, und die Partnernummer bleibt reserviert. Das ist keine Löschung der Daten der Person (Anonymisierung ist ein eigener Vorgang). Man kann weder sich selbst noch die Wurzel einer Organisation entfernen. Entfernen dürfen ein Platin in seiner Organisation, ein Administrator in seiner Downline und der SuperAdministrator; die Wiederherstellung entfernter Konten ist nicht Teil der Version 1. Die Entfernung versendet keine Nachrichten (Entscheidung 86).
+- Deaktivierung eines Kontos: Deaktivieren und erneut aktivieren dürfen ein Platin in der eigenen Organisation, ein Administrator und der SuperAdministrator. Ein deaktiviertes Konto kann sich nicht anmelden (serverseitige Sitzungen, daher ist die Sperre sofort wirksam), bleibt im Baum mit Rolle, Status und Daten, und seine Downline ändert sich nicht. Es fällt aus dem Organisations-Mailing heraus, und seine ungenutzten Registrierungslinks verfallen. Eine erneute Aktivierung erfordert keine Registrierung; Rolle und Status bleiben. Deaktiviertes Platin: Die Organisation arbeitet weiter und wird vom Administrator und SuperAdministrator verwaltet; ein Platin weiter oben in der Linie kann Rolle und Status ändern, aber nicht seine Organisation deaktivieren.
 
 ## Bereich 3: Kontakte
 
@@ -176,12 +176,12 @@ Die Liste der Produkte und Lösungen ist offen. Eine neue Lösung wird als weite
 - Ein Administrator kann ein Kundenkonto ohne Verifizierung anlegen. Das Konto trägt dann die Markierung „Verifizierung übersprungen“.
 - Ein Kunde hat keinen Zugriff auf das Archiv oder die Struktur.
 
-Ein Kontakt kann einen Weg mehrfach durchlaufen, auch mit einem anderen Partner. Für eine schnelle Übersicht ist beim Kontakt der letzte Partner gespeichert, der zum BOM eingeladen hat, und der letzte, der einen MRA-Test durchgeführt hat. Die vollständige Historie wird aus dem Systemprotokoll rekonstruiert, ohne eigene Funktion. Das Protokoll sehen uneingeschränkt der SuperAdministrator, ein Administrator in seiner unteren Linie sowie ein Platin im Umfang seiner Struktur und der damit verbundenen Kontakte, Kunden und Partner. Protokolleinträge löschen wir nicht. Wir überwachen seine Größe und reagieren, wenn es stark wächst, um keine Informationen zu verlieren und Ressourcen vernünftig zu nutzen.
+Ein Kontakt kann einen Weg mehrfach durchlaufen, auch mit einem anderen Partner. Für eine schnelle Übersicht ist beim Kontakt der letzte Partner gespeichert, der zum BOM eingeladen hat, und der letzte, der einen MRA-Test durchgeführt hat. Die vollständige Historie wird aus dem Systemprotokoll rekonstruiert, ohne eigene Funktion. Das Protokoll sehen uneingeschränkt der SuperAdministrator, ein Administrator in seiner Downline sowie ein Platin im Umfang seiner Struktur und der damit verbundenen Kontakte, Kunden und Partner. Protokolleinträge löschen wir nicht. Wir überwachen seine Größe und reagieren, wenn es stark wächst, um keine Informationen zu verlieren und Ressourcen vernünftig zu nutzen.
 
 **Sichtbarkeit der Kontakte**
 
 - Kontakte sind für ganz DMB gemeinsam, über Platin-Strukturen hinweg.
-- Ein Platin hat uneingeschränkten Zugriff auf Kontakte, auch aus anderen Platin-Organisationen.
+- Ein Platin hat uneingeschränkten Zugriff auf Kontakte, auch aus anderen Platinum-Organisationen.
 - Ein Partner mit einer Rolle unterhalb von Silver kann einen Kontakt nach Telefon oder E-Mail suchen, bevor er ihn registriert. Er erhält nur die Information über eine Spur in DMB, z. B. „hat einen MRA-Test gemacht“, „war beim BOM“, „hat ein Konto“.
 - Details (wer, wann, bei wem) sehen die Rollen Silver und Platinum sowie Administrator und SuperAdministrator. Die Schwelle ist konfigurierbar. Niedrigere Rollen wenden sich für Details an ihr nächstes Platin.
 
@@ -238,7 +238,7 @@ Vor dem Start sollten diese Festlegungen mit einem Anwalt bestätigt werden.
 
 ## Offene Fragen
 
-- [ ] Vom Administrator hinzugefügte Materialien: in der ganzen Anwendung sichtbar (nach Mindestrolle) oder nur in seiner unteren Linie?
+- [ ] Vom Administrator hinzugefügte Materialien: in der ganzen Anwendung sichtbar (nach Mindestrolle) oder nur in seiner Downline?
 - [ ] Reichweite der Empfänger des Marketing-Mailings (Kontakte und Kunden sind strukturübergreifend gemeinsam): Wen darf ein Platin einladen, wen ein Administrator?
 - [ ] Verifizierung der E-Mail durch einen Bestätigungslink vor Marketing-Versendungen (Einwilligungen ohne Adressverifizierung sind rechtlich schwach); mit einem Anwalt zu klären.
 - [ ] MailerSend-Tarif: Das Konto ist freigegeben, aber im Sandbox-Tarif (100 Nachrichten, 10 pro Minute); vor dem echten Start und größeren Mailings ist ein kostenpflichtiger Tarif nötig.

@@ -8,9 +8,9 @@ const PAYLOAD = {
 
 describe('invitation e-mail', () => {
   it.each([
-    ['pl', 'Zaproszenie do dMb Projekt 2027', 'Załóż konto'],
-    ['de', 'Einladung zu dMb Projekt 2027', 'Konto anlegen'],
-    ['en', 'Invitation to dMb Projekt 2027', 'Create account'],
+    ['pl', 'Zaproszenie do dMb Global Projekt 2027', 'Załóż konto'],
+    ['de', 'Einladung zu dMb Global Projekt 2027', 'Konto anlegen'],
+    ['en', 'Invitation to dMb Global Project 2027', 'Create account'],
   ])('is written in %s', (locale, subject, action) => {
     const mail = renderMail('invitation', PAYLOAD, locale, 'jan@example.com');
 
@@ -24,7 +24,7 @@ describe('invitation e-mail', () => {
     expect(resolveLocale('fr')).toBe('pl');
     expect(resolveLocale('')).toBe('pl');
     expect(renderMail('invitation', PAYLOAD, 'fr', 'a@b.pl').subject).toBe(
-      'Zaproszenie do dMb Projekt 2027',
+      'Zaproszenie do dMb Global Projekt 2027',
     );
   });
 
@@ -111,9 +111,9 @@ describe('sponsor changed e-mail', () => {
   const base = { personName: 'Anna Nowak', recommenderName: 'Jan Kowalski' };
 
   it.each([
-    ['pl', 'Zmiana rekomendującego w dMb Projekt 2027'],
-    ['de', 'Änderung des Empfehlenden in dMb Projekt 2027'],
-    ['en', 'Change of sponsor in dMb Projekt 2027'],
+    ['pl', 'Zmiana rekomendującego w dMb Global Projekt 2027'],
+    ['de', 'Änderung des Sponsors in dMb Global Projekt 2027'],
+    ['en', 'Change of sponsor in dMb Global Project 2027'],
   ])('is written in %s', (locale, subject) => {
     const mail = renderMail(
       'recommenderChanged',
@@ -165,9 +165,13 @@ describe('promotion e-mail', () => {
   const payload = { url: 'https://app.example.com/accounts' };
 
   it.each([
-    ['pl', 'Jesteś Platyną w dMb Projekt 2027', 'Przejdź do aplikacji'],
-    ['de', 'Sie sind Platin in dMb Projekt 2027', 'Zur Anwendung'],
-    ['en', 'You are a Platinum in dMb Projekt 2027', 'Open the application'],
+    ['pl', 'Jesteś Platyną w dMb Global Projekt 2027', 'Przejdź do aplikacji'],
+    ['de', 'Sie sind Platin in dMb Global Projekt 2027', 'Zur Anwendung'],
+    [
+      'en',
+      'You are a Platinum in dMb Global Project 2027',
+      'Open the application',
+    ],
   ])('is written in %s', (locale, subject, action) => {
     const mail = renderMail('promoted', payload, locale, 'p@b.pl');
     expect(mail.subject).toBe(subject);

@@ -19,28 +19,28 @@ interface Texts {
 
 const TEXTS: Record<Locale, Texts> = {
   pl: {
-    subject: 'Zmiana rekomendującego w dMb Projekt 2027',
+    subject: 'Zmiana rekomendującego w dMb Global Projekt 2027',
     greeting: 'Dzień dobry,',
     moved: (recommender) =>
-      `Twoim rekomendującym w aplikacji dMb Projekt 2027 jest od teraz: ${recommender}.`,
+      `Twoim rekomendującym w aplikacji dMb Global Projekt 2027 jest od teraz: ${recommender}.`,
     newRecommender: (person) =>
-      `${person} jest od teraz w Twojej dolnej linii w aplikacji dMb Projekt 2027, razem ze swoją dolną linią.`,
+      `${person} jest od teraz w Twojej dolnej linii w aplikacji dMb Global Projekt 2027, razem ze swoją dolną linią.`,
   },
   de: {
-    subject: 'Änderung des Empfehlenden in dMb Projekt 2027',
+    subject: 'Änderung des Sponsors in dMb Global Projekt 2027',
     greeting: 'Guten Tag,',
     moved: (recommender) =>
-      `Ihr Empfehlender in der Anwendung dMb Projekt 2027 ist ab sofort: ${recommender}.`,
+      `Ihr Sponsor in der Anwendung dMb Global Projekt 2027 ist ab sofort: ${recommender}.`,
     newRecommender: (person) =>
-      `${person} gehört ab sofort zu Ihrer Downline in der Anwendung dMb Projekt 2027, zusammen mit der eigenen Downline.`,
+      `${person} gehört ab sofort zu Ihrer Downline in der Anwendung dMb Global Projekt 2027, zusammen mit der eigenen Downline.`,
   },
   en: {
-    subject: 'Change of sponsor in dMb Projekt 2027',
+    subject: 'Change of sponsor in dMb Global Project 2027',
     greeting: 'Hello,',
     moved: (recommender) =>
-      `Your sponsor in the dMb Projekt 2027 application is now: ${recommender}.`,
+      `Your sponsor in the dMb Global Project 2027 application is now: ${recommender}.`,
     newRecommender: (person) =>
-      `${person} is now in your downline in the dMb Projekt 2027 application, together with their own downline.`,
+      `${person} is now in your downline in the dMb Global Project 2027 application, together with their own downline.`,
   },
 };
 

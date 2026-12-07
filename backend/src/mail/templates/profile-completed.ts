@@ -20,21 +20,21 @@ const TEXTS: Record<Locale, Texts> = {
     subject: (name) => `Profil uzupełniony: ${name}`,
     greeting: 'Dzień dobry,',
     body: (name) =>
-      `${name} uzupełnia profil i czeka na aktywację konta w aplikacji dMb Projekt 2027.`,
+      `${name} uzupełnia profil i czeka na aktywację konta w aplikacji dMb Global Projekt 2027.`,
     action: 'Przejdź do konta',
   },
   de: {
     subject: (name) => `Profil vervollständigt: ${name}`,
     greeting: 'Guten Tag,',
     body: (name) =>
-      `${name} hat das Profil vervollständigt und wartet in der Anwendung dMb Projekt 2027 auf die Aktivierung des Kontos.`,
+      `${name} hat das Profil vervollständigt und wartet in der Anwendung dMb Global Projekt 2027 auf die Aktivierung des Kontos.`,
     action: 'Zum Konto',
   },
   en: {
     subject: (name) => `Profile completed: ${name}`,
     greeting: 'Hello,',
     body: (name) =>
-      `${name} has completed their profile and is waiting for the account to be activated in the dMb Projekt 2027 application.`,
+      `${name} has completed their profile and is waiting for the account to be activated in the dMb Global Project 2027 application.`,
     action: 'Open the account',
   },
 };

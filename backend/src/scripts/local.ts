@@ -14,6 +14,7 @@ import {
   assertLocalUrl,
   mailDriverIsConsole,
   newestZip,
+  productionDumpUrl,
   sanitizeName,
   superAdminEnv,
 } from './local.lib.js';
@@ -116,8 +117,16 @@ async function ensureSuperAdmin(): Promise<void> {
 
 async function pull(): Promise<void> {
   mkdirSync(PROD_DIR, { recursive: true });
-  // Production is only read here (pg_dump over DATABASE_DIRECT_URL from backend/.env).
-  await tsx('db-backup.ts', [`--out-dir=${PROD_DIR}`]);
+  // Production is only read here (pg_dump); its URL comes from .env.production.local,
+  // because backend/.env always points to the local database.
+  const PROD_DUMP_URL = productionDumpUrl(
+    readFileSync('.env.production.local', 'utf8'),
+  );
+  await tsx(
+    'db-backup.ts',
+    [`--out-dir=${PROD_DIR}`, '--url-env=PROD_DUMP_URL'],
+    { PROD_DUMP_URL },
+  );
   await restoreFile(newestZip(PROD_DIR));
 }
 

@@ -49,7 +49,7 @@ const envSchema = z
     MAIL_DRIVER: z.enum(['console', 'mailersend']).default('console'),
     MAILERSEND_API_KEY: z.string().min(1).optional(),
     MAIL_FROM_EMAIL: z.email().optional(),
-    MAIL_FROM_NAME: z.string().min(1).default('dMb Projekt 2027'),
+    MAIL_FROM_NAME: z.string().min(1).default('dMb Global Projekt 2027'),
     // How often the outbox is sent; 0 turns the timer off (tests always do).
     MAIL_DISPATCH_INTERVAL_MS: z.coerce.number().int().min(0).default(10_000),
   })

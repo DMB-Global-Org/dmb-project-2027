@@ -28,7 +28,7 @@ Stand: 20.11.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 | --- | --- |
 | `DATABASE_URL` | Supabase-Pooler (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, ohne Schrägstrich am Ende; daraus entstehen die Links in E-Mails |
-| `TRUST_PROXY_HOPS` | `2` (Vercel + Render); wird manuell unter Environment gesetzt, das Blueprint bietet sie nicht an |
+| `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare und Render vor der Anwendung; geprüft am 08.12.2026); wird manuell unter Environment gesetzt, das Blueprint bietet sie nicht an |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | Adresse des Frontends und Muster der Vercel-Vorschauen; in Produktion spricht der Browser über das Rewrite, daher ist CORS nicht kritisch |
 | `MAIL_DRIVER` | `mailersend` (Standard `console`: Nachricht nur im Log) |
 | `MAILERSEND_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | das Token „Sending access“ erstellt der Eigentümer und trägt es ausschließlich in Render ein; Absender `project2027@dmbglobal.pl` |
@@ -76,7 +76,7 @@ Ein Einstiegspunkt: `pnpm local <befehl>` (aus dem Hauptverzeichnis; Entscheidun
 | Befehl | Was er tut |
 | --- | --- |
 | `pnpm local up` | startet den Container `postgres-dev`; ist die Datenbank leer, führt er `pull` aus |
-| `pnpm local pull` | holt die Produktion (nur lesend) nach `_backup/prod/` und spielt sie lokal ein, wobei die lokalen Daten ersetzt werden |
+| `pnpm local pull` | holt die Produktion (nur lesend, Adresse aus `.env.production.local`) nach `_backup/prod/` und spielt sie lokal ein, wobei die lokalen Daten ersetzt werden |
 | `pnpm local snap [name]` | Snapshot der lokalen Datenbank nach `_backup/local/` |
 | `pnpm local restore [name]` | zurück zu einem Snapshot (ohne Namen: der letzte) |
 | `pnpm local reset` | zurück zur letzten Kopie der Produktion |
@@ -94,7 +94,7 @@ Zugriff auf die lokale Datenbank aus einem SQL-Client (DataGrip in der IDE usw.)
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **lokale Datenbank** (`localhost:5435/dmb_dev`); niemals Produktion |
 | `backend/.env.docker` | nur die Befehle `*:local` (`dev:local`, `db:migrate:all:local`) | Überlagerung: hat Vorrang vor `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
-| `backend/.env.production.local` | nur `create-superadmin:file` | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` der Produktion |
+| `backend/.env.production.local` | nur `create-superadmin:file` und `pnpm local pull` (lesend) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` der Produktion |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | nur `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
 Die Dateien `.env*` liegen außerhalb von Git. `.env` darf nicht auf die Produktion zeigen: Alle Skripte ohne Suffix `:local` (auch `db:restore` mit `--wipe` und die Migrationen) lesen genau diese Datei. Für Befehle auf der Produktion ausdrücklich `--url-env` oder `.env.production.local` verwenden. E-Mail-Versand lokal: `MAIL_DRIVER=mailersend` sowie `MAILERSEND_API_KEY` und `MAIL_FROM_EMAIL` in `.env` (für `dev:local` in `.env.docker`, weil diese Datei Vorrang hat).
@@ -103,6 +103,7 @@ Hinweise: niemals `MAIL_DRIVER=mailersend` auf einer Kopie der Produktion setzen
 
 ## Bekannte Fallstricke
 
+- **Falsche IP-Adresse im Protokoll und in den Sitzungen:** `TRUST_PROXY_HOPS` zählt die Proxys vor der Anwendung. Zu wenige ergeben Adressen von Cloudflare (104.22.x, 172.64–71.x, 162.158.x), einer zu wenig die Adresse von Vercel (AWS, z. B. 13.49.x). Prüfung: anmelden und die `ip` der neuesten Zeile in `app.sessions` mit der eigenen öffentlichen Adresse vergleichen. Nach jeder Änderung der Infrastruktur (Vercel, Render, Domain) wiederholen.
 - **Anmeldung funktioniert nicht, `/api/graphql` liefert 404 mit `DNS_HOSTNAME_RESOLVED_PRIVATE`:** Das Frontend wurde ohne `API_URL` gebaut (nicht gesetzt, nicht neu gebaut oder von Turborepo herausgefiltert). Variable in Vercel setzen, sicherstellen, dass sie in `turbo.json` steht, Redeploy.
 - **Render schläft den Dienst ein** nach ca. 15 Minuten ohne Verkehr: Die erste Anfrage dauert länger, und der E-Mail-Versand (Postausgang) startet erst nach dem Aufwachen.
 - **Ein Wechsel der Frontend-Domain** macht Sitzungen ungültig (das Cookie `__Host-sid` ist an den Host gebunden) und erfordert eine Änderung von `APP_BASE_URL`.

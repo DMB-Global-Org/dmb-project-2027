@@ -89,6 +89,29 @@ export function superAdminEnv(
   };
 }
 
+/**
+ * Production connection for `pull` (read-only pg_dump), taken from
+ * .env.production.local: backend/.env points to the local database on purpose, so it
+ * is never the source. Refuses a local URL, which would copy the local database onto
+ * itself instead of downloading production.
+ */
+export function productionDumpUrl(fileContent: string): string {
+  const parsed = parseEnv(fileContent);
+  const url = parsed.DATABASE_DIRECT_URL ?? parsed.DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      'DATABASE_URL (port 5432) must be set in backend/.env.production.local',
+    );
+  }
+  const host = new URL(url).hostname;
+  if (['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) {
+    throw new Error(
+      'backend/.env.production.local points to a local database, not production.',
+    );
+  }
+  return url;
+}
+
 /** True when backend/.env.docker keeps mail in console mode (no real e-mail from a prod copy). */
 export function mailDriverIsConsole(envDockerContent: string): boolean {
   return parseEnv(envDockerContent).MAIL_DRIVER === 'console';

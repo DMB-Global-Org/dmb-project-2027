@@ -7,9 +7,10 @@ import { NativeSelect } from "@/components/ui/native-select";
 const DEFAULT_COUNTRY = "PL";
 
 /**
- * Countries of a Partner number (decision 92). The API says which ISO codes
- * are allowed; names come from the browser in the interface language, so no
- * country names live in `messages/*.json`.
+ * Countries of a Partner number (decisions 92 and 94). The API says which ISO
+ * codes are allowed; each option reads "CODE - name", with the name from the
+ * browser in the interface language (no country names in `messages/*.json`),
+ * sorted by code so the order is the same in every language.
  */
 export function CountrySelect({
   countries,
@@ -25,8 +26,8 @@ export function CountrySelect({
     const names = new Intl.DisplayNames([locale], { type: "region" });
     const codes = value && !countries.includes(value) ? [value, ...countries] : countries;
     return codes
-      .map((code) => ({ code, name: names.of(code) ?? code }))
-      .sort((a, b) => a.name.localeCompare(b.name, locale));
+      .toSorted((a, b) => a.localeCompare(b))
+      .map((code) => ({ code, label: `${code} - ${names.of(code) ?? code}` }));
   }, [countries, value, locale]);
 
   const initial =
@@ -34,9 +35,9 @@ export function CountrySelect({
 
   return (
     <NativeSelect defaultValue={initial} {...props}>
-      {options.map(({ code, name }) => (
+      {options.map(({ code, label }) => (
         <option key={code} value={code}>
-          {name}
+          {label}
         </option>
       ))}
     </NativeSelect>

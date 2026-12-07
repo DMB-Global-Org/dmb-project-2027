@@ -6,6 +6,7 @@ import {
   hostPort,
   mailDriverIsConsole,
   newestZip,
+  productionDumpUrl,
   sanitizeName,
   superAdminEnv,
 } from './local.lib.js';
@@ -99,5 +100,31 @@ describe('pnpm local helpers', () => {
     expect(mailDriverIsConsole('MAIL_DRIVER=console\n')).toBe(true);
     expect(mailDriverIsConsole('MAIL_DRIVER=mailersend\n')).toBe(false);
     expect(mailDriverIsConsole('PORT=8000\n')).toBe(false);
+  });
+
+  describe('productionDumpUrl', () => {
+    it('reads production from .env.production.local, direct URL first', () => {
+      expect(
+        productionDumpUrl(`DATABASE_URL=${PROD}\nMAIL_FROM_EMAIL=x@y.z\n`),
+      ).toBe(PROD);
+      const direct = PROD.replace('5432', '6000');
+      expect(
+        productionDumpUrl(
+          `DATABASE_URL=${PROD}\nDATABASE_DIRECT_URL=${direct}\n`,
+        ),
+      ).toBe(direct);
+    });
+
+    it('refuses a missing or local URL (pull would copy the local database)', () => {
+      expect(() => productionDumpUrl('MAIL_FROM_EMAIL=x@y.z\n')).toThrow(
+        /DATABASE_URL/,
+      );
+      expect(() => productionDumpUrl(`DATABASE_URL=${LOCAL}\n`)).toThrow(
+        /local database/,
+      );
+      expect(() =>
+        productionDumpUrl('DATABASE_URL=postgres://p:p@127.0.0.1:5432/x\n'),
+      ).toThrow(/local database/);
+    });
   });
 });
