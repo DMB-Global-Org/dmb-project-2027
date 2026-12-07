@@ -26,7 +26,7 @@ Stan na 20.11.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 | --- | --- |
 | `DATABASE_URL` | pooler Supabase (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, bez ukośnika; z niej powstają linki w e-mailach |
-| `TRUST_PROXY_HOPS` | `2` (Vercel + Render); ustawiana ręcznie w Environment, Blueprint jej nie oferuje |
+| `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare i Render przed aplikacją; sprawdzone 08.12.2026); ustawiana ręcznie w Environment, Blueprint jej nie oferuje |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | adres frontendu i wzorzec podglądów Vercela; w produkcji przeglądarka rozmawia przez rewrite, więc CORS nie jest krytyczny |
 | `MAIL_DRIVER` | `mailersend` (domyślnie `console`: wiadomość tylko w logu) |
 | `MAILERSEND_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | token „Sending access” tworzy właściciel i wpisuje wyłącznie w Renderze; nadawca `project2027@dmbglobal.pl` |
@@ -101,6 +101,7 @@ Uwagi: nigdy nie ustawiać `MAIL_DRIVER=mailersend` na kopii produkcji (prawdziw
 
 ## Znane pułapki
 
+- **Zły adres IP w logu i sesjach:** `TRUST_PROXY_HOPS` liczy pośredników przed aplikacją. Za mało daje adresy Cloudflare (104.22.x, 172.64–71.x, 162.158.x), o jeden za mało adres Vercela (AWS, np. 13.49.x). Sprawdzenie: zalogować się i porównać `ip` najnowszego wiersza w `app.sessions` z własnym publicznym adresem. Powtórzyć po każdej zmianie infrastruktury (Vercel, Render, domena).
 - **Logowanie nie działa, `/api/graphql` zwraca 404 z `DNS_HOSTNAME_RESOLVED_PRIVATE`:** frontend zbudowano bez `API_URL` (nie ustawiona, nieprzebudowana albo odfiltrowana przez Turborepo). Ustawić zmienną w Vercelu, upewnić się, że jest w `turbo.json`, zrobić redeploy.
 - **Render usypia usługę** po ok. 15 minutach bez ruchu: pierwsze żądanie trwa dłużej, a wysyłka e-maili (skrzynka nadawcza) rusza dopiero po obudzeniu.
 - **Zmiana domeny frontendu** unieważnia sesje (ciasteczko `__Host-sid` jest przypisane do hosta) i wymaga zmiany `APP_BASE_URL`.

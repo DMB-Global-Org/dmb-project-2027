@@ -28,7 +28,7 @@ Stand: 20.11.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 | --- | --- |
 | `DATABASE_URL` | Supabase-Pooler (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, ohne Schrägstrich am Ende; daraus entstehen die Links in E-Mails |
-| `TRUST_PROXY_HOPS` | `2` (Vercel + Render); wird manuell unter Environment gesetzt, das Blueprint bietet sie nicht an |
+| `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare und Render vor der Anwendung; geprüft am 08.12.2026); wird manuell unter Environment gesetzt, das Blueprint bietet sie nicht an |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | Adresse des Frontends und Muster der Vercel-Vorschauen; in Produktion spricht der Browser über das Rewrite, daher ist CORS nicht kritisch |
 | `MAIL_DRIVER` | `mailersend` (Standard `console`: Nachricht nur im Log) |
 | `MAILERSEND_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | das Token „Sending access“ erstellt der Eigentümer und trägt es ausschließlich in Render ein; Absender `project2027@dmbglobal.pl` |
@@ -103,6 +103,7 @@ Hinweise: niemals `MAIL_DRIVER=mailersend` auf einer Kopie der Produktion setzen
 
 ## Bekannte Fallstricke
 
+- **Falsche IP-Adresse im Protokoll und in den Sitzungen:** `TRUST_PROXY_HOPS` zählt die Proxys vor der Anwendung. Zu wenige ergeben Adressen von Cloudflare (104.22.x, 172.64–71.x, 162.158.x), einer zu wenig die Adresse von Vercel (AWS, z. B. 13.49.x). Prüfung: anmelden und die `ip` der neuesten Zeile in `app.sessions` mit der eigenen öffentlichen Adresse vergleichen. Nach jeder Änderung der Infrastruktur (Vercel, Render, Domain) wiederholen.
 - **Anmeldung funktioniert nicht, `/api/graphql` liefert 404 mit `DNS_HOSTNAME_RESOLVED_PRIVATE`:** Das Frontend wurde ohne `API_URL` gebaut (nicht gesetzt, nicht neu gebaut oder von Turborepo herausgefiltert). Variable in Vercel setzen, sicherstellen, dass sie in `turbo.json` steht, Redeploy.
 - **Render schläft den Dienst ein** nach ca. 15 Minuten ohne Verkehr: Die erste Anfrage dauert länger, und der E-Mail-Versand (Postausgang) startet erst nach dem Aufwachen.
 - **Ein Wechsel der Frontend-Domain** macht Sitzungen ungültig (das Cookie `__Host-sid` ist an den Host gebunden) und erfordert eine Änderung von `APP_BASE_URL`.

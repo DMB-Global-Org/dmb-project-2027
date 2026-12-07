@@ -41,7 +41,7 @@ services:
         sync: false
       - key: MAIL_FROM_EMAIL # verified sender address, only with MAIL_DRIVER=mailersend
         sync: false
-      - key: TRUST_PROXY_HOPS # reverse proxies in front of the app: 1 = Render only, 2 = Vercel rewrite + Render
+      - key: TRUST_PROXY_HOPS # proxy hops in front of the app: 4 = Vercel rewrite + Cloudflare + Render (checked 08.12.2026)
         sync: false
       - key: CORS_ORIGINS # e.g. https://project2027.dmbglobal.pl
         sync: false

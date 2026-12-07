@@ -160,7 +160,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 - [ ] MailerSend: plan sandbox ma limit 100 wiadomości i 10 na minutę; przed realnym startem i większymi mailingami potrzebny płatny plan albo podniesienie limitów (domena i nadawca są gotowe, decyzja 89).
 - [ ] Potwierdzenie założeń roboczych z decyzji 82–89 (każda ma w treści punkty oznaczone jako założenia robocze).
 - [ ] Przed realnymi danymi: kopia bazy w Supabase, ochrona gałęzi `production` (wymagane CI przed mergem) i ograniczenie środowiska `production` w GitHub do tej gałęzi.
-- [ ] Sprawdzić na produkcji adres IP w logu (`select ip from app.audit_log`); gdy widać adres infrastruktury, ustawić `TRUST_PROXY_HOPS=2` na Renderze.
+- [x] Sprawdzić na produkcji adres IP w logu: był adres Cloudflare; od 08.12.2026 `TRUST_PROXY_HOPS=4` na Renderze, adres użytkownika potwierdzony.
 - [ ] Treść zgody przy profilu (dziś tymczasowe „Akceptuję regulamin i zgody”) i ich wersjonowanie z modułem Zgód.
 - [ ] Czy numer rekomendującego Platyny ma własne pole kraju (domyślnie kraj właściciela konta)?
 - [ ] Kto aktywuje i dezaktywuje samą Platynę: jest korzeniem własnej organizacji, więc raczej nie może zrobić tego sobie; specyfikacja nie rozstrzyga (rekomendacja: SuperAdministrator lub Administrator w górnej linii).

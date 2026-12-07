@@ -162,7 +162,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 - [ ] MailerSend: the sandbox plan has a limit of 100 messages and 10 per minute; before the real launch and larger mailings a paid plan or raised limits are needed (domain and sender are ready, decision 89).
 - [ ] Confirmation of the working assumptions of decisions 82–89 (each has points marked as working assumptions).
 - [ ] Before real data: a database backup in Supabase, protection of the `production` branch (CI required before merging) and restricting the GitHub `production` environment to that branch.
-- [ ] Check the IP address in the log in production (`select ip from app.audit_log`); if an infrastructure address is visible, set `TRUST_PROXY_HOPS=2` on Render.
+- [x] Check the IP address in the log in production: it was a Cloudflare address; since 08.12.2026 `TRUST_PROXY_HOPS=4` on Render, the user's address confirmed.
 - [ ] Text of the consent in the profile (today the temporary "Akceptuję regulamin i zgody" – "I accept the terms and consents") and its versioning with the Consents module.
 - [ ] Should the number of the Platinum's sponsor have its own country field (by default the account holder's country)?
 - [ ] Who activates and deactivates the Platinum themselves: they are the root of their own organization, so they rather cannot do it for themselves; the specification does not decide (recommendation: the SuperAdministrator or an Administrator in the upline).

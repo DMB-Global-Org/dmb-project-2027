@@ -162,7 +162,7 @@ Mit „(ersetzt)“ markierte Entscheidungen wurden durch den Abschnitt „Ände
 - [ ] MailerSend: Der Sandbox-Tarif hat ein Limit von 100 Nachrichten und 10 pro Minute; vor dem echten Start und größeren Mailings ist ein kostenpflichtiger Tarif oder eine Erhöhung der Limits nötig (Domain und Absender sind bereit, Entscheidung 89).
 - [ ] Bestätigung der Arbeitsannahmen aus den Entscheidungen 82–89 (jede enthält als Arbeitsannahmen markierte Punkte).
 - [ ] Vor echten Daten: Datenbanksicherung in Supabase, Schutz des Branches `production` (CI vor dem Merge erforderlich) und Beschränkung der GitHub-Umgebung `production` auf diesen Branch.
-- [ ] In Produktion die IP-Adresse im Protokoll prüfen (`select ip from app.audit_log`); ist eine Adresse der Infrastruktur zu sehen, `TRUST_PROXY_HOPS=2` auf Render setzen.
+- [x] In Produktion die IP-Adresse im Protokoll prüfen: Es war eine Adresse von Cloudflare; seit 08.12.2026 `TRUST_PROXY_HOPS=4` auf Render, die Adresse des Benutzers bestätigt.
 - [ ] Text der Einwilligung im Profil (heute das vorläufige „Akceptuję regulamin i zgody“ – „Ich akzeptiere die Nutzungsbedingungen und Einwilligungen“) und ihre Versionierung mit dem Modul Einwilligungen.
 - [ ] Soll die Nummer des Sponsors des Platins ein eigenes Länderfeld haben (standardmäßig das Land des Kontoinhabers)?
 - [ ] Wer aktiviert und deaktiviert das Platin selbst: Es ist die Wurzel seiner eigenen Organisation und kann das daher eher nicht für sich selbst tun; die Spezifikation entscheidet es nicht (Empfehlung: SuperAdministrator oder ein Administrator in der oberen Linie).
