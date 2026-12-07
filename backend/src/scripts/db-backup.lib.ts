@@ -1,5 +1,5 @@
 // Pure helpers and thin wrappers around pg_dump / psql / zip, shared by
-// db-backup.ts and db-restore.ts (see decision 90 in docs/ustalenia-i-kontekst.md).
+// db-backup.ts and db-restore.ts (see decision 90 in docs/pl/ustalenia-i-kontekst.md).
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { promisify } from 'node:util';

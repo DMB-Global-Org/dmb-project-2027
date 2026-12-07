@@ -15,7 +15,7 @@ const deny = (reason: DenyReason): Decision => ({ allowed: false, reason });
 /**
  * The permission engine: a pure function from "who" and "what" to a decision.
  * Every resolver asks it; nothing else decides who may do what. The matrix it
- * encodes is the table "Uprawnienia według ról" in docs/specyfikacja.md and
+ * encodes is the table "Uprawnienia według ról" in docs/pl/specyfikacja.md and
  * each cell of that table has a test in can.spec.ts.
  *
  * Scope by role (the table's "in own organization" / "in own downline"):

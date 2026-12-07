@@ -8,11 +8,12 @@ Właściciel produktu: Marek Kustosz. Rozmawiamy po polsku.
 
 ## Gdzie są wymagania
 
-- `docs/specyfikacja.md`: obowiązująca specyfikacja (role, uprawnienia, konta, Kontakty, mailing, model danych, RODO). Czytaj ją przed każdą większą zmianą.
-- `docs/ustalenia-i-kontekst.md`: dziennik decyzji 1–89 (które są zastąpione i dlaczego).
-- `docs/funkcjonalnosci-2026-10-30.md`: zakres na termin **30.11.2026** (wersja DE obok).
-- `docs/stan-realizacji.md`: co jest zrobione, wycięte i zostało do 30.11. `docs/wdrozenie.md`: środowiska, adresy, zmienne, procedura wdrożenia, test dymny, znane pułapki.
-- Nie zgaduj reguł biznesowych. Gdy specyfikacja milczy albo jest niejasna, zapytaj i zaproponuj dopisanie decyzji do `docs/`.
+- `docs/pl/specyfikacja.md`: obowiązująca specyfikacja (role, uprawnienia, konta, Kontakty, mailing, model danych, RODO). Czytaj ją przed każdą większą zmianą.
+- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–92 (które są zastąpione i dlaczego).
+- `docs/pl/funkcjonalnosci-2026-10-30.md`: zakres na termin **30.11.2026** (wersja DE Marka: `docs/de/funkcjonalnosci-2026-10-30-de.md`).
+- `docs/pl/stan-realizacji.md`: co jest zrobione, wycięte i zostało do 30.11. `docs/pl/wdrozenie.md`: środowiska, adresy, zmienne, procedura wdrożenia, test dymny, znane pułapki.
+- Nie zgaduj reguł biznesowych. Gdy specyfikacja milczy albo jest niejasna, zapytaj i zaproponuj dopisanie decyzji do `docs/pl/`.
+- Dokumentacja jest w trzech językach: `docs/pl/` (źródło, wiążąca), `docs/en/` i `docs/de/` (tłumaczenia; ta sama nazwa pliku z końcówką `-en` / `-de`, np. `docs/en/specyfikacja-en.md`). Każdą zmianę w `docs/pl/` nanieś w tej samej pracy na oba tłumaczenia; nowy plik w `docs/pl/` dostaje od razu wersję EN i DE.
 
 ## Stos i struktura repozytorium
 
@@ -22,7 +23,7 @@ Monorepo pnpm + Turborepo (`pnpm-workspace.yaml`: `frontend`, `backend`), Node >
 - `frontend/`: Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui (Base UI), next-intl, @tanstack/react-query, next-themes, zod. Przed pisaniem kodu Next.js przeczytaj `frontend/AGENTS.md`. Układ: `src/app/(public)` (logowanie, rejestracja z linku) i `src/app/(app)` (po zalogowaniu), `messages/{pl,de,en}.json`, `src/lib/graphql` (`gql` z przeglądarki przez `/api/graphql`, `serverGql` z Server Components z przekazaniem ciasteczek).
 - Baza: Supabase Postgres. Tabele aplikacji w schemacie `app` (`backend/src/db/schema/app.schema.ts`); nigdy nie zmieniaj schematów Supabase (`auth`, `storage` itd.).
 - Uwierzytelnianie: własne, w backendzie (nie Supabase Auth; decyzja 63). E-mail: MailerSend (decyzja 67) przez skrzynkę nadawczą `app.notifications` (decyzja 83); wiadomości zawsze kolejkuj w transakcji operacji (`OutboxService.enqueue(tx, ...)`), nie wysyłaj bezpośrednio.
-- Wdrożenie: backend na Render (`render.yaml`), frontend na Vercel (https://project2027.dmbglobal.pl); szczegóły i zmienne w `docs/wdrozenie.md`; migracje uruchamia workflow `.github/workflows/db-migrate.yml` po pushu do `production`. Gałąź `production` jest produkcyjna (Render i Vercel śledzą tylko ją); `main` jest gałęzią integracyjną i niczego nie wdraża.
+- Wdrożenie: backend na Render (`render.yaml`), frontend na Vercel (https://project2027.dmbglobal.pl); szczegóły i zmienne w `docs/pl/wdrozenie.md`; migracje uruchamia workflow `.github/workflows/db-migrate.yml` po pushu do `production`. Gałąź `production` jest produkcyjna (Render i Vercel śledzą tylko ją); `main` jest gałęzią integracyjną i niczego nie wdraża.
 
 ## Komendy (z katalogu głównego)
 
@@ -34,7 +35,7 @@ Monorepo pnpm + Turborepo (`pnpm-workspace.yaml`: `frontend`, `backend`), Node >
 - Testy integracyjne (prawdziwy Postgres): `docker compose up -d --wait`, potem `pnpm test:int`. Baza `dmb_test` na porcie 5434 (`DATABASE_URL_TEST`); nazwa bazy musi kończyć się na `_test`, bo testy kasują schematy. Pliki `*.int-spec.ts`.
 - Kopia zapasowa bazy (decyzja 90): `pnpm --filter backend db:backup` (zip w `backend/_backup/`, poza Gitem; nazwa z serwerem, datą i godziną), `pnpm --filter backend db:restore [plik.zip] [--url-env=NAZWA] [--confirm-host=HOST]` (nadpisuje tabele, wymaga potwierdzenia hosta). Wymaga `pg_dump` i `psql` (`brew install libpq`).
 - Lokalna baza jednym wejściem (decyzja 91): `pnpm local up|pull|snap [nazwa]|restore [nazwa]|reset|migrate|empty|down|nuke` (zapis tylko na `localhost:5435`; `empty` tworzy SuperAdministratora z `backend/.env.superadmin`).
-- Lokalna baza deweloperska z kopią produkcji (decyzja 90): kontener `postgres-dev` (port 5435), `pnpm --filter backend db:restore:local` (z `--wipe`), `db:backup:local`, `db:migrate:all:local`, `dev:local` (zmienne z `backend/.env.docker`, wzór w `.env.docker.example`). Szczegóły w `docs/wdrozenie.md`.
+- Lokalna baza deweloperska z kopią produkcji (decyzja 90): kontener `postgres-dev` (port 5435), `pnpm --filter backend db:restore:local` (z `--wipe`), `db:backup:local`, `db:migrate:all:local`, `dev:local` (zmienne z `backend/.env.docker`, wzór w `.env.docker.example`). Szczegóły w `docs/pl/wdrozenie.md`.
 - Zmienne: `backend/.env` (`DATABASE_URL` = pooler 6543, `DATABASE_DIRECT_URL` = 5432 dla migracji), `frontend/.env.local` (`API_URL`, adres backendu; ustawiany przy budowaniu). Nie commituj plików `.env`.
 
 ## Słownik: pojęcia domenowe i nazwy w kodzie
@@ -60,7 +61,7 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 
 1. **Role są liniowe**: wyższa rola obejmuje uprawnienia niższych. Nowe konto dostaje `GENERAL`. Roli Gold nie ma.
 2. **Nikt nie zmienia własnej roli**; Platyna nie zmienia też własnego statusu. Rolę i status Platyny zmienia Platyna wyżej w linii, Administrator wyżej w linii albo SuperAdministrator.
-3. **Macierz uprawnień** jest w `docs/specyfikacja.md` (sekcja „Uprawnienia według ról”). Każda komórka tej tabeli ma mieć test.
+3. **Macierz uprawnień** jest w `docs/pl/specyfikacja.md` (sekcja „Uprawnienia według ról”). Każda komórka tej tabeli ma mieć test.
 4. **Odpięcie organizacji platynowej**: promocja do Platinum (kto by jej nie nadał) przenosi całą organizację tej osoby do osobnego schematu PostgreSQL. Górna linia widzi potem tylko konto samej Platyny i wpis „kto i kiedy”, nigdy jej organizację.
 5. **Dolna linia** (Partnera i Administratora) kończy się na granicy odpiętej organizacji platynowej. Administrator działa tylko w swojej dolnej linii.
 6. **Rekomendujący** musi być w tej samej strukturze platynowej co bezpośrednia Platyna.
@@ -71,7 +72,7 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 
 ## Schematy organizacji platynowych (decyzja 77)
 
-Każda organizacja platynowa ma własny schemat PostgreSQL tworzony w trakcie działania aplikacji. Szczegóły w `docs/ustalenia-i-kontekst.md` (decyzja 77); w skrócie:
+Każda organizacja platynowa ma własny schemat PostgreSQL tworzony w trakcie działania aplikacji. Szczegóły w `docs/pl/ustalenia-i-kontekst.md` (decyzja 77); w skrócie:
 
 - Tabele organizacji definiuje fabryka (jedna definicja, zapytania kwalifikowane nazwą schematu). Nazwę schematu generuje serwer i waliduje w rejestrze Platyn, nigdy nie pochodzi od użytkownika.
 - Migracje w dwóch torach: `app` przez `drizzle-kit` (`schemaFilter: ['app']`) oraz tor organizacji (osobny config, własny runner, stan w `app.org_schema_migrations`). Runner nie czyta `journal.json`.
@@ -89,4 +90,4 @@ Każda organizacja platynowa ma własny schemat PostgreSQL tworzony w trakcie dz
 - Frontend: żadnych tekstów na sztywno (tylko `messages/*.json`, błędy API jako kody `errors.*` i `reasons.*`); przyciski akcji wynikają z `allowedActions` z backendu, frontend nie powiela macierzy uprawnień. `API_URL` jest zmienną czasu budowania i musi być w `turbo.json`.
 - Migracje muszą być addytywne (kod i migracja nie wchodzą atomowo, decyzja 89). W testach poczty używaj `dispatchUntil` (dispatcher bierze partię po 10 wiadomości).
 - Commity, pushe i podbijanie wersji w `package.json` robi właściciel produktu.
-- Gdy zapada nowa decyzja biznesowa, dopisz ją do `docs/ustalenia-i-kontekst.md` (kolejny numer) i popraw `docs/specyfikacja.md`.
+- Gdy zapada nowa decyzja biznesowa, dopisz ją do `docs/pl/ustalenia-i-kontekst.md` (kolejny numer) i popraw `docs/pl/specyfikacja.md`.
