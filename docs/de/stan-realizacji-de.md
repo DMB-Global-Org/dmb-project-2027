@@ -20,6 +20,7 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Frontend | Anmeldung, Registrierung per Link, Profil, Struktur, Kontodetails mit Aktionen, Einladungen, Mailing, PL/DE/EN, helles und dunkles Design (Marineblau und Gold) | 84 |
 | Bereitstellung | Branch `production`, Domain `project2027.dmbglobal.pl`, Versionen in der Kopfzeile | 89 |
 | Sicherung | manuelles `db:backup` (Zip in `backend/_backup/`) und `db:restore` mit Host-Bestätigung | 90 |
+| Smoke-Test | Schritte 1–2 in Produktion (02.12), Schritte 3–4 mit Beförderung zu Platinum auf einer lokalen Kopie der Produktion (08.12); IP-Adresse im Protokoll korrigiert (`TRUST_PROXY_HOPS=4`), Cookie `__Host-sid` mit `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
 | Land der Partnernummer | Auswahl aus den Ländern der SLOS/CLOS-Gruppe der Organisation (Gruppe Polens: 13 Länder), geprüft bei der Registrierung und bei der Korrektur der Nummer durch den SuperAdministrator | 92 |
 | Übersetzungen | Test auf übereinstimmende Schlüssel und Platzhalter in `messages/{pl,de,en}.json` in der CI | – |
 | Dokumentation | `docs/pl/` (verbindlich) mit Übersetzungen in `docs/en/` und `docs/de/` | – |
@@ -32,7 +33,7 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 
 ## Offen bis 30.11
 
-- Smoke-Test in Produktion gemäß `docs/de/wdrozenie-de.md`: Schritte 1–2 bestanden (02.12), IP-Adresse korrigiert (08.12, `TRUST_PROXY_HOPS=4`); Schritte 3–4 auf einer lokalen Kopie der Produktion bestanden (08.12, einschließlich Beförderung zu Platinum); offen ist die Prüfung des Cookies `__Host-sid` in Produktion. Durchsicht der Übersetzungen DE und EN.
+- Durchsicht der Übersetzungen DE und EN.
 - Entscheidungen und Punkte aus dem Abschnitt „Offene Punkte“ in `docs/de/ustalenia-i-kontekst-de.md`, darunter die Bestätigung der Arbeitsannahmen der Entscheidungen 82–89.
 - Außerhalb des Codes: MailerSend-Tarif oberhalb der Sandbox, Datenbanksicherungen in Supabase (eigene manuelle Sicherung: `db:backup`, Entscheidung 90), Schutz des Branches `production`.
 
