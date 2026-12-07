@@ -95,6 +95,13 @@ export class RegistrationService {
         throw appError('INVITATION_INVALID');
       }
 
+      // The number must come from the organization's SLOS/CLOS group
+      // (decision 92); read after the lock, so it is the link's current one.
+      const countries = await this.invitations.partnerCountries(invitation, tx);
+      if (!countries.includes(input.country)) {
+        throw appError('PARTNER_COUNTRY_NOT_ALLOWED', { field: 'country' });
+      }
+
       const isPlatinum = invitation.kind === 'PLATINUM';
       // A Platinum link founds a new organization (decision 68).
       const orgSchema = isPlatinum

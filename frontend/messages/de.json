@@ -1,5 +1,6 @@
 {
   "app": {
+    "name": "dMb Global Projekt 2027",
     "tagline": "Education and Coaching Program"
   },
   "common": {
@@ -135,6 +136,7 @@
     "INVITATION_INVALID": "Dieser Link ist ungültig oder abgelaufen.",
     "EMAIL_TAKEN": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
     "PARTNER_NUMBER_TAKEN": "Diese Partnernummer ist bereits registriert.",
+    "PARTNER_COUNTRY_NOT_ALLOWED": "Eine Partnernummer aus diesem Land kann in dieser Organisation nicht registriert werden.",
     "VALIDATION_FAILED": "Bitte prüfen Sie Ihre Eingaben.",
     "VALIDATION_FIELD": "Bitte prüfen Sie das Feld: {field}.",
     "NETWORK": "Der Server ist nicht erreichbar. Bitte erneut versuchen.",

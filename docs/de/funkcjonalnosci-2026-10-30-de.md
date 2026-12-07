@@ -5,7 +5,7 @@
 	2. **Kunde** – eine Person mit dem Status Amway-Kunde, die eine Kundennummer (PL) / Customer Number (EN) besitzt
 	3. **Kontakt** – eine Person, die über die Geschäftsmöglichkeiten (*Business Opportunity Meeting* – BOM) oder Produktmöglichkeiten (*Product Opportunity Meeting* – POM) von dMb/Amway informiert wurde und weder *Kunde* noch *Partner* ist
 	4. **Rolle** – beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen. Vordefinierte Rollen:
-		1. **Allgemein** (*Ogólne*) – eine Rolle, die automatisch zum Zeitpunkt der Kontoerstellung zugewised wird
+		1. **Allgemein** (*Ogólne*) – eine Rolle, die automatisch zum Zeitpunkt der Kontoerstellung zugewiesen wird
 		2. **Foundation**
 		3. **Builder**
 		4. **Silver**

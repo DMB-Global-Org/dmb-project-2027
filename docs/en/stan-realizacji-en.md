@@ -1,0 +1,47 @@
+> Translation of `docs/pl/stan-realizacji.md`. The Polish version is binding.
+
+# dMb Projekt 2027 – implementation status of the scope for 30.11.2026
+
+Status as of 20.11.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+
+## Done and deployed to production
+
+| Area | Contents | Decisions |
+| --- | --- | --- |
+| Foundation | integration tests on a real Postgres, CI, organization schemas `org_*` and their migration track, organization registry | 77 |
+| Permissions | the `can()` engine (matrix as data) with a test for every cell, relation facts (`RelationLoader`) | 64, 70, 71, 79, 81 |
+| Login | own implementation: passwords (scrypt), server-side sessions, `__Host-sid` cookie, login attempt limiting, first SuperAdministrator | 63, 80 |
+| Invitations and registration | 72 h link, shown once, Partner/Platinum kinds, atomic registration, Partner number (6–12 digits), automatic login | 68, 69, 72–76, 82 |
+| Mail | outbox with retries, MailerSend adapter, PL/DE/EN templates | 67, 83 |
+| Account administration | profile and consents, activation/deactivation, role, status, data editing, structure list, revoking invitations | 73, 85 |
+| Structure | changing the sponsor, removal from the structure, lock on tree changes | 71, 72, 79, 86 |
+| Promotion to Platinum | moving the organization to its own schema in one transaction, marker for the upline, Platinum of a Platinum | 64, 77, 87 |
+| Organizational mailing | recipients by role and reach, language versions, history with delivery | 67, 78, 88 |
+| Frontend | login, registration from a link, profile, structure, account details with actions, invitations, mailing, PL/DE/EN, light and dark theme (navy and gold) | 84 |
+| Deployment | `production` branch, domain `project2027.dmbglobal.pl`, versions in the header | 89 |
+| Backup | manual `db:backup` (zip in `backend/_backup/`) and `db:restore` with host confirmation | 90 |
+
+## Ready, awaiting deployment
+
+| Area | Contents | Decisions |
+| --- | --- | --- |
+| Country of the Partner number | chosen from the countries of the organization's SLOS/CLOS group (Poland's group: 13 countries), checked at registration and when a SuperAdministrator corrects the number | 92 |
+| Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI | – |
+| Documentation | `docs/pl/` (binding) with translations in `docs/en/` and `docs/de/` | – |
+
+## Cut or postponed
+
+- Method 3 of creating accounts (manual creation by an authorized person), QR code (only the link exists), interactive tree (an indented list exists).
+- Password reset by e-mail (decision 80), phone verification, e-mail verification.
+- Marketing mailing, Contacts, Consents (texts and versions), materials repository (decision 78).
+
+## Left until 30.11
+
+- Smoke test on production according to `docs/en/wdrozenie-en.md`, verifying the IP address in the log, review of the DE and EN translations.
+- Decisions and items from the "Open items" section in `docs/en/ustalenia-i-kontekst-en.md`, including approval of the working assumptions of decisions 82–89.
+- Outside the code: a MailerSend plan above the sandbox, database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
+
+## Quality
+
+- Backend: about 270 unit tests and 250 integration tests (Vitest, real Postgres), e2e, lint (oxlint), `db:check`.
+- Frontend: translation consistency test (`pnpm --filter frontend test`, Node test runner); otherwise checked manually in the browser at every stage.

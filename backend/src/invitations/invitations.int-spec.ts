@@ -10,6 +10,7 @@ import {
 } from '../../test/support/app.js';
 import {
   createOrg,
+  createOrgWithRoot,
   createPartner,
   createSuperAdmin,
   TEST_PASSWORD,
@@ -35,7 +36,7 @@ const CREATE = `mutation ($input: CreateInvitationInput!) {
 }`;
 const MINE = '{ myInvitations { id status kind } }';
 const PREVIEW = `query ($token: String!) {
-  invitation(token: $token) { kind recipientEmail recipientPhone locale expiresAt }
+  invitation(token: $token) { kind recipientEmail recipientPhone locale expiresAt partnerCountries }
 }`;
 const REGISTER = `mutation ($input: RegisterInput!) {
   register(input: $input) { id email role state locale }
@@ -610,9 +611,71 @@ describe('invitations and registration (integration)', () => {
       // The same number issued in another country is another number.
       const other = await register(anonymous(), second.token, {
         partnerNumber: '1234567890',
-        country: 'DE',
+        country: 'CZ',
       });
       expect(other.errors).toBeUndefined();
+    });
+
+    describe("the country of the organization's SLOS/CLOS group (decision 92)", () => {
+      const POLAND_GROUP = [
+        'PL',
+        'SI',
+        'SK',
+        'HU',
+        'RO',
+        'HR',
+        'BG',
+        'CZ',
+        'LV',
+        'EE',
+        'LT',
+        'UA',
+        'TR',
+      ];
+
+      it("offers and accepts the countries of Poland's group, and refuses others", async () => {
+        const { root } = await createOrgWithRoot(testDb, {
+          partnerNumber: String(Math.floor(Math.random() * 9e8) + 1e8),
+        });
+        const agent = await agentFor(root.email);
+        const { token } = await link(agent);
+
+        const preview = await gql(anonymous(), PREVIEW, { token });
+        expect([...preview.data!.invitation.partnerCountries].sort((a, b) => a.localeCompare(b))).toEqual(
+          [...POLAND_GROUP].sort((a, b) => a.localeCompare(b)),
+        );
+
+        const refused = await register(anonymous(), token, { country: 'de' });
+        expect(errorOf(refused)).toMatchObject({
+          code: 'PARTNER_COUNTRY_NOT_ALLOWED',
+          field: 'country',
+        });
+        // Nothing saved; the person can correct the form.
+        const ok = await register(anonymous(), token, { country: 'cz' });
+        expect(ok.errors).toBeUndefined();
+        const [account] = await testDb.db
+          .select()
+          .from(accounts)
+          .where(eq(accounts.id, ok.data!.register.id));
+        expect(account?.partnerCountry).toBe('CZ');
+      });
+
+      it("follows the root's country: an organization from Austria takes only AT", async () => {
+        const { root } = await createOrgWithRoot(testDb, {
+          partnerNumber: String(Math.floor(Math.random() * 9e8) + 1e8),
+          partnerCountry: 'AT',
+        });
+        const { token } = await link(await agentFor(root.email));
+
+        const preview = await gql(anonymous(), PREVIEW, { token });
+        expect(preview.data!.invitation.partnerCountries).toEqual(['AT']);
+        expect(
+          errorOf(await register(anonymous(), token, { country: 'PL' }))?.code,
+        ).toBe('PARTNER_COUNTRY_NOT_ALLOWED');
+        expect(
+          (await register(anonymous(), token, { country: 'AT' })).errors,
+        ).toBeUndefined();
+      });
     });
 
     it('refuses an expired link', async () => {
@@ -753,6 +816,21 @@ describe('invitations and registration (integration)', () => {
       expect(await schemaCount()).toBe(before);
       // The link survives, so the person can correct the form.
       expect((await register(anonymous(), token)).errors).toBeUndefined();
+    });
+
+    it('accepts any configured country and refuses others, leaving no schema behind', async () => {
+      const { token } = await platinumLink();
+      const before = await schemaCount();
+
+      const preview = await gql(anonymous(), PREVIEW, { token });
+      expect(preview.data!.invitation.partnerCountries).toHaveLength(13);
+      const refused = await register(anonymous(), token, { country: 'DE' });
+
+      expect(errorOf(refused)?.code).toBe('PARTNER_COUNTRY_NOT_ALLOWED');
+      expect(await schemaCount()).toBe(before);
+      expect(
+        (await register(anonymous(), token, { country: 'SI' })).errors,
+      ).toBeUndefined();
     });
 
     it('creates one schema even when the same link is saved twice at once', async () => {

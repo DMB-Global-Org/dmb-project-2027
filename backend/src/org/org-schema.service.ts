@@ -8,7 +8,11 @@ import {
   type OrgMigration,
 } from '../db/org-migrator/runner.js';
 import { assertOrgSchemaName } from '../db/org/org-tables.js';
-import { orgSchemas } from '../db/schema/index.js';
+import {
+  DEFAULT_PARTNER_COUNTRY,
+  groupOf,
+} from '../common/partner-countries.js';
+import { accounts, orgSchemas } from '../db/schema/index.js';
 import type { Tx } from '../db/tx-runner.js';
 
 @Injectable()
@@ -38,6 +42,23 @@ export class OrgSchemaService {
       .from(orgSchemas)
       .orderBy(orgSchemas.name);
     return rows.map((row) => row.name);
+  }
+
+  /**
+   * The countries a Partner number in this organization may come from: the
+   * SLOS/CLOS group of its root Platinum's country (decision 92). Without a
+   * root (only while the schema is being created) the default country's group.
+   */
+  async countryGroup(
+    name: string,
+    executor: Database | Tx = this.db,
+  ): Promise<string[]> {
+    const [row] = await executor
+      .select({ country: accounts.partnerCountry })
+      .from(orgSchemas)
+      .innerJoin(accounts, eq(accounts.id, orgSchemas.rootAccountId))
+      .where(eq(orgSchemas.name, name));
+    return groupOf(row?.country ?? DEFAULT_PARTNER_COUNTRY);
   }
 
   /** Throws unless `name` is a well-formed, registered organization schema. */

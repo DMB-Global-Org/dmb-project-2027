@@ -116,6 +116,13 @@ export class AccountNode {
   /** Roles the caller may give this account; empty when none. */
   @Field(() => [RoleEnum])
   assignableRoles!: Role[];
+
+  /**
+   * ISO codes the caller may set as the Partner number's country (decision
+   * 92); filled only on the single-account view, when the number may change.
+   */
+  @Field(() => [String])
+  partnerCountries!: string[];
 }
 
 /** A person a member may be moved under (see `recommenderCandidates`). */

@@ -78,4 +78,5 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter frontend...
 
       - run: pnpm --filter frontend lint
+      - run: pnpm --filter frontend test
       - run: pnpm --filter frontend build

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
+import { CountrySelect } from "@/components/country-select";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -269,14 +270,18 @@ export function AccountActions({ account }: { account: Account }) {
 
         {allowed.has("CHANGE_PARTNER_NUMBER") && (
           <Section title={t("numberSection")}>
-            <form onSubmit={saveNumber} className="grid grid-cols-[6rem_1fr] gap-3" noValidate>
+            <form
+              onSubmit={saveNumber}
+              className="grid gap-3 sm:grid-cols-[12rem_1fr]"
+              noValidate
+            >
               <FormField id="country" label={tf("country")} error={errors.country}>
-                <Input
+                <CountrySelect
                   id="country"
                   name="country"
-                  maxLength={2}
-                  className="uppercase"
-                  defaultValue={account.partnerCountry ?? "PL"}
+                  countries={account.partnerCountries}
+                  value={account.partnerCountry}
+                  aria-invalid={errors.country ? true : undefined}
                 />
               </FormField>
               <FormField
@@ -291,7 +296,7 @@ export function AccountActions({ account }: { account: Account }) {
                   defaultValue={account.partnerNumber ?? ""}
                 />
               </FormField>
-              <div className="col-span-2 flex flex-col gap-2">
+              <div className="flex flex-col gap-2 sm:col-span-2">
                 <div>
                   <Button type="submit" disabled={busy}>
                     {t("save")}

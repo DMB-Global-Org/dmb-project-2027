@@ -84,6 +84,7 @@ export class InvitationsResolver {
       recipientPhone: row.recipientPhone,
       locale: row.locale,
       expiresAt: row.expiresAt,
+      partnerCountries: await this.invitations.partnerCountries(row),
     };
   }
 }

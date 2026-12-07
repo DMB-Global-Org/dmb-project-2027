@@ -63,6 +63,8 @@ export interface Account {
   removed: boolean;
   allowedActions: string[];
   assignableRoles: Role[];
+  /** ISO codes allowed for the Partner number; filled on the account page only. */
+  partnerCountries: string[];
 }
 
 export interface RecommenderCandidate {
@@ -111,6 +113,8 @@ export interface InvitationPreview {
   recipientPhone: string | null;
   locale: string;
   expiresAt: string;
+  /** ISO codes the form offers for the Partner number (decision 92). */
+  partnerCountries: string[];
 }
 
 /** Display name of an account: the name when known, the e-mail otherwise. */

@@ -19,6 +19,14 @@ Stan na 20.11.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Wdrożenie | gałąź `production`, domena `project2027.dmbglobal.pl`, wersje w nagłówku | 89 |
 | Kopia zapasowa | ręczny `db:backup` (zip w `backend/_backup/`) i `db:restore` z potwierdzeniem hosta | 90 |
 
+## Gotowe, czeka na wdrożenie
+
+| Obszar | Zawartość | Decyzje |
+| --- | --- | --- |
+| Kraj numeru Partnera | wybór z listy krajów grupy SLOS/CLOS organizacji (grupa Polski: 13 krajów), sprawdzany przy rejestracji i przy poprawianiu numeru przez SuperAdministratora | 92 |
+| Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI | – |
+| Dokumentacja | `docs/pl/` (wiążąca) z tłumaczeniami w `docs/en/` i `docs/de/` | – |
+
 ## Wycięte lub odroczone
 
 - Metoda 3 zakładania kont (manualne założenie przez uprawnioną osobę), kod QR (jest sam link), interaktywne drzewo (jest lista z wcięciem).
@@ -27,11 +35,11 @@ Stan na 20.11.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 ## Zostało do 30.11
 
-- Test dymny na produkcji według `docs/wdrozenie.md`, weryfikacja adresu IP w logu, przegląd tłumaczeń DE i EN.
-- Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
+- Test dymny na produkcji według `docs/pl/wdrozenie.md`, weryfikacja adresu IP w logu, przegląd tłumaczeń DE i EN.
+- Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/pl/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
 - Poza kodem: plan MailerSend powyżej sandboxa, kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
 
 ## Jakość
 
-- Backend: ok. 240 testów jednostkowych i 240 integracyjnych (Vitest, prawdziwy Postgres), e2e, lint (oxlint), `db:check`.
-- Frontend: sprawdzany ręcznie w przeglądarce przy każdym etapie (brak testów automatycznych).
+- Backend: ok. 270 testów jednostkowych i 250 integracyjnych (Vitest, prawdziwy Postgres), e2e, lint (oxlint), `db:check`.
+- Frontend: test zgodności tłumaczeń (`pnpm --filter frontend test`, Node test runner); poza tym sprawdzany ręcznie w przeglądarce przy każdym etapie.

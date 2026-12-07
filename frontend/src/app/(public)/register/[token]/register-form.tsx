@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CountrySelect } from "@/components/country-select";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,9 +14,12 @@ import { errorField, useApiErrorText } from "@/lib/use-api-error";
 export function RegisterForm({
   token,
   defaultEmail,
+  countries,
 }: {
   token: string;
   defaultEmail: string;
+  /** Allowed countries of the Partner number, from the API (decision 92). */
+  countries: string[];
 }) {
   const t = useTranslations("register");
   const tf = useTranslations("fields");
@@ -42,7 +46,7 @@ export function RegisterForm({
           email: value("email").trim(),
           password: value("password"),
           passwordConfirmation: value("passwordConfirmation"),
-          country: value("country").trim() || undefined,
+          country: value("country") || undefined,
           partnerNumber: value("partnerNumber"),
         },
       });
@@ -95,14 +99,12 @@ export function RegisterForm({
           aria-invalid={invalid("passwordConfirmation")}
         />
       </FormField>
-      <div className="grid grid-cols-[6rem_1fr] gap-3">
+      <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
         <FormField id="country" label={tf("country")} error={errors.country}>
-          <Input
+          <CountrySelect
             id="country"
             name="country"
-            defaultValue="PL"
-            maxLength={2}
-            className="uppercase"
+            countries={countries}
             aria-invalid={invalid("country")}
           />
         </FormField>

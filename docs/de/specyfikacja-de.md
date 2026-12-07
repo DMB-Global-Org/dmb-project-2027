@@ -1,0 +1,251 @@
+> Übersetzung von `docs/pl/specyfikacja.md`. Verbindlich ist die polnische Fassung.
+
+# dMb Projekt 2027 – vorläufige Spezifikation
+
+Stand: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026) · Marek Kustosz. Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 ergänzt.
+
+Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
+Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
+
+## Ziel und Umfang
+
+Die Anwendung hat drei übergeordnete Ziele:
+
+1. **Ausbildung der Partner**: Bereitstellung von Bildungsinhalten, die an das Qualifikationsniveau des Partners angepasst sind.
+2. **Kontaktverwaltung**: Führung der Historie aller Personen, die auf irgendeine Weise mit DMB in Berührung gekommen sind (eingeladen wurden, den Plan gesehen haben), unabhängig davon, ob sie nicht reagiert haben, Kunde oder Partner geworden sind.
+3. **E-Marketing** (spätere Phase): aktives E-Marketing über die Tätigkeit von DMB Global auf Grundlage der Daten über Kontakte und der gesammelten Marketing-Einwilligungen.
+
+dMb Projekt 2027 ist eine Anwendung für die Struktur von DMB Global (Dynamic Modern Business Global). Sie hat drei Bereiche:
+
+1. **Dokumentenarchiv**: Videos, Sprachaufnahmen, Texte und Präsentationen. Der Zugriff hängt von der Rolle des Benutzers ab.
+2. **Strukturverwaltung**: Registrierung und Verifizierung von Partnern, Kontoaktivierung durch ein Platin, einen Administrator oder einen SuperAdministrator, Rollen, Status und Beförderungen, getrennte Speicherung der Platin-Strukturen.
+3. **Kontakte**: die Historie der Personen, die über BOM- und POM-Treffen zur Zusammenarbeit eingeladen wurden (z. B. die Wellbeing-Lösungen MRA und MyBODY.ID), mit dem Ergebnis jeder Interaktion und den Marketing-Einwilligungen.
+
+Zum Start am wichtigsten sind Registrierung, Verifizierung und Aktivierung der Konten sowie die Rolle Platin, denn von ihr hängt die Art der Datenspeicherung ab.
+
+**Termin**: Die Funktionen aus der Beschreibung vom 30.10.2026 (Konten, Rollen, Status, Kontoverwaltung, Mailing) sollen bis zum 30.11.2026 fertig sein.
+
+Die Anwendung ist von Anfang an mehrsprachig. Zum Start: Polnisch (Hauptsprache), Deutsch und Englisch. Später können die Sprachen der baltischen Staaten, Tschechisch, Slowakisch und Ungarisch hinzukommen, daher darf das Hinzufügen einer Sprache keine Codeänderungen erfordern.
+
+Die erste Version ist eine Webanwendung, die auf Computern und in den Browsern mobiler Geräte funktioniert (responsives Layout). Das Backend ist eine separate Anwendung mit einer API, mit der sich später auf dieselbe Weise eine mobile Anwendung verbindet.
+
+Benachrichtigungen: von Anfang an per E-Mail. SMS oder WhatsApp; derselbe Kanal dient zur Telefonverifizierung, die Wahl hängt von Verfügbarkeit und Preis der Dienste ab. Web-Push-Benachrichtigungen im Browser, falls technisch machbar (auf dem iPhone funktionieren sie erst, nachdem die Anwendung zum Home-Bildschirm hinzugefügt wurde).
+
+## Begriffsverzeichnis
+
+Diese Bezeichnungen gelten in diesem Dokument, auf dem Event-Storming-Board und später im Code.
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Partner | Person mit dem Status Amway-Unternehmer oder Amway Stammkunde Plus, die eine Nummer besitzt: ABO# (EN), Numer PA (PL), Geschäftspartnernummer (DE/AT). Früher „Mitarbeiter“ (współpracownik). |
+| Kunde | Person mit dem Status Amway-Kunde, die eine Kundennummer / Customer Number (EN) besitzt. Hat ein Konto in der Anwendung mit Angabe des einladenden Partners. Kann jederzeit Partner werden. |
+| Kontakt | Person, die über die Geschäftsmöglichkeiten (BOM) oder Produktmöglichkeiten (POM) von dMb/Amway informiert wurde und weder Kunde noch Partner ist. |
+| Partnernummer | ABO# / Numer PA / Geschäftspartnernummer, dem ausstellenden Land zugeordnet. Früher „ID in der Struktur“. |
+| Ländergruppe (SLOS/CLOS) | Länder, die Amway zu einem Markt zusammengefasst hat (Single / Consolidated Line of Sponsorship); ein Partner kann Personen aus den Ländern seiner Gruppe sponsern. Gruppe Polens: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (Entscheidung 92). |
+| Sponsor (Rekomendujący) | Der Partner, der eine Person direkt in die Struktur eingeführt hat (meist derjenige, der sie zum BOM eingeladen hat). |
+| Rolle | Zugriffsebene auf Informations- und Bildungsressourcen: Allgemein, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
+| Platin (Platyna) | Person mit der Rolle Platinum. Administrator ihrer Organisation: aktiviert Konten, ändert Rollen und Status, befördert zu Platinum. Die Beförderung zu Platinum trennt ihre Organisation in ein eigenes Datenbankschema ab. |
+| Direktes Platin | Die erste Person mit der Rolle Platinum in der oberen Sponsorenlinie eines Benutzers. |
+| Status | Zusätzliche Information über den Kontoinhaber: Inaktiv, Aktiv, GoMagic, DiamondSchool. Wird vom direkten Platin aktualisiert. |
+| Platin-Struktur | Alle Personen unter einem bestimmten Platin (bis zum nächsten Platin weiter unten). |
+| BOM | Business Opportunity Meeting: Treffen zu den Geschäftsmöglichkeiten, online oder vor Ort. Früher „BP“ (Präsentation des Businessplans). |
+| POM | Product Opportunity Meeting: Treffen zu Produkten und Lösungen von dMb/Amway, z. B. aus dem Bereich Wellbeing (MRA, MyBODY.ID). Die Liste der Lösungen ist offen. |
+| MRA | Wellbeing-Lösung, die beim POM vorgestellt wird: ein schneller Gesundheitstest nach Einwilligung und einer Erklärung über fehlende Kontraindikationen, endet mit einem Bericht mit Empfehlungen. Die Bezeichnung „Bioresonanz“ verwenden wir nicht. |
+| Test MyBODY.ID | Wellbeing-Lösung, die beim POM vorgestellt wird: ein kostenpflichtiger Gentest, anonym von einem externen Labor durchgeführt, mit vorausgehendem Gruppengespräch und Einzeltreffen. |
+| Marketing-Einwilligungen | Einwilligung in Benachrichtigungen per E-Mail oder SMS über Veranstaltungen, Produkte und Dienstleistungen. |
+
+## Rollen und Hierarchie
+
+Eine Rolle beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen. Die Rollen sind vordefiniert, und jede höhere Rolle umfasst die Berechtigungen der niedrigeren (Stand nach der Beschreibung vom 30.10.2026).
+
+1. **Allgemein** (Ogólne): wird bei der Kontoerstellung automatisch vergeben.
+2. **Foundation**
+3. **Builder**
+4. **Silver**
+5. **Platinum**: Im Moment der Beförderung wird die gesamte Organisation des Benutzers in einen eigenen Bereich abgetrennt und vom Einblick der Benutzer in der oberen Sponsorenlinie abgeschirmt. Gibt praktisch vollen Zugriff auf das Archiv.
+6. **Administrator**: eine Rolle, die einem Benutzer an beliebiger Stelle der Struktur gegeben wird; nur der SuperAdministrator vergibt sie. Gibt Rechte über alle Konten unter ihm, in der gesamten unteren Empfehlungslinie. Die untere Linie endet an der Grenze einer abgetrennten Platin-Organisation, genau wie bei einem gewöhnlichen Partner.
+7. **SuperAdministrator**: ein Konto, das beim Start der Anwendung erstellt wird; legt die ersten Benutzerkonten an.
+
+Die Rolle Gold wurde bewusst entfernt, und die Namen Foundation und Builder haben Bronze Foundation und Bronze Builder ersetzt.
+
+Die Rollen Allgemein, Foundation, Builder und Silver sind Zugriffsmerkmale für Ressourcen und haben keine Auswirkung auf die Struktur. Strukturell zählt nur Platinum (Abtrennung der Organisation); ein Platin wird am Eintrag im Platin-Register erkannt, nicht am Rollenwert allein.
+
+**Status** ist eine zusätzliche Information über den Kontoinhaber, unabhängig von der Rolle: Inaktiv, Aktiv, GoMagic, DiamondSchool. Er wird vom direkten Platin aktualisiert, also der ersten Person mit der Rolle Platinum in der oberen Sponsorenlinie.
+
+Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Smaragd, Rubin, sind keine Rollen und geben keine zusätzlichen Berechtigungen. Der Pin bleibt ein eigenes Feld neben dem Status. Das Platin trägt ihn manuell in seinem Konto ein.
+
+**Berechtigungen nach Rollen**
+
+| Rolle | Legt Konten an | Aktiviert und deaktiviert | Ändert Rollen | Ändert Status | Befördert zu Platinum | Ändert den Sponsor |
+| --- | --- | --- | --- | --- | --- | --- |
+| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | ja, in seiner unteren Linie |
+| Platinum | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
+| Administrator | ja, in seiner unteren Linie | ja | ja, außer Administrator und SuperAdministrator | ja | ja | ja, in seiner unteren Linie |
+| SuperAdministrator | ja | ja | ja, außer SuperAdministrator | ja | ja | ja |
+
+Niemand kann seine eigene Rolle ändern, und ein Platin ändert auch seinen eigenen Status nicht. Rolle und Status eines Platins ändert ein Platin in seiner oberen Empfehlungslinie (das nächste oder ein höheres, z. B. das Platin eines Platins), jeder Administrator in der oberen Linie oder der SuperAdministrator. Sie sehen dabei das Konto des Platins selbst, aber nicht seine abgetrennte Organisation. Jede Platin-Struktur ist vollständig getrennt. Das bisherige Platin sieht nur eine Markierung an der Stelle, an der sich die neue Platin-Organisation abgetrennt hat.
+
+## Bereich 1: Dokumentenarchiv
+
+Ein Benutzer sieht nur die Materialien, zu denen ihn seine Rolle berechtigt.
+
+- **Arten von Materialien**: Video, Sprachaufnahme, Textdokument, Präsentation. Ein Material kann mehrere Sprachversionen haben. Standardmäßig sieht der Benutzer die Version in seiner Sprache (fehlt sie, die polnische) und kann auf eine andere umschalten.
+- **Zugriffsregel**: Jedes Material hat eine Mindestrolle, und Personen mit dieser oder einer höheren Rolle sehen es. Die Beförderung in eine höhere Rolle erhält den Zugriff auf alle Materialien der niedrigeren Rollen und fügt die Materialien der neuen Ebene hinzu.
+- **Grundfunktionen**: Durchsuchen nach Kategorien, Suche, Abspielen von Video und Audio in der Anwendung, Vorschau von Präsentationen.
+- **Hinzufügen von Materialien**: Materialien fügen der SuperAdministrator und die Administratoren hinzu und vergeben ihnen eine Mindestrolle.
+
+## Bereich 2: Konten und Struktur
+
+Ein Konto hat drei Zustände: **wartet auf Aktivierung** → **aktiv** ↔ **deaktiviert**. Stufe 1: Ein wartendes Konto kann sich nur anmelden, um das Profil zu vervollständigen; es hat keine operativen Möglichkeiten (Sponsern, Links erzeugen, Konten anlegen usw.) und keinen Zugriff auf das Archiv. Wenn der Inhaber alle erforderlichen Angaben macht und die Einwilligungen erteilt, erhält das Konto automatisch die Markierung „Profil vervollständigt“, und die berechtigte Person (ein Platin in der eigenen Organisation, ein Administrator oder der SuperAdministrator) erhält eine Nachricht. Sie aktiviert das Konto und gibt ihm die passende Rolle; die Aktivierung (Stufe 2) schaltet alle operativen Möglichkeiten und den Zugriff auf die Materialien der Rolle Allgemein frei. Der Kontozustand ist getrennt vom Status, der nur eine vom direkten Platin aktualisierte Information ist. Jeder Partner, unabhängig von der Rolle, sieht die gesamte Struktur unter sich, mit Ausnahme abgetrennter Platin-Organisationen, samt allen Kontodaten.
+
+**Methoden der Kontoerstellung**
+
+| Methode | Der Anlegende muss kennen | Was der Kontoinhaber erhält | Was der Inhaber angibt |
+| --- | --- | --- | --- |
+| Manuelle Kontoerstellung (Login = E-Mail) | E-Mail-Adresse | Benachrichtigung über die Kontoerstellung | Passwort, für WhatsApp verwendete Telefonnummer |
+| Einladung per E-Mail | E-Mail-Adresse | E-Mail mit Link zum Registrierungsformular | Passwort, E-Mail-Adresse, für WhatsApp verwendete Telefonnummer |
+| Link oder QR-Code | für WhatsApp verwendete Telefonnummer | Nachricht mit Link oder QR-Code zum Formular | Passwort, E-Mail-Adresse, für WhatsApp verwendete Telefonnummer |
+
+Vor der Aktivierung wird das Konto des Partners um die zuvor festgelegten Daten ergänzt:
+
+- Vor- und Nachname,
+- Partnernummer (ABO# / Numer PA / Geschäftspartnernummer) und das Land, das sie ausgestellt hat,
+- Nummer des direkten Sponsors (bei Einladung per E-Mail oder Link ergibt sie sich aus dem Link: die einladende Person oder eine Person aus ihrer unteren Linie, die beim Erzeugen des Links angegeben wurde),
+- Einwilligungen.
+
+**Erste Konten und Anmeldung**
+
+- Konten entstehen aus Registrierungslinks, nicht aus einem öffentlich zugänglichen Formular. Das Formular enthält: E-Mail-Adresse, Passwort (mit Bestätigung), Land (Auswahl aus einer Liste, standardmäßig PL) und die Partnernummer des Kontoinhabers. Die übrigen Daten werden vor der Aktivierung ergänzt. Der Link kann mehrfach geöffnet werden, um die Registrierung zu beginnen, verliert aber seine Gültigkeit, sobald das Konto gespeichert ist, und ohne Speicherung 72 Stunden nach seiner Erzeugung. Der Empfänger des Links (E-Mail oder Telefon) ist bei der Erzeugung Pflicht; der Link selbst wird nur einmal angezeigt (Entscheidung 82). Zum Start gibt es keinen Import bestehender Strukturen, daher entstehen die Konten von oben.
+- Land der Partnernummer (Entscheidung 92): zweistelliger ISO-Code, ausgewählt aus der Liste der Länder der SLOS/CLOS-Gruppe der Organisation, also der Gruppe des Landes ihres Platins an der Wurzel (für eine Organisation aus Polen: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Ein Link der Art „Platin“ lässt jedes konfigurierte Land zu. Die Nummer besteht nur aus Ziffern, 6–12 Zeichen; das Paar Land + Nummer ist eindeutig.
+- Der Link trägt den Sponsor und die Organisation, daher fragt das Formular nicht nach der Nummer des Sponsors oder des Platins. Das direkte Platin ergibt sich aus dem Organisationsschema und ist kein Kontofeld. Der Einladende kann beim Erzeugen des Links sich selbst oder eine Person aus seiner unteren Linie als Sponsor angeben.
+- Die ersten Konten sind Platins. Der SuperAdministrator erzeugt einen Link der Art „Platin“; nach dem Ausfüllen des Formulars legt die Anwendung ein neues Schema an und erstellt darin das Konto als Wurzel der Organisation mit der Rolle Platinum (Beförderung einer Organisation mit leerer unterer Linie). Die Nummer des Sponsors des Platins (einer Person außerhalb der Organisation, oft außerhalb der Anwendung) ist eine Angabe, die um die Verknüpfung ergänzt wird, sobald diese Person in der Anwendung erscheint. Das Konto eines solchen Platins ist nicht sofort aktiv: Es durchläuft dieselben zwei Stufen wie jedes Konto.
+- Anmeldung: E-Mail und Passwort (beim Festlegen muss das Passwort bestätigt werden), eine eigene Lösung im Backend. Zum Start ohne Verifizierung der E-Mail-Adresse. Benachrichtigungen und Einladungen versendet MailerSend. Einen Passwort-Reset per E-Mail gibt es zum 30.11 nicht: Eine berechtigte Person stellt einen neuen Link zum Setzen des Passworts aus.
+
+**Kontoverwaltung**
+
+- Ändern und Ergänzen der Kontodaten: Die eigenen Daten bearbeitet immer der Inhaber (auch vor der Aktivierung). Vorname, Nachname und Telefon eines fremden Kontos korrigiert ein Platin in der eigenen Organisation, ein Administrator in seiner unteren Linie oder der SuperAdministrator; Partnernummer und Land nur der SuperAdministrator (Entscheidung 85), und auch er nur innerhalb der Ländergruppe der Organisation (Entscheidung 92).
+- Einwilligungen zum 30.11: eine einzige Annahme der Nutzungsbedingungen und Einwilligungen, gespeichert mit Zeitstempel; Texte und Versionen der Einwilligungen kommen mit dem Modul Einwilligungen. Das Profil ist vollständig, wenn Vorname, Nachname, Telefon und Einwilligungen vorliegen; das Platin der Organisation erhält darüber eine Nachricht (ist es das Platin selbst oder ist es inaktiv, die SuperAdministratoren).
+- Jeder aktive Partner sieht sich selbst und seine untere Linie; der SuperAdministrator sieht alle Organisationen.
+- Eine Einladung widerruft ihr Urheber oder der SuperAdministrator.
+- Aktivieren und Deaktivieren eines Kontos, Ändern der Rolle, Ändern des Status und Befördern zu Platinum: nur ein Platin in der eigenen Organisation, ein Administrator und der SuperAdministrator.
+- Ein neues Konto erhält die Rolle Allgemein; den Zugriff auf die Materialien dieser Rolle und die operativen Möglichkeiten schaltet erst die Aktivierung frei.
+
+**Validierungsregel**: Der Sponsor muss zur selben Platin-Struktur gehören wie das direkte Platin. Die Anwendung prüft das beim Ergänzen der Daten und lehnt unstimmige Nummern ab. Ein Kunde ist der Platin-Struktur seines einladenden Partners zugeordnet. Wird ein Kunde Partner, kann er einen anderen Sponsor angeben, auch aus einer anderen Platin-Struktur. Dann gelangt er dorthin, wohin der neue Sponsor weist, und der einladende Partner bleibt in seiner Historie. Der einladende Partner und sein Platin werden über den Wechsel des Kunden in eine andere Struktur benachrichtigt.
+
+Bei manueller Kontoerstellung erhält der Inhaber eine Benachrichtigung mit der Bitte, ein Passwort festzulegen und seine WhatsApp-Nummer anzugeben. Bis dahin trägt das Konto die Markierung „Verifizierung übersprungen“, die nach Bestätigung der Daten verschwindet.
+
+**Beförderungen und Abtrennung der Struktur**
+
+- Ein Platin ist der Administrator seiner Organisation: Darin vergibt es Rollen, ändert Status und befördert zu Platinum, ausschließlich manuell und ohne Vorschlagslogik in der Anwendung. Es ändert weder seine eigene Rolle noch seinen Status. Personen mit höheren Pins handeln nicht in fremden Strukturen.
+- Ein Administrator kann dasselbe gegenüber allen Konten in seiner unteren Empfehlungslinie tun, unabhängig von seiner Stelle in der Struktur, vergibt aber nicht die Rollen Administrator und SuperAdministrator.
+- Der SuperAdministrator entsteht beim Start der Anwendung, legt die ersten Konten an und vergibt beliebige Rollen außer SuperAdministrator.
+- Die Beförderung zu Platinum, egal wer sie vergibt, verschiebt die gesamte Organisation dieser Person in ein eigenes Schema in PostgreSQL (das direkte Platin ergibt sich aus dem Schema und ist kein eigenes Kontofeld). Ab diesem Moment verwaltet das neue Platin seine Organisation selbst. Das bisherige Platin sieht nur einen Eintrag: wer wann befördert wurde (Markierung am Konto, Entscheidung 87). Die beförderte Person erhält eine E-Mail, und ungenutzte Registrierungslinks von Einladenden außerhalb ihres Zweigs verfallen. Es gibt keine Daten oder Zusammenfassungen der abgetrennten Organisation.
+- Eine Herabstufung eines Platins sehen wir nicht vor: Die Rolle Platinum kann nicht gesenkt werden (das Konto kann nur deaktiviert werden).
+
+**Wechsel des Sponsors, Entfernung aus der Struktur, Deaktivierung**
+
+- Wechsel des Sponsors: Jeder Partner kann ihn für seine untere Linie vornehmen, unabhängig von der Rolle, sofern er Vorfahre (oder er selbst) sowohl der verschobenen Person als auch des neuen Sponsors ist. Die untere Linie der verschobenen Person geht mit ihr. Der Vorgang wirkt nur innerhalb einer Organisation; der neue Sponsor darf weder die verschobene Person sein noch zu ihrer unteren Linie gehören. Wurzeln von Organisationen (Platins) werden so nicht verschoben. Das Konto behält das feste Feld „eingeladen von“, und der bisherige Sponsor bleibt im Protokoll. Der neue Sponsor muss ein aktives Konto sein. Benachrichtigt werden die verschobene Person und der neue Sponsor (Entscheidung 86).
+- Entfernung aus der Struktur: Die von der entfernten Person gesponserten Personen gehen zu deren Sponsor über. Das Konto wird als aus der Struktur entfernt markiert (Datum, von wem, Sponsor zum Zeitpunkt der Entfernung), deaktiviert und verschwindet aus Baum und Listen; die Zeile bleibt, und die Partnernummer bleibt reserviert. Das ist keine Löschung der Daten der Person (Anonymisierung ist ein eigener Vorgang). Man kann weder sich selbst noch die Wurzel einer Organisation entfernen. Entfernen dürfen ein Platin in seiner Organisation, ein Administrator in seiner unteren Linie und der SuperAdministrator; die Wiederherstellung entfernter Konten ist nicht Teil der Version 1. Die Entfernung versendet keine Nachrichten (Entscheidung 86).
+- Deaktivierung eines Kontos: Deaktivieren und erneut aktivieren dürfen ein Platin in der eigenen Organisation, ein Administrator und der SuperAdministrator. Ein deaktiviertes Konto kann sich nicht anmelden (serverseitige Sitzungen, daher ist die Sperre sofort wirksam), bleibt im Baum mit Rolle, Status und Daten, und seine untere Linie ändert sich nicht. Es fällt aus dem Organisations-Mailing heraus, und seine ungenutzten Registrierungslinks verfallen. Eine erneute Aktivierung erfordert keine Registrierung; Rolle und Status bleiben. Deaktiviertes Platin: Die Organisation arbeitet weiter und wird vom Administrator und SuperAdministrator verwaltet; ein Platin weiter oben in der Linie kann Rolle und Status ändern, aber nicht seine Organisation deaktivieren.
+
+## Bereich 3: Kontakte
+
+Die Anwendung speichert jede Interaktion mit einem Kontakt: wann sie stattfand, auf wessen Initiative und wie sie endete. So weiß der nächste Partner, dass die Person bereits bei einem BOM war.
+
+Schema der Kontaktwege: BOM und POM (z. B. MRA, MyBODY.ID) führen über die Erfassung der Interaktion zu drei Ergebnissen: Partner, Kunde, kein Interesse. Alle Wege enden mit derselben Erfassung der Interaktion. Ein Kunde kann später seinen Status zu Partner ändern.
+
+**Wege**
+
+1. **BOM-Treffen** (Business Opportunity Meeting): Kontakt, Einladung, Terminvereinbarung (online oder vor Ort), Präsentation der Geschäftsmöglichkeiten, Ergebnis.
+2. **POM-Treffen** (Product Opportunity Meeting): Präsentation von Produkten und Lösungen. Jede Lösung kann einen eigenen Ablauf haben, z. B. zwei Lösungen aus dem Bereich Wellbeing:
+    1. **MRA**: Einladung, Anlegen eines Kundenkontos mit Einwilligungen, Unterzeichnung einer Erklärung über fehlende Kontraindikationen auf Papier (das Dokument bleibt beim Partner, in der Anwendung nur eine Markierung), Test, Bericht mit Empfehlungen (z. B. Gewohnheiten ändern, Arzt konsultieren), Ergebnis.
+    2. **MyBODY.ID**: Gespräch über Gesundheit in einer Gruppe von etwa 5 Personen, Einzeltreffen mit einem kurzen MRA-Test, Entscheidung über den MyBODY.ID-Test auf eigene Kosten, Übergabe der Probe an das Labor, der Bericht geht direkt an die Person, Ergebnis.
+
+Die Liste der Produkte und Lösungen ist offen. Eine neue Lösung wird als weiterer Katalogeintrag hinzugefügt, ohne Codeänderungen.
+
+**Ergebnisse jedes Weges**
+
+- **Partner**: Die Person erhält eine Amway-Partnernummer und ein Konto in der Anwendung (Bereich 2), und ihr Sponsor ist der Partner, der die Interaktion geführt hat.
+- **Kunde**: erhält ein Konto in der Anwendung mit Angabe des einladenden Partners, kauft ohne Rabatt und kann später Partner werden.
+- **Kein Interesse**: Die Person kann Marketing-Einwilligungen hinterlassen, und der Kontakt läuft über Mailinglisten und SMS weiter.
+
+**Kundenkonto**
+
+- Ein Kunde registriert sich nur: Er füllt ein einfaches Formular mit Kontaktdaten aus, gibt den einladenden Partner an und kreuzt die Einwilligungen an.
+- E-Mail und Telefon werden verifiziert, damit die Einwilligungen sicher von der richtigen Person stammen.
+- Ein Administrator kann ein Kundenkonto ohne Verifizierung anlegen. Das Konto trägt dann die Markierung „Verifizierung übersprungen“.
+- Ein Kunde hat keinen Zugriff auf das Archiv oder die Struktur.
+
+Ein Kontakt kann einen Weg mehrfach durchlaufen, auch mit einem anderen Partner. Für eine schnelle Übersicht ist beim Kontakt der letzte Partner gespeichert, der zum BOM eingeladen hat, und der letzte, der einen MRA-Test durchgeführt hat. Die vollständige Historie wird aus dem Systemprotokoll rekonstruiert, ohne eigene Funktion. Das Protokoll sehen uneingeschränkt der SuperAdministrator, ein Administrator in seiner unteren Linie sowie ein Platin im Umfang seiner Struktur und der damit verbundenen Kontakte, Kunden und Partner. Protokolleinträge löschen wir nicht. Wir überwachen seine Größe und reagieren, wenn es stark wächst, um keine Informationen zu verlieren und Ressourcen vernünftig zu nutzen.
+
+**Sichtbarkeit der Kontakte**
+
+- Kontakte sind für ganz DMB gemeinsam, über Platin-Strukturen hinweg.
+- Ein Platin hat uneingeschränkten Zugriff auf Kontakte, auch aus anderen Platin-Organisationen.
+- Ein Partner mit einer Rolle unterhalb von Silver kann einen Kontakt nach Telefon oder E-Mail suchen, bevor er ihn registriert. Er erhält nur die Information über eine Spur in DMB, z. B. „hat einen MRA-Test gemacht“, „war beim BOM“, „hat ein Konto“.
+- Details (wer, wann, bei wem) sehen die Rollen Silver und Platinum sowie Administrator und SuperAdministrator. Die Schwelle ist konfigurierbar. Niedrigere Rollen wenden sich für Details an ihr nächstes Platin.
+
+## Mailing
+
+Die gesammelten Kontaktdaten dienen zwei Arten von Versendungen.
+
+| Art | Empfänger | Grundlage |
+| --- | --- | --- |
+| Organisations-Mailing | Partner, unter Berücksichtigung der Rollen | Kommunikation innerhalb der Organisation |
+| Marketing-Mailing | Kunden und Kontakte | gesammelte Marketing-Einwilligungen, getrennt für jeden Kanal |
+
+Das Marketing-Mailing verwirklicht das dritte übergeordnete Ziel der Anwendung, das E-Marketing. Zum Termin 30.11 kommen das Organisations-Mailing und die gemeinsame Grundlage der Versendungen (Benachrichtigungswarteschlange und E-Mail-Adapter); das Marketing-Mailing (Kontakte, Einwilligungen, Versand) ist auf die nächste Phase verschoben.
+
+Versendungen übernimmt MailerSend. Mailings versenden: ein Platin an seine Organisation sowie ein Administrator und der SuperAdministrator an ihre Reichweite. Deaktivierte Konten erhalten kein Organisations-Mailing, auf Aktivierung wartende ebenfalls nicht (Entscheidung 88). Der Absender wählt die niedrigste Rolle der Empfänger (es erhalten sie Personen mit dieser und höheren Rollen); der Inhalt ist auf Polnisch, mit optionalen Versionen DE und EN. Das Mailing geht an die Partner in der Reichweite des Absenders, ohne die Platins abgetrennter Organisationen.
+
+## Datenmodell (Entwurf)
+
+Gemeinsame Daten liegen im Hauptschema, und jede Platin-Struktur hat ein eigenes PostgreSQL-Schema. Den Strukturbaum bilden die Verknüpfungen Partner → Sponsor. Das direkte Platin ist für die ganze Struktur gemeinsam.
+
+| Entität | Schema | Wichtigste Felder |
+| --- | --- | --- |
+| Rolle | Haupt | Name, Ebene in der Hierarchie |
+| Platin (Organisationsregister) | Haupt | Schemaname, Wurzel (Konto des Platins), Quellschema (aus dem die Organisation abgetrennt wurde), wer befördert hat, Datum der Beförderung, Sponsor des Platins zum Zeitpunkt der Beförderung; per Platin-Link gegründete Organisationen haben kein Quellschema. Die angegebene Nummer des Sponsors des Platins (außerhalb der Organisation) wartet auf Klärung |
+| Konto (Verzeichnis) | Haupt | E-Mail, Passwort (Hash), Organisationsschema, SuperAdministrator, Sprache, Partnernummer und Land (gemeinsam eindeutig) |
+| Sitzung | Haupt | Token-Hash, Konto, Gültigkeit, Widerruf |
+| Postausgang (Benachrichtigungen) | Haupt | Nachrichtentyp, Empfänger, Sprache, Vorlagendaten (nach dem Versand gelöscht), Zustand, Versuche, Mailing |
+| Organisations-Mailing | Haupt | Absender, niedrigste Rolle der Empfänger, Betreff und Inhalt (PL sowie optional DE und EN), Anzahl der Empfänger |
+| Einladung (Link) | Haupt | Einladender, Sponsor, Organisationsschema, Art (Platin / Partner), Empfänger (E-Mail oder Telefon), Ablauf (72 Std.), Nutzung (verfällt, sobald das Konto gespeichert ist) |
+| Partner | Platin | Vorname, Nachname, E-Mail, Telefon (WhatsApp), Partnernummer, Land der Nummer, Sponsor, eingeladen von (fest), Rolle, Status (Inaktiv, Aktiv, GoMagic, DiamondSchool), Kontozustand (wartet auf Aktivierung / aktiv / deaktiviert), Profil vervollständigt (Datum), Einwilligungen angenommen (Datum), aus der Struktur entfernt (Datum, von wem, Sponsor zum Zeitpunkt der Entfernung), Titel (Pin, nur beim Platin), Verifizierung (durchgeführt / vom Administrator übersprungen) |
+| Rollenhistorie | Platin | Partner, Rolle, Datum, wer vergeben hat |
+| Material | Haupt | Typ, Mindestrolle; Sprachversionen: Sprache, Titel, Datei |
+| Kontakt | Haupt | Vorname, Kontaktdaten, Status (Kontakt, Kunde, Partner), einladender Partner, letzter BOM-Partner, letzter POM-Partner je Lösung (z. B. MRA), Amway-Kundennummer (beim Kunden), Verifizierung (durchgeführt / vom Administrator übersprungen), MRA-Erklärung abgegeben (Markierung, Datum, Partner) |
+| Systemprotokoll | Haupt | jeder Vorgang in der Anwendung: wer, wann, was, an welchem Objekt, Wert vorher und nachher, IP-Adresse, Browser und System (Header User-Agent) |
+| Einwilligung | Haupt | Kontakt, Art der Einwilligung, Text, Datum, Kanal, Widerruf |
+| Produkt / Lösung | Haupt | Name, Bereich (z. B. Wellbeing), ob eine Erklärung oder Einwilligungen nötig sind, aktiv; offener Katalog, z. B. MRA, MyBODY.ID |
+
+Kontakte müssen zwischen Strukturen sichtbar sein, damit ein Partner weiß, dass die Person bereits bei jemand anderem beim BOM war. Deshalb sind Kontakte für ganz DMB gemeinsam und liegen im Hauptschema.
+
+## Einwilligungen, DSGVO und Gesundheitsdaten
+
+Die Anwendung speichert keine Gesundheitsdaten. Vor einem MRA-Test unterschreibt die Person auf Papier eine Erklärung über fehlende Kontraindikationen (Stents, Herzschrittmacher, Schwangerschaft), und in der Anwendung bleibt nur eine Markierung.
+
+- **Erklärung über fehlende Kontraindikationen**: Das unterschriebene Dokument bewahrt der Partner auf, der den Test durchführt. Die Anwendung speichert nur die Markierung „Erklärung abgegeben und unterschrieben“, mit Datum, Formularversion und Partner, ohne Antworten und ohne Scan.
+- **Mit einem Anwalt zu klären**: ob schon die Markierung selbst als Gesundheitsdatum gilt.
+- Die Ergebnisse des MyBODY.ID-Tests gehen direkt an die Person, daher speichert die Anwendung sie nicht.
+- Jede Marketing-Einwilligung muss Datum, Kanal und Text haben, und die Person muss sie widerrufen können.
+
+**Antrag auf Löschung der Daten**: Die Daten der Person werden überall unumkehrbar anonymisiert (Konto, Kontakte, Werte „vorher und nachher“ und IP-Adressen im Protokoll), und die Protokolleinträge bleiben. Die Ereignishistorie bleibt erhalten, aber es lässt sich nicht mehr feststellen, wen sie betraf.
+
+**Sicherungen** (Entscheidung 90): manueller Datenbank-Dump (Schemas `app`, `drizzle`, `org_*`) in eine Zip-Datei in `backend/_backup/`, außerhalb von Git. Die Sicherung enthält personenbezogene Daten und bleibt daher auf der lokalen Festplatte des Eigentümers; nach einer Anonymisierung auf Antrag enthalten ältere Sicherungen die Daten weiterhin, deshalb muss die Anonymisierung nach dem Einspielen einer Sicherung wiederholt werden, und alte Sicherungen werden gemäß Aufbewahrungsfrist gelöscht (offene Frage).
+
+Vor dem Start sollten diese Festlegungen mit einem Anwalt bestätigt werden.
+
+## Offene Fragen
+
+- [ ] Vom Administrator hinzugefügte Materialien: in der ganzen Anwendung sichtbar (nach Mindestrolle) oder nur in seiner unteren Linie?
+- [ ] Reichweite der Empfänger des Marketing-Mailings (Kontakte und Kunden sind strukturübergreifend gemeinsam): Wen darf ein Platin einladen, wen ein Administrator?
+- [ ] Verifizierung der E-Mail durch einen Bestätigungslink vor Marketing-Versendungen (Einwilligungen ohne Adressverifizierung sind rechtlich schwach); mit einem Anwalt zu klären.
+- [ ] MailerSend-Tarif: Das Konto ist freigegeben, aber im Sandbox-Tarif (100 Nachrichten, 10 pro Minute); vor dem echten Start und größeren Mailings ist ein kostenpflichtiger Tarif nötig.
+- [ ] Soll die Nummer des Sponsors des Platins ein eigenes Länderfeld haben (standardmäßig das Land des Kontoinhabers)?
+- [ ] Wer aktiviert und deaktiviert das Platin selbst: Es ist die Wurzel seiner eigenen Organisation und kann das daher eher nicht für sich selbst tun; die Spezifikation entscheidet es nicht (Empfehlung: SuperAdministrator oder ein Administrator in der oberen Linie).
+- [ ] Kanal der Telefonverifizierung (SMS oder WhatsApp): Auswahl bei der Umsetzung, nach Verfügbarkeit und Preis der Dienste.
+- [ ] Aufbewahrung und Löschung von Datenbanksicherungen nach einem Antrag auf Datenlöschung (Entscheidung 90).
+- [ ] Mit einem Anwalt: Markierung der MRA-Erklärung, Anonymisierung bei einem Antrag auf Datenlöschung, Aufbewahrung des Protokolls ohne Löschung.
+
+Alle früheren Fragen sind geklärt; die Entscheidungshistorie steht in `docs/de/ustalenia-i-kontekst-de.md`.

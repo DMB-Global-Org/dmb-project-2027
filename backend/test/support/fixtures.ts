@@ -63,8 +63,9 @@ export async function createPartner(
     firstName?: string;
     lastName?: string;
     phone?: string;
-    /** Digits; stored with country PL. */
+    /** Digits; stored with `partnerCountry` (default PL). */
     partnerNumber?: string;
+    partnerCountry?: string;
     locale?: string;
   } = {},
 ): Promise<PartnerFixture> {
@@ -78,7 +79,10 @@ export async function createPartner(
       locale: options.locale,
       passwordHash: await hashPassword(password, CHEAP_SCRYPT),
       ...(options.partnerNumber
-        ? { partnerNumber: options.partnerNumber, partnerCountry: 'PL' }
+        ? {
+            partnerNumber: options.partnerNumber,
+            partnerCountry: options.partnerCountry ?? 'PL',
+          }
         : {}),
     })
     .returning({ id: accounts.id });

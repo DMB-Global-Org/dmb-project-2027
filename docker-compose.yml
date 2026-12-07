@@ -2,7 +2,7 @@
 #   docker compose up -d --wait
 # postgres-test (5434): throwaway database for `pnpm test:int`; tests drop schemas.
 # postgres-dev  (5435): persistent database for trying the app on a copy of
-#   production data (see docs/wdrozenie.md, "Lokalna baza deweloperska").
+#   production data (see docs/pl/wdrozenie.md, "Lokalna baza deweloperska").
 services:
   postgres-test:
     image: postgres:17-alpine

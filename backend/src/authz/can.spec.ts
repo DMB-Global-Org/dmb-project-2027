@@ -71,7 +71,7 @@ const LOW_ROLES = ROLES.filter(isAccessRole);
 
 // ------------------------------------------------- the matrix of the spec
 //
-// "Uprawnienia według ról" in docs/specyfikacja.md, one entry per cell.
+// "Uprawnienia według ról" in docs/pl/specyfikacja.md, one entry per cell.
 //   none     = "nie"
 //   downline = "tak, w swojej dolnej linii"
 //   org      = "tak, we własnej organizacji"
@@ -184,7 +184,7 @@ const matrixRows: [string, Actor, Row][] = [
   ],
 ];
 
-describe('permission matrix (docs/specyfikacja.md, "Uprawnienia według ról")', () => {
+describe('permission matrix (docs/pl/specyfikacja.md, "Uprawnienia według ról")', () => {
   describe.each(matrixRows)('role %s', (_name, actor, row) => {
     for (const column of Object.keys(row) as Column[]) {
       const scope = row[column];

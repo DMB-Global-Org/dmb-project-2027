@@ -8,6 +8,7 @@ import { can } from '../authz/can.js';
 import type { Decision } from '../authz/types.js';
 import { appError } from '../common/graphql-error.js';
 import type { Locale } from '../common/locales.js';
+import { configuredCountries } from '../common/partner-countries.js';
 import type { Env } from '../config/env.js';
 import { DB, type Database } from '../db/database.tokens.js';
 import { orgTables } from '../db/org/org-tables.js';
@@ -18,6 +19,7 @@ import {
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxService } from '../mail/outbox.service.js';
+import { OrgSchemaService } from '../org/org-schema.service.js';
 import { RelationLoader } from '../structure/relation-loader.js';
 import {
   hashInvitationToken,
@@ -62,7 +64,23 @@ export class InvitationsService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     private readonly config: ConfigService<Env, true>,
+    private readonly orgs: OrgSchemaService,
   ) {}
+
+  /**
+   * The countries a Partner number registered with this link may come from
+   * (decision 92): any configured one for a Platinum link (a new
+   * organization), else the SLOS/CLOS group of the link's organization.
+   */
+  async partnerCountries(
+    invitation: Pick<InvitationRow, 'kind' | 'orgSchema'>,
+    executor: Database | Tx = this.db,
+  ): Promise<string[]> {
+    if (invitation.kind === 'PLATINUM' || !invitation.orgSchema) {
+      return configuredCountries();
+    }
+    return this.orgs.countryGroup(invitation.orgSchema, executor);
+  }
 
   /**
    * Creates a registration link. The token is returned only here; the table

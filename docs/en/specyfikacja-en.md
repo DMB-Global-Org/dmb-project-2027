@@ -1,0 +1,251 @@
+> Translation of `docs/pl/specyfikacja.md`. The Polish version is binding.
+
+# dMb Projekt 2027 – preliminary specification
+
+Status as of 01.11.2026 (after the feature description of 30.10.2026) · Marek Kustosz. Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81.
+
+Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
+Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
+
+## Goal and scope
+
+The application has three main goals:
+
+1. **Partner education**: providing educational content matched to the Partner's level of qualification.
+2. **Contact management**: keeping the history of everyone who has come into contact with DMB in any way (was invited, saw the plan), whether they did not respond, became a Customer or a Partner.
+3. **E-marketing** (later stage): active e-marketing about the activities of DMB Global, based on data about Contacts and the marketing consents collected.
+
+dMb Projekt 2027 is an application for the DMB Global (Dynamic Modern Business Global) structure. It has three areas:
+
+1. **Document repository**: video, voice recordings, texts and presentations. Access to them depends on the user's role.
+2. **Structure management**: registration and verification of Partners, account activation by a Platinum, an Administrator or a SuperAdministrator, roles, statuses and promotions, separate storage of Platinum structures.
+3. **Contacts**: the history of people invited to cooperate through BOM and POM meetings (e.g. the wellbeing solutions MRA and MyBODY.ID), with the outcome of every interaction and the marketing consents.
+
+At the start the most important things are registration, verification and activation of accounts and the Platinum role, because the way data is stored depends on it.
+
+**Deadline**: the features from the description of 30.10.2026 (accounts, roles, statuses, account administration, mailing) are to be ready by 30.11.2026.
+
+The application is multilingual from the start. Initially: Polish (primary), German and English. Later the languages of the Baltic states, Czech, Slovak and Hungarian may be added, so adding a language must not require code changes.
+
+The first version is a web application that works on computers and in the browsers of mobile devices (responsive layout). The backend is a separate application with an API, to which a mobile application will later connect in the same way.
+
+Notifications: e-mail from the start. SMS or WhatsApp; the same channel will be used for phone verification, and the choice depends on the availability and price of the services. Web push notifications in the browser, if technically feasible (on the iPhone they work only after the application is added to the home screen).
+
+## Glossary
+
+These names apply in this document, on the Event Storming board and later in the code.
+
+| Term | Meaning |
+| --- | --- |
+| Partner | A person with the status of Amway Business Owner or Amway Member Plus (Stały Klient Plus), holding a number: ABO# (EN), Numer PA (PL), Geschäftspartnernummer (DE/AT). Formerly "associate" (współpracownik). |
+| Customer | A person with the status of Amway Customer, holding a Customer Number (EN) / Numer Klienta (PL). Has an account in the application linked to the inviting Partner. May become a Partner at any time. |
+| Contact | A person informed about the business opportunities (BOM) or product opportunities (POM) of dMb/Amway, who is neither a Customer nor a Partner. |
+| Partner number | ABO# / Numer PA / Geschäftspartnernummer, tied to the country that issued it. Formerly "ID in the structure". |
+| Country group (SLOS/CLOS) | Countries that Amway joined into one market (Single / Consolidated Line of Sponsorship); a Partner may sponsor people from the countries of their group. Poland's group: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decision 92). |
+| Sponsor (Rekomendujący) | The Partner who directly brought a person into the structure (usually the one who invited them to a BOM). |
+| Role | Level of access to information and educational resources: General, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
+| Platinum (Platyna) | A person with the Platinum role. Administrator of their organization: activates accounts, changes roles and statuses, promotes to Platinum. Promotion to Platinum separates their organization into its own database schema. |
+| Direct Platinum | The first person with the Platinum role in a given user's upline of sponsorship. |
+| Status | Additional information about the account holder: Inactive, Active, GoMagic, DiamondSchool. Updated by the direct Platinum. |
+| Platinum structure | Everyone under a given Platinum (down to the next Platinum below). |
+| BOM | Business Opportunity Meeting: a meeting about business opportunities, online or in person. Formerly "BP" (business plan presentation). |
+| POM | Product Opportunity Meeting: a meeting about dMb/Amway products and solutions, e.g. from the wellbeing area (MRA, MyBODY.ID). The list of solutions is open. |
+| MRA | A wellbeing solution presented at a POM: a quick health test after consent and a declaration of no contraindications, ending with a report with suggestions. We do not use the name "bioresonance". |
+| MyBODY.ID test | A wellbeing solution presented at a POM: a paid genetic test carried out anonymously by an external laboratory, preceded by a group conversation and an individual meeting. |
+| Marketing consents | Consent to e-mail or SMS notifications about events, products and services. |
+
+## Roles and hierarchy
+
+A role describes the level of access to information and educational resources. Roles are predefined, and every higher role includes the permissions of the lower ones (status after the description of 30.10.2026).
+
+1. **General** (Ogólne): assigned automatically when the account is created.
+2. **Foundation**
+3. **Builder**
+4. **Silver**
+5. **Platinum**: at the moment of promotion the user's whole organization is separated into its own area and shielded from viewing by users in the upline of sponsorship. Gives practically full access to the repository.
+6. **Administrator**: a role given to a user anywhere in the structure; only the SuperAdministrator assigns it. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner.
+7. **SuperAdministrator**: an account created when the application is launched; creates the first user accounts.
+
+The Gold role was deliberately removed, and the names Foundation and Builder replaced Bronze Foundation and Bronze Builder.
+
+The General, Foundation, Builder and Silver roles are flags for access to resources and have no effect on the structure. Structurally only Platinum counts (detaching the organization); a Platinum is recognized by an entry in the Platinum registry, not by the role value alone.
+
+**Status** is additional information about the account holder, independent of the role: Inactive, Active, GoMagic, DiamondSchool. It is updated by the direct Platinum, i.e. the first person with the Platinum role in the upline of sponsorship.
+
+Titles (pins) above Platinum, e.g. Sapphire, Pearl, Emerald, Ruby, are not roles and give no additional permissions. The pin stays a separate field next to the Status. The Platinum enters it manually on their own account.
+
+**Permissions by role**
+
+| Role | Creates accounts | Activates and deactivates | Changes roles | Changes statuses | Promotes to Platinum | Changes the sponsor |
+| --- | --- | --- | --- | --- | --- | --- |
+| General, Foundation, Builder, Silver | yes, in their own organization | no | no | no | no | yes, in their downline |
+| Platinum | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their organization |
+| Administrator | yes, in their downline | yes | yes, except Administrator and SuperAdministrator | yes | yes | yes, in their downline |
+| SuperAdministrator | yes | yes | yes, except SuperAdministrator | yes | yes | yes |
+
+Nobody can change their own role, and a Platinum also does not change their own status. The role and status of a Platinum are changed by a Platinum in their upline of recommendation (the nearest or a higher one, e.g. the Platinum of a Platinum), any Administrator in the upline, or the SuperAdministrator. They see the account of the Platinum itself, but not their detached organization. Every Platinum structure is completely separate. The previous Platinum sees only a marker at the place where the new Platinum organization was detached.
+
+## Area 1: Document repository
+
+A user sees only the materials their role entitles them to.
+
+- **Types of materials**: video, voice recording, text document, presentation. A material may have several language versions. By default the user sees the version in their language (or, when it is missing, the Polish one) and can switch to another.
+- **Access rule**: every material has a minimum role, and people with that role or higher see it. Promotion to a higher role keeps access to all materials of the lower roles and adds the materials of the new level.
+- **Basic functions**: browsing by category, search, playing video and audio in the application, previewing presentations.
+- **Adding materials**: materials are added and given a minimum role by the SuperAdministrator and Administrators.
+
+## Area 2: Accounts and structure
+
+An account has three states: **pending activation** → **active** ↔ **deactivated**. Stage 1: a pending account can log in only to complete its profile; it has no operational capabilities (sponsoring, generating links, creating accounts etc.) and no access to the repository. When the holder gives all the required information and grants the consents, the account automatically gets the "profile completed" marker, and the authorized person (a Platinum in their own organization, an Administrator or the SuperAdministrator) gets a message. That person activates the account and gives it the right role; activation (stage 2) turns on all operational capabilities and access to the materials of the General role. The account state is separate from the Status, which is only information updated by the direct Platinum. Every Partner, whatever their role, sees the whole structure below them, except detached Platinum organizations, with all account data.
+
+**Methods of creating accounts**
+
+| Method | The creator must know | What the account holder receives | What the holder gives |
+| --- | --- | --- | --- |
+| Manual account creation (login = e-mail) | e-mail address | notification that the account was created | password, phone number used in WhatsApp |
+| E-mail invitation | e-mail address | e-mail with a link to the registration form | password, e-mail address, phone number used in WhatsApp |
+| Link or QR code | phone number used in WhatsApp | message with a link or QR code to the form | password, e-mail address, phone number used in WhatsApp |
+
+Before activation a Partner's account is completed with the data agreed earlier:
+
+- first name and last name,
+- Partner number (ABO# / Numer PA / Geschäftspartnernummer) and the country that issued it,
+- number of the direct sponsor (with an e-mail invitation or a link it follows from the link: the inviting person or a person from their downline chosen when the link was generated),
+- consents.
+
+**First accounts and login**
+
+- Accounts are created from registration links, not from a publicly available form. The form contains: e-mail address, password (with confirmation), country (chosen from a list, PL by default) and the account holder's Partner number. The remaining data is completed before activation. The link can be opened many times to start registration, but it expires as soon as the account is saved, and without saving 72 hours after it was generated. The recipient of the link (e-mail or phone) is required when generating it; the link itself is shown only once (decision 82). At the start there is no import of existing structures, so accounts are created from the top.
+- Country of the Partner number (decision 92): a two-letter ISO code, chosen from the list of countries of the organization's SLOS/CLOS group, i.e. the group of the country of its root Platinum (for an organization from Poland: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). A link of the "Platinum" kind allows any configured country. The number is digits only, 6–12 characters; the pair country + number is unique.
+- The link carries the sponsor and the organization, so the form does not ask for the number of the sponsor or the Platinum. The direct Platinum follows from the organization schema and is not an account field. When generating a link, the inviter may name themselves or a person from their downline as the sponsor.
+- The first accounts are Platinums. The SuperAdministrator generates a link of the "Platinum" kind; after the form is filled in, the application creates a new schema and creates the account in it as the root of the organization with the Platinum role (promotion of an organization with an empty downline). The number of the Platinum's sponsor (a person outside the organization, often outside the application) is a declaration that gets linked once that person appears in the application. The account of such a Platinum is not active at once: it goes through the same two stages as any account.
+- Login: e-mail and password (the password has to be confirmed when it is set), an own solution in the backend. Initially without e-mail address verification. Notifications and invitations are sent by MailerSend. There is no password reset by e-mail for 30.11: an authorized person issues a new link to set the password.
+
+**Account administration**
+
+- Changing and completing account data: the holder always edits their own data (also before activation). The first name, last name and phone of someone else's account are corrected by a Platinum in their own organization, an Administrator in their downline or the SuperAdministrator; the Partner number and country only by the SuperAdministrator (decision 85), and they too only within the organization's country group (decision 92).
+- Consents for 30.11: a single acceptance of the terms and consents saved with a timestamp; the texts and versions of consents will come with the Consents module. The profile is complete when it has the first name, last name, phone and consents; the organization's Platinum gets a message about it (when it is the Platinum themselves or the Platinum is inactive, the SuperAdministrators do).
+- Every active Partner sees themselves and their downline; the SuperAdministrator sees all organizations.
+- An invitation is revoked by its author or the SuperAdministrator.
+- Activating and deactivating an account, changing the role, changing the status and promoting to Platinum: only a Platinum in their own organization, an Administrator and the SuperAdministrator.
+- A new account gets the General role; access to the materials of this role and the operational capabilities are turned on only by activation.
+
+**Validation rule**: the sponsor must belong to the same Platinum structure as the direct Platinum. The application checks this when data is completed and rejects inconsistent numbers. A Customer is assigned to the Platinum structure of their inviting Partner. When a Customer becomes a Partner, they may name another sponsor, also from another Platinum structure. They then go where the new sponsor indicates, and the inviting Partner stays in their history. The inviting Partner and their Platinum are notified that the Customer moved to another structure.
+
+With manual account creation the holder gets a notification asking them to set a password and give their WhatsApp number. Until then the account is marked "verification skipped", and the mark disappears once the data is confirmed.
+
+**Promotions and separating the structure**
+
+- A Platinum is the administrator of their organization: in it they assign roles, change statuses and promote to Platinum, only manually and without any suggestion logic in the application. They do not change their own role or status. People with higher pins do not act in other people's structures.
+- An Administrator may do the same for all accounts in their downline of recommendation, wherever they are in the structure, but does not assign the Administrator or SuperAdministrator roles.
+- The SuperAdministrator is created when the application is launched, creates the first accounts and assigns any role except SuperAdministrator.
+- Promotion to Platinum, whoever grants it, moves that person's whole organization into its own schema in PostgreSQL (the direct Platinum follows from the schema and is not a separate account field). From that moment the new Platinum manages their organization themselves. The previous Platinum sees only an entry: who was promoted and when (a marker on the account, decision 87). The promoted person gets an e-mail, and unused registration links of inviters outside their branch expire. There is no data or summary of the detached organization.
+- We do not foresee demoting a Platinum: the Platinum role cannot be lowered (the account can only be deactivated).
+
+**Changing the sponsor, removal from the structure, deactivation**
+
+- Changing the sponsor: any Partner may do it for their downline, whatever their role, provided they are an ancestor (or themselves) of both the person being moved and the new sponsor. The downline of the person being moved goes with them. The operation works only within one organization; the new sponsor cannot be the person being moved or belong to their downline. Roots of organizations (Platinums) are not moved this way. The account keeps the permanent "invited by" field, and the previous sponsor stays in the log. The new sponsor must be an active account. The person moved and the new sponsor are notified (decision 86).
+- Removal from the structure: the people sponsored by the removed person move to that person's sponsor. The account is marked as removed from the structure (date, by whom, sponsor at the moment of removal), deactivated, and disappears from the tree and the lists; the row stays and the Partner number remains reserved. This is not deletion of the person's data (anonymization is a separate operation). One cannot remove oneself or the root of an organization. Removal may be done by a Platinum in their organization, an Administrator in their downline and the SuperAdministrator; restoring removed accounts is not part of version 1. Removal sends no messages (decision 86).
+- Deactivating an account: a Platinum in their own organization, an Administrator and the SuperAdministrator may deactivate and reactivate. A deactivated account cannot log in (sessions are server-side, so the cut-off is immediate), stays in the tree with its role, status and data, and its downline does not change. It drops out of organizational mailing, and its unused registration links expire. Reactivation does not require registration; role and status stay. A deactivated Platinum: the organization keeps working and is managed by the Administrator and the SuperAdministrator; a Platinum higher in the line may change their role and status, but not deactivate their organization.
+
+## Area 3: Contacts
+
+The application records every interaction with a Contact: when it took place, on whose initiative and how it ended. Thanks to this the next Partner knows that the person has already been to a BOM.
+
+Diagram of contact paths: BOM and POM (e.g. MRA, MyBODY.ID) lead through recording the interaction to three outcomes: Partner, Customer, not interested. All paths end with the same interaction record. A Customer may later change their status to Partner.
+
+**Paths**
+
+1. **BOM meeting** (Business Opportunity Meeting): contact, invitation, setting a date (online or in person), presentation of the business opportunity, outcome.
+2. **POM meeting** (Product Opportunity Meeting): presentation of products and solutions. Every solution may have its own course, e.g. two solutions from the wellbeing area:
+    1. **MRA**: invitation, creation of a Customer account with consents, signing on paper a declaration of no contraindications (the document stays with the Partner, in the application only a marker), test, report with suggestions (e.g. changing habits, consulting a doctor), outcome.
+    2. **MyBODY.ID**: a conversation about health in a group of about 5 people, an individual meeting with a short MRA test, a decision about the MyBODY.ID test at one's own cost, handing over the sample to the laboratory, the report goes directly to the person, outcome.
+
+The list of products and solutions is open. A new solution is added as another catalog item, without code changes.
+
+**Outcomes of every path**
+
+- **Partner**: the person gets an Amway Partner number and an account in the application (area 2), and their sponsor is the Partner who led the interaction.
+- **Customer**: gets an account in the application linked to the inviting Partner, buys without a discount and may later become a Partner.
+- **Not interested**: the person may leave marketing consents, and the contact continues through mailing lists and SMS.
+
+**Customer account**
+
+- A Customer only registers: fills in a simple form with contact data, names the inviting Partner and ticks the consents.
+- E-mail and phone are verified, so that the consents were certainly given by the right person.
+- An Administrator may create a Customer account without verification. The account is then marked "verification skipped".
+- A Customer has no access to the repository or to the structure.
+
+A Contact may go through a path many times, also with another Partner. For a quick view, the Contact records the last Partner who invited them to a BOM and the last one who performed an MRA test. The full history is reconstructed from the system log, without a separate function. The log can be browsed without restriction by the SuperAdministrator, by an Administrator in their downline, and by a Platinum within their structure and the Contacts, Customers and Partners linked to it. We do not delete log entries. We monitor its size and react when it grows a lot, so as not to lose information and to use resources sensibly.
+
+**Visibility of Contacts**
+
+- Contacts are shared across the whole of DMB, above Platinum structures.
+- A Platinum has unrestricted access to Contacts, also from other Platinum organizations.
+- A Partner with a role below Silver may look up a Contact by phone or e-mail before registering them. They only get information about a trace in DMB, e.g. "took an MRA test", "was at a BOM", "has an account".
+- Details (who, when, with whom) are seen by the Silver and Platinum roles and by the Administrator and SuperAdministrator. The threshold is configurable. Lower roles ask their nearest Platinum for the details.
+
+## Mailing
+
+The contact data collected serves two kinds of mailings.
+
+| Kind | Recipients | Basis |
+| --- | --- | --- |
+| Organizational mailing | Partners, taking roles into account | communication within the organization |
+| Marketing mailing | Customers and Contacts | the marketing consents collected, separately for each channel |
+
+Marketing mailing serves the third main goal of the application, e-marketing. For the 30.11 deadline the organizational mailing and the common foundation of mailings (notification queue and mail adapter) are included; marketing mailing (Contacts, Consents, sending) is moved to the next stage.
+
+Mailings are handled by MailerSend. Mailings are sent by: a Platinum to their organization, and an Administrator and the SuperAdministrator to their reach. Deactivated accounts do not receive organizational mailing, and neither do accounts pending activation (decision 88). The sender chooses the lowest role of the recipients (people with that role and higher receive it); the content is in Polish, with optional DE and EN versions. The mailing goes to the Partners within the sender's reach, without the Platinums of detached organizations.
+
+## Data model (draft)
+
+Shared data is in the main schema, and every Platinum structure has its own PostgreSQL schema. The structure tree is formed by Partner → sponsor links. The direct Platinum is common to the whole structure.
+
+| Entity | Schema | Main fields |
+| --- | --- | --- |
+| Role | main | name, level in the hierarchy |
+| Platinum (organization registry) | main | schema name, root (the Platinum's account), source schema (from which the organization was detached), who promoted, promotion date, the Platinum's sponsor at the moment of promotion; organizations founded with a Platinum link have no source schema. The declared number of the Platinum's sponsor (outside the organization) awaits resolution |
+| Account (directory) | main | e-mail, password (hash), organization schema, SuperAdministrator, language, Partner number and country (unique together) |
+| Session | main | token hash, account, validity, revocation |
+| Outbox (notifications) | main | message type, recipient, language, template data (deleted after sending), state, attempts, mailing |
+| Organizational mailing | main | sender, lowest role of recipients, subject and content (PL and optionally DE and EN), number of recipients |
+| Invitation (link) | main | inviter, sponsor, organization schema, kind (Platinum / Partner), recipient (e-mail or phone), expiry (72 h), use (expires as soon as the account is saved) |
+| Partner | Platinum | first name, last name, e-mail, phone (WhatsApp), Partner number, country of the number, sponsor, invited by (permanent), role, status (Inactive, Active, GoMagic, DiamondSchool), account state (pending activation / active / deactivated), profile completed (date), consents accepted (date), removed from the structure (date, by whom, sponsor at the moment of removal), title (pin, only for a Platinum), verification (done / skipped by an Administrator) |
+| Role history | Platinum | Partner, role, date, assigned by |
+| Material | main | type, minimum role; language versions: language, title, file |
+| Contact | main | first name, contact data, status (Contact, Customer, Partner), inviting Partner, last BOM Partner, last POM Partner for each solution (e.g. MRA), Amway Customer number (for a Customer), verification (done / skipped by an Administrator), MRA declaration submitted (marker, date, Partner) |
+| System log | main | every operation in the application: who, when, what they did, on which object, value before and after, IP address, browser and system (User-Agent header) |
+| Consent | main | Contact, consent type, text, date, channel, withdrawal |
+| Product / solution | main | name, area (e.g. wellbeing), whether it requires a declaration or consents, active; open catalog, e.g. MRA, MyBODY.ID |
+
+Contacts must be visible across structures, so that a Partner knows the person has already been to a BOM with someone else. That is why Contacts are shared across the whole of DMB and live in the main schema.
+
+## Consents, GDPR and health data
+
+The application does not store health data. Before an MRA test the person signs on paper a declaration of no contraindications (stents, pacemaker, pregnancy), and the application keeps only a marker.
+
+- **Declaration of no contraindications**: the signed document is kept by the Partner conducting the test. The application stores only the marker "declaration submitted and signed", with the date, the form version and the Partner, without the answers and without a scan.
+- **To be confirmed with a lawyer**: whether the marker itself is not already considered health data.
+- The results of the MyBODY.ID test go directly to the person, so the application does not store them.
+- Every marketing consent must have a date, a channel and a text, and the person must be able to withdraw it.
+
+**Request to delete data**: the person's data is irreversibly anonymized everywhere (account, Contacts, "before and after" values and IP addresses in the log), and the log records stay. The history of events remains, but it is no longer possible to tell whom it concerned.
+
+**Backups** (decision 90): a manual database dump (schemas `app`, `drizzle`, `org_*`) to a zip in `backend/_backup/`, outside Git. The backup contains personal data, so it stays on the owner's local disk; after anonymization on request, older backups still contain the data, so after restoring a backup the anonymization has to be repeated, and old backups are deleted according to retention (open question).
+
+Before deployment these arrangements should be confirmed with a lawyer.
+
+## Open questions
+
+- [ ] Materials added by an Administrator: visible in the whole application (according to the minimum role), or only in their downline?
+- [ ] Reach of the recipients of marketing mailing (Contacts and Customers are shared across structures): whom may a Platinum invite, and whom an Administrator?
+- [ ] E-mail verification by a confirmation link before marketing mailings (consents without address verification are legally fragile); to be confirmed with a lawyer.
+- [ ] MailerSend plan: the account is approved but on the sandbox plan (100 messages, 10 per minute); before the real launch and larger mailings a paid plan is needed.
+- [ ] Should the number of the Platinum's sponsor have its own country field (by default the account holder's country)?
+- [ ] Who activates and deactivates the Platinum themselves: they are the root of their own organization, so they rather cannot do it for themselves; the specification does not decide (recommendation: the SuperAdministrator or an Administrator in the upline).
+- [ ] Phone verification channel (SMS or WhatsApp): chosen during development, according to the availability and price of the services.
+- [ ] Retention and deletion of database backups after a request to delete data (decision 90).
+- [ ] With a lawyer: the MRA declaration marker, anonymization on a request to delete data, keeping the log without deletion.
+
+All earlier questions are resolved; the history of decisions is in `docs/en/ustalenia-i-kontekst-en.md`.

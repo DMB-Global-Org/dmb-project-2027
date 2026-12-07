@@ -18,6 +18,8 @@ export type ErrorCode =
   | 'INVITATION_INVALID'
   | 'EMAIL_TAKEN'
   | 'PARTNER_NUMBER_TAKEN'
+  // The country is outside the organization's SLOS/CLOS group (decision 92).
+  | 'PARTNER_COUNTRY_NOT_ALLOWED'
   // An organizational mailing that would reach nobody.
   | 'NO_RECIPIENTS';
 
