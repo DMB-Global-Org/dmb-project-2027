@@ -641,8 +641,8 @@ describe('invitations and registration (integration)', () => {
         const { token } = await link(agent);
 
         const preview = await gql(anonymous(), PREVIEW, { token });
-        expect([...preview.data!.invitation.partnerCountries].sort()).toEqual(
-          [...POLAND_GROUP].sort(),
+        expect([...preview.data!.invitation.partnerCountries].sort((a, b) => a.localeCompare(b))).toEqual(
+          [...POLAND_GROUP].sort((a, b) => a.localeCompare(b)),
         );
 
         const refused = await register(anonymous(), token, { country: 'de' });

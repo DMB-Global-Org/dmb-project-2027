@@ -23,7 +23,7 @@ const POLAND_GROUP = [
 
 describe('partner countries (decision 92)', () => {
   it("Poland's SLOS/CLOS has exactly its 13 countries", () => {
-    expect([...groupOf('PL')].sort()).toEqual([...POLAND_GROUP].sort());
+    expect([...groupOf('PL')].sort((a, b) => a.localeCompare(b))).toEqual([...POLAND_GROUP].sort((a, b) => a.localeCompare(b)));
   });
 
   it('every configured code is an ISO 3166-1 alpha-2 region', () => {
