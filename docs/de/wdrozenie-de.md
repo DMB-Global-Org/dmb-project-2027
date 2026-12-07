@@ -76,7 +76,7 @@ Ein Einstiegspunkt: `pnpm local <befehl>` (aus dem Hauptverzeichnis; Entscheidun
 | Befehl | Was er tut |
 | --- | --- |
 | `pnpm local up` | startet den Container `postgres-dev`; ist die Datenbank leer, führt er `pull` aus |
-| `pnpm local pull` | holt die Produktion (nur lesend) nach `_backup/prod/` und spielt sie lokal ein, wobei die lokalen Daten ersetzt werden |
+| `pnpm local pull` | holt die Produktion (nur lesend, Adresse aus `.env.production.local`) nach `_backup/prod/` und spielt sie lokal ein, wobei die lokalen Daten ersetzt werden |
 | `pnpm local snap [name]` | Snapshot der lokalen Datenbank nach `_backup/local/` |
 | `pnpm local restore [name]` | zurück zu einem Snapshot (ohne Namen: der letzte) |
 | `pnpm local reset` | zurück zur letzten Kopie der Produktion |
@@ -94,7 +94,7 @@ Zugriff auf die lokale Datenbank aus einem SQL-Client (DataGrip in der IDE usw.)
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **lokale Datenbank** (`localhost:5435/dmb_dev`); niemals Produktion |
 | `backend/.env.docker` | nur die Befehle `*:local` (`dev:local`, `db:migrate:all:local`) | Überlagerung: hat Vorrang vor `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
-| `backend/.env.production.local` | nur `create-superadmin:file` | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` der Produktion |
+| `backend/.env.production.local` | nur `create-superadmin:file` und `pnpm local pull` (lesend) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` der Produktion |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | nur `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
 Die Dateien `.env*` liegen außerhalb von Git. `.env` darf nicht auf die Produktion zeigen: Alle Skripte ohne Suffix `:local` (auch `db:restore` mit `--wipe` und die Migrationen) lesen genau diese Datei. Für Befehle auf der Produktion ausdrücklich `--url-env` oder `.env.production.local` verwenden. E-Mail-Versand lokal: `MAIL_DRIVER=mailersend` sowie `MAILERSEND_API_KEY` und `MAIL_FROM_EMAIL` in `.env` (für `dev:local` in `.env.docker`, weil diese Datei Vorrang hat).

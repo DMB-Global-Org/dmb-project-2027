@@ -76,7 +76,7 @@ One entry point: `pnpm local <command>` (from the root directory; decision 91). 
 | Command | What it does |
 | --- | --- |
 | `pnpm local up` | starts the `postgres-dev` container; when the database is empty, runs `pull` |
-| `pnpm local pull` | fetches production (read-only) into `_backup/prod/` and loads it locally, replacing the local data |
+| `pnpm local pull` | fetches production (read-only, address from `.env.production.local`) into `_backup/prod/` and loads it locally, replacing the local data |
 | `pnpm local snap [name]` | snapshot of the local database into `_backup/local/` |
 | `pnpm local restore [name]` | back to a snapshot (without a name: the last one) |
 | `pnpm local reset` | back to the last copy of production |
@@ -94,7 +94,7 @@ Access to the local database from an SQL client (DataGrip in the IDE etc.): host
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **local database** (`localhost:5435/dmb_dev`); never production |
 | `backend/.env.docker` | only the `*:local` commands (`dev:local`, `db:migrate:all:local`) | overlay: wins over `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
-| `backend/.env.production.local` | only `create-superadmin:file` | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` of production |
+| `backend/.env.production.local` | only `create-superadmin:file` and `pnpm local pull` (read) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` of production |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | only `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
 The `.env*` files are outside Git. `.env` must not point to production: every script without the `:local` suffix (including `db:restore` with `--wipe` and the migrations) reads exactly this file. For commands on production use `--url-env` explicitly or `.env.production.local`. Sending mail locally: `MAIL_DRIVER=mailersend` plus `MAILERSEND_API_KEY` and `MAIL_FROM_EMAIL` in `.env` (for `dev:local` in `.env.docker`, because that file takes precedence).

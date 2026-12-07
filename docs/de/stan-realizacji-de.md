@@ -32,7 +32,7 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 
 ## Offen bis 30.11
 
-- Smoke-Test in Produktion gemäß `docs/de/wdrozenie-de.md`: Schritte 1–2 bestanden (02.12), IP-Adresse korrigiert (08.12, `TRUST_PROXY_HOPS=4`); offen sind die Schritte 3–4 und das Cookie `__Host-sid`. Durchsicht der Übersetzungen DE und EN.
+- Smoke-Test in Produktion gemäß `docs/de/wdrozenie-de.md`: Schritte 1–2 bestanden (02.12), IP-Adresse korrigiert (08.12, `TRUST_PROXY_HOPS=4`); Schritte 3–4 auf einer lokalen Kopie der Produktion bestanden (08.12, einschließlich Beförderung zu Platinum); offen ist die Prüfung des Cookies `__Host-sid` in Produktion. Durchsicht der Übersetzungen DE und EN.
 - Entscheidungen und Punkte aus dem Abschnitt „Offene Punkte“ in `docs/de/ustalenia-i-kontekst-de.md`, darunter die Bestätigung der Arbeitsannahmen der Entscheidungen 82–89.
 - Außerhalb des Codes: MailerSend-Tarif oberhalb der Sandbox, Datenbanksicherungen in Supabase (eigene manuelle Sicherung: `db:backup`, Entscheidung 90), Schutz des Branches `production`.
 

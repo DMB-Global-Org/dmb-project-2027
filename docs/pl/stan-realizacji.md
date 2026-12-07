@@ -30,7 +30,7 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 ## Zostało do 30.11
 
-- Test dymny na produkcji według `docs/pl/wdrozenie.md`: kroki 1–2 przeszły (02.12), adres IP poprawiony (08.12, `TRUST_PROXY_HOPS=4`); zostały kroki 3–4 i ciasteczko `__Host-sid`. Przegląd tłumaczeń DE i EN.
+- Test dymny na produkcji według `docs/pl/wdrozenie.md`: kroki 1–2 przeszły (02.12), adres IP poprawiony (08.12, `TRUST_PROXY_HOPS=4`); kroki 3–4 przeszły na lokalnej kopii produkcji (08.12, łącznie z awansem do Platinum); zostało sprawdzenie ciasteczka `__Host-sid` na produkcji. Przegląd tłumaczeń DE i EN.
 - Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/pl/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
 - Poza kodem: plan MailerSend powyżej sandboxa, kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
 

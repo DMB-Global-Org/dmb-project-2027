@@ -74,7 +74,7 @@ Jedno wejście: `pnpm local <polecenie>` (z katalogu głównego; decyzja 91). Je
 | Polecenie | Co robi |
 | --- | --- |
 | `pnpm local up` | startuje kontener `postgres-dev`; gdy baza pusta, robi `pull` |
-| `pnpm local pull` | pobiera produkcję (tylko odczyt) do `_backup/prod/` i wgrywa lokalnie, zastępując dane lokalne |
+| `pnpm local pull` | pobiera produkcję (tylko odczyt, adres z `.env.production.local`) do `_backup/prod/` i wgrywa lokalnie, zastępując dane lokalne |
 | `pnpm local snap [nazwa]` | snapshot lokalnej bazy do `_backup/local/` |
 | `pnpm local restore [nazwa]` | powrót do snapshotu (bez nazwy: ostatni) |
 | `pnpm local reset` | powrót do ostatniej kopii produkcji |
@@ -92,7 +92,7 @@ Dostęp do lokalnej bazy z klienta SQL (DataGrip w IDE itp.): host `localhost`, 
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **lokalna baza** (`localhost:5435/dmb_dev`); nigdy produkcja |
 | `backend/.env.docker` | tylko komendy `*:local` (`dev:local`, `db:migrate:all:local`) | nakładka: wygrywa z `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
-| `backend/.env.production.local` | tylko `create-superadmin:file` | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` produkcji |
+| `backend/.env.production.local` | tylko `create-superadmin:file` i `pnpm local pull` (odczyt) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` produkcji |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | tylko `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
 Pliki `.env*` są poza Gitem. `.env` nie może wskazywać na produkcję: wszystkie skrypty bez sufiksu `:local` (w tym `db:restore` z `--wipe` i migracje) czytają właśnie ten plik. Do poleceń na produkcji używaj jawnie `--url-env` albo `.env.production.local`. Wysyłka maili lokalnie: `MAIL_DRIVER=mailersend` plus `MAILERSEND_API_KEY` i `MAIL_FROM_EMAIL` w `.env` (dla `dev:local` w `.env.docker`, bo ten plik ma pierwszeństwo).

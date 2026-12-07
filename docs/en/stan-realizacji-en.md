@@ -32,7 +32,7 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 
 ## Left until 30.11
 
-- Smoke test on production according to `docs/en/wdrozenie-en.md`: steps 1–2 passed (02.12), IP address fixed (08.12, `TRUST_PROXY_HOPS=4`); steps 3–4 and the `__Host-sid` cookie remain. Review of the DE and EN translations.
+- Smoke test on production according to `docs/en/wdrozenie-en.md`: steps 1–2 passed (02.12), IP address fixed (08.12, `TRUST_PROXY_HOPS=4`); steps 3–4 passed on a local copy of production (08.12, including promotion to Platinum); checking the `__Host-sid` cookie in production remains. Review of the DE and EN translations.
 - Decisions and items from the "Open items" section in `docs/en/ustalenia-i-kontekst-en.md`, including approval of the working assumptions of decisions 82–89.
 - Outside the code: a MailerSend plan above the sandbox, database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
 
