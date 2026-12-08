@@ -21,7 +21,13 @@ export type ErrorCode =
   // The country is outside the organization's SLOS/CLOS group (decision 92).
   | 'PARTNER_COUNTRY_NOT_ALLOWED'
   // An organizational mailing that would reach nobody.
-  | 'NO_RECIPIENTS';
+  | 'NO_RECIPIENTS'
+  // Not an Amway structure export, or one without the needed columns (decision 96).
+  | 'IMPORT_FILE_INVALID'
+  // Over the size or row limit of one import.
+  | 'IMPORT_TOO_LARGE'
+  // Unknown, expired, used or replaced link to set a password (decision 96).
+  | 'SETUP_LINK_INVALID';
 
 /** `details` (e.g. `{ field }` or `{ reason }`) ends up in `extensions` next to the code. */
 export function appError(

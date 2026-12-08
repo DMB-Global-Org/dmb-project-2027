@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import {
   DEACTIVATE_MUTATION,
   PROMOTE_MUTATION,
   REMOVE_ACCOUNT_MUTATION,
+  SEND_SETUP_LINKS_MUTATION,
   UPDATE_ACCOUNT_DATA_MUTATION,
   UPDATE_PARTNER_NUMBER_MUTATION,
 } from "@/lib/graphql/operations";
@@ -62,6 +63,7 @@ export function AccountActions({ account }: { account: Account }) {
   const tr = useTranslations("roles");
   const ts = useTranslations("statuses");
   const errorText = useApiErrorText();
+  const format = useFormatter();
   const router = useRouter();
   const allowed = new Set(account.allowedActions);
 
@@ -165,6 +167,31 @@ export function AccountActions({ account }: { account: Account }) {
           <p className="text-sm text-muted-foreground">{t("noActions")}</p>
         )}
 
+        {allowed.has("SEND_ACCOUNT_SETUP") && (
+          <Section title={t("setupSection")}>
+            <p className="text-sm text-muted-foreground">
+              {account.setupLinkSentAt
+                ? t("setupLinkSent", {
+                    until: format.dateTime(new Date(account.setupLinkExpiresAt ?? 0), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  })
+                : t("setupLinkNone")}
+            </p>
+            <div>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => run("setup", () => gql(SEND_SETUP_LINKS_MUTATION, { ids: [id] }))}
+              >
+                {t("sendSetupLink")}
+              </Button>
+            </div>
+            <Alert text={errors.setup} />
+          </Section>
+        )}
+
         {(allowed.has("ACTIVATE") || allowed.has("DEACTIVATE")) && (
           <Section title={t("stateSection")}>
             <div className="flex flex-wrap gap-2">
@@ -189,7 +216,9 @@ export function AccountActions({ account }: { account: Account }) {
             {!allowed.has("ACTIVATE") &&
               account.state !== "ACTIVE" &&
               !account.profileCompleted && (
-                <p className="text-sm text-muted-foreground">{t("activateNeedsProfile")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {account.awaitingSetup ? t("activateNeedsSetup") : t("activateNeedsProfile")}
+                </p>
               )}
             <Alert text={errors.state} />
           </Section>

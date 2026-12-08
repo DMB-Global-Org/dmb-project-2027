@@ -30,6 +30,7 @@ const outsideTarget = (over: Partial<TargetFacts> = {}): TargetFacts => ({
   isOrgRoot: false,
   actorIsAboveOrg: false,
   profileCompleted: true,
+  awaitingSetup: false,
   ...over,
 });
 
@@ -142,6 +143,19 @@ const CASES: Record<Column, Case[]> = {
       action: 'INVITE',
       recommender: inviteRecommender({ actorIsAncestorOrSelf: p === 'in' }),
     }),
+    // Import from an Amway export and the link to set a password (decision 96).
+    (p) => ({
+      action: 'IMPORT_STRUCTURE',
+      anchor: inviteRecommender({ actorIsAncestorOrSelf: p === 'in' }),
+    }),
+    (p) => ({
+      action: 'SEND_ACCOUNT_SETUP',
+      target: target(p, {
+        state: 'PENDING_ACTIVATION',
+        profileCompleted: false,
+        awaitingSetup: true,
+      }),
+    }),
   ],
   activates: [
     (p) => ({
@@ -250,6 +264,11 @@ describe('actor state', () => {
     { action: 'UPDATE_ACCOUNT', target: downlineTarget() },
     { action: 'CHANGE_PARTNER_NUMBER', target: downlineTarget() },
     { action: 'REVOKE_INVITATION', isInviter: true },
+    { action: 'IMPORT_STRUCTURE', anchor: inviteRecommender() },
+    {
+      action: 'SEND_ACCOUNT_SETUP',
+      target: downlineTarget({ awaitingSetup: true }),
+    },
   ];
 
   it.each(allActions)(
@@ -875,6 +894,14 @@ describe('completeness', () => {
       },
       REVOKE_INVITATION: { action: 'REVOKE_INVITATION', isInviter: true },
       UPDATE_OWN_PROFILE: { action: 'UPDATE_OWN_PROFILE' },
+      IMPORT_STRUCTURE: {
+        action: 'IMPORT_STRUCTURE',
+        anchor: inviteRecommender(),
+      },
+      SEND_ACCOUNT_SETUP: {
+        action: 'SEND_ACCOUNT_SETUP',
+        target: downlineTarget({ awaitingSetup: true }),
+      },
     };
 
     for (const request of Object.values(everything)) {
@@ -942,5 +969,76 @@ describe('activation needs a completed profile (decision 95)', () => {
         ),
       ),
     ).toBe('invalid_state');
+  });
+});
+
+describe('import from an Amway export (decision 96)', () => {
+  const importUnder = (actor: Actor, anchor: InviteRecommenderFacts) =>
+    can(actor, { action: 'IMPORT_STRUCTURE', anchor });
+
+  it('needs an active anchor that is not removed', () => {
+    const actor = actorOf('GENERAL');
+    expect(
+      reasonOf(
+        importUnder(actor, inviteRecommender({ state: 'PENDING_ACTIVATION' })),
+      ),
+    ).toBe('recommender_not_active');
+    expect(
+      reasonOf(importUnder(actor, inviteRecommender({ removed: true }))),
+    ).toBe('recommender_removed');
+    expect(ok(importUnder(actor, inviteRecommender()))).toBe(true);
+  });
+});
+
+describe('the link to set a password (decision 96)', () => {
+  const send = (actor: Actor, t: TargetFacts) =>
+    can(actor, { action: 'SEND_ACCOUNT_SETUP', target: t });
+  const imported = (over: Partial<TargetFacts> = {}) =>
+    downlineTarget({
+      state: 'PENDING_ACTIVATION',
+      profileCompleted: false,
+      awaitingSetup: true,
+      ...over,
+    });
+
+  it('goes only to an account that has no password yet', () => {
+    for (const role of ROLES) {
+      expect(
+        reasonOf(send(actorOf(role), imported({ awaitingSetup: false }))),
+      ).toBe('invalid_state');
+    }
+  });
+
+  it('does not go to a deactivated, removed or own account', () => {
+    const actor = actorOf('SUPER_ADMINISTRATOR');
+    expect(reasonOf(send(actor, imported({ state: 'DEACTIVATED' })))).toBe(
+      'invalid_state',
+    );
+    expect(reasonOf(send(actor, imported({ removed: true })))).toBe(
+      'target_removed',
+    );
+    expect(reasonOf(send(actor, imported({ isSelf: true })))).toBe('self');
+  });
+
+  it('any active role sends it to their downline, nobody outside it but the SuperAdministrator', () => {
+    for (const role of LOW_ROLES) {
+      expect(ok(send(actorOf(role), imported()))).toBe(true);
+      expect(
+        reasonOf(
+          send(
+            actorOf(role),
+            imported({ sameOrg: true, actorIsAncestor: false }),
+          ),
+        ),
+      ).toBe('not_in_scope');
+    }
+    expect(
+      ok(
+        send(
+          actorOf('SUPER_ADMINISTRATOR'),
+          imported({ sameOrg: false, actorIsAncestor: false }),
+        ),
+      ),
+    ).toBe(true);
   });
 });

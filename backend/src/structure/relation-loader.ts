@@ -120,7 +120,10 @@ export class RelationLoader {
     options: { lock?: boolean } = {},
   ): Promise<LoadedTarget | null> {
     const [account] = await executor
-      .select({ orgSchema: accounts.orgSchema })
+      .select({
+        orgSchema: accounts.orgSchema,
+        awaitingSetup: sql<boolean>`${accounts.passwordHash} is null`,
+      })
       .from(accounts)
       .where(eq(accounts.id, targetAccountId));
     if (!account?.orgSchema) return null;
@@ -166,6 +169,7 @@ export class RelationLoader {
           ? await this.actorIsAboveOrg(actor, account.orgSchema, executor)
           : false,
         profileCompleted: partner.profileCompletedAt !== null,
+        awaitingSetup: account.awaitingSetup,
       },
     };
   }

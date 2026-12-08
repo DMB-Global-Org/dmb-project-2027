@@ -65,6 +65,11 @@ export interface Account {
   assignableRoles: Role[];
   /** ISO codes allowed for the Partner number; filled on the account page only. */
   partnerCountries: string[];
+  /** Imported, the holder has not set a password yet (decision 96). */
+  awaitingSetup: boolean;
+  /** The last link to set the password that can still be used. */
+  setupLinkSentAt: string | null;
+  setupLinkExpiresAt: string | null;
 }
 
 export interface RecommenderCandidate {
@@ -123,4 +128,35 @@ export function displayName(
 ): string {
   const name = [account.firstName, account.lastName].filter(Boolean).join(" ");
   return name || account.email;
+}
+
+/** Where an imported person goes (decision 96). */
+export type ImportPlacement = "FILE" | "EXISTING" | "ANCHOR";
+
+export interface StructureImportRow {
+  line: number;
+  partnerNumber: string | null;
+  sponsorNumber: string | null;
+  country: string | null;
+  countryName: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  /** A reason code (`import.skip.*`), or null when the row is imported. */
+  skip: string | null;
+  placement: ImportPlacement | null;
+  recommenderNumber: string | null;
+  recommenderId: string | null;
+}
+
+export interface StructureImport {
+  rows: StructureImportRow[];
+  created: number;
+  skipped: number;
+}
+
+export interface AccountSetupPreview {
+  email: string;
+  expiresAt: string;
 }

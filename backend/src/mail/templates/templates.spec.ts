@@ -237,3 +237,30 @@ describe('organizational mailing e-mail', () => {
     expect(mail.html).toContain('&lt;i&gt;Jan&lt;/i&gt;');
   });
 });
+
+describe('account setup e-mail (decision 96)', () => {
+  const payload = {
+    url: 'https://app.example.com/setup/tok',
+    expiresAt: '2026-12-15T12:00:00.000Z',
+    senderName: 'Jan <Kowalski>',
+  };
+
+  it.each([
+    ['pl', 'Twoje konto w dMb Global Projekt 2027', 'Ustaw hasło'],
+    ['de', 'Ihr Konto bei dMb Global Projekt 2027', 'Passwort festlegen'],
+    ['en', 'Your account in dMb Global Project 2027', 'Set password'],
+  ])('is written in %s', (locale, subject, action) => {
+    const mail = renderMail('accountSetup', payload, locale, 'a@b.pl');
+    expect(mail.subject).toBe(subject);
+    expect(mail.text).toContain(`${action}: ${payload.url}`);
+    expect(mail.text).toContain('Jan <Kowalski>');
+    expect(mail.html).toContain('Jan &lt;Kowalski&gt;');
+    expect(mail.html).toContain(`href="${payload.url}"`);
+  });
+
+  it('leaves out the sender when they gave no name', () => {
+    const { senderName: _, ...anonymous } = payload;
+    const mail = renderMail('accountSetup', anonymous, 'pl', 'a@b.pl');
+    expect(mail.text).not.toContain('Link wysyła');
+  });
+});

@@ -16,7 +16,8 @@
     "accounts": "Struktur",
     "invitations": "Einladungen",
     "profile": "Mein Profil",
-    "mailing": "Mailing"
+    "mailing": "Mailing",
+    "import": "Import"
   },
   "roles": {
     "GENERAL": "Allgemein",
@@ -142,7 +143,10 @@
     "NETWORK": "Der Server ist nicht erreichbar. Bitte erneut versuchen.",
     "UNKNOWN": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
     "retry": "Erneut versuchen",
-    "NO_RECIPIENTS": "Keine Empfänger: Die Nachricht würde niemanden erreichen."
+    "NO_RECIPIENTS": "Keine Empfänger: Die Nachricht würde niemanden erreichen.",
+    "IMPORT_FILE_INVALID": "Das ist kein Strukturexport von Amway, oder es fehlen benötigte Spalten.",
+    "IMPORT_TOO_LARGE": "Die Datei ist zu groß (höchstens 1 MB und 2000 Personen).",
+    "SETUP_LINK_INVALID": "Dieser Link ist ungültig, abgelaufen oder wurde durch einen neuen ersetzt."
   },
   "account": {
     "back": "Struktur",
@@ -183,7 +187,12 @@
     "promoteHint": "Die Person und ihre Downline wechseln in eine eigene Platinum-Organisation.",
     "promote": "Zu Platinum befördern",
     "promoteTitle": "{name} zu Platinum befördern?",
-    "promoteText": "Die Person wird mit ihrer gesamten Downline in eine eigene Organisation verschoben und verwaltet diese selbst. Sie sehen nur ihr Konto und das Datum der Beförderung, nicht ihre Organisation. Das lässt sich nicht rückgängig machen."
+    "promoteText": "Die Person wird mit ihrer gesamten Downline in eine eigene Organisation verschoben und verwaltet diese selbst. Sie sehen nur ihr Konto und das Datum der Beförderung, nicht ihre Organisation. Das lässt sich nicht rückgängig machen.",
+    "activateNeedsSetup": "Importiertes Konto: Der Inhaber muss zuerst über den Link ein Passwort festlegen, das Profil vervollständigen und die Einwilligungen akzeptieren.",
+    "setupSection": "Zugang zum Konto",
+    "setupLinkNone": "Der Inhaber hat noch kein Passwort. Ein Link dafür wurde nicht gesendet oder ist abgelaufen.",
+    "setupLinkSent": "Link zum Festlegen des Passworts gesendet, gültig bis {until}.",
+    "sendSetupLink": "E-Mail mit Link zum Festlegen des Passworts senden"
   },
   "reasons": {
     "actor_not_active": "Ihr Konto ist nicht aktiv.",
@@ -230,5 +239,57 @@
     "signedOut": "Sie sind nicht angemeldet.",
     "apiDown": "Der Server ist nicht erreichbar.",
     "login": "Anmelden"
+  },
+  "import": {
+    "title": "Strukturimport",
+    "fileTitle": "Strukturexport von Amway",
+    "fileHint": "Wählen Sie die aus Amway exportierte CSV-Datei. Zuerst sehen Sie eine Vorschau; die Konten entstehen erst nach der Bestätigung.",
+    "file": "CSV-Datei",
+    "anchor": "Personen ohne Sponsor in der Datei und in der Anwendung kommen unter",
+    "anchorHint": "Alle anderen kommen unter ihre Sponsoren aus der Datei oder aus der Anwendung.",
+    "privacy": "Aus der Datei speichern wir nur: Vor- und Nachname, E-Mail, Telefon, Partnernummer, Land und Sponsor. Adresse, Daten und Umsätze speichern wir nicht.",
+    "preview": "Vorschau anzeigen",
+    "run": "Importieren ({count})",
+    "summary": "Anzulegen: {created}, übersprungen: {skipped}.",
+    "line": "Zeile",
+    "person": "Person",
+    "number": "Partnernummer",
+    "country": "Land",
+    "result": "Ergebnis",
+    "sponsor": "Sponsor",
+    "under": "Unter: {name}",
+    "underAnchor": "Unter: {name} (Sponsor nicht in der Anwendung)",
+    "skip": {
+      "invalid_partner_number": "Übersprungen: fehlerhafte Partnernummer",
+      "invalid_email": "Übersprungen: E-Mail fehlt oder ist fehlerhaft",
+      "unknown_country": "Übersprungen: unbekanntes Land",
+      "country_not_allowed": "Übersprungen: Land außerhalb der Ländergruppe der Organisation",
+      "partner_number_taken": "Übersprungen: Nummer ist bereits in der Anwendung",
+      "email_taken": "Übersprungen: E-Mail ist bereits in der Anwendung",
+      "duplicate_in_file": "Übersprungen: doppelt in der Datei"
+    },
+    "confirmTitle": "Konten anlegen?",
+    "confirmText": "Es {count, plural, one {entsteht # Konto} other {entstehen # Konten}}, die auf Aktivierung warten, ohne Passwörter. Die E-Mails senden Sie separat.",
+    "cancel": "Abbrechen",
+    "confirm": "Importieren",
+    "done": "{count, plural, one {# Konto} other {# Konten}} angelegt.",
+    "pendingTitle": "Konten ohne Passwort",
+    "pendingHint": "Markieren Sie die Personen, denen Sie eine E-Mail mit dem Link zum Festlegen des Passworts und Vervollständigen des Profils senden möchten. Der Link ist 7 Tage gültig; ein erneuter Versand macht den vorherigen ungültig.",
+    "pendingEmpty": "Keine Konten ohne Passwort.",
+    "selectAll": "Alle markieren",
+    "link": "Link",
+    "linkNone": "Nicht gesendet",
+    "linkSent": "Gesendet {sent}, gültig bis {until}",
+    "linkExpired": "Abgelaufen {date}",
+    "send": "E-Mail senden ({count})",
+    "sent": "{count, plural, one {# E-Mail} other {# E-Mails}} gesendet."
+  },
+  "setup": {
+    "title": "Passwort festlegen",
+    "intro": "Ihr Konto wurde anhand Ihrer Struktur bei Amway angelegt. Legen Sie ein Passwort fest und vervollständigen Sie dann das Profil.",
+    "invalidTitle": "Link ungültig",
+    "invalidText": "Dieser Link ist abgelaufen, wurde bereits verwendet oder durch einen neuen ersetzt. Bitten Sie die Person, die ihn gesendet hat, um einen neuen.",
+    "mismatch": "Die Passwörter stimmen nicht überein.",
+    "submit": "Passwort festlegen und weiter"
   }
 }

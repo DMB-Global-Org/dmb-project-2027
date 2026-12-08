@@ -1,6 +1,6 @@
 export const ACCOUNT_FIELDS = `id email firstName lastName phone partnerNumber partnerCountry
   role status state profileCompleted recommenderId isOrgRoot detachedOrg promotedAt promotedBy removed allowedActions assignableRoles
-  partnerCountries`;
+  partnerCountries awaitingSetup setupLinkSentAt setupLinkExpiresAt`;
 
 export const VIEWER_QUERY = "query { viewer { id email role state locale } }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
@@ -46,3 +46,17 @@ export const MY_MAILINGS_QUERY = `query { myMailings { id subject minRole recipi
 export const MAILING_AUDIENCE_QUERY = `query ($minRole: Role) { mailingAudience(minRole: $minRole) }`;
 export const SEND_MAILING_MUTATION = `mutation ($input: SendOrgMailingInput!) {
   sendOrgMailing(input: $input) { id recipientCount } }`;
+
+// Import of an Amway structure export and the link to set a password (decision 96).
+const IMPORT_FIELDS = `rows { line partnerNumber sponsorNumber country countryName firstName
+  lastName email phone skip placement recommenderNumber recommenderId } created skipped`;
+export const IMPORT_PREVIEW_QUERY = `query ($csv: String!, $anchorId: ID!) {
+  previewStructureImport(csv: $csv, anchorId: $anchorId) { ${IMPORT_FIELDS} } }`;
+export const IMPORT_RUN_MUTATION = `mutation ($csv: String!, $anchorId: ID!) {
+  runStructureImport(csv: $csv, anchorId: $anchorId) { ${IMPORT_FIELDS} } }`;
+export const SEND_SETUP_LINKS_MUTATION = `mutation ($ids: [ID!]!) {
+  sendAccountSetupLinks(ids: $ids) { id } }`;
+export const ACCOUNT_SETUP_QUERY = `query ($token: String!) {
+  accountSetup(token: $token) { email expiresAt } }`;
+export const COMPLETE_SETUP_MUTATION = `mutation ($input: CompleteAccountSetupInput!) {
+  completeAccountSetup(input: $input) { id } }`;

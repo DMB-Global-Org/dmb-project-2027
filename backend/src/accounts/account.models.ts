@@ -39,6 +39,7 @@ export const ACCOUNT_ACTIONS = [
   'CHANGE_RECOMMENDER',
   'REMOVE_FROM_STRUCTURE',
   'PROMOTE',
+  'SEND_ACCOUNT_SETUP',
 ] as const;
 export type AccountAction = (typeof ACCOUNT_ACTIONS)[number];
 export const AccountActionEnum = enumObject(ACCOUNT_ACTIONS);
@@ -123,6 +124,17 @@ export class AccountNode {
    */
   @Field(() => [String])
   partnerCountries!: string[];
+
+  /** Imported account whose holder has not set a password yet (decision 96). */
+  @Field()
+  awaitingSetup!: boolean;
+
+  /** The last link to set the password that can still be used: when it was sent and until when it works. */
+  @Field(() => Date, { nullable: true })
+  setupLinkSentAt!: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  setupLinkExpiresAt!: Date | null;
 }
 
 /** A person a member may be moved under (see `recommenderCandidates`). */

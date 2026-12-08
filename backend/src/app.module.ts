@@ -13,6 +13,7 @@ import { GraphQLErrorFilter } from './common/graphql-error.filter.js';
 import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './db/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { ImportModule } from './import/import.module.js';
 import { InvitationsModule } from './invitations/invitations.module.js';
 import { MailingModule } from './mailing/mailing.module.js';
 
@@ -29,6 +30,7 @@ import { MailingModule } from './mailing/mailing.module.js';
     DatabaseModule,
     AuthModule,
     InvitationsModule,
+    ImportModule,
     AccountsModule,
     MailingModule,
     HealthModule,

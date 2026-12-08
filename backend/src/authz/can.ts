@@ -39,6 +39,12 @@ export function can(actor: Actor, request: Request): Decision {
   switch (request.action) {
     case 'INVITE':
       return canInvite(actor, request.recommender);
+    case 'IMPORT_STRUCTURE':
+      // Importing creates accounts under the anchor, like an invitation with
+      // that sponsor: anybody active, in their own downline (decision 96).
+      return canInvite(actor, request.anchor);
+    case 'SEND_ACCOUNT_SETUP':
+      return canSendAccountSetup(actor, request.target);
     case 'INVITE_PLATINUM':
       return isSuperAdmin(actor) ? ALLOW : deny('insufficient_role');
     case 'ACTIVATE':
@@ -147,6 +153,21 @@ function canSetActivation(
     return deny('profile_incomplete');
   }
   return ALLOW;
+}
+
+/**
+ * The link that lets the holder of an imported account set a password
+ * (decision 96): anybody active may send it to their own downline, like an
+ * invitation; Platinum, Administrator and SuperAdministrator within their scope.
+ */
+function canSendAccountSetup(actor: Actor, target: TargetFacts): Decision {
+  const common = commonTargetChecks(target);
+  if (common) return common;
+  if (!target.awaitingSetup || target.state === 'DEACTIVATED') {
+    return deny('invalid_state');
+  }
+  if (isSuperAdmin(actor) || target.actorIsAncestor) return ALLOW;
+  return inAdminScope(actor, target) ? ALLOW : deny('not_in_scope');
 }
 
 /** Name and phone of somebody else's account (decision 85). */

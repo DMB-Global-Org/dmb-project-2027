@@ -6,3 +6,4 @@ export * from './sessions.js';
 export * from './invitations.js';
 export * from './notifications.js';
 export * from './mailings.js';
+export * from './account-setup-tokens.js';

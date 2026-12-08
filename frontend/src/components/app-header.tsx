@@ -24,6 +24,7 @@ export async function AppHeader({ viewer }: { viewer: Viewer }) {
         <nav className="flex flex-1 items-center gap-4 text-sm">
           {active && <Link href="/accounts">{t("accounts")}</Link>}
           {active && <Link href="/invitations">{t("invitations")}</Link>}
+          {active && <Link href="/import">{t("import")}</Link>}
           {active && canSendMailing(viewer.role) && <Link href="/mailing">{t("mailing")}</Link>}
           <Link href="/profile">{t("profile")}</Link>
         </nav>

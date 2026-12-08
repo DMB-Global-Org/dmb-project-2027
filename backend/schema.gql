@@ -11,12 +11,14 @@ enum AccountAction {
   DEACTIVATE
   PROMOTE
   REMOVE_FROM_STRUCTURE
+  SEND_ACCOUNT_SETUP
   UPDATE_ACCOUNT
 }
 
 type AccountNode {
   allowedActions: [AccountAction!]!
   assignableRoles: [Role!]!
+  awaitingSetup: Boolean!
   createdAt: DateTime!
   detachedOrg: Boolean!
   email: String!
@@ -34,14 +36,27 @@ type AccountNode {
   recommenderId: ID
   removed: Boolean!
   role: Role!
+  setupLinkExpiresAt: DateTime
+  setupLinkSentAt: DateTime
   state: AccountState!
   status: PartnerStatus!
+}
+
+type AccountSetupPreview {
+  email: String!
+  expiresAt: DateTime!
 }
 
 enum AccountState {
   ACTIVE
   DEACTIVATED
   PENDING_ACTIVATION
+}
+
+input CompleteAccountSetupInput {
+  password: String!
+  passwordConfirmation: String!
+  token: String!
 }
 
 input CreateInvitationInput {
@@ -110,6 +125,7 @@ type Mutation {
   changeAccountRecommender(id: ID!, recommenderId: ID!): AccountNode!
   changeAccountRole(id: ID!, role: Role!): AccountNode!
   changeAccountStatus(id: ID!, status: PartnerStatus!): AccountNode!
+  completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
   login(email: String!, password: String!): Viewer!
@@ -118,6 +134,8 @@ type Mutation {
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
   revokeInvitation(id: ID!): Invitation!
+  runStructureImport(anchorId: ID!, csv: String!): StructureImport!
+  sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
@@ -151,12 +169,14 @@ enum PartnerStatus {
 
 type Query {
   account(id: ID!): AccountNode
+  accountSetup(token: String!): AccountSetupPreview
   health: String!
   invitation(token: String!): InvitationPreview
   mailingAudience(minRole: Role): Int!
   myInvitations: [Invitation!]!
   myMailings: [Mailing!]!
   myProfile: MyProfile
+  previewStructureImport(anchorId: ID!, csv: String!): StructureImport!
   recommenderCandidates(id: ID!): [RecommenderCandidate!]!
   structure: [StructureEntry!]!
   version: String!
@@ -203,6 +223,28 @@ input SendOrgMailingInput {
 type StructureEntry {
   account: AccountNode!
   depth: Int!
+}
+
+type StructureImport {
+  created: Int!
+  rows: [StructureImportRow!]!
+  skipped: Int!
+}
+
+type StructureImportRow {
+  country: String
+  countryName: String!
+  email: String
+  firstName: String
+  lastName: String
+  line: Int!
+  partnerNumber: String
+  phone: String
+  placement: String
+  recommenderId: ID
+  recommenderNumber: String
+  skip: String
+  sponsorNumber: String
 }
 
 input UpdateAccountDataInput {
