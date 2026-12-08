@@ -162,6 +162,7 @@
     "stateSection": "Kontozustand",
     "activate": "Konto aktivieren",
     "deactivate": "Konto deaktivieren",
+    "activateNeedsProfile": "Das Konto kann aktiviert werden, sobald der Inhaber das Profil vervollständigt und die Einwilligungen akzeptiert hat.",
     "roleSection": "Rolle",
     "change": "Ändern",
     "statusSection": "Status",
@@ -198,7 +199,8 @@
     "other_org": "Der neue Sponsor muss in derselben Organisation sein.",
     "cycle": "Der neue Sponsor darf weder diese Person sein noch zu ihrer Downline gehören.",
     "recommender_not_active": "Der Sponsor muss ein aktives Konto haben.",
-    "recommender_removed": "Dieser Sponsor wurde aus der Struktur entfernt."
+    "recommender_removed": "Dieser Sponsor wurde aus der Struktur entfernt.",
+    "profile_incomplete": "Das Konto kann erst aktiviert werden, wenn der Inhaber das Profil vervollständigt hat."
   },
   "mailing": {
     "title": "Organisations-Mailing",

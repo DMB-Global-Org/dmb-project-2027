@@ -186,6 +186,11 @@ export function AccountActions({ account }: { account: Account }) {
                 </Button>
               )}
             </div>
+            {!allowed.has("ACTIVATE") &&
+              account.state !== "ACTIVE" &&
+              !account.profileCompleted && (
+                <p className="text-sm text-muted-foreground">{t("activateNeedsProfile")}</p>
+              )}
             <Alert text={errors.state} />
           </Section>
         )}

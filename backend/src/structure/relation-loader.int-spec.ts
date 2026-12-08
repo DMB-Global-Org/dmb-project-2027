@@ -165,6 +165,7 @@ describe('RelationLoader (integration)', () => {
         actorIsAncestor: true,
         isOrgRoot: false,
         actorIsAboveOrg: false,
+        profileCompleted: true,
       });
     });
 

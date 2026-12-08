@@ -25,6 +25,13 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 | Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI; review of the DE and EN interface and e-mails, naming and the application name | 93 |
 | Documentation | `docs/pl/` (binding) with translations in `docs/en/` and `docs/de/` | – |
 
+## Ready, awaiting deployment
+
+| Area | Contents | Decisions |
+| --- | --- | --- |
+| Country list | entries "PL - Poland" in the interface language, ordered by code | 94 |
+| Activation | only after the profile is completed (also reactivation and activating a Platinum), hint on the account screen | 95 |
+
 ## Cut or postponed
 
 - Method 3 of creating accounts (manual creation by an authorized person), QR code (only the link exists), interactive tree (an indented list exists).
@@ -38,5 +45,5 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 
 ## Quality
 
-- Backend: about 270 unit tests and 250 integration tests (Vitest, real Postgres), e2e, lint (oxlint), `db:check`.
+- Backend: about 273 unit tests and 250 integration tests (Vitest, real Postgres), e2e, lint (oxlint), `db:check`.
 - Frontend: translation consistency test (`pnpm --filter frontend test`, Node test runner); otherwise checked manually in the browser at every stage.

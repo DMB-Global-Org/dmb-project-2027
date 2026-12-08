@@ -67,6 +67,8 @@ export async function createPartner(
     partnerNumber?: string;
     partnerCountry?: string;
     locale?: string;
+    /** Profile completed (names, phone, consents); default true, as activation needs it (decision 95). */
+    profileCompleted?: boolean;
   } = {},
 ): Promise<PartnerFixture> {
   const email = options.email ?? uniqueEmail();
@@ -95,6 +97,7 @@ export async function createPartner(
     role: options.role ?? 'GENERAL',
     state: options.state ?? 'ACTIVE',
     recommenderId: options.recommenderId,
+    profileCompletedAt: (options.profileCompleted ?? true) ? new Date() : null,
   });
   return { accountId: account!.id, email, password };
 }

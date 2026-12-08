@@ -92,6 +92,14 @@ describe('account administration (integration)', () => {
   const pendingIn = (org: string, recommenderId: string) =>
     createPartner(testDb, org, { recommenderId, state: 'PENDING_ACTIVATION' });
 
+  /** Just registered: pending and without a completed profile. */
+  const newcomerIn = (org: string, recommenderId: string) =>
+    createPartner(testDb, org, {
+      recommenderId,
+      state: 'PENDING_ACTIVATION',
+      profileCompleted: false,
+    });
+
   const stateOf = async (org: string, id: string) => {
     const { partners } = orgTables(org);
     const [row] = await testDb.db
@@ -457,8 +465,8 @@ describe('account administration (integration)', () => {
   describe('the profile of the owner', () => {
     it('does not complete without consents or with a missing field', async () => {
       const { org, root } = await newOrg();
-      const withoutConsent = await pendingIn(org, root.accountId);
-      const withoutPhone = await pendingIn(org, root.accountId);
+      const withoutConsent = await newcomerIn(org, root.accountId);
+      const withoutPhone = await newcomerIn(org, root.accountId);
 
       const noConsent = await gql(
         await agentFor(withoutConsent.email),
@@ -476,7 +484,7 @@ describe('account administration (integration)', () => {
 
     it('completes once everything is there and tells the Platinum, once', async () => {
       const { org, root } = await newOrg();
-      const pending = await pendingIn(org, root.accountId);
+      const pending = await newcomerIn(org, root.accountId);
       const agent = await agentFor(pending.email);
 
       const body = await gql(agent, PROFILE, { input: GOOD_PROFILE });
@@ -521,6 +529,7 @@ describe('account administration (integration)', () => {
       const superAdmin = await createSuperAdmin(testDb);
       const { root } = await createOrgWithRoot(testDb, {
         state: 'PENDING_ACTIVATION',
+        profileCompleted: false,
       });
 
       const body = await gql(await agentFor(root.email), PROFILE, {
@@ -540,7 +549,7 @@ describe('account administration (integration)', () => {
       const { org, root } = await createOrgWithRoot(testDb, {
         state: 'DEACTIVATED',
       });
-      const pending = await pendingIn(org, root.accountId);
+      const pending = await newcomerIn(org, root.accountId);
 
       await gql(await agentFor(pending.email), PROFILE, {
         input: GOOD_PROFILE,
@@ -552,7 +561,7 @@ describe('account administration (integration)', () => {
 
     it('rejects bad values and names the field', async () => {
       const { org, root } = await newOrg();
-      const pending = await pendingIn(org, root.accountId);
+      const pending = await newcomerIn(org, root.accountId);
       const agent = await agentFor(pending.email);
 
       const phone = await gql(agent, PROFILE, { input: { phone: 'abc' } });

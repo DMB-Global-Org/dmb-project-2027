@@ -23,6 +23,13 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI; przegląd DE i EN interfejsu i e-maili, nazewnictwo i nazwa aplikacji | 93 |
 | Dokumentacja | `docs/pl/` (wiążąca) z tłumaczeniami w `docs/en/` i `docs/de/` | – |
 
+## Gotowe, czeka na wdrożenie
+
+| Obszar | Zawartość | Decyzje |
+| --- | --- | --- |
+| Lista krajów | pozycje „PL - Polska” w języku interfejsu, kolejność według kodu | 94 |
+| Aktywacja | tylko po uzupełnieniu profilu (także ponowna i aktywacja Platyny), podpowiedź na ekranie konta | 95 |
+
 ## Wycięte lub odroczone
 
 - Metoda 3 zakładania kont (manualne założenie przez uprawnioną osobę), kod QR (jest sam link), interaktywne drzewo (jest lista z wcięciem).
@@ -36,5 +43,5 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 ## Jakość
 
-- Backend: ok. 270 testów jednostkowych i 250 integracyjnych (Vitest, prawdziwy Postgres), e2e, lint (oxlint), `db:check`.
+- Backend: ok. 273 testów jednostkowych i 250 integracyjnych (Vitest, prawdziwy Postgres), e2e, lint (oxlint), `db:check`.
 - Frontend: test zgodności tłumaczeń (`pnpm --filter frontend test`, Node test runner); poza tym sprawdzany ręcznie w przeglądarce przy każdym etapie.

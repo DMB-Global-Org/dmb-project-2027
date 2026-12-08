@@ -25,6 +25,13 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Übersetzungen | Test auf übereinstimmende Schlüssel und Platzhalter in `messages/{pl,de,en}.json` in der CI; Durchsicht von Oberfläche und E-Mails auf DE und EN, Benennung und Name der Anwendung | 93 |
 | Dokumentation | `docs/pl/` (verbindlich) mit Übersetzungen in `docs/en/` und `docs/de/` | – |
 
+## Fertig, wartet auf Bereitstellung
+
+| Bereich | Inhalt | Entscheidungen |
+| --- | --- | --- |
+| Länderliste | Einträge „PL - Polen“ in der Sprache der Oberfläche, nach Code sortiert | 94 |
+| Aktivierung | erst nach vervollständigtem Profil (auch erneute Aktivierung und Aktivierung eines Platins), Hinweis auf der Kontoseite | 95 |
+
 ## Gestrichen oder verschoben
 
 - Methode 3 der Kontoerstellung (manuelle Anlage durch eine berechtigte Person), QR-Code (es gibt nur den Link), interaktiver Baum (es gibt eine eingerückte Liste).
@@ -38,5 +45,5 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 
 ## Qualität
 
-- Backend: ca. 270 Unit-Tests und 250 Integrationstests (Vitest, echtes Postgres), E2E, Lint (oxlint), `db:check`.
+- Backend: ca. 273 Unit-Tests und 250 Integrationstests (Vitest, echtes Postgres), E2E, Lint (oxlint), `db:check`.
 - Frontend: Test der Übersetzungskonsistenz (`pnpm --filter frontend test`, Node-Testrunner); ansonsten bei jedem Schritt manuell im Browser geprüft.

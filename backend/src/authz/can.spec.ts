@@ -29,6 +29,7 @@ const outsideTarget = (over: Partial<TargetFacts> = {}): TargetFacts => ({
   actorIsAncestor: false,
   isOrgRoot: false,
   actorIsAboveOrg: false,
+  profileCompleted: true,
   ...over,
 });
 
@@ -881,5 +882,65 @@ describe('completeness', () => {
         expect(typeof can(actorOf(role), request).allowed).toBe('boolean');
       }
     }
+  });
+});
+
+describe('activation needs a completed profile (decision 95)', () => {
+  const activate = (actor: Actor, t: TargetFacts) =>
+    can(actor, { action: 'ACTIVATE', target: t });
+  const deactivate = (actor: Actor, t: TargetFacts) =>
+    can(actor, { action: 'DEACTIVATE', target: t });
+  const pending = (over: Partial<TargetFacts> = {}) =>
+    downlineTarget({ state: 'PENDING_ACTIVATION', ...over });
+
+  it('refuses activation without a completed profile, for every role that may activate', () => {
+    for (const role of [
+      'PLATINUM',
+      'ADMINISTRATOR',
+      'SUPER_ADMINISTRATOR',
+    ] as const) {
+      expect(
+        reasonOf(activate(actorOf(role), pending({ profileCompleted: false }))),
+      ).toBe('profile_incomplete');
+      expect(ok(activate(actorOf(role), pending()))).toBe(true);
+    }
+  });
+
+  it('applies to the root Platinum and to reactivation', () => {
+    expect(
+      reasonOf(
+        activate(
+          actorOf('SUPER_ADMINISTRATOR'),
+          rootBelow({ state: 'PENDING_ACTIVATION', profileCompleted: false }),
+        ),
+      ),
+    ).toBe('profile_incomplete');
+    expect(
+      reasonOf(
+        activate(
+          actorOf('PLATINUM'),
+          pending({ state: 'DEACTIVATED', profileCompleted: false }),
+        ),
+      ),
+    ).toBe('profile_incomplete');
+  });
+
+  it('does not affect deactivation, and an active account still reports invalid_state', () => {
+    expect(
+      ok(
+        deactivate(
+          actorOf('PLATINUM'),
+          downlineTarget({ profileCompleted: false }),
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      reasonOf(
+        activate(
+          actorOf('PLATINUM'),
+          downlineTarget({ profileCompleted: false }),
+        ),
+      ),
+    ).toBe('invalid_state');
   });
 });

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { createTestDb, type TestDb } from '../../test/support/test-db.js';
 import { testDatabaseUrl } from '../../test/support/config.js';
+import { resetTestDatabase } from '../../test/support/global-setup.js';
 import { BACKUP_DIR, findPgTool } from './db-backup.lib.js';
 
 const run = promisify(execFile);
@@ -19,15 +20,13 @@ describe.skipIf(!hasTools)('db:backup and db:restore (integration)', () => {
   const before = new Set<string>();
 
   beforeAll(async () => {
-    testDb = createTestDb();
     // Schemas left by other test files would make the restore transaction take
     // more locks than a default server allows (max_locks_per_transaction = 64).
-    const left = await testDb.client<{ schema_name: string }[]>`
-      select schema_name from information_schema.schemata
-      where schema_name like 'org!_%' escape '!'`;
-    for (const { schema_name } of left) {
-      await testDb.client.unsafe(`drop schema "${schema_name}" cascade`);
-    }
+    // Reset the whole database like the global setup does: dropping only the
+    // org_* schemas would leave their rows in the registry (app.org_schemas),
+    // and later SuperAdministrator queries over every organization would fail.
+    await resetTestDatabase();
+    testDb = createTestDb();
     try {
       for (const f of readdirSync(BACKUP_DIR)) before.add(f);
     } catch {
