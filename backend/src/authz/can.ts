@@ -141,7 +141,12 @@ function canSetActivation(
     change === 'activate'
       ? target.state !== 'ACTIVE'
       : target.state !== 'DEACTIVATED';
-  return validState ? ALLOW : deny('invalid_state');
+  if (!validState) return deny('invalid_state');
+  // Activation only after the holder completed the profile and accepted the consents (decision 95).
+  if (change === 'activate' && !target.profileCompleted) {
+    return deny('profile_incomplete');
+  }
+  return ALLOW;
 }
 
 /** Name and phone of somebody else's account (decision 85). */

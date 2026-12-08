@@ -162,6 +162,7 @@
     "stateSection": "Account state",
     "activate": "Activate account",
     "deactivate": "Deactivate account",
+    "activateNeedsProfile": "The account can be activated once the holder completes the profile and accepts the consents.",
     "roleSection": "Role",
     "change": "Change",
     "statusSection": "Status",
@@ -198,7 +199,8 @@
     "other_org": "The new sponsor must be in the same organization.",
     "cycle": "The new sponsor cannot be this person or in their downline.",
     "recommender_not_active": "The sponsor must have an active account.",
-    "recommender_removed": "This sponsor was removed from the structure."
+    "recommender_removed": "This sponsor was removed from the structure.",
+    "profile_incomplete": "The account can be activated only after the holder completes the profile."
   },
   "mailing": {
     "title": "Organizational mailing",

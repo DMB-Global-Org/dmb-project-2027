@@ -162,6 +162,7 @@
     "stateSection": "Stan konta",
     "activate": "Aktywuj konto",
     "deactivate": "Dezaktywuj konto",
+    "activateNeedsProfile": "Konto można aktywować, gdy właściciel uzupełni profil i zaakceptuje zgody.",
     "roleSection": "Rola",
     "change": "Zmień",
     "statusSection": "Status",
@@ -198,7 +199,8 @@
     "other_org": "Nowy rekomendujący musi być z tej samej organizacji.",
     "cycle": "Nowy rekomendujący nie może być tą osobą ani należeć do jej dolnej linii.",
     "recommender_not_active": "Rekomendujący musi mieć aktywne konto.",
-    "recommender_removed": "Ten rekomendujący został usunięty ze struktury."
+    "recommender_removed": "Ten rekomendujący został usunięty ze struktury.",
+    "profile_incomplete": "Konto można aktywować dopiero po uzupełnieniu profilu przez właściciela."
   },
   "mailing": {
     "title": "Mailing organizacyjny",

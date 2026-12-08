@@ -9,6 +9,11 @@ import { testDatabaseUrl } from './config.js';
  * scratch, so each run starts from a clean, known state.
  */
 export default async function setup(): Promise<void> {
+  await resetTestDatabase();
+}
+
+/** Wipes the project schemas and migrates `app` again; also used by tests that need a clean database. */
+export async function resetTestDatabase(): Promise<void> {
   const sql = postgres(testDatabaseUrl(), { max: 1, onnotice: () => {} });
   try {
     const schemas = await sql<{ schema_name: string }[]>`

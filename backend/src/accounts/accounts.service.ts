@@ -143,6 +143,7 @@ export class AccountsService {
           actorIsAncestor: !superAdmin && !isSelf && !detached,
           isOrgRoot: detached || accountId === orgRootId,
           actorIsAboveOrg: detached,
+          profileCompleted: row.partner.profileCompletedAt !== null,
         };
         entries.push({ depth, account: this.describe(auth.actor, facts, row) });
       }

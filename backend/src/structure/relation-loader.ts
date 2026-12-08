@@ -165,6 +165,7 @@ export class RelationLoader {
         actorIsAboveOrg: isOrgRoot
           ? await this.actorIsAboveOrg(actor, account.orgSchema, executor)
           : false,
+        profileCompleted: partner.profileCompletedAt !== null,
       },
     };
   }

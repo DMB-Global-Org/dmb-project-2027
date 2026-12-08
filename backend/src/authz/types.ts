@@ -29,6 +29,8 @@ export interface TargetFacts {
   isOrgRoot: boolean;
   /** For an organization root: the actor stands in the line above that organization. */
   actorIsAboveOrg: boolean;
+  /** The holder has completed the profile (names, phone, consents); activation needs it (decision 95). */
+  profileCompleted: boolean;
 }
 
 /** The sponsor named in an invitation. */
@@ -107,7 +109,8 @@ export type DenyReason =
   | 'other_org'
   | 'cycle'
   | 'recommender_not_active'
-  | 'recommender_removed';
+  | 'recommender_removed'
+  | 'profile_incomplete';
 
 export type Decision =
   { allowed: true } | { allowed: false; reason: DenyReason };
