@@ -16,7 +16,8 @@
     "accounts": "Struktura",
     "invitations": "Zaproszenia",
     "profile": "Mój profil",
-    "mailing": "Mailing"
+    "mailing": "Mailing",
+    "import": "Import"
   },
   "roles": {
     "GENERAL": "Ogólne",
@@ -142,7 +143,10 @@
     "NETWORK": "Brak połączenia z serwerem. Spróbuj ponownie.",
     "UNKNOWN": "Coś poszło nie tak. Spróbuj ponownie.",
     "retry": "Spróbuj ponownie",
-    "NO_RECIPIENTS": "Brak adresatów: wiadomość nikogo by nie dotarła."
+    "NO_RECIPIENTS": "Brak adresatów: wiadomość nikogo by nie dotarła.",
+    "IMPORT_FILE_INVALID": "To nie jest eksport struktury z Amway albo brakuje w nim potrzebnych kolumn.",
+    "IMPORT_TOO_LARGE": "Plik jest za duży (najwyżej 1 MB i 2000 osób).",
+    "SETUP_LINK_INVALID": "Ten link jest nieważny, wygasł albo został zastąpiony nowym."
   },
   "account": {
     "back": "Struktura",
@@ -183,7 +187,12 @@
     "promoteHint": "Osoba i jej dolna linia przejdą do odrębnej organizacji platynowej.",
     "promote": "Awansuj do Platinum",
     "promoteTitle": "Awansować {name} do Platinum?",
-    "promoteText": "Osoba wraz z całą swoją dolną linią zostanie przeniesiona do osobnej organizacji i sama będzie nią zarządzać. Ty zobaczysz tylko jej konto i datę awansu, nie jej organizację. Tej operacji nie można cofnąć."
+    "promoteText": "Osoba wraz z całą swoją dolną linią zostanie przeniesiona do osobnej organizacji i sama będzie nią zarządzać. Ty zobaczysz tylko jej konto i datę awansu, nie jej organizację. Tej operacji nie można cofnąć.",
+    "activateNeedsSetup": "Konto z importu: właściciel musi najpierw ustawić hasło z linku, uzupełnić profil i zaakceptować zgody.",
+    "setupSection": "Dostęp do konta",
+    "setupLinkNone": "Właściciel nie ma jeszcze hasła. Link do jego ustawienia nie był wysłany albo wygasł.",
+    "setupLinkSent": "Link do ustawienia hasła wysłany, ważny do {until}.",
+    "sendSetupLink": "Wyślij e-mail z linkiem do ustawienia hasła"
   },
   "reasons": {
     "actor_not_active": "Twoje konto nie jest aktywne.",
@@ -230,5 +239,57 @@
     "signedOut": "Nie jesteś zalogowany.",
     "apiDown": "Brak połączenia z serwerem.",
     "login": "Zaloguj"
+  },
+  "import": {
+    "title": "Import struktury",
+    "fileTitle": "Eksport struktury z Amway",
+    "fileHint": "Wybierz plik CSV wyeksportowany z Amway. Najpierw zobaczysz podgląd; konta powstaną dopiero po potwierdzeniu.",
+    "file": "Plik CSV",
+    "anchor": "Osoby bez rekomendującego w pliku i w aplikacji trafią pod",
+    "anchorHint": "Pozostali trafią pod swoich rekomendujących z pliku albo z aplikacji.",
+    "privacy": "Z pliku zapisujemy tylko: imię i nazwisko, e-mail, telefon, numer Partnera, kraj i rekomendującego. Adresu, dat i wyników nie zapisujemy.",
+    "preview": "Pokaż podgląd",
+    "run": "Importuj ({count})",
+    "summary": "Do założenia: {created}, pominięte: {skipped}.",
+    "line": "Wiersz",
+    "person": "Osoba",
+    "number": "Numer Partnera",
+    "country": "Kraj",
+    "result": "Wynik",
+    "sponsor": "Rekomendujący",
+    "under": "Pod: {name}",
+    "underAnchor": "Pod: {name} (rekomendującego nie ma w aplikacji)",
+    "skip": {
+      "invalid_partner_number": "Pominięta: błędny numer Partnera",
+      "invalid_email": "Pominięta: brak lub błędny e-mail",
+      "unknown_country": "Pominięta: nieznany kraj",
+      "country_not_allowed": "Pominięta: kraj spoza grupy krajów organizacji",
+      "partner_number_taken": "Pominięta: numer już jest w aplikacji",
+      "email_taken": "Pominięta: e-mail już jest w aplikacji",
+      "duplicate_in_file": "Pominięta: powtórzona w pliku"
+    },
+    "confirmTitle": "Założyć konta?",
+    "confirmText": "Powstanie {count, plural, one {# konto} few {# konta} other {# kont}} oczekujących na aktywację, bez haseł. E-maile wyślesz osobno.",
+    "cancel": "Anuluj",
+    "confirm": "Importuj",
+    "done": "Założono {count, plural, one {# konto} few {# konta} other {# kont}}.",
+    "pendingTitle": "Konta czekające na hasło",
+    "pendingHint": "Zaznacz osoby, którym chcesz wysłać e-mail z linkiem do ustawienia hasła i uzupełnienia profilu. Link jest ważny 7 dni; ponowna wysyłka unieważnia poprzedni.",
+    "pendingEmpty": "Brak kont czekających na hasło.",
+    "selectAll": "Zaznacz wszystkie",
+    "link": "Link",
+    "linkNone": "Nie wysłano",
+    "linkSent": "Wysłano {sent}, ważny do {until}",
+    "linkExpired": "Wygasł {date}",
+    "send": "Wyślij e-mail ({count})",
+    "sent": "Wysłano {count, plural, one {# e-mail} few {# e-maile} other {# e-maili}}."
+  },
+  "setup": {
+    "title": "Ustaw hasło",
+    "intro": "Twoje konto zostało założone na podstawie struktury w Amway. Ustaw hasło, a potem uzupełnij profil.",
+    "invalidTitle": "Link nieważny",
+    "invalidText": "Ten link wygasł, został już użyty albo zastąpiony nowym. Poproś osobę, która go wysłała, o nowy.",
+    "mismatch": "Hasła się różnią.",
+    "submit": "Ustaw hasło i przejdź dalej"
   }
 }

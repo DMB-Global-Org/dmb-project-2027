@@ -31,6 +31,7 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 | --- | --- | --- |
 | Country list | entries "PL - Poland" in the interface language, ordered by code | 94 |
 | Activation | only after the profile is completed (also reactivation and activating a Platinum), hint on the account screen | 95 |
+| Structure import from Amway | import screen with preview, accounts without password, sending the link to set a password (7 days), password page | 96 |
 
 ## Cut or postponed
 

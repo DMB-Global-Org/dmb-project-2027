@@ -29,6 +29,7 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | --- | --- | --- |
 | Lista krajów | pozycje „PL - Polska” w języku interfejsu, kolejność według kodu | 94 |
 | Aktywacja | tylko po uzupełnieniu profilu (także ponowna i aktywacja Platyny), podpowiedź na ekranie konta | 95 |
+| Import struktury z Amway | ekran importu z podglądem, konta bez hasła, wysyłka linku do ustawienia hasła (7 dni), strona ustawienia hasła | 96 |
 
 ## Wycięte lub odroczone
 

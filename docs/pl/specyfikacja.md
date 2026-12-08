@@ -114,6 +114,7 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 **Pierwsze konta i logowanie**
 
 - Konta powstają z linków rejestracyjnych, nie z ogólnodostępnego formularza. Formularz zawiera: adres e-mail, hasło (z potwierdzeniem), kraj (wybór z listy, domyślnie PL) i numer Partnera właściciela konta. Pozostałe dane uzupełnia się przed aktywacją. Link można otwierać wielokrotnie, aby rozpocząć rejestrację, ale traci ważność z chwilą zapisania konta, a bez zapisu po 72 godzinach od wygenerowania. Adresat linku (e-mail lub telefon) jest wymagany przy generowaniu; treść linku widać tylko raz (decyzja 82). Na starcie nie ma importu istniejących struktur, więc konta powstają od góry.
+- Drugi sposób: import eksportu struktury z Amway (decyzja 96). Konta powstają bez hasła; właściciel ustawia je z linku ważnego 7 dni, który wysyła mu osoba z górnej linii, a potem uzupełnia profil i zgody.
 - Kraj numeru Partnera (decyzje 92 i 94): dwuliterowy kod ISO, wybierany z listy (pozycja „PL - Polska”: kod i nazwa w języku interfejsu, kolejność według kodu) krajów grupy SLOS/CLOS organizacji, czyli grupy kraju jej Platyny w korzeniu (dla organizacji z Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Link rodzaju „Platyna” dopuszcza dowolny skonfigurowany kraj. Numer to same cyfry, 6–12 znaków; para kraj + numer jest unikalna.
 - Link niesie rekomendującego i organizację, więc formularz nie pyta o numer rekomendującego ani Platyny. Bezpośrednia Platyna wynika ze schematu organizacji i nie jest polem konta. Zapraszający może przy generowaniu linku wskazać siebie albo osobę ze swojej dolnej linii jako rekomendującego.
 - Pierwsze konta to Platyny. SuperAdministrator generuje link rodzaju „Platyna”; po wypełnieniu formularza aplikacja tworzy nowy schemat i zakłada w nim konto jako korzeń organizacji z rolą Platinum (promocja organizacji o pustej dolnej linii). Numer rekomendującego Platyny (osoby spoza organizacji, często spoza aplikacji) jest deklaracją uzupełnianą o powiązanie, gdy ta osoba pojawi się w aplikacji. Konto takiej Platyny nie jest aktywne od razu: przechodzi te same dwa etapy co każde konto.
@@ -244,5 +245,6 @@ Przed wdrożeniem te ustalenia warto potwierdzić z prawnikiem.
 - [ ] Kanał weryfikacji telefonu (SMS lub WhatsApp): wybór przy budowie, według dostępności i ceny usług.
 - [ ] Retencja i usuwanie kopii zapasowych bazy po żądaniu usunięcia danych (decyzja 90).
 - [ ] Z prawnikiem: znacznik oświadczenia MRA, anonimizacja przy żądaniu usunięcia danych, przechowywanie logu bez usuwania.
+- [ ] Z prawnikiem: czy wolno założyć konto z danych eksportu Amway (e-mail, telefon) przed zgodą osoby i wysłać jej e-mail z linkiem (decyzja 96); eksport ma klauzulę poufności Amway.
 
 Wszystkie wcześniejsze pytania są rozstrzygnięte; historia decyzji jest w `docs/pl/ustalenia-i-kontekst.md`.

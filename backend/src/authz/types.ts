@@ -31,6 +31,8 @@ export interface TargetFacts {
   actorIsAboveOrg: boolean;
   /** The holder has completed the profile (names, phone, consents); activation needs it (decision 95). */
   profileCompleted: boolean;
+  /** Imported account whose holder has not set a password yet (decision 96). */
+  awaitingSetup: boolean;
 }
 
 /** The sponsor named in an invitation. */
@@ -65,7 +67,9 @@ export type Action =
   | 'UPDATE_ACCOUNT'
   | 'CHANGE_PARTNER_NUMBER'
   | 'REVOKE_INVITATION'
-  | 'UPDATE_OWN_PROFILE';
+  | 'UPDATE_OWN_PROFILE'
+  | 'IMPORT_STRUCTURE'
+  | 'SEND_ACCOUNT_SETUP';
 
 export type Request =
   | { action: 'INVITE'; recommender: InviteRecommenderFacts }
@@ -79,7 +83,8 @@ export type Request =
         | 'REMOVE_FROM_STRUCTURE'
         | 'VIEW_AUDIT'
         | 'UPDATE_ACCOUNT'
-        | 'CHANGE_PARTNER_NUMBER';
+        | 'CHANGE_PARTNER_NUMBER'
+        | 'SEND_ACCOUNT_SETUP';
       target: TargetFacts;
     }
   | { action: 'CHANGE_ROLE'; target: TargetFacts; newRole: Role }
@@ -92,7 +97,9 @@ export type Request =
   | { action: 'VIEW_STRUCTURE' }
   // The actor is the account that created the invitation.
   | { action: 'REVOKE_INVITATION'; isInviter: boolean }
-  | { action: 'UPDATE_OWN_PROFILE' };
+  | { action: 'UPDATE_OWN_PROFILE' }
+  // The account the imported people go under when their sponsor is unknown (decision 96).
+  | { action: 'IMPORT_STRUCTURE'; anchor: InviteRecommenderFacts };
 
 /** Machine-readable denial reasons; the frontend maps them to texts. */
 export type DenyReason =

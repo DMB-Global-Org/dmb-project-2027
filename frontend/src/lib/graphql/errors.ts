@@ -10,6 +10,11 @@ export const API_ERROR_CODES = [
   "EMAIL_TAKEN",
   "PARTNER_NUMBER_TAKEN",
   "PARTNER_COUNTRY_NOT_ALLOWED",
+  "NOT_FOUND",
+  "NO_RECIPIENTS",
+  "IMPORT_FILE_INVALID",
+  "IMPORT_TOO_LARGE",
+  "SETUP_LINK_INVALID",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number] | "NETWORK" | "UNKNOWN";

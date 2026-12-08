@@ -31,6 +31,7 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | --- | --- | --- |
 | Länderliste | Einträge „PL - Polen“ in der Sprache der Oberfläche, nach Code sortiert | 94 |
 | Aktivierung | erst nach vervollständigtem Profil (auch erneute Aktivierung und Aktivierung eines Platins), Hinweis auf der Kontoseite | 95 |
+| Strukturimport aus Amway | Importseite mit Vorschau, Konten ohne Passwort, Versand des Links zum Festlegen des Passworts (7 Tage), Passwortseite | 96 |
 
 ## Gestrichen oder verschoben
 

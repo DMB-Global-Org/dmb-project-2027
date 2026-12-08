@@ -16,7 +16,8 @@
     "accounts": "Structure",
     "invitations": "Invitations",
     "profile": "My profile",
-    "mailing": "Mailing"
+    "mailing": "Mailing",
+    "import": "Import"
   },
   "roles": {
     "GENERAL": "General",
@@ -142,7 +143,10 @@
     "NETWORK": "Cannot reach the server. Please try again.",
     "UNKNOWN": "Something went wrong. Please try again.",
     "retry": "Try again",
-    "NO_RECIPIENTS": "No recipients: the message would reach nobody."
+    "NO_RECIPIENTS": "No recipients: the message would reach nobody.",
+    "IMPORT_FILE_INVALID": "This is not an Amway structure export, or the needed columns are missing.",
+    "IMPORT_TOO_LARGE": "The file is too large (at most 1 MB and 2000 people).",
+    "SETUP_LINK_INVALID": "This link is invalid, has expired or was replaced by a new one."
   },
   "account": {
     "back": "Structure",
@@ -183,7 +187,12 @@
     "promoteHint": "The person and their downline will move into a separate Platinum organization.",
     "promote": "Promote to Platinum",
     "promoteTitle": "Promote {name} to Platinum?",
-    "promoteText": "The person and their whole downline will be moved into a separate organization that they manage themselves. You will see only their account and the date of the promotion, not their organization. This cannot be undone."
+    "promoteText": "The person and their whole downline will be moved into a separate organization that they manage themselves. You will see only their account and the date of the promotion, not their organization. This cannot be undone.",
+    "activateNeedsSetup": "Imported account: the holder must first set a password from the link, complete the profile and accept the consents.",
+    "setupSection": "Access to the account",
+    "setupLinkNone": "The holder has no password yet. A link to set one was not sent or has expired.",
+    "setupLinkSent": "Link to set the password sent, valid until {until}.",
+    "sendSetupLink": "Send e-mail with a link to set the password"
   },
   "reasons": {
     "actor_not_active": "Your account is not active.",
@@ -230,5 +239,57 @@
     "signedOut": "You are not logged in.",
     "apiDown": "Cannot reach the server.",
     "login": "Log in"
+  },
+  "import": {
+    "title": "Structure import",
+    "fileTitle": "Structure export from Amway",
+    "fileHint": "Choose the CSV file exported from Amway. You will see a preview first; the accounts are created only after you confirm.",
+    "file": "CSV file",
+    "anchor": "People whose sponsor is neither in the file nor in the application go under",
+    "anchorHint": "Everybody else goes under their sponsor from the file or from the application.",
+    "privacy": "From the file we store only: first and last name, e-mail, phone, Partner number, country and sponsor. Address, dates and figures are not stored.",
+    "preview": "Show preview",
+    "run": "Import ({count})",
+    "summary": "To create: {created}, skipped: {skipped}.",
+    "line": "Line",
+    "person": "Person",
+    "number": "Partner number",
+    "country": "Country",
+    "result": "Result",
+    "sponsor": "Sponsor",
+    "under": "Under: {name}",
+    "underAnchor": "Under: {name} (sponsor not in the application)",
+    "skip": {
+      "invalid_partner_number": "Skipped: invalid Partner number",
+      "invalid_email": "Skipped: missing or invalid e-mail",
+      "unknown_country": "Skipped: unknown country",
+      "country_not_allowed": "Skipped: country outside the organization's country group",
+      "partner_number_taken": "Skipped: number already in the application",
+      "email_taken": "Skipped: e-mail already in the application",
+      "duplicate_in_file": "Skipped: repeated in the file"
+    },
+    "confirmTitle": "Create the accounts?",
+    "confirmText": "{count, plural, one {# account} other {# accounts}} awaiting activation will be created, without passwords. You send the e-mails separately.",
+    "cancel": "Cancel",
+    "confirm": "Import",
+    "done": "{count, plural, one {# account} other {# accounts}} created.",
+    "pendingTitle": "Accounts awaiting a password",
+    "pendingHint": "Select the people you want to send an e-mail with the link to set a password and complete the profile. The link is valid for 7 days; sending again cancels the previous one.",
+    "pendingEmpty": "No accounts awaiting a password.",
+    "selectAll": "Select all",
+    "link": "Link",
+    "linkNone": "Not sent",
+    "linkSent": "Sent {sent}, valid until {until}",
+    "linkExpired": "Expired {date}",
+    "send": "Send e-mail ({count})",
+    "sent": "{count, plural, one {# e-mail} other {# e-mails}} sent."
+  },
+  "setup": {
+    "title": "Set your password",
+    "intro": "Your account was created from your Amway structure. Set a password, then complete your profile.",
+    "invalidTitle": "Invalid link",
+    "invalidText": "This link has expired, was already used or was replaced by a new one. Ask the person who sent it for a new one.",
+    "mismatch": "The passwords do not match.",
+    "submit": "Set password and continue"
   }
 }

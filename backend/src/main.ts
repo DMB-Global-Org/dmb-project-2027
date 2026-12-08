@@ -16,6 +16,9 @@ async function bootstrap() {
       ...(originPattern ? [originPattern] : []),
     ],
   });
+  // A structure import sends the CSV inside the GraphQL request (decision 96):
+  // up to 1 MB of text, more once quotes are escaped in JSON.
+  app.useBodyParser('json', { limit: '3mb' });
   app.enableShutdownHooks();
   await app.listen(config.get('PORT', { infer: true }));
 }

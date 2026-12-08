@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import { SessionService } from '../auth/session.service.js';
@@ -21,6 +21,7 @@ import {
   PG_UNIQUE_VIOLATION,
 } from '../db/pg-error.js';
 import {
+  accountSetupTokens,
   accounts,
   orgSchemas,
   ROLES,
@@ -29,6 +30,11 @@ import {
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxService } from '../mail/outbox.service.js';
+import {
+  ACCOUNT_SETUP_TTL_MS,
+  hashInvitationToken,
+  newInvitationToken,
+} from '../invitations/invitation-token.js';
 import { OrgSchemaService } from '../org/org-schema.service.js';
 import { PromotionService } from './promotion.service.js';
 import {
@@ -63,6 +69,10 @@ interface AccountRow {
   partnerCountry: string | null;
   /** Set on the marker of an organization detached by a promotion (decision 87). */
   detached: { promotedAt: Date; promotedBy: string } | null;
+  /** Imported, no password yet (decision 96). */
+  awaitingSetup: boolean;
+  /** The last usable link to set the password. */
+  setupLink: { sentAt: Date; expiresAt: Date } | null;
 }
 
 /** A new sponsor who passes every check; used to ask `can` whether moving is possible at all. */
@@ -144,6 +154,7 @@ export class AccountsService {
           isOrgRoot: detached || accountId === orgRootId,
           actorIsAboveOrg: detached,
           profileCompleted: row.partner.profileCompletedAt !== null,
+          awaitingSetup: row.awaitingSetup,
         };
         entries.push({ depth, account: this.describe(auth.actor, facts, row) });
       }
@@ -235,6 +246,79 @@ export class AccountsService {
       });
     });
     return this.viewAfterChange(auth, id);
+  }
+
+  /**
+   * Sends the holders of imported accounts a link to set the password and
+   * complete the profile (decision 96). A new link replaces the previous one.
+   * All or nothing: one account the caller may not send to stops the whole call.
+   */
+  async sendSetupLinks(
+    auth: AuthContext,
+    ids: string[],
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<AccountNode[]> {
+    const unique = [...new Set(ids)];
+    await this.tx.run(async (tx) => {
+      // A SuperAdministrator has no Partner row and no name to show.
+      const sender = auth.orgSchema
+        ? await this.contact(tx, auth.orgSchema, auth.accountId)
+        : null;
+      for (const id of unique) {
+        const target = await this.lockTarget(auth, id, tx);
+        assertAllowed(
+          can(auth.actor, {
+            action: 'SEND_ACCOUNT_SETUP',
+            target: target.facts,
+          }),
+        );
+        await tx
+          .update(accountSetupTokens)
+          .set({ revokedAt: now })
+          .where(
+            and(
+              eq(accountSetupTokens.accountId, id),
+              isNull(accountSetupTokens.consumedAt),
+              isNull(accountSetupTokens.revokedAt),
+            ),
+          );
+        const token = newInvitationToken();
+        const expiresAt = new Date(now.getTime() + ACCOUNT_SETUP_TTL_MS);
+        await tx.insert(accountSetupTokens).values({
+          accountId: id,
+          tokenHash: hashInvitationToken(token),
+          createdByAccountId: auth.accountId,
+          createdAt: now,
+          expiresAt,
+        });
+        const recipient = await this.contact(tx, target.orgSchema, id);
+        // Not reachable: the account was just locked.
+        if (!recipient) throw appError('NOT_FOUND');
+        await this.outbox.enqueue(tx, {
+          type: 'accountSetup',
+          recipientEmail: recipient.email,
+          locale: recipient.locale,
+          payload: {
+            url: `${this.config.get('APP_BASE_URL', { infer: true })}/setup/${token}`,
+            expiresAt: expiresAt.toISOString(),
+            ...(sender && sender.name !== sender.email
+              ? { senderName: sender.name }
+              : {}),
+          },
+        });
+        await this.audit.record(tx, {
+          actorAccountId: auth.accountId,
+          action: 'account.setup_link',
+          objectType: 'account',
+          objectId: id,
+          subjectAccountId: id,
+          after: { expiresAt: expiresAt.toISOString() },
+          meta,
+        });
+      }
+    });
+    return Promise.all(unique.map((id) => this.viewAfterChange(auth, id)));
   }
 
   async changeRole(
@@ -874,6 +958,7 @@ export class AccountsService {
         partnerNumber: accounts.partnerNumber,
         partnerCountry: accounts.partnerCountry,
         accountOrg: accounts.orgSchema,
+        awaitingSetup: sql<boolean>`${accounts.passwordHash} is null`,
       })
       .from(partners)
       .innerJoin(accounts, eq(accounts.id, partners.accountId))
@@ -883,7 +968,7 @@ export class AccountsService {
     for (const { accountOrg, ...row } of rows) {
       const id = row.partner.accountId;
       if (!accountOrg || accountOrg === orgSchema) {
-        result.set(id, { ...row, detached: null });
+        result.set(id, { ...row, detached: null, setupLink: null });
         continue;
       }
       // A marker: the person now heads another organization. Their real row
@@ -897,7 +982,31 @@ export class AccountsService {
         ...row,
         partner: real?.partner ?? row.partner,
         detached,
+        setupLink: null,
       });
+    }
+
+    const awaiting = [...result.values()]
+      .filter((r) => r.awaitingSetup)
+      .map((r) => r.partner.accountId);
+    if (awaiting.length > 0) {
+      const links = await this.db
+        .select()
+        .from(accountSetupTokens)
+        .where(
+          and(
+            inArray(accountSetupTokens.accountId, awaiting),
+            isNull(accountSetupTokens.consumedAt),
+            isNull(accountSetupTokens.revokedAt),
+          ),
+        )
+        .orderBy(desc(accountSetupTokens.createdAt));
+      for (const link of links) {
+        const row = result.get(link.accountId);
+        if (row && !row.setupLink) {
+          row.setupLink = { sentAt: link.createdAt, expiresAt: link.expiresAt };
+        }
+      }
     }
     return result;
   }
@@ -973,6 +1082,9 @@ export class AccountsService {
       allowedActions,
       assignableRoles,
       partnerCountries: [],
+      awaitingSetup: row.awaitingSetup,
+      setupLinkSentAt: row.setupLink?.sentAt ?? null,
+      setupLinkExpiresAt: row.setupLink?.expiresAt ?? null,
     };
   }
 }

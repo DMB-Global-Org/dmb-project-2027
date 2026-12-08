@@ -61,6 +61,23 @@ export class AccountsResolver {
     return this.accounts.myProfile(auth);
   }
 
+  /** Sends the holders of imported accounts the link to set a password (decision 96). */
+  @Mutation(() => [AccountNode])
+  sendAccountSetupLinks(
+    @Args('ids', { type: () => [ID] }) ids: string[],
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<AccountNode[]> {
+    if (ids.length === 0 || ids.length > 500) {
+      throw appError('VALIDATION_FAILED', { field: 'ids' });
+    }
+    return this.accounts.sendSetupLinks(
+      auth,
+      ids.map(parseId),
+      requestMeta(ctx.req),
+    );
+  }
+
   @Mutation(() => AccountNode)
   activateAccount(
     @Args('id', { type: () => ID }) id: string,
