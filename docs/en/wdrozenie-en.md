@@ -109,3 +109,4 @@ Notes: never set `MAIL_DRIVER=mailersend` on a copy of production (real addresse
 - **Changing the frontend domain** invalidates sessions (the `__Host-sid` cookie is bound to the host) and requires changing `APP_BASE_URL`.
 - **MailerSend sandbox:** limit of 100 messages and 10 per minute; a sending error is visible in `app.notifications.last_error` (state `FAILED`).
 - **The outbox** sends 10 messages every 10 s, so a large mailing (1000 people) takes about 17 minutes to go out.
+- **The local database does not migrate itself:** after pulling or adding a migration, run `pnpm local migrate`. Without it, features that use the new tables do not work (with migration `0010`, the structure import: pressing “Import” stopped the frontend and the backend).

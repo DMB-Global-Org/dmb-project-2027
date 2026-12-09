@@ -109,3 +109,4 @@ Hinweise: niemals `MAIL_DRIVER=mailersend` auf einer Kopie der Produktion setzen
 - **Ein Wechsel der Frontend-Domain** macht Sitzungen ungültig (das Cookie `__Host-sid` ist an den Host gebunden) und erfordert eine Änderung von `APP_BASE_URL`.
 - **MailerSend-Sandbox:** Limit von 100 Nachrichten und 10 pro Minute; ein Versandfehler ist in `app.notifications.last_error` sichtbar (Zustand `FAILED`).
 - **Der Postausgang** sendet 10 Nachrichten alle 10 s, daher braucht ein großes Mailing (1000 Personen) ca. 17 Minuten.
+- **Die lokale Datenbank migriert sich nicht selbst:** Nach dem Holen oder Hinzufügen einer Migration `pnpm local migrate` ausführen. Ohne das funktionieren Funktionen, die die neuen Tabellen nutzen, nicht (bei Migration `0010` der Strukturimport: Nach dem Drücken von „Importieren“ blieben Frontend und Backend stehen).

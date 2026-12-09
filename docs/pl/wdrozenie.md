@@ -107,3 +107,4 @@ Uwagi: nigdy nie ustawiać `MAIL_DRIVER=mailersend` na kopii produkcji (prawdziw
 - **Zmiana domeny frontendu** unieważnia sesje (ciasteczko `__Host-sid` jest przypisane do hosta) i wymaga zmiany `APP_BASE_URL`.
 - **MailerSend sandbox:** limit 100 wiadomości i 10 na minutę; błąd wysyłki widać w `app.notifications.last_error` (stan `FAILED`).
 - **Skrzynka nadawcza** wysyła po 10 wiadomości co 10 s, więc duży mailing (1000 osób) dochodzi ok. 17 minut.
+- **Lokalna baza nie migruje się sama:** po pobraniu lub dodaniu migracji uruchomić `pnpm local migrate`. Bez tego funkcje korzystające z nowych tabel nie działają (przy migracji `0010` import struktury, po naciśnięciu „Importuj” zatrzymały się frontend i backend).
