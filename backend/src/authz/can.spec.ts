@@ -149,6 +149,10 @@ const CASES: Record<Column, Case[]> = {
       anchor: inviteRecommender({ actorIsAncestorOrSelf: p === 'in' }),
     }),
     (p) => ({
+      action: 'MANAGE_IMPORT_WAITING',
+      anchor: inviteRecommender({ actorIsAncestorOrSelf: p === 'in' }),
+    }),
+    (p) => ({
       action: 'SEND_ACCOUNT_SETUP',
       target: target(p, {
         state: 'PENDING_ACTIVATION',
@@ -265,6 +269,7 @@ describe('actor state', () => {
     { action: 'CHANGE_PARTNER_NUMBER', target: downlineTarget() },
     { action: 'REVOKE_INVITATION', isInviter: true },
     { action: 'IMPORT_STRUCTURE', anchor: inviteRecommender() },
+    { action: 'MANAGE_IMPORT_WAITING', anchor: inviteRecommender() },
     {
       action: 'SEND_ACCOUNT_SETUP',
       target: downlineTarget({ awaitingSetup: true }),
@@ -896,6 +901,10 @@ describe('completeness', () => {
       UPDATE_OWN_PROFILE: { action: 'UPDATE_OWN_PROFILE' },
       IMPORT_STRUCTURE: {
         action: 'IMPORT_STRUCTURE',
+        anchor: inviteRecommender(),
+      },
+      MANAGE_IMPORT_WAITING: {
+        action: 'MANAGE_IMPORT_WAITING',
         anchor: inviteRecommender(),
       },
       SEND_ACCOUNT_SETUP: {

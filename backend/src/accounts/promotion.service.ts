@@ -6,7 +6,13 @@ import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import type { Env } from '../config/env.js';
 import { orgTables } from '../db/org/org-tables.js';
-import { accounts, invitations, orgSchemas } from '../db/schema/index.js';
+import {
+  accounts,
+  importWaiting,
+  invitations,
+  orgSchemas,
+  pendingPlacements,
+} from '../db/schema/index.js';
 import type { Tx } from '../db/tx-runner.js';
 import { OutboxService } from '../mail/outbox.service.js';
 import { OrgSchemaService } from '../org/org-schema.service.js';
@@ -220,6 +226,59 @@ export class PromotionService {
         id: invitations.id,
         recommenderAccountId: invitations.recommenderAccountId,
       });
+    // The waiting room (decision 101): entries of imports made for somebody
+    // in the moved branch follow it, with their open links. An entry whose
+    // stand-in sponsor moved but whose import was made from outside the
+    // branch falls back to the anchor. Accounts waiting under a stand-in
+    // sponsor take their waiting records along.
+    const movedWaiting = await tx
+      .update(importWaiting)
+      .set({ orgSchema: newSchema })
+      .where(
+        and(
+          isNull(importWaiting.consumedAt),
+          isNull(importWaiting.discardedAt),
+          eq(importWaiting.orgSchema, source),
+          inArray(importWaiting.anchorAccountId, members),
+        ),
+      )
+      .returning({ id: importWaiting.id });
+    if (movedWaiting.length > 0) {
+      await tx
+        .update(invitations)
+        .set({ orgSchema: newSchema })
+        .where(
+          and(
+            isNull(invitations.consumedAt),
+            eq(invitations.orgSchema, source),
+            inArray(
+              invitations.waitingId,
+              movedWaiting.map((w) => w.id),
+            ),
+          ),
+        );
+    }
+    await tx
+      .update(importWaiting)
+      .set({ fallbackRecommenderId: importWaiting.anchorAccountId })
+      .where(
+        and(
+          isNull(importWaiting.consumedAt),
+          isNull(importWaiting.discardedAt),
+          eq(importWaiting.orgSchema, source),
+          notInArray(importWaiting.anchorAccountId, members),
+          inArray(importWaiting.fallbackRecommenderId, members),
+        ),
+      );
+    await tx
+      .update(pendingPlacements)
+      .set({ orgSchema: newSchema })
+      .where(
+        and(
+          eq(pendingPlacements.orgSchema, source),
+          inArray(pendingPlacements.accountId, members),
+        ),
+      );
     for (const invitation of expired) {
       await this.audit.record(tx, {
         actorAccountId: auth.accountId,

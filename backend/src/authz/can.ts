@@ -43,6 +43,10 @@ export function can(actor: Actor, request: Request): Decision {
       // Importing creates accounts under the anchor, like an invitation with
       // that sponsor: anybody active, in their own downline (decision 96).
       return canInvite(actor, request.anchor);
+    case 'MANAGE_IMPORT_WAITING':
+      // Whoever may import under the anchor handles the people waiting
+      // from that import (decision 101).
+      return canInvite(actor, request.anchor);
     case 'SEND_ACCOUNT_SETUP':
       return canSendAccountSetup(actor, request.target);
     case 'INVITE_PLATINUM':

@@ -123,12 +123,13 @@ export function ImportView({
   // Names of the people created from the same file, for "goes under".
   const fileNames = Object.fromEntries(
     (plan?.rows ?? [])
-      .filter((row) => !row.skip && row.partnerNumber)
+      .filter((row) => !row.skip && !row.waiting && row.partnerNumber)
       .map((row) => [row.partnerNumber!, personName(row)]),
   );
 
   function placement(row: StructureImportRow): string {
     if (row.skip) return t(`skip.${row.skip}`);
+    if (row.waiting) return t("waitingRow", { reason: t(`waiting.reason.${row.waiting}`) });
     if (row.placement === "FILE") {
       return t("under", { name: fileNames[row.recommenderNumber ?? ""] ?? row.recommenderNumber ?? "" });
     }
@@ -176,8 +177,8 @@ export function ImportView({
               {t("preview")}
             </Button>
             {plan && (
-              <Button disabled={plan.created === 0 || busy} onClick={() => setConfirm(true)}>
-                {t("run", { count: plan.created })}
+              <Button disabled={plan.created + plan.waiting === 0 || busy} onClick={() => setConfirm(true)}>
+                {t("run", { count: plan.created + plan.waiting })}
               </Button>
             )}
           </div>
@@ -189,7 +190,11 @@ export function ImportView({
           <CardHeader>
             <CardTitle>{t("reportTitle")}</CardTitle>
             <CardDescription>
-              {t("reportSummary", { created: report.created, skipped: report.skipped })}
+              {t("reportSummary", {
+                created: report.created,
+                waiting: report.waiting,
+                skipped: report.skipped,
+              })}
             </CardDescription>
           </CardHeader>
           {reasons.length > 0 && (
@@ -238,7 +243,11 @@ export function ImportView({
       {plan && (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground">
-            {t("summary", { created: plan.created, skipped: plan.skipped })}
+            {t("summary", {
+              created: plan.created,
+              waiting: plan.waiting,
+              skipped: plan.skipped,
+            })}
           </p>
           <div className="overflow-x-auto rounded-lg border">
             <Table>
@@ -262,7 +271,7 @@ export function ImportView({
                     <TableCell className="tabular-nums">{row.partnerNumber ?? "–"}</TableCell>
                     <TableCell>{row.countryName || "–"}</TableCell>
                     <TableCell>
-                      {row.skip ? (
+                      {row.skip || row.waiting ? (
                         <Badge variant="outline">{placement(row)}</Badge>
                       ) : (
                         placement(row)
@@ -280,7 +289,10 @@ export function ImportView({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("confirmTitle")}</DialogTitle>
-            <DialogDescription>{t("confirmText", { count: plan?.created ?? 0 })}</DialogDescription>
+            <DialogDescription>
+              {t("confirmText", { count: plan?.created ?? 0 })}
+              {(plan?.waiting ?? 0) > 0 && ` ${t("confirmWaiting", { count: plan?.waiting ?? 0 })}`}
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirm(false)}>

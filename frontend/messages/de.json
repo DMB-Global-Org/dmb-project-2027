@@ -70,7 +70,8 @@
     "invalidText": "Dieser Link ist abgelaufen, wurde bereits verwendet oder widerrufen. Bitten Sie die einladende Person um einen neuen.",
     "mismatch": "Die Passwörter stimmen nicht überein.",
     "partnerNumberHint": "6–12 Ziffern",
-    "submit": "Konto anlegen"
+    "submit": "Konto anlegen",
+    "lockedHint": "Nummer und Land stammen aus dem Import und können nicht geändert werden."
   },
   "profile": {
     "title": "Mein Profil",
@@ -250,9 +251,9 @@
     "privacy": "Aus der Datei speichern wir nur: Vor- und Nachname, E-Mail, Telefon, Partnernummer, Land und Sponsor. Adresse, Daten und Umsätze speichern wir nicht.",
     "preview": "Vorschau anzeigen",
     "run": "Importieren ({count})",
-    "summary": "Anzulegen: {created}, übersprungen: {skipped}.",
+    "summary": "Anzulegen: {created}, ins Wartezimmer: {waiting}, übersprungen: {skipped}.",
     "reportTitle": "Importergebnis",
-    "reportSummary": "Angelegt: {created}, übersprungen: {skipped}. Die übersprungenen Personen und die Gründe stehen unten; Konten, die auf ein Passwort warten, stehen in der Liste weiter unten.",
+    "reportSummary": "Angelegt: {created}, ins Wartezimmer: {waiting}, übersprungen: {skipped}. Die übersprungenen Personen und die Gründe stehen unten; das Wartezimmer und die Konten, die auf ein Passwort warten, stehen in den Listen weiter unten.",
     "line": "Zeile",
     "person": "Person",
     "number": "Partnernummer",
@@ -285,7 +286,34 @@
     "linkSent": "Gesendet {sent}, gültig bis {until}",
     "linkExpired": "Abgelaufen {date}",
     "send": "E-Mail senden ({count})",
-    "sent": "{count, plural, one {# E-Mail} other {# E-Mails}} gesendet."
+    "sent": "{count, plural, one {# E-Mail} other {# E-Mails}} gesendet.",
+    "waitingRow": "Ins Wartezimmer: {reason}",
+    "confirmWaiting": "Personen ohne brauchbare E-Mail ({count}) kommen ins Wartezimmer; Sie laden sie später ein.",
+    "waiting": {
+      "title": "Wartezimmer",
+      "hint": "Personen der Datei, deren E-Mail nicht verwendet werden kann (fehlt oder gehört zu einem anderen Konto). Sie haben keine Konten. Erstellen Sie für sie einen Einladungslink und senden Sie ihn selbst (z. B. per WhatsApp); die Person gibt eine eigene, freie E-Mail an, und die Anwendung setzt sie an den gemerkten Platz der Struktur, zusammen mit ihren Leuten.",
+      "empty": "Das Wartezimmer ist leer.",
+      "person": "Person",
+      "number": "Partnernummer",
+      "reasonTitle": "Grund",
+      "added": "Hinzugefügt",
+      "reason": {
+        "email_missing": "keine E-Mail in der Datei",
+        "email_taken": "E-Mail ist bereits in der Anwendung"
+      },
+      "invite": "Link erstellen",
+      "discard": "Entfernen",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "discardTitle": "Aus dem Wartezimmer entfernen?",
+      "discardText": "Der Eintrag wird entfernt und sein Link funktioniert nicht mehr.",
+      "discarded": "Aus dem Wartezimmer entfernt.",
+      "linkTitle": "Einladungslink",
+      "linkText": "Der Link ist bis {until} gültig und wird nur einmal angezeigt. Senden Sie ihn der Person, z. B. per WhatsApp.",
+      "copy": "Kopieren",
+      "copied": "Kopiert.",
+      "copyFailed": "Kopieren nicht möglich."
+    }
   },
   "setup": {
     "title": "Passwort festlegen",

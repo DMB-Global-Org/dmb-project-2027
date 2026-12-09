@@ -34,6 +34,7 @@ Status as of 09.12.2026. Implementation plan: accounts (3 methods), account admi
 | Structure import from Amway | import screen with preview, accounts without password, sending the link to set a password (7 days), password page | 96 |
 | Import: PL and EN files, SLOS/CLOS countries, the person the import is made for | Polish and English headers, rows from the countries of the organization's group, skipping the first row with the anchor's number, hint about the file language | 98, 99 |
 | Import report, warning at promotion | card with the result and the skipped people, counts of the skipped by reason in the log, warning in the promotion dialog | 100 |
+| Import waiting room and placement automaton | people with a missing or used e-mail in the waiting room, invitation link, placement in the remembered spot at registration | 101 |
 
 ## Cut or postponed
 

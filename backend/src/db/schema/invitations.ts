@@ -10,6 +10,7 @@ import {
 import { accounts, orgSchemas } from './accounts.js';
 import { appSchema } from './app.schema.js';
 import { invitationKindEnum } from './enums.js';
+import { importWaiting } from './import-waiting.js';
 
 // Registration links (decisions 68, 69, 75). The link carries the sponsor and
 // the organization, so the registration form asks for neither. Only a hash of
@@ -46,6 +47,9 @@ export const invitations = appSchema.table(
     consumedByAccountId: uuid('consumed_by_account_id').references(
       () => accounts.id,
     ),
+    // The waiting-room entry the link is for (decision 101): number and
+    // country come from it, the person gives only an e-mail and a password.
+    waitingId: uuid('waiting_id').references(() => importWaiting.id),
   },
   (t) => [
     unique('invitations_token_hash_key').on(t.tokenHash),
@@ -60,7 +64,7 @@ export const invitations = appSchema.table(
     ),
     check(
       'invitations_has_recipient',
-      sql`${t.recipientEmail} is not null or ${t.recipientPhone} is not null`,
+      sql`${t.recipientEmail} is not null or ${t.recipientPhone} is not null or ${t.waitingId} is not null`,
     ),
     check(
       'invitations_recipient_email_lowercase',

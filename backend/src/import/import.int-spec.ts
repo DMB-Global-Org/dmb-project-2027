@@ -18,14 +18,20 @@ import {
 } from '../../test/support/fixtures.js';
 import { createTestDb, type TestDb } from '../../test/support/test-db.js';
 import { orgTables } from '../db/org/org-tables.js';
-import { accountSetupTokens, accounts, auditLog } from '../db/schema/index.js';
+import {
+  accountSetupTokens,
+  accounts,
+  auditLog,
+  importWaiting,
+  pendingPlacements,
+} from '../db/schema/index.js';
 import type { MailMessage } from '../mail/mail.types.js';
 
 const LOGIN = `mutation ($email: String!, $password: String!) {
   login(email: $email, password: $password) { id }
 }`;
 const ROWS = `rows { line partnerNumber sponsorNumber country firstName lastName
-  email phone skip placement recommenderNumber recommenderId } created skipped`;
+  email phone skip waiting placement recommenderNumber recommenderId } created skipped waiting`;
 const PREVIEW = `query ($csv: String!, $anchorId: ID!) {
   previewStructureImport(csv: $csv, anchorId: $anchorId) { ${ROWS} } }`;
 const RUN = `mutation ($csv: String!, $anchorId: ID!) {
@@ -36,6 +42,13 @@ const ACCOUNT = `query ($id: ID!) { account(id: $id) { ${NODE} } }`;
 const SETUP_PREVIEW = `query ($token: String!) { accountSetup(token: $token) { email expiresAt } }`;
 const SETUP = `mutation ($input: CompleteAccountSetupInput!) {
   completeAccountSetup(input: $input) { id } }`;
+const PROMOTE = `mutation ($id: ID!) { promoteAccount(id: $id) { id } }`;
+const WAITING = `query { importWaiting { id firstName lastName partnerNumber partnerCountry phone reason } }`;
+const INVITE_WAITING = `mutation ($id: ID!) { inviteWaiting(id: $id) { url expiresAt } }`;
+const DISCARD_WAITING = `mutation ($id: ID!) { discardWaiting(id: $id) }`;
+const INVITATION = `query ($token: String!) {
+  invitation(token: $token) { lockedPartnerNumber lockedPartnerCountry partnerCountries } }`;
+const REGISTER = `mutation ($input: RegisterInput!) { register(input: $input) { id email } }`;
 const PROFILE = `mutation ($input: UpdateProfileInput!) {
   updateMyProfile(input: $input) { profileCompletedAt } }`;
 const ACTIVATE = `mutation ($id: ID!) { activateAccount(id: $id) { state } }`;
@@ -99,6 +112,14 @@ describe('structure import and the link to set a password (integration, decision
       .from(accounts)
       .where(eq(accounts.partnerNumber, partnerNumber));
     return row;
+  };
+
+  const accountOf2 = async (id: string) => {
+    const [row] = await testDb.db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, id));
+    return row!;
   };
 
   const partnerOf = async (org: string, id: string) => {
@@ -312,6 +333,238 @@ describe('structure import and the link to set a password (integration, decision
     expect((await partnerOf(org, created.id)).recommenderId).toBe(
       anchor.accountId,
     );
+  });
+
+  describe('the waiting room (decision 101)', () => {
+    /** A file with a person without an e-mail between two people with one. */
+    async function importWithWaiting() {
+      const { org, root } = await createOrgWithRoot(testDb);
+      const taken = uniqueEmail();
+      await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+        email: taken,
+      });
+      const a = { number: number(), email: uniqueEmail() };
+      const w = { number: number(), email: '' };
+      const c = { number: number(), email: uniqueEmail() };
+      const d = { number: number(), email: taken };
+      const agent = await agentFor(root.email);
+      const body = await gql(agent, RUN, {
+        csv: exportOf([
+          [a.number, number(), 'Polska', a.email],
+          [w.number, a.number, 'Polska', w.email],
+          [c.number, w.number, 'Polska', c.email],
+          [d.number, a.number, 'Polska', d.email],
+        ]),
+        anchorId: root.accountId,
+      });
+      expect(body.errors).toBeUndefined();
+      return {
+        org,
+        root,
+        agent,
+        a,
+        w,
+        c,
+        d,
+        result: body.data!.runStructureImport,
+      };
+    }
+
+    const waitingOf = async (partnerNumber: string) => {
+      const [row] = await testDb.db
+        .select()
+        .from(importWaiting)
+        .where(eq(importWaiting.partnerNumber, partnerNumber));
+      return row;
+    };
+
+    it('keeps people with a missing or used e-mail out of the accounts and remembers where they belong', async () => {
+      const { org, a, w, c, d, result } = await importWithWaiting();
+
+      expect(result).toMatchObject({ created: 2, waiting: 2, skipped: 0 });
+      expect(
+        result.rows.map((r: { waiting: string | null }) => r.waiting),
+      ).toEqual([null, null, 'email_missing', 'email_taken']);
+      expect(await accountOf(w.number)).toBeUndefined();
+      expect(await accountOf(d.number)).toBeUndefined();
+
+      const aRow = (await accountOf(a.number))!;
+      const cRow = (await accountOf(c.number))!;
+      // C stands under the nearest account, A, and waits for W.
+      expect((await partnerOf(org, cRow.id)).recommenderId).toBe(aRow.id);
+      const [pending] = await testDb.db
+        .select()
+        .from(pendingPlacements)
+        .where(eq(pendingPlacements.accountId, cRow.id));
+      expect(pending).toMatchObject({ wantedSponsorNumber: w.number });
+      // W waits with A as the stand-in sponsor and A as the wanted one.
+      expect(await waitingOf(w.number)).toMatchObject({
+        reason: 'email_missing',
+        fallbackRecommenderId: aRow.id,
+        wantedSponsorNumber: a.number,
+      });
+      expect(await waitingOf(d.number)).toMatchObject({
+        reason: 'email_taken',
+      });
+    });
+
+    it('does not put the same person in the waiting room twice', async () => {
+      const { root, agent, w, d } = await importWithWaiting();
+      const again = await gql(agent, RUN, {
+        csv: exportOf([
+          [w.number, number(), 'Polska', ''],
+          [d.number, number(), 'Polska', uniqueEmail()],
+        ]),
+        anchorId: root.accountId,
+      });
+      expect(
+        again.data!.runStructureImport.rows.map(
+          (r: { skip: string | null }) => r.skip,
+        ),
+      ).toEqual(['partner_number_taken', 'partner_number_taken']);
+    });
+
+    it('lets the upline invite them; registration with an own e-mail puts them and their people in place', async () => {
+      const { org, agent, a, w, c } = await importWithWaiting();
+
+      const list = await gql(agent, WAITING);
+      expect(list.data!.importWaiting).toHaveLength(2);
+      const entry = list.data!.importWaiting.find(
+        (e: { partnerNumber: string }) => e.partnerNumber === w.number,
+      );
+      const invite = await gql(agent, INVITE_WAITING, { id: entry.id });
+      expect(invite.errors).toBeUndefined();
+      const token = invite.data!.inviteWaiting.url.split('/register/')[1];
+
+      const anon = request(app.getHttpServer());
+      const preview = await gql(anon, INVITATION, { token });
+      expect(preview.data!.invitation).toMatchObject({
+        lockedPartnerNumber: w.number,
+        lockedPartnerCountry: 'PL',
+        partnerCountries: ['PL'],
+      });
+
+      // The form cannot change the number; the e-mail must be free.
+      const input = {
+        token,
+        password: NEW_PASSWORD,
+        passwordConfirmation: NEW_PASSWORD,
+        partnerNumber: number(),
+        country: 'PL',
+      };
+      const usedEmail = (await accountOf(a.number))!.email;
+      const refused = await gql(anon, REGISTER, {
+        input: { ...input, email: usedEmail },
+      });
+      expect(errorOf(refused)?.code).toBe('EMAIL_TAKEN');
+
+      const email = uniqueEmail();
+      const done = await gql(anon, REGISTER, { input: { ...input, email } });
+      expect(done.errors).toBeUndefined();
+
+      const wRow = (await accountOf(w.number))!;
+      expect(wRow.email).toBe(email);
+      const aRow = (await accountOf(a.number))!;
+      const cRow = (await accountOf(c.number))!;
+      expect((await partnerOf(org, wRow.id)).recommenderId).toBe(aRow.id);
+      // The automaton moved C under W.
+      expect((await partnerOf(org, cRow.id)).recommenderId).toBe(wRow.id);
+      const [moved] = await testDb.db
+        .select()
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.action, 'account.recommender.auto'),
+            eq(auditLog.objectId, cRow.id),
+          ),
+        );
+      expect(moved!.after).toMatchObject({ recommenderId: wRow.id });
+      expect(
+        await testDb.db
+          .select()
+          .from(pendingPlacements)
+          .where(eq(pendingPlacements.accountId, cRow.id)),
+      ).toHaveLength(0);
+      expect((await waitingOf(w.number))!.consumedAccountId).toBe(wRow.id);
+
+      // The link is used up and the entry is off the list.
+      const again = await gql(anon, REGISTER, {
+        input: { ...input, email: uniqueEmail() },
+      });
+      expect(errorOf(again)?.code).toBe('INVITATION_INVALID');
+      const left = await gql(agent, WAITING);
+      expect(left.data!.importWaiting).toHaveLength(1);
+    });
+
+    it('a new link replaces the old one, and a discarded person cannot register', async () => {
+      const { agent, w } = await importWithWaiting();
+      const entry = (await waitingOf(w.number))!;
+      const first = await gql(agent, INVITE_WAITING, { id: entry.id });
+      const second = await gql(agent, INVITE_WAITING, { id: entry.id });
+      const tokenOf = (r: typeof first) =>
+        r.data!.inviteWaiting.url.split('/register/')[1] as string;
+      const anon = request(app.getHttpServer());
+      expect(
+        (await gql(anon, INVITATION, { token: tokenOf(first) })).data!
+          .invitation,
+      ).toBeNull();
+      expect(
+        (await gql(anon, INVITATION, { token: tokenOf(second) })).data!
+          .invitation,
+      ).not.toBeNull();
+
+      const discard = await gql(agent, DISCARD_WAITING, { id: entry.id });
+      expect(discard.data!.discardWaiting).toBe(true);
+      expect(
+        (await gql(anon, INVITATION, { token: tokenOf(second) })).data!
+          .invitation,
+      ).toBeNull();
+      expect((await gql(agent, WAITING)).data!.importWaiting).toHaveLength(1);
+    });
+
+    it('follows a promotion: entries of imports made inside the branch move to its new organization', async () => {
+      const { org, root, agent } = await importWithWaiting();
+      const branch = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+      });
+      const person = { number: number(), email: '' };
+      const body = await gql(agent, RUN, {
+        csv: exportOf([[person.number, number(), 'Polska', person.email]]),
+        anchorId: branch.accountId,
+      });
+      expect(body.errors).toBeUndefined();
+      const before = (await waitingOf(person.number))!;
+      expect(before.orgSchema).toBe(org);
+
+      const promoted = await gql(agent, PROMOTE, { id: branch.accountId });
+      expect(promoted.errors).toBeUndefined();
+
+      const after = (await waitingOf(person.number))!;
+      expect(after.orgSchema).not.toBe(org);
+      expect(after.orgSchema).toBe(
+        (await accountOf2(branch.accountId)).orgSchema,
+      );
+      // The other entries of the old organization stay where they were.
+      const stay = await testDb.db
+        .select()
+        .from(importWaiting)
+        .where(eq(importWaiting.orgSchema, org));
+      expect(stay).toHaveLength(2);
+    });
+
+    it('shows the waiting room only to the upline of the import', async () => {
+      const { w } = await importWithWaiting();
+      const entry = (await waitingOf(w.number))!;
+      const { root: other } = await createOrgWithRoot(testDb);
+      const stranger = await agentFor(other.email);
+
+      expect((await gql(stranger, WAITING)).data!.importWaiting).toEqual([]);
+      const invite = await gql(stranger, INVITE_WAITING, { id: entry.id });
+      expect(errorOf(invite)?.code).toBe('NOT_FOUND');
+      const discard = await gql(stranger, DISCARD_WAITING, { id: entry.id });
+      expect(errorOf(discard)?.code).toBe('NOT_FOUND');
+    });
   });
 
   it('lets an ordinary partner import under themselves, not outside their downline', async () => {

@@ -15,11 +15,16 @@ export function RegisterForm({
   token,
   defaultEmail,
   countries,
+  lockedNumber,
+  lockedCountry,
 }: {
   token: string;
   defaultEmail: string;
   /** Allowed countries of the Partner number, from the API (decision 92). */
   countries: string[];
+  /** A link from the waiting room fixes the number and country (decision 101). */
+  lockedNumber?: string | null;
+  lockedCountry?: string | null;
 }) {
   const t = useTranslations("register");
   const tf = useTranslations("fields");
@@ -105,19 +110,22 @@ export function RegisterForm({
             id="country"
             name="country"
             countries={countries}
+            value={lockedCountry}
             aria-invalid={invalid("country")}
           />
         </FormField>
         <FormField
           id="partnerNumber"
           label={tf("partnerNumber")}
-          hint={t("partnerNumberHint")}
+          hint={lockedNumber ? t("lockedHint") : t("partnerNumberHint")}
           error={errors.partnerNumber}
         >
           <Input
             id="partnerNumber"
             name="partnerNumber"
             inputMode="numeric"
+            defaultValue={lockedNumber ?? undefined}
+            readOnly={Boolean(lockedNumber)}
             required
             aria-invalid={invalid("partnerNumber")}
           />

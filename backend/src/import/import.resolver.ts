@@ -12,15 +12,19 @@ import { AccountSetupService } from './account-setup.service.js';
 import {
   AccountSetupPreview,
   CompleteAccountSetupInput,
+  ImportWaitingEntry,
   StructureImport,
+  WaitingInvitation,
 } from './import.models.js';
 import { ImportService } from './import.service.js';
+import { WaitingService } from './waiting.service.js';
 
 @Resolver()
 export class ImportResolver {
   constructor(
     private readonly imports: ImportService,
     private readonly setup: AccountSetupService,
+    private readonly waiting: WaitingService,
     private readonly cookie: SessionCookie,
   ) {}
 
@@ -51,6 +55,36 @@ export class ImportResolver {
       requestMeta(ctx.req),
     );
     return StructureImport.from(result, result.created);
+  }
+
+  /** People of earlier imports waiting for an invitation (decision 101). */
+  @Query(() => [ImportWaitingEntry])
+  async importWaiting(
+    @RequireAuth() auth: AuthContext,
+  ): Promise<ImportWaitingEntry[]> {
+    return (await this.waiting.list(auth)).map((row) =>
+      ImportWaitingEntry.from(row),
+    );
+  }
+
+  /** The registration link of a waiting person; shown only once. */
+  @Mutation(() => WaitingInvitation)
+  inviteWaiting(
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<WaitingInvitation> {
+    return this.waiting.invite(auth, parseId(id), requestMeta(ctx.req));
+  }
+
+  /** Removes a person from the waiting room. */
+  @Mutation(() => Boolean)
+  discardWaiting(
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    return this.waiting.discard(auth, parseId(id), requestMeta(ctx.req));
   }
 
   /** What the page to set a password shows; null for a link that cannot be used. */
