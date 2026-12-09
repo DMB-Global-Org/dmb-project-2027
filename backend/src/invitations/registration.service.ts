@@ -12,9 +12,15 @@ import {
   PG_UNIQUE_VIOLATION,
 } from '../db/pg-error.js';
 import { orgTables } from '../db/org/org-tables.js';
-import { accounts, invitations, orgSchemas } from '../db/schema/index.js';
+import {
+  accounts,
+  importWaiting,
+  invitations,
+  orgSchemas,
+} from '../db/schema/index.js';
 import { TxRunner } from '../db/tx-runner.js';
 import { OrgSchemaService } from '../org/org-schema.service.js';
+import { PlacementService } from '../structure/placement.service.js';
 import { RelationLoader } from '../structure/relation-loader.js';
 import { hashInvitationToken } from './invitation-token.js';
 import { InvitationsService } from './invitations.service.js';
@@ -43,6 +49,7 @@ export class RegistrationService {
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
     private readonly relations: RelationLoader,
+    private readonly placement: PlacementService,
   ) {}
 
   /**
@@ -95,10 +102,31 @@ export class RegistrationService {
         throw appError('INVITATION_INVALID');
       }
 
+      // A link from the waiting room (decision 101): the number and country
+      // are the ones from the export, whatever the form says.
+      let waiting: typeof importWaiting.$inferSelect | undefined;
+      if (invitation.waitingId) {
+        [waiting] = await tx
+          .select()
+          .from(importWaiting)
+          .where(eq(importWaiting.id, invitation.waitingId))
+          .for('update');
+        if (
+          !waiting ||
+          waiting.consumedAt ||
+          waiting.discardedAt ||
+          waiting.orgSchema !== invitation.orgSchema
+        ) {
+          throw appError('INVITATION_INVALID');
+        }
+      }
+      const country = waiting?.partnerCountry ?? input.country;
+      const partnerNumber = waiting?.partnerNumber ?? input.partnerNumber;
+
       // The number must come from the organization's SLOS/CLOS group
       // (decision 92); read after the lock, so it is the link's current one.
       const countries = await this.invitations.partnerCountries(invitation, tx);
-      if (!countries.includes(input.country)) {
+      if (!countries.includes(country)) {
         throw appError('PARTNER_COUNTRY_NOT_ALLOWED', { field: 'country' });
       }
 
@@ -117,8 +145,8 @@ export class RegistrationService {
             passwordHash,
             orgSchema,
             locale: invitation.locale,
-            partnerNumber: input.partnerNumber,
-            partnerCountry: input.country,
+            partnerNumber,
+            partnerCountry: country,
           })
           .returning({ id: accounts.id });
       } catch (error) {
@@ -161,6 +189,32 @@ export class RegistrationService {
         .set({ consumedAt: now, consumedByAccountId: newId })
         .where(eq(invitations.id, invitation.id));
 
+      // Decision 101: the person from the waiting room goes where the export
+      // puts them, and everybody who waited for this account is moved under it.
+      let finalRecommenderId = invitation.recommenderAccountId;
+      if (waiting && invitation.recommenderAccountId) {
+        finalRecommenderId = await this.placement.placeWaitingPerson(
+          tx,
+          orgSchema,
+          newId,
+          waiting,
+          invitation.recommenderAccountId,
+          meta,
+        );
+        await tx
+          .update(importWaiting)
+          .set({ consumedAt: now, consumedAccountId: newId })
+          .where(eq(importWaiting.id, waiting.id));
+      }
+      if (!isPlatinum) {
+        await this.placement.applyPending(
+          tx,
+          orgSchema,
+          { id: newId, number: partnerNumber, country },
+          meta,
+        );
+      }
+
       await this.audit.record(tx, {
         actorAccountId: newId,
         action: 'account.register',
@@ -171,7 +225,7 @@ export class RegistrationService {
           orgSchema,
           role,
           state: 'PENDING_ACTIVATION',
-          recommenderId: invitation.recommenderAccountId,
+          recommenderId: finalRecommenderId,
           invitedById: invitation.inviterAccountId,
           invitationId: invitation.id,
         },

@@ -78,6 +78,17 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type ImportWaitingEntry {
+  createdAt: DateTime!
+  firstName: String
+  id: ID!
+  lastName: String
+  partnerCountry: String!
+  partnerNumber: String!
+  phone: String
+  reason: String!
+}
+
 type Invitation {
   createdAt: DateTime!
   expiresAt: DateTime!
@@ -98,6 +109,8 @@ type InvitationPreview {
   expiresAt: DateTime!
   kind: InvitationKind!
   locale: String!
+  lockedPartnerCountry: String
+  lockedPartnerNumber: String
   partnerCountries: [String!]!
   recipientEmail: String
   recipientPhone: String
@@ -128,6 +141,8 @@ type Mutation {
   completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
+  discardWaiting(id: ID!): Boolean!
+  inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
   promoteAccount(id: ID!): AccountNode!
@@ -171,6 +186,7 @@ type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
   health: String!
+  importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview
   mailingAudience(minRole: Role): Int!
   myInvitations: [Invitation!]!
@@ -229,6 +245,7 @@ type StructureImport {
   created: Int!
   rows: [StructureImportRow!]!
   skipped: Int!
+  waiting: Int!
 }
 
 type StructureImportRow {
@@ -245,6 +262,7 @@ type StructureImportRow {
   recommenderNumber: String
   skip: String
   sponsorNumber: String
+  waiting: String
 }
 
 input UpdateAccountDataInput {
@@ -266,4 +284,9 @@ type Viewer {
   locale: String!
   role: String!
   state: String!
+}
+
+type WaitingInvitation {
+  expiresAt: DateTime!
+  url: String!
 }

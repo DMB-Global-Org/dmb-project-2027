@@ -13,7 +13,9 @@ import type { Env } from '../config/env.js';
 import { DB, type Database } from '../db/database.tokens.js';
 import { orgTables } from '../db/org/org-tables.js';
 import {
+  importWaiting,
   invitations,
+  type ImportWaitingRow,
   type InvitationKind,
   type InvitationRow,
 } from '../db/schema/index.js';
@@ -244,6 +246,24 @@ export class InvitationsService {
       .filter(Boolean)
       .join(' ');
     return name || undefined;
+  }
+
+  /** The waiting-room entry a link is for (decision 101), if it is one and still open. */
+  async waitingEntry(
+    row: Pick<InvitationRow, 'waitingId'>,
+  ): Promise<ImportWaitingRow | null> {
+    if (!row.waitingId) return null;
+    const [entry] = await this.db
+      .select()
+      .from(importWaiting)
+      .where(
+        and(
+          eq(importWaiting.id, row.waitingId),
+          isNull(importWaiting.consumedAt),
+          isNull(importWaiting.discardedAt),
+        ),
+      );
+    return entry ?? null;
   }
 
   /** The address of the registration page for a token. */

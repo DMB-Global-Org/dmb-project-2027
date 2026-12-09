@@ -120,6 +120,9 @@ export interface InvitationPreview {
   expiresAt: string;
   /** ISO codes the form offers for the Partner number (decision 92). */
   partnerCountries: string[];
+  /** A link from the waiting room fixes the number and country (decision 101). */
+  lockedPartnerNumber: string | null;
+  lockedPartnerCountry: string | null;
 }
 
 /** Display name of an account: the name when known, the e-mail otherwise. */
@@ -145,6 +148,8 @@ export interface StructureImportRow {
   phone: string | null;
   /** A reason code (`import.skip.*`), or null when the row is imported. */
   skip: string | null;
+  /** Why the person goes to the waiting room (`email_missing`, `email_taken`), else null. */
+  waiting: string | null;
   placement: ImportPlacement | null;
   recommenderNumber: string | null;
   recommenderId: string | null;
@@ -154,6 +159,19 @@ export interface StructureImport {
   rows: StructureImportRow[];
   created: number;
   skipped: number;
+  waiting: number;
+}
+
+/** A person of an import waiting for an invitation (decision 101). */
+export interface ImportWaitingEntry {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  partnerNumber: string;
+  partnerCountry: string;
+  phone: string | null;
+  reason: string;
+  createdAt: string;
 }
 
 export interface AccountSetupPreview {

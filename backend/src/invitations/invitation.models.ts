@@ -95,6 +95,13 @@ export class InvitationPreview {
   /** ISO codes the registration form offers for the Partner number (decision 92). */
   @Field(() => [String])
   partnerCountries!: string[];
+
+  /** A link from the waiting room fixes the number and country (decision 101). */
+  @Field(() => String, { nullable: true })
+  lockedPartnerNumber!: string | null;
+
+  @Field(() => String, { nullable: true })
+  lockedPartnerCountry!: string | null;
 }
 
 @InputType()

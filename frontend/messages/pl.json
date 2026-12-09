@@ -75,7 +75,8 @@
     "invalidText": "Ten link wygasł, został już wykorzystany albo unieważniony. Poproś osobę, która Cię zaprosiła, o nowy.",
     "mismatch": "Hasła się różnią.",
     "partnerNumberHint": "6–12 cyfr",
-    "submit": "Załóż konto"
+    "submit": "Załóż konto",
+    "lockedHint": "Numer i kraj pochodzą z importu i nie można ich zmienić."
   },
   "profile": {
     "title": "Mój profil",
@@ -250,9 +251,9 @@
     "privacy": "Z pliku zapisujemy tylko: imię i nazwisko, e-mail, telefon, numer Partnera, kraj i rekomendującego. Adresu, dat i wyników nie zapisujemy.",
     "preview": "Pokaż podgląd",
     "run": "Importuj ({count})",
-    "summary": "Do założenia: {created}, pominięte: {skipped}.",
+    "summary": "Do założenia: {created}, do poczekalni: {waiting}, pominięte: {skipped}.",
     "reportTitle": "Wynik importu",
-    "reportSummary": "Założono: {created}, pominięto: {skipped}. Pominięte osoby i powody widać poniżej; konta czekające na hasło są na liście niżej.",
+    "reportSummary": "Założono: {created}, do poczekalni: {waiting}, pominięto: {skipped}. Pominięte osoby i powody widać poniżej; osoby z poczekalni i konta czekające na hasło są na listach niżej.",
     "line": "Wiersz",
     "person": "Osoba",
     "number": "Numer Partnera",
@@ -285,7 +286,34 @@
     "linkSent": "Wysłano {sent}, ważny do {until}",
     "linkExpired": "Wygasł {date}",
     "send": "Wyślij e-mail ({count})",
-    "sent": "Wysłano {count, plural, one {# e-mail} few {# e-maile} other {# e-maili}}."
+    "sent": "Wysłano {count, plural, one {# e-mail} few {# e-maile} other {# e-maili}}.",
+    "waitingRow": "Do poczekalni: {reason}",
+    "confirmWaiting": "Osoby bez użytecznego e-maila ({count}) trafią do poczekalni; zaprosisz je później.",
+    "waiting": {
+      "title": "Poczekalnia",
+      "hint": "Osoby z pliku, których e-maila nie można użyć (brak albo należy do innego konta). Nie mają kont. Utwórz im link zaproszenia i wyślij go sam (np. przez WhatsApp); osoba poda własny, wolny e-mail, a aplikacja wepnie ją w zapamiętane miejsce struktury razem z jej ludźmi.",
+      "empty": "Poczekalnia jest pusta.",
+      "person": "Osoba",
+      "number": "Numer Partnera",
+      "reasonTitle": "Powód",
+      "added": "Dodano",
+      "reason": {
+        "email_missing": "brak e-maila w pliku",
+        "email_taken": "e-mail już jest w aplikacji"
+      },
+      "invite": "Utwórz link",
+      "discard": "Usuń",
+      "cancel": "Anuluj",
+      "close": "Zamknij",
+      "discardTitle": "Usunąć z poczekalni?",
+      "discardText": "Wpis zostanie usunięty, a jego link przestanie działać.",
+      "discarded": "Usunięto z poczekalni.",
+      "linkTitle": "Link zaproszenia",
+      "linkText": "Link jest ważny do {until} i jest pokazywany tylko raz. Wyślij go osobie, np. przez WhatsApp.",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano.",
+      "copyFailed": "Nie udało się skopiować."
+    }
   },
   "setup": {
     "title": "Ustaw hasło",

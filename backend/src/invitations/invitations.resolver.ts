@@ -78,13 +78,18 @@ export class InvitationsResolver {
   ): Promise<InvitationPreview | null> {
     const row = await this.invitations.findUsable(token);
     if (!row) return null;
+    const waiting = await this.invitations.waitingEntry(row);
     return {
+      lockedPartnerNumber: waiting?.partnerNumber ?? null,
+      lockedPartnerCountry: waiting?.partnerCountry ?? null,
       kind: row.kind,
       recipientEmail: row.recipientEmail,
       recipientPhone: row.recipientPhone,
       locale: row.locale,
       expiresAt: row.expiresAt,
-      partnerCountries: await this.invitations.partnerCountries(row),
+      partnerCountries: waiting
+        ? [waiting.partnerCountry]
+        : await this.invitations.partnerCountries(row),
     };
   }
 }

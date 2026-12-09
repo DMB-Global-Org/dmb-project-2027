@@ -1,0 +1,186 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { gql } from "@/lib/graphql/client";
+import { DISCARD_WAITING_MUTATION, INVITE_WAITING_MUTATION } from "@/lib/graphql/operations";
+import type { ImportWaitingEntry } from "@/lib/graphql/types";
+import { useApiErrorText } from "@/lib/use-api-error";
+
+const personName = (entry: ImportWaitingEntry) =>
+  [entry.firstName, entry.lastName].filter(Boolean).join(" ") || "–";
+
+/**
+ * People of earlier imports whose e-mail could not be used (decision 101). The
+ * caller creates a registration link for each one (shown once) or removes them.
+ */
+export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
+  const t = useTranslations("import.waiting");
+  const format = useFormatter();
+  const errorText = useApiErrorText();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null);
+  const [discarding, setDiscarding] = useState<ImportWaitingEntry | null>(null);
+
+  async function invite(id: string) {
+    setBusy(true);
+    try {
+      const data = await gql<{ inviteWaiting: { url: string; expiresAt: string } }>(
+        INVITE_WAITING_MUTATION,
+        { id },
+      );
+      setLink(data.inviteWaiting);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function discard() {
+    if (!discarding) return;
+    setBusy(true);
+    try {
+      await gql(DISCARD_WAITING_MUTATION, { id: discarding.id });
+      toast.success(t("discarded"));
+      router.refresh();
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setDiscarding(null);
+      setBusy(false);
+    }
+  }
+
+  async function copy(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("copied"));
+    } catch {
+      toast.error(t("copyFailed"));
+    }
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription>{t("hint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {entries.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("person")}</TableHead>
+                    <TableHead>{t("number")}</TableHead>
+                    <TableHead>{t("reasonTitle")}</TableHead>
+                    <TableHead>{t("added")}</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {entries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell>
+                        <div className="font-medium">{personName(entry)}</div>
+                        {entry.phone && <div className="text-xs">{entry.phone}</div>}
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {`${entry.partnerCountry} ${entry.partnerNumber}`}
+                      </TableCell>
+                      <TableCell>{t(`reason.${entry.reason}`)}</TableCell>
+                      <TableCell>
+                        {format.dateTime(new Date(entry.createdAt), { dateStyle: "medium" })}
+                      </TableCell>
+                      <TableCell className="flex justify-end gap-2">
+                        <Button size="sm" disabled={busy} onClick={() => invite(entry.id)}>
+                          {t("invite")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => setDiscarding(entry)}
+                        >
+                          {t("discard")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={link !== null} onOpenChange={(open) => !open && setLink(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("linkTitle")}</DialogTitle>
+            <DialogDescription>
+              {link &&
+                t("linkText", {
+                  until: format.dateTime(new Date(link.expiresAt), {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }),
+                })}
+            </DialogDescription>
+          </DialogHeader>
+          {link && <Input readOnly value={link.url} onFocus={(e) => e.target.select()} />}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setLink(null)}>
+              {t("close")}
+            </Button>
+            <Button onClick={() => link && copy(link.url)}>{t("copy")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={discarding !== null} onOpenChange={(open) => !open && setDiscarding(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("discardTitle")}</DialogTitle>
+            <DialogDescription>{t("discardText")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDiscarding(null)}>
+              {t("cancel")}
+            </Button>
+            <Button disabled={busy} onClick={discard}>
+              {t("discard")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

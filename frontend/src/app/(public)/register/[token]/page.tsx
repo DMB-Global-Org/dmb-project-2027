@@ -42,6 +42,8 @@ export default async function RegisterPage({
           token={token}
           defaultEmail={invitation.recipientEmail ?? ""}
           countries={invitation.partnerCountries}
+          lockedNumber={invitation.lockedPartnerNumber}
+          lockedCountry={invitation.lockedPartnerCountry}
         />
       </CardContent>
     </Card>

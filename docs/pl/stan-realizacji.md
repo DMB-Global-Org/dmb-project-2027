@@ -32,6 +32,7 @@ Stan na 09.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Import struktury z Amway | ekran importu z podglądem, konta bez hasła, wysyłka linku do ustawienia hasła (7 dni), strona ustawienia hasła | 96 |
 | Import: pliki PL i EN, kraje SLOS/CLOS, osoba, dla której importujemy | nagłówki polskie i angielskie, wiersze z krajów grupy organizacji, pominięcie pierwszego wiersza z numerem kotwicy, podpowiedź o języku pliku | 98, 99 |
 | Raport z importu, ostrzeżenie przy awansie | karta z wynikiem i pominiętymi osobami, liczby pominiętych według powodów w logu, ostrzeżenie w oknie awansu | 100 |
+| Poczekalnia importu i automat wpinania | osoby z brakującym lub zajętym e-mailem w poczekalni, link zaproszenia, wpinanie w zapamiętane miejsce przy rejestracji | 101 |
 
 ## Wycięte lub odroczone
 

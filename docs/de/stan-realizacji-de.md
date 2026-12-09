@@ -34,6 +34,7 @@ Stand: 09.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Strukturimport aus Amway | Importseite mit Vorschau, Konten ohne Passwort, Versand des Links zum Festlegen des Passworts (7 Tage), Passwortseite | 96 |
 | Import: PL- und EN-Dateien, SLOS/CLOS-Länder, die Person, für die importiert wird | polnische und englische Kopfzeilen, Zeilen aus den Ländern der Gruppe der Organisation, Überspringen der ersten Zeile mit der Nummer des Ankers, Hinweis zur Dateisprache | 98, 99 |
 | Importbericht, Warnung bei der Beförderung | Karte mit Ergebnis und den übersprungenen Personen, Zahlen der Übersprungenen nach Grund im Log, Warnung im Beförderungsdialog | 100 |
+| Wartezimmer des Imports und Platzierungsautomat | Personen mit fehlender oder verwendeter E-Mail im Wartezimmer, Einladungslink, Platzierung am gemerkten Platz bei der Registrierung | 101 |
 
 ## Gestrichen oder verschoben
 

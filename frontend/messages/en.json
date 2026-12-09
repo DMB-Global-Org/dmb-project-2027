@@ -70,7 +70,8 @@
     "invalidText": "This link has expired, was already used or was revoked. Ask the person who invited you for a new one.",
     "mismatch": "The passwords do not match.",
     "partnerNumberHint": "6–12 digits",
-    "submit": "Create account"
+    "submit": "Create account",
+    "lockedHint": "The number and country come from the import and cannot be changed."
   },
   "profile": {
     "title": "My profile",
@@ -250,9 +251,9 @@
     "privacy": "From the file we store only: first and last name, e-mail, phone, Partner number, country and sponsor. Address, dates and figures are not stored.",
     "preview": "Show preview",
     "run": "Import ({count})",
-    "summary": "To create: {created}, skipped: {skipped}.",
+    "summary": "To create: {created}, to the waiting room: {waiting}, skipped: {skipped}.",
     "reportTitle": "Import result",
-    "reportSummary": "Created: {created}, skipped: {skipped}. The skipped people and the reasons are shown below; accounts waiting for a password are in the list further down.",
+    "reportSummary": "Created: {created}, to the waiting room: {waiting}, skipped: {skipped}. The skipped people and the reasons are shown below; the waiting room and the accounts waiting for a password are in the lists further down.",
     "line": "Line",
     "person": "Person",
     "number": "Partner number",
@@ -285,7 +286,34 @@
     "linkSent": "Sent {sent}, valid until {until}",
     "linkExpired": "Expired {date}",
     "send": "Send e-mail ({count})",
-    "sent": "{count, plural, one {# e-mail} other {# e-mails}} sent."
+    "sent": "{count, plural, one {# e-mail} other {# e-mails}} sent.",
+    "waitingRow": "To the waiting room: {reason}",
+    "confirmWaiting": "People without a usable e-mail ({count}) go to the waiting room; you invite them later.",
+    "waiting": {
+      "title": "Waiting room",
+      "hint": "People of the file whose e-mail cannot be used (missing or belonging to another account). They have no accounts. Create an invitation link for them and send it yourself (e.g. by WhatsApp); the person gives an e-mail of their own that is free, and the application puts them in their remembered place in the structure together with their people.",
+      "empty": "The waiting room is empty.",
+      "person": "Person",
+      "number": "Partner number",
+      "reasonTitle": "Reason",
+      "added": "Added",
+      "reason": {
+        "email_missing": "no e-mail in the file",
+        "email_taken": "e-mail already in the application"
+      },
+      "invite": "Create link",
+      "discard": "Remove",
+      "cancel": "Cancel",
+      "close": "Close",
+      "discardTitle": "Remove from the waiting room?",
+      "discardText": "The entry is removed and its link stops working.",
+      "discarded": "Removed from the waiting room.",
+      "linkTitle": "Invitation link",
+      "linkText": "The link is valid until {until} and is shown only once. Send it to the person, e.g. by WhatsApp.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "copyFailed": "Could not copy."
+    }
   },
   "setup": {
     "title": "Set your password",

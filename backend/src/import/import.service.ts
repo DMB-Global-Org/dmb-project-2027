@@ -11,7 +11,11 @@ import {
   pgErrorCode,
   PG_UNIQUE_VIOLATION,
 } from '../db/pg-error.js';
-import { accounts } from '../db/schema/index.js';
+import {
+  accounts,
+  importWaiting,
+  pendingPlacements,
+} from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OrgSchemaService } from '../org/org-schema.service.js';
 import { RelationLoader } from '../structure/relation-loader.js';
@@ -20,13 +24,17 @@ import { parseAmwayExport, type AmwayRow } from './amway-csv.js';
 /** Why a row of the export is not imported. */
 export type SkipReason =
   | 'invalid_partner_number'
-  | 'invalid_email'
   | 'unknown_country'
   | 'country_not_allowed'
   | 'anchor_itself'
   | 'partner_number_taken'
-  | 'email_taken'
   | 'duplicate_in_file';
+
+/**
+ * Why a person goes to the waiting room instead of getting an account
+ * (decision 101): the e-mail is missing or invalid, or an account has it.
+ */
+export type WaitingReason = 'email_missing' | 'email_taken';
 
 /** Where a new account goes: under a person of the same file, an existing account, or the anchor. */
 export type Placement = 'FILE' | 'EXISTING' | 'ANCHOR';
@@ -35,15 +43,23 @@ export interface PlannedRow {
   row: AmwayRow;
   skip: SkipReason | null;
   placement: Placement | null;
+  /** Set when the person goes to the waiting room (then `skip` is null and no account is created). */
+  waiting: WaitingReason | null;
   /** Partner number of the sponsor the account goes under (FILE) or its account (EXISTING, ANCHOR). */
   recommenderNumber: string | null;
   recommenderId: string | null;
+  /**
+   * The waiting-room person this one really belongs under: stands under a
+   * stand-in sponsor until that person registers (decision 101).
+   */
+  wantedNumber: string | null;
+  wantedCountry: string | null;
 }
 
 export interface ImportPlan {
   orgSchema: string;
   anchorId: string;
-  /** Rows to create come parents first; skipped rows keep the file order after them. */
+  /** Rows to create come parents first, then the waiting room; skipped rows keep the file order after them. */
   rows: PlannedRow[];
 }
 
@@ -74,7 +90,7 @@ export class ImportService {
     csv: string,
     anchorId: string,
     meta: RequestMeta,
-  ): Promise<ImportPlan & { created: number }> {
+  ): Promise<ImportPlan & { created: number; waiting: number }> {
     const rows = parseAmwayExport(csv);
     return this.tx.run(async (tx) => {
       const anchorOrg = await this.anchorOrg(anchorId, tx);
@@ -84,7 +100,7 @@ export class ImportService {
       let created = 0;
 
       for (const planned of plan.rows) {
-        if (planned.skip) continue;
+        if (planned.skip || planned.waiting) continue;
         const { row } = planned;
         const recommenderId =
           planned.placement === 'FILE'
@@ -100,6 +116,16 @@ export class ImportService {
         idByNumber.set(row.partnerNumber!, id);
         planned.recommenderId = recommenderId;
         created++;
+        if (planned.wantedNumber) {
+          // Stands under a stand-in sponsor until the person it belongs
+          // under has an account (decision 101).
+          await tx.insert(pendingPlacements).values({
+            orgSchema: plan.orgSchema,
+            accountId: id,
+            wantedSponsorNumber: planned.wantedNumber,
+            wantedSponsorCountry: planned.wantedCountry,
+          });
+        }
         await this.audit.record(tx, {
           actorAccountId: auth.accountId,
           action: 'account.import',
@@ -118,6 +144,49 @@ export class ImportService {
         });
       }
 
+      // The waiting room: people whose e-mail cannot be used (decision 101).
+      let waiting = 0;
+      for (const planned of plan.rows) {
+        if (!planned.waiting) continue;
+        const { row } = planned;
+        const fallbackRecommenderId =
+          planned.placement === 'FILE'
+            ? idByNumber.get(planned.recommenderNumber!)!
+            : planned.recommenderId!;
+        const [entry] = await tx
+          .insert(importWaiting)
+          .values({
+            orgSchema: plan.orgSchema,
+            anchorAccountId: anchorId,
+            importedBy: auth.accountId,
+            partnerNumber: row.partnerNumber!,
+            partnerCountry: row.country!,
+            firstName: row.firstName,
+            lastName: row.lastName,
+            phone: row.phone,
+            reason: planned.waiting,
+            fallbackRecommenderId,
+            wantedSponsorNumber: row.sponsorNumber,
+            wantedSponsorCountry: null,
+          })
+          .returning({ id: importWaiting.id });
+        waiting++;
+        await this.audit.record(tx, {
+          actorAccountId: auth.accountId,
+          action: 'import.waiting.add',
+          objectType: 'import_waiting',
+          objectId: entry!.id,
+          subjectAccountId: anchorId,
+          after: {
+            partnerNumber: row.partnerNumber,
+            partnerCountry: row.country,
+            reason: planned.waiting,
+            fallbackRecommenderId,
+          },
+          meta,
+        });
+      }
+
       await this.audit.record(tx, {
         actorAccountId: auth.accountId,
         action: 'structure.import',
@@ -128,13 +197,14 @@ export class ImportService {
           anchorId,
           rows: plan.rows.length,
           created,
-          skipped: plan.rows.length - created,
+          waiting,
+          skipped: plan.rows.length - created - waiting,
           // Counts only, no personal data (decision 100).
           skippedByReason: skippedByReason(plan.rows),
         },
         meta,
       });
-      return { ...plan, created };
+      return { ...plan, created, waiting };
     });
   }
 
@@ -185,24 +255,35 @@ export class ImportService {
         row.country === anchorAccount.country;
       const skip = isAnchor
         ? 'anchor_itself'
-        : skipReason(row, allowed, taken, seenNumbers, seenEmails);
+        : skipReason(row, allowed, taken, seenNumbers);
+      const waiting = skip ? null : waitingReason(row, taken, seenEmails);
       if (!skip) {
         seenNumbers.add(row.partnerNumber!);
-        seenEmails.add(row.email!);
+        if (!waiting) seenEmails.add(row.email!);
       }
       return {
         row,
         skip,
+        waiting,
         placement: null,
         recommenderNumber: null,
         recommenderId: null,
+        wantedNumber: null,
+        wantedCountry: null,
       };
     });
 
     // Under whom: a person of the file who is also created, else an existing
     // account in the organization within reach, else the anchor.
     const creating = new Map(
-      planned.filter((p) => !p.skip).map((p) => [p.row.partnerNumber!, p]),
+      planned
+        .filter((p) => !p.skip && !p.waiting)
+        .map((p) => [p.row.partnerNumber!, p]),
+    );
+    const waitingByNumber = new Map(
+      planned
+        .filter((p) => !p.skip && p.waiting)
+        .map((p) => [p.row.partnerNumber!, p]),
     );
     const existing = await this.existingSponsors(
       auth,
@@ -212,11 +293,22 @@ export class ImportService {
     );
     for (const p of planned) {
       if (p.skip) continue;
-      const sponsor = p.row.sponsorNumber;
-      if (sponsor && creating.has(sponsor) && sponsor !== p.row.partnerNumber) {
+      // Walk up through sponsors who wait for an account: the person stands
+      // under the nearest one that has (or gets) an account, and is moved
+      // under the first waiting one when that person registers (decision 101).
+      let sponsor = p.row.sponsorNumber;
+      const visited = new Set<string>([p.row.partnerNumber!]);
+      let wanted: PlannedRow | null = null;
+      while (sponsor && waitingByNumber.has(sponsor) && !visited.has(sponsor)) {
+        visited.add(sponsor);
+        const waitingSponsor = waitingByNumber.get(sponsor)!;
+        wanted ??= waitingSponsor;
+        sponsor = waitingSponsor.row.sponsorNumber;
+      }
+      if (sponsor && creating.has(sponsor) && !visited.has(sponsor)) {
         p.placement = 'FILE';
         p.recommenderNumber = sponsor;
-      } else if (sponsor && existing.has(sponsor)) {
+      } else if (sponsor && existing.has(sponsor) && !visited.has(sponsor)) {
         p.placement = 'EXISTING';
         p.recommenderNumber = sponsor;
         p.recommenderId = existing.get(sponsor)!;
@@ -224,13 +316,17 @@ export class ImportService {
         p.placement = 'ANCHOR';
         p.recommenderId = anchorId;
       }
+      if (wanted && !p.waiting) {
+        p.wantedNumber = wanted.row.partnerNumber;
+        p.wantedCountry = wanted.row.country;
+      }
     }
 
     // Parents first. Whatever is left after the last pass sits in a cycle of
     // the file (not possible in a real export) and goes under the anchor.
     const ordered: PlannedRow[] = [];
     const placed = new Set<string>();
-    let pending = planned.filter((p) => !p.skip);
+    let pending = planned.filter((p) => !p.skip && !p.waiting);
     while (pending.length > 0) {
       const ready = pending.filter(
         (p) => p.placement !== 'FILE' || placed.has(p.recommenderNumber!),
@@ -249,6 +345,7 @@ export class ImportService {
       }
       pending = pending.filter((p) => !ready.includes(p));
     }
+    ordered.push(...planned.filter((p) => p.waiting));
     ordered.push(...planned.filter((p) => p.skip));
     return { orgSchema, anchorId, rows: ordered };
   }
@@ -273,8 +370,24 @@ export class ImportService {
                 emails.length ? inArray(accounts.email, emails) : undefined,
               ),
             );
+    // People already waiting from an earlier import keep their number reserved.
+    const waiting = numbers.length
+      ? await executor
+          .select({ number: importWaiting.partnerNumber })
+          .from(importWaiting)
+          .where(
+            and(
+              inArray(importWaiting.partnerNumber, numbers),
+              isNull(importWaiting.consumedAt),
+              isNull(importWaiting.discardedAt),
+            ),
+          )
+      : [];
     return {
-      numbers: new Set(found.flatMap((f) => (f.number ? [f.number] : []))),
+      numbers: new Set([
+        ...found.flatMap((f) => (f.number ? [f.number] : [])),
+        ...waiting.map((w) => w.number),
+      ]),
       emails: new Set(found.map((f) => f.email)),
     };
   }
@@ -398,17 +511,28 @@ function skipReason(
   allowed: string[],
   taken: { numbers: Set<string>; emails: Set<string> },
   seenNumbers: Set<string>,
-  seenEmails: Set<string>,
 ): SkipReason | null {
   if (!row.partnerNumber) return 'invalid_partner_number';
-  if (!row.email) return 'invalid_email';
   if (!row.country) return 'unknown_country';
   // Only numbers of the organization's SLOS/CLOS group (decision 92).
   if (!allowed.includes(row.country)) return 'country_not_allowed';
   if (taken.numbers.has(row.partnerNumber)) return 'partner_number_taken';
-  if (taken.emails.has(row.email)) return 'email_taken';
-  if (seenNumbers.has(row.partnerNumber) || seenEmails.has(row.email)) {
-    return 'duplicate_in_file';
+  if (seenNumbers.has(row.partnerNumber)) return 'duplicate_in_file';
+  return null;
+}
+
+/**
+ * A row with a good number but no usable e-mail goes to the waiting room
+ * (decision 101): the e-mail is the login and stays unique in the application.
+ */
+function waitingReason(
+  row: AmwayRow,
+  taken: { numbers: Set<string>; emails: Set<string> },
+  seenEmails: Set<string>,
+): WaitingReason | null {
+  if (!row.email) return 'email_missing';
+  if (taken.emails.has(row.email) || seenEmails.has(row.email)) {
+    return 'email_taken';
   }
   return null;
 }

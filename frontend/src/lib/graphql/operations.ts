@@ -10,7 +10,7 @@ export const MY_INVITATIONS_QUERY = `query { myInvitations { id kind recipientEm
   recipientPhone locale createdAt expiresAt status } }`;
 export const INVITATION_PREVIEW_QUERY = `query ($token: String!) {
   invitation(token: $token) { kind recipientEmail recipientPhone locale expiresAt
-    partnerCountries } }`;
+    partnerCountries lockedPartnerNumber lockedPartnerCountry } }`;
 
 export const LOGIN_MUTATION = `mutation ($email: String!, $password: String!) {
   login(email: $email, password: $password) { id } }`;
@@ -49,11 +49,18 @@ export const SEND_MAILING_MUTATION = `mutation ($input: SendOrgMailingInput!) {
 
 // Import of an Amway structure export and the link to set a password (decision 96).
 const IMPORT_FIELDS = `rows { line partnerNumber sponsorNumber country countryName firstName
-  lastName email phone skip placement recommenderNumber recommenderId } created skipped`;
+  lastName email phone skip waiting placement recommenderNumber recommenderId } created skipped
+  waiting`;
 export const IMPORT_PREVIEW_QUERY = `query ($csv: String!, $anchorId: ID!) {
   previewStructureImport(csv: $csv, anchorId: $anchorId) { ${IMPORT_FIELDS} } }`;
 export const IMPORT_RUN_MUTATION = `mutation ($csv: String!, $anchorId: ID!) {
   runStructureImport(csv: $csv, anchorId: $anchorId) { ${IMPORT_FIELDS} } }`;
+// The waiting room of the import (decision 101).
+export const IMPORT_WAITING_QUERY = `query { importWaiting { id firstName lastName partnerNumber
+  partnerCountry phone reason createdAt } }`;
+export const INVITE_WAITING_MUTATION = `mutation ($id: ID!) {
+  inviteWaiting(id: $id) { url expiresAt } }`;
+export const DISCARD_WAITING_MUTATION = `mutation ($id: ID!) { discardWaiting(id: $id) }`;
 export const SEND_SETUP_LINKS_MUTATION = `mutation ($ids: [ID!]!) {
   sendAccountSetupLinks(ids: $ids) { id } }`;
 export const ACCOUNT_SETUP_QUERY = `query ($token: String!) {

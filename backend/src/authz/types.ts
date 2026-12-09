@@ -69,6 +69,7 @@ export type Action =
   | 'REVOKE_INVITATION'
   | 'UPDATE_OWN_PROFILE'
   | 'IMPORT_STRUCTURE'
+  | 'MANAGE_IMPORT_WAITING'
   | 'SEND_ACCOUNT_SETUP';
 
 export type Request =
@@ -99,7 +100,10 @@ export type Request =
   | { action: 'REVOKE_INVITATION'; isInviter: boolean }
   | { action: 'UPDATE_OWN_PROFILE' }
   // The account the imported people go under when their sponsor is unknown (decision 96).
-  | { action: 'IMPORT_STRUCTURE'; anchor: InviteRecommenderFacts };
+  | { action: 'IMPORT_STRUCTURE'; anchor: InviteRecommenderFacts }
+  // The people of an import waiting for an invitation, who belong to this
+  // anchor (decision 101): the link, the list and discarding.
+  | { action: 'MANAGE_IMPORT_WAITING'; anchor: InviteRecommenderFacts };
 
 /** Machine-readable denial reasons; the frontend maps them to texts. */
 export type DenyReason =
