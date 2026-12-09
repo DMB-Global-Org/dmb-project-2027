@@ -187,7 +187,7 @@
     "promoteHint": "Osoba i jej dolna linia przejdą do odrębnej organizacji platynowej.",
     "promote": "Awansuj do Platinum",
     "promoteTitle": "Awansować {name} do Platinum?",
-    "promoteText": "Osoba wraz z całą swoją dolną linią zostanie przeniesiona do osobnej organizacji i sama będzie nią zarządzać. Ty zobaczysz tylko jej konto i datę awansu, nie jej organizację. Tej operacji nie można cofnąć.",
+    "promoteText": "Osoba wraz z całą swoją dolną linią zostanie przeniesiona do osobnej organizacji i sama będzie nią zarządzać. Ty zobaczysz tylko jej konto i datę awansu, nie jej organizację. Tej operacji nie można cofnąć. Po awansie nie będzie można przenosić osób z tej organizacji pod osoby spoza niej ani odwrotnie. Jeśli taka zmiana rekomendującego jest potrzebna, wykonaj ją przed awansem.",
     "activateNeedsSetup": "Konto z importu: właściciel musi najpierw ustawić hasło z linku, uzupełnić profil i zaakceptować zgody.",
     "setupSection": "Dostęp do konta",
     "setupLinkNone": "Właściciel nie ma jeszcze hasła. Link do jego ustawienia nie był wysłany albo wygasł.",
@@ -243,7 +243,7 @@
   "import": {
     "title": "Import struktury",
     "fileTitle": "Eksport struktury z Amway",
-    "fileHint": "Wybierz plik CSV wyeksportowany z Amway. Najpierw zobaczysz podgląd; konta powstaną dopiero po potwierdzeniu.",
+    "fileHint": "Wybierz plik CSV wyeksportowany z Amway. Najpierw zobaczysz podgląd; konta powstaną dopiero po potwierdzeniu. Plik może być po polsku lub po angielsku (język, w którym Amway go wyeksportował); importujemy osoby z krajów grupy SLOS/CLOS organizacji.",
     "file": "Plik CSV",
     "anchor": "Osoby bez rekomendującego w pliku i w aplikacji trafią pod",
     "anchorHint": "Pozostali trafią pod swoich rekomendujących z pliku albo z aplikacji.",
@@ -251,6 +251,8 @@
     "preview": "Pokaż podgląd",
     "run": "Importuj ({count})",
     "summary": "Do założenia: {created}, pominięte: {skipped}.",
+    "reportTitle": "Wynik importu",
+    "reportSummary": "Założono: {created}, pominięto: {skipped}. Pominięte osoby i powody widać poniżej; konta czekające na hasło są na liście niżej.",
     "line": "Wiersz",
     "person": "Osoba",
     "number": "Numer Partnera",
@@ -266,7 +268,8 @@
       "country_not_allowed": "Pominięta: kraj spoza grupy krajów organizacji",
       "partner_number_taken": "Pominięta: numer już jest w aplikacji",
       "email_taken": "Pominięta: e-mail już jest w aplikacji",
-      "duplicate_in_file": "Pominięta: powtórzona w pliku"
+      "duplicate_in_file": "Pominięta: powtórzona w pliku",
+      "anchor_itself": "Pominięta: to osoba, dla której importujesz"
     },
     "confirmTitle": "Założyć konta?",
     "confirmText": "Powstanie {count, plural, one {# konto} few {# konta} other {# kont}} oczekujących na aktywację, bez haseł. E-maile wyślesz osobno.",

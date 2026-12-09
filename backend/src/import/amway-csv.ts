@@ -33,21 +33,36 @@ export interface AmwayRow {
   problems: RowProblem[];
 }
 
-// Column names of the Polish export. Other languages are added here.
-const COLUMNS = {
-  partnerNumber: ['Numer PA'],
-  sponsorNumber: ['Numer PA osoby rekomendującej'],
-  country: ['Kraj'],
-  name: ['Nazwisko'],
-  phone: ['Telefon'],
-  email: ['E-mail'],
-} as const;
-type Column = keyof typeof COLUMNS;
+/**
+ * Column names per export language. Amway writes the export in the language of
+ * the account owner; only Polish and English files are supported (decision 98).
+ * A file must use one language for all columns.
+ */
+const COLUMNS_BY_LANGUAGE = [
+  {
+    partnerNumber: 'Numer PA',
+    sponsorNumber: 'Numer PA osoby rekomendującej',
+    country: 'Kraj',
+    name: 'Nazwisko',
+    phone: 'Telefon',
+    email: 'E-mail',
+  },
+  {
+    partnerNumber: 'ABO Number',
+    sponsorNumber: 'Sponsor ABO Number',
+    country: 'Country',
+    name: 'Name',
+    phone: 'Phone',
+    email: 'Email',
+  },
+] as const;
+type Columns = (typeof COLUMNS_BY_LANGUAGE)[number];
+type Column = keyof Columns;
 
 /**
  * Reads an Amway structure export (CSV, UTF-8, optional BOM). The export
  * starts with a few lines of its own before the header; the header is the line
- * that has the "Numer PA" column. Values start with an apostrophe (a spreadsheet
+ * that has the partner number column ("Numer PA" or "ABO Number"). Values start with an apostrophe (a spreadsheet
  * hint that they are text), which is dropped.
  */
 export function parseAmwayExport(text: string): AmwayRow[] {
@@ -58,7 +73,9 @@ export function parseAmwayExport(text: string): AmwayRow[] {
   for (const delimiter of [',', ';']) {
     const records = parseCsv(content, delimiter);
     const headerAt = records.findIndex((r) =>
-      r.some((cell) => clean(cell) === COLUMNS.partnerNumber[0]),
+      COLUMNS_BY_LANGUAGE.some((names) =>
+        r.some((cell) => clean(cell) === names.partnerNumber),
+      ),
     );
     if (headerAt < 0) continue;
     const index = columnIndex(records[headerAt]!);
@@ -78,15 +95,17 @@ export function parseAmwayExport(text: string): AmwayRow[] {
 
 function columnIndex(header: string[]): Record<Column, number> | null {
   const names = header.map(clean);
-  const result = {} as Record<Column, number>;
-  for (const column of Object.keys(COLUMNS) as Column[]) {
-    const at = names.findIndex((name) =>
-      (COLUMNS[column] as readonly string[]).includes(name),
-    );
-    if (at < 0) return null;
-    result[column] = at;
+  for (const language of COLUMNS_BY_LANGUAGE) {
+    if (!names.includes(language.partnerNumber)) continue;
+    const result = {} as Record<Column, number>;
+    for (const column of Object.keys(language) as Column[]) {
+      const at = names.indexOf(language[column]);
+      if (at < 0) return null;
+      result[column] = at;
+    }
+    return result;
   }
-  return result;
+  return null;
 }
 
 function toRow(

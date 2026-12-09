@@ -218,6 +218,21 @@ describe('structure import and the link to set a password (integration, decision
         ),
       );
     expect(imports).toHaveLength(4);
+    // The summary entry counts the skipped rows by reason, without personal data.
+    const [summary] = await testDb.db
+      .select()
+      .from(auditLog)
+      .where(
+        and(
+          eq(auditLog.action, 'structure.import'),
+          eq(auditLog.actorAccountId, root.accountId),
+        ),
+      );
+    expect(summary!.after).toMatchObject({
+      created: 4,
+      skipped: 1,
+      skippedByReason: { country_not_allowed: 1 },
+    });
 
     // Nobody can log in yet: there is no password.
     const login = await gql(request(app.getHttpServer()), LOGIN, {
@@ -261,6 +276,41 @@ describe('structure import and the link to set a password (integration, decision
     const row = (await accountOf(newcomer.number))!;
     expect((await partnerOf(org, row.id)).recommenderId).toBe(
       sponsor.accountId,
+    );
+  });
+
+  it('skips the first row when it is the person the import is for and keeps their downline under them', async () => {
+    const { org, root } = await createOrgWithRoot(testDb);
+    const anchorNumber = number();
+    const anchor = await createPartner(testDb, org, {
+      recommenderId: root.accountId,
+      partnerNumber: anchorNumber,
+    });
+    const child = { number: number(), email: uniqueEmail() };
+    const stranger = { number: anchorNumber, email: uniqueEmail() };
+
+    const body = await gql(await agentFor(root.email), RUN, {
+      csv: exportOf([
+        [anchorNumber, number(), 'Polska', uniqueEmail()],
+        [child.number, anchorNumber, 'Polska', child.email],
+        // The same number further down is not the first row: a duplicate.
+        [stranger.number, child.number, 'Polska', stranger.email],
+      ]),
+      anchorId: anchor.accountId,
+    });
+
+    const rows = body.data!.runStructureImport.rows as {
+      skip: string | null;
+      recommenderId: string | null;
+    }[];
+    expect(rows.map((r) => r.skip)).toEqual([
+      null,
+      'anchor_itself',
+      'partner_number_taken',
+    ]);
+    const created = (await accountOf(child.number))!;
+    expect((await partnerOf(org, created.id)).recommenderId).toBe(
+      anchor.accountId,
     );
   });
 

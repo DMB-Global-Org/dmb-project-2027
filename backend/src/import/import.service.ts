@@ -23,6 +23,7 @@ export type SkipReason =
   | 'invalid_email'
   | 'unknown_country'
   | 'country_not_allowed'
+  | 'anchor_itself'
   | 'partner_number_taken'
   | 'email_taken'
   | 'duplicate_in_file';
@@ -128,6 +129,8 @@ export class ImportService {
           rows: plan.rows.length,
           created,
           skipped: plan.rows.length - created,
+          // Counts only, no personal data (decision 100).
+          skippedByReason: skippedByReason(plan.rows),
         },
         meta,
       });
@@ -160,13 +163,29 @@ export class ImportService {
 
     const { orgSchema } = anchor;
     const allowed = await this.orgs.countryGroup(orgSchema, executor);
+    const [anchorAccount] = await executor
+      .select({
+        number: accounts.partnerNumber,
+        country: accounts.partnerCountry,
+      })
+      .from(accounts)
+      .where(eq(accounts.id, anchorId));
     const taken = await this.takenOf(rows, executor);
 
     // Which rows become accounts.
     const seenNumbers = new Set<string>();
     const seenEmails = new Set<string>();
-    const planned: PlannedRow[] = rows.map((row) => {
-      const skip = skipReason(row, allowed, taken, seenNumbers, seenEmails);
+    const planned: PlannedRow[] = rows.map((row, index) => {
+      // The export starts with the person it was made for. When that is the
+      // person we import for (decision 99), only their downline is handled.
+      const isAnchor =
+        index === 0 &&
+        !!anchorAccount?.number &&
+        row.partnerNumber === anchorAccount.number &&
+        row.country === anchorAccount.country;
+      const skip = isAnchor
+        ? 'anchor_itself'
+        : skipReason(row, allowed, taken, seenNumbers, seenEmails);
       if (!skip) {
         seenNumbers.add(row.partnerNumber!);
         seenEmails.add(row.email!);
@@ -363,6 +382,15 @@ export class ImportService {
     });
     return id;
   }
+}
+
+/** How many rows were skipped for each reason. */
+function skippedByReason(rows: PlannedRow[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { skip } of rows) {
+    if (skip) counts[skip] = (counts[skip] ?? 0) + 1;
+  }
+  return counts;
 }
 
 function skipReason(

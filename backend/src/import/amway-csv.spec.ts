@@ -92,6 +92,42 @@ describe('parseAmwayExport', () => {
     ).toThrow('IMPORT_FILE_INVALID');
   });
 
+  it('reads an English export (made-up people)', () => {
+    const header =
+      '"ABO Level","Sponsor ABO Number","ABO Number","Country","Name","Entry Date","Phone","Email"';
+    const text =
+      [
+        '\uFEFF"Amway","CONFIDENTIAL - test report"',
+        '"Bonus Period","202612"',
+        header,
+        line(['1', "'1000001", "'2000001", "'Czechia", "'NOVAK, JANA", "'25 March 1994", "'Primary: +420 601 234 567", "'Jana@Example.test"]),
+        line(['2', "'2000001", "'2000002", "'Poland", "'KOWAL, ADAM", "'01 May 2020", "'Primary: +48 600 100 200", "'adam@example.test"]),
+        line(['2', "'2000001", "'2000003", "'Austria", "'MAYER, ANNA", "'01 May 2020", "'Primary: +43 660 123456", "'anna@example.test"]),
+      ].join('\r\n') + '\r\n';
+    const rows = parseAmwayExport(text);
+    expect(rows.map((r) => r.country)).toEqual(['CZ', 'PL', 'AT']);
+    expect(rows[0]).toMatchObject({
+      partnerNumber: '2000001',
+      sponsorNumber: '1000001',
+      firstName: 'Jana',
+      lastName: 'Novak',
+      phone: '+420601234567',
+      email: 'jana@example.test',
+      problems: [],
+    });
+  });
+
+  it('refuses an export in another language and a file mixing languages', () => {
+    expect(() =>
+      parseAmwayExport('"ABO-Nr.","Land"\n"\'2000001","Polen"\n'),
+    ).toThrow('IMPORT_FILE_INVALID');
+    expect(() =>
+      parseAmwayExport(
+        '"ABO Number","Sponsor ABO Number","Kraj","Name","Phone","Email"\n"\'1","\'2","Polska","A","","a@b.test"\n',
+      ),
+    ).toThrow('IMPORT_FILE_INVALID');
+  });
+
   it('refuses a file over the limits', () => {
     expect(() => parseAmwayExport('x'.repeat(1_000_001))).toThrow(
       'IMPORT_TOO_LARGE',
