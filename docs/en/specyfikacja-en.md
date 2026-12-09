@@ -63,7 +63,7 @@ A role describes the level of access to information and educational resources. R
 3. **Builder**
 4. **Silver**
 5. **Platinum**: at the moment of promotion the user's whole organization is separated into its own area and shielded from viewing by users in the upline of sponsorship. Gives practically full access to the repository.
-6. **Administrator**: a role given to a user anywhere in the structure; only the SuperAdministrator assigns it. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner.
+6. **Administrator**: a role given to a user anywhere in the structure; only the SuperAdministrator assigns it. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner. An Administrator account can also be created without a Partner number (decision 97): it has a recommender and a place in the tree, acts only in its own downline, is not subject to the SLOS/CLOS country rule and does not import a structure; such an account is created by a Platinum in their organization or by the SuperAdministrator.
 7. **SuperAdministrator**: an account created when the application is launched; creates the first user accounts.
 
 The Gold role was deliberately removed, and the names Foundation and Builder replaced Bronze Foundation and Bronze Builder.
@@ -109,7 +109,7 @@ An account has three states: **pending activation** → **active** ↔ **deactiv
 Before activation a Partner's account is completed with the data agreed earlier:
 
 - first name and last name,
-- Partner number (ABO# / Numer PA / Geschäftspartnernummer) and the country that issued it,
+- Partner number (ABO# / Numer PA / Geschäftspartnernummer) and the country that issued it (empty only for an Administrator without a number, decision 97),
 - number of the direct sponsor (with an e-mail invitation or a link it follows from the link: the inviting person or a person from their downline chosen when the link was generated),
 - consents.
 
@@ -207,7 +207,7 @@ Shared data is in the main schema, and every Platinum structure has its own Post
 | --- | --- | --- |
 | Role | main | name, level in the hierarchy |
 | Platinum (organization registry) | main | schema name, root (the Platinum's account), source schema (from which the organization was detached), who promoted, promotion date, the Platinum's sponsor at the moment of promotion; organizations founded with a Platinum link have no source schema. The declared number of the Platinum's sponsor (outside the organization) awaits resolution |
-| Account (directory) | main | e-mail, password (hash), organization schema, SuperAdministrator, language, Partner number and country (unique together) |
+| Account (directory) | main | e-mail, password (hash), organization schema, SuperAdministrator, language, Partner number and country (unique together when a number exists; empty for an Administrator without a number, decision 97) |
 | Session | main | token hash, account, validity, revocation |
 | Outbox (notifications) | main | message type, recipient, language, template data (deleted after sending), state, attempts, mailing |
 | Organizational mailing | main | sender, lowest role of recipients, subject and content (PL and optionally DE and EN), number of recipients |
