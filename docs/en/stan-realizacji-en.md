@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 07.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 09.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -32,6 +32,8 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 | Country list | entries "PL - Poland" in the interface language, ordered by code | 94 |
 | Activation | only after the profile is completed (also reactivation and activating a Platinum), hint on the account screen | 95 |
 | Structure import from Amway | import screen with preview, accounts without password, sending the link to set a password (7 days), password page | 96 |
+| Import: PL and EN files, SLOS/CLOS countries, the person the import is made for | Polish and English headers, rows from the countries of the organization's group, skipping the first row with the anchor's number, hint about the file language | 98, 99 |
+| Import report, warning at promotion | card with the result and the skipped people, counts of the skipped by reason in the log, warning in the promotion dialog | 100 |
 
 ## Cut or postponed
 
@@ -41,6 +43,7 @@ Status as of 07.12.2026. Implementation plan: accounts (3 methods), account admi
 
 ## Left until 30.11
 
+- Administrator without a Partner number (decision 97): the decision is written down, there is no code yet; how the account is created and the effect of the missing number on mailing, log and views are open.
 - Decisions and items from the "Open items" section in `docs/en/ustalenia-i-kontekst-en.md`, including approval of the working assumptions of decisions 82–89.
 - Outside the code: a MailerSend plan above the sandbox, database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
 

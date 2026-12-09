@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 09.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -30,6 +30,8 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Lista krajów | pozycje „PL - Polska” w języku interfejsu, kolejność według kodu | 94 |
 | Aktywacja | tylko po uzupełnieniu profilu (także ponowna i aktywacja Platyny), podpowiedź na ekranie konta | 95 |
 | Import struktury z Amway | ekran importu z podglądem, konta bez hasła, wysyłka linku do ustawienia hasła (7 dni), strona ustawienia hasła | 96 |
+| Import: pliki PL i EN, kraje SLOS/CLOS, osoba, dla której importujemy | nagłówki polskie i angielskie, wiersze z krajów grupy organizacji, pominięcie pierwszego wiersza z numerem kotwicy, podpowiedź o języku pliku | 98, 99 |
+| Raport z importu, ostrzeżenie przy awansie | karta z wynikiem i pominiętymi osobami, liczby pominiętych według powodów w logu, ostrzeżenie w oknie awansu | 100 |
 
 ## Wycięte lub odroczone
 
@@ -39,6 +41,7 @@ Stan na 07.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 ## Zostało do 30.11
 
+- Administrator bez numeru Partnera (decyzja 97): decyzja zapisana, kodu jeszcze nie ma; otwarty sposób założenia konta i wpływ braku numeru na mailing, log i widoki.
 - Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/pl/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
 - Poza kodem: plan MailerSend powyżej sandboxa, kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
 

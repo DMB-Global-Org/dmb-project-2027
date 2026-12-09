@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 09.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -32,6 +32,8 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Länderliste | Einträge „PL - Polen“ in der Sprache der Oberfläche, nach Code sortiert | 94 |
 | Aktivierung | erst nach vervollständigtem Profil (auch erneute Aktivierung und Aktivierung eines Platins), Hinweis auf der Kontoseite | 95 |
 | Strukturimport aus Amway | Importseite mit Vorschau, Konten ohne Passwort, Versand des Links zum Festlegen des Passworts (7 Tage), Passwortseite | 96 |
+| Import: PL- und EN-Dateien, SLOS/CLOS-Länder, die Person, für die importiert wird | polnische und englische Kopfzeilen, Zeilen aus den Ländern der Gruppe der Organisation, Überspringen der ersten Zeile mit der Nummer des Ankers, Hinweis zur Dateisprache | 98, 99 |
+| Importbericht, Warnung bei der Beförderung | Karte mit Ergebnis und den übersprungenen Personen, Zahlen der Übersprungenen nach Grund im Log, Warnung im Beförderungsdialog | 100 |
 
 ## Gestrichen oder verschoben
 
@@ -41,6 +43,7 @@ Stand: 07.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 
 ## Offen bis 30.11
 
+- Administrator ohne Partnernummer (Entscheidung 97): die Entscheidung ist festgehalten, Code gibt es noch nicht; offen sind die Art der Kontoanlage und die Auswirkung der fehlenden Nummer auf Mailing, Log und Ansichten.
 - Entscheidungen und Punkte aus dem Abschnitt „Offene Punkte“ in `docs/de/ustalenia-i-kontekst-de.md`, darunter die Bestätigung der Arbeitsannahmen der Entscheidungen 82–89.
 - Außerhalb des Codes: MailerSend-Tarif oberhalb der Sandbox, Datenbanksicherungen in Supabase (eigene manuelle Sicherung: `db:backup`, Entscheidung 90), Schutz des Branches `production`.
 
