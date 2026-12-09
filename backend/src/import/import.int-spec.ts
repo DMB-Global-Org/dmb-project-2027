@@ -218,6 +218,21 @@ describe('structure import and the link to set a password (integration, decision
         ),
       );
     expect(imports).toHaveLength(4);
+    // The summary entry counts the skipped rows by reason, without personal data.
+    const [summary] = await testDb.db
+      .select()
+      .from(auditLog)
+      .where(
+        and(
+          eq(auditLog.action, 'structure.import'),
+          eq(auditLog.actorAccountId, root.accountId),
+        ),
+      );
+    expect(summary!.after).toMatchObject({
+      created: 4,
+      skipped: 1,
+      skippedByReason: { country_not_allowed: 1 },
+    });
 
     // Nobody can log in yet: there is no password.
     const login = await gql(request(app.getHttpServer()), LOGIN, {

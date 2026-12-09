@@ -57,12 +57,15 @@ export function ImportView({
   const [csv, setCsv] = useState<string | null>(null);
   const [anchorId, setAnchorId] = useState(defaultAnchor);
   const [plan, setPlan] = useState<StructureImport | null>(null);
+  // What the last import did: the people it skipped stay on screen (decision 100).
+  const [report, setReport] = useState<StructureImport | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function pickFile(event: ChangeEvent<HTMLInputElement>) {
     setPlan(null);
+    setReport(null);
     setError(null);
     const file = event.target.files?.[0];
     setCsv(file ? await file.text() : null);
@@ -72,6 +75,7 @@ export function ImportView({
     if (!csv) return;
     setBusy(true);
     setError(null);
+    setReport(null);
     try {
       const data = await gql<{ previewStructureImport: StructureImport }>(
         IMPORT_PREVIEW_QUERY,
@@ -95,6 +99,7 @@ export function ImportView({
         anchorId,
       });
       toast.success(t("done", { count: data.runStructureImport.created }));
+      setReport(data.runStructureImport);
       setPlan(null);
       setCsv(null);
       document.querySelector<HTMLInputElement>("#import-file")!.value = "";
@@ -106,6 +111,14 @@ export function ImportView({
       setBusy(false);
     }
   }
+
+  // Why people were skipped, with how many: "reason" -> count.
+  const reasons = Object.entries(
+    (report?.rows ?? []).reduce<Record<string, number>>((counts, row) => {
+      if (row.skip) counts[row.skip] = (counts[row.skip] ?? 0) + 1;
+      return counts;
+    }, {}),
+  );
 
   // Names of the people created from the same file, for "goes under".
   const fileNames = Object.fromEntries(
@@ -170,6 +183,57 @@ export function ImportView({
           </div>
         </CardContent>
       </Card>
+
+      {report && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("reportTitle")}</CardTitle>
+            <CardDescription>
+              {t("reportSummary", { created: report.created, skipped: report.skipped })}
+            </CardDescription>
+          </CardHeader>
+          {reasons.length > 0 && (
+            <CardContent className="flex flex-col gap-3">
+              <ul className="text-sm">
+                {reasons.map(([reason, count]) => (
+                  <li key={reason}>{`${t(`skip.${reason}`)}: ${count}`}</li>
+                ))}
+              </ul>
+              <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("line")}</TableHead>
+                      <TableHead>{t("person")}</TableHead>
+                      <TableHead>{t("number")}</TableHead>
+                      <TableHead>{t("country")}</TableHead>
+                      <TableHead>{t("result")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {report.rows
+                      .filter((row) => row.skip)
+                      .map((row) => (
+                        <TableRow key={row.line} className="text-muted-foreground">
+                          <TableCell className="tabular-nums">{row.line}</TableCell>
+                          <TableCell>
+                            <div className="font-medium">{personName(row)}</div>
+                            {row.email && <div className="text-xs">{row.email}</div>}
+                          </TableCell>
+                          <TableCell className="tabular-nums">{row.partnerNumber ?? "–"}</TableCell>
+                          <TableCell>{row.countryName || "–"}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{placement(row)}</Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          )}
+        </Card>
+      )}
 
       {plan && (
         <div className="flex flex-col gap-2">

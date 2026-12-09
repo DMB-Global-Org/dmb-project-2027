@@ -129,6 +129,8 @@ export class ImportService {
           rows: plan.rows.length,
           created,
           skipped: plan.rows.length - created,
+          // Counts only, no personal data (decision 100).
+          skippedByReason: skippedByReason(plan.rows),
         },
         meta,
       });
@@ -380,6 +382,15 @@ export class ImportService {
     });
     return id;
   }
+}
+
+/** How many rows were skipped for each reason. */
+function skippedByReason(rows: PlannedRow[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { skip } of rows) {
+    if (skip) counts[skip] = (counts[skip] ?? 0) + 1;
+  }
+  return counts;
 }
 
 function skipReason(
