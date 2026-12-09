@@ -243,7 +243,7 @@
   "import": {
     "title": "Strukturimport",
     "fileTitle": "Strukturexport von Amway",
-    "fileHint": "Wählen Sie die aus Amway exportierte CSV-Datei. Zuerst sehen Sie eine Vorschau; die Konten entstehen erst nach der Bestätigung.",
+    "fileHint": "Wählen Sie die aus Amway exportierte CSV-Datei. Zuerst sehen Sie eine Vorschau; die Konten entstehen erst nach der Bestätigung. Die Datei darf auf Polnisch oder Englisch sein (in der Sprache, in der Amway sie exportiert hat); wir importieren Personen aus den Ländern der SLOS/CLOS-Gruppe der Organisation.",
     "file": "CSV-Datei",
     "anchor": "Personen ohne Sponsor in der Datei und in der Anwendung kommen unter",
     "anchorHint": "Alle anderen kommen unter ihre Sponsoren aus der Datei oder aus der Anwendung.",
@@ -266,7 +266,8 @@
       "country_not_allowed": "Übersprungen: Land außerhalb der Ländergruppe der Organisation",
       "partner_number_taken": "Übersprungen: Nummer ist bereits in der Anwendung",
       "email_taken": "Übersprungen: E-Mail ist bereits in der Anwendung",
-      "duplicate_in_file": "Übersprungen: doppelt in der Datei"
+      "duplicate_in_file": "Übersprungen: doppelt in der Datei",
+      "anchor_itself": "Übersprungen: die Person, für die importiert wird"
     },
     "confirmTitle": "Konten anlegen?",
     "confirmText": "Es {count, plural, one {entsteht # Konto} other {entstehen # Konten}}, die auf Aktivierung warten, ohne Passwörter. Die E-Mails senden Sie separat.",

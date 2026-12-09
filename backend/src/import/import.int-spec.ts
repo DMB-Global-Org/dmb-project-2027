@@ -264,6 +264,41 @@ describe('structure import and the link to set a password (integration, decision
     );
   });
 
+  it('skips the first row when it is the person the import is for and keeps their downline under them', async () => {
+    const { org, root } = await createOrgWithRoot(testDb);
+    const anchorNumber = number();
+    const anchor = await createPartner(testDb, org, {
+      recommenderId: root.accountId,
+      partnerNumber: anchorNumber,
+    });
+    const child = { number: number(), email: uniqueEmail() };
+    const stranger = { number: anchorNumber, email: uniqueEmail() };
+
+    const body = await gql(await agentFor(root.email), RUN, {
+      csv: exportOf([
+        [anchorNumber, number(), 'Polska', uniqueEmail()],
+        [child.number, anchorNumber, 'Polska', child.email],
+        // The same number further down is not the first row: a duplicate.
+        [stranger.number, child.number, 'Polska', stranger.email],
+      ]),
+      anchorId: anchor.accountId,
+    });
+
+    const rows = body.data!.runStructureImport.rows as {
+      skip: string | null;
+      recommenderId: string | null;
+    }[];
+    expect(rows.map((r) => r.skip)).toEqual([
+      null,
+      'anchor_itself',
+      'partner_number_taken',
+    ]);
+    const created = (await accountOf(child.number))!;
+    expect((await partnerOf(org, created.id)).recommenderId).toBe(
+      anchor.accountId,
+    );
+  });
+
   it('lets an ordinary partner import under themselves, not outside their downline', async () => {
     const { org, root } = await createOrgWithRoot(testDb);
     const a = await createPartner(testDb, org, {

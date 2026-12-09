@@ -243,7 +243,7 @@
   "import": {
     "title": "Structure import",
     "fileTitle": "Structure export from Amway",
-    "fileHint": "Choose the CSV file exported from Amway. You will see a preview first; the accounts are created only after you confirm.",
+    "fileHint": "Choose the CSV file exported from Amway. You will see a preview first; the accounts are created only after you confirm. The file may be in Polish or English (the language Amway exported it in); we import people from the countries of the organization's SLOS/CLOS group.",
     "file": "CSV file",
     "anchor": "People whose sponsor is neither in the file nor in the application go under",
     "anchorHint": "Everybody else goes under their sponsor from the file or from the application.",
@@ -266,7 +266,8 @@
       "country_not_allowed": "Skipped: country outside the organization's country group",
       "partner_number_taken": "Skipped: number already in the application",
       "email_taken": "Skipped: e-mail already in the application",
-      "duplicate_in_file": "Skipped: repeated in the file"
+      "duplicate_in_file": "Skipped: repeated in the file",
+      "anchor_itself": "Skipped: the person the import is made for"
     },
     "confirmTitle": "Create the accounts?",
     "confirmText": "{count, plural, one {# account} other {# accounts}} awaiting activation will be created, without passwords. You send the e-mails separately.",
