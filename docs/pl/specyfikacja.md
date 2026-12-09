@@ -61,7 +61,7 @@ Rola opisuje poziom dostępu do zasobów informacyjnych i edukacyjnych. Role są
 3. **Builder**
 4. **Silver**
 5. **Platinum**: w chwili promocji cała organizacja użytkownika zostaje oddzielona do osobnego obszaru i odseparowana od wglądu użytkowników w górnej linii sponsorowania. Daje praktycznie pełny dostęp do repozytorium.
-6. **Administrator**: rola nadawana użytkownikowi w dowolnym miejscu struktury; nadaje ją tylko SuperAdministrator. Daje uprawnienia do wszystkich kont poniżej niego, w całej dolnej linii rekomendacji. Dolna linia kończy się na granicy odpiętej organizacji platynowej, tak jak u zwykłego Partnera.
+6. **Administrator**: rola nadawana użytkownikowi w dowolnym miejscu struktury; nadaje ją tylko SuperAdministrator. Daje uprawnienia do wszystkich kont poniżej niego, w całej dolnej linii rekomendacji. Dolna linia kończy się na granicy odpiętej organizacji platynowej, tak jak u zwykłego Partnera. Konto Administratora może być też założone bez numeru Partnera (decyzja 97): ma rekomendującego i miejsce w drzewie, działa tylko w swojej dolnej linii, nie podlega regule krajów SLOS/CLOS i nie importuje struktury; takie konto zakłada Platyna w swojej organizacji albo SuperAdministrator.
 7. **SuperAdministrator**: konto tworzone z chwilą uruchomienia aplikacji, zakłada pierwsze konta użytkowników.
 
 Rola Gold została celowo usunięta, a nazwy Brąz Foundation i Brąz Builder zastąpiły Foundation i Builder.
@@ -107,7 +107,7 @@ Konto ma trzy stany: **oczekuje na aktywację** → **aktywne** ↔ **dezaktywow
 Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 
 - imię i nazwisko,
-- numer Partnera (ABO# / Numer PA / Geschäftspartnernummer) i kraj, w którym go nadano,
+- numer Partnera (ABO# / Numer PA / Geschäftspartnernummer) i kraj, w którym go nadano (puste tylko u Administratora bez numeru, decyzja 97),
 - numer bezpośrednio rekomendującego (przy zaproszeniu e-mailem lub linkiem wynika z linku: osoba zapraszająca albo osoba z jej dolnej linii wskazana przy generowaniu linku),
 - zgody.
 
@@ -205,7 +205,7 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | --- | --- | --- |
 | Rola | główny | nazwa, poziom w hierarchii |
 | Platyna (rejestr organizacji) | główny | nazwa schematu, korzeń (konto Platyny), schemat źródłowy (z którego organizację odpięto), kto wypromował, data promocji, rekomendujący Platyny w chwili promocji; organizacje założone linkiem Platyny nie mają schematu źródłowego. Zadeklarowany numer rekomendującego Platyny (spoza organizacji) czeka na rozstrzygnięcie |
-| Konto (katalog) | główny | e-mail, hasło (skrót), schemat organizacji, SuperAdministrator, język, numer Partnera i kraj (unikalne razem) |
+| Konto (katalog) | główny | e-mail, hasło (skrót), schemat organizacji, SuperAdministrator, język, numer Partnera i kraj (unikalne razem, gdy numer jest; puste u Administratora bez numeru, decyzja 97) |
 | Sesja | główny | skrót tokenu, konto, ważność, unieważnienie |
 | Skrzynka nadawcza (powiadomienia) | główny | typ wiadomości, adresat, język, dane do szablonu (kasowane po wysłaniu), stan, próby, mailing |
 | Mailing organizacyjny | główny | nadawca, najniższa rola adresatów, temat i treść (PL oraz opcjonalnie DE i EN), liczba adresatów |

@@ -63,7 +63,7 @@ Eine Rolle beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen
 3. **Builder**
 4. **Silver**
 5. **Platinum**: Im Moment der Beförderung wird die gesamte Organisation des Benutzers in einen eigenen Bereich abgetrennt und vom Einblick der Benutzer in der oberen Sponsorenlinie abgeschirmt. Gibt praktisch vollen Zugriff auf das Archiv.
-6. **Administrator**: eine Rolle, die einem Benutzer an beliebiger Stelle der Struktur gegeben wird; nur der SuperAdministrator vergibt sie. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner.
+6. **Administrator**: eine Rolle, die einem Benutzer an beliebiger Stelle der Struktur gegeben wird; nur der SuperAdministrator vergibt sie. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner. Ein Administrator-Konto kann auch ohne Partnernummer angelegt werden (Entscheidung 97): es hat einen Empfehler und einen Platz im Baum, wirkt nur in seiner Downline, unterliegt nicht der SLOS/CLOS-Länderregel und importiert keine Struktur; ein solches Konto legt eine Platin in ihrer Organisation oder der SuperAdministrator an.
 7. **SuperAdministrator**: ein Konto, das beim Start der Anwendung erstellt wird; legt die ersten Benutzerkonten an.
 
 Die Rolle Gold wurde bewusst entfernt, und die Namen Foundation und Builder haben Bronze Foundation und Bronze Builder ersetzt.
@@ -109,7 +109,7 @@ Ein Konto hat drei Zustände: **wartet auf Aktivierung** → **aktiv** ↔ **dea
 Vor der Aktivierung wird das Konto des Partners um die zuvor festgelegten Daten ergänzt:
 
 - Vor- und Nachname,
-- Partnernummer (ABO# / Numer PA / Geschäftspartnernummer) und das Land, das sie ausgestellt hat,
+- Partnernummer (ABO# / Numer PA / Geschäftspartnernummer) und das Land, das sie ausgestellt hat (leer nur bei einem Administrator ohne Nummer, Entscheidung 97),
 - Nummer des direkten Sponsors (bei Einladung per E-Mail oder Link ergibt sie sich aus dem Link: die einladende Person oder eine Person aus ihrer Downline, die beim Erzeugen des Links angegeben wurde),
 - Einwilligungen.
 
@@ -207,7 +207,7 @@ Gemeinsame Daten liegen im Hauptschema, und jede Platin-Struktur hat ein eigenes
 | --- | --- | --- |
 | Rolle | Haupt | Name, Ebene in der Hierarchie |
 | Platin (Organisationsregister) | Haupt | Schemaname, Wurzel (Konto des Platins), Quellschema (aus dem die Organisation abgetrennt wurde), wer befördert hat, Datum der Beförderung, Sponsor des Platins zum Zeitpunkt der Beförderung; per Platin-Link gegründete Organisationen haben kein Quellschema. Die angegebene Nummer des Sponsors des Platins (außerhalb der Organisation) wartet auf Klärung |
-| Konto (Verzeichnis) | Haupt | E-Mail, Passwort (Hash), Organisationsschema, SuperAdministrator, Sprache, Partnernummer und Land (gemeinsam eindeutig) |
+| Konto (Verzeichnis) | Haupt | E-Mail, Passwort (Hash), Organisationsschema, SuperAdministrator, Sprache, Partnernummer und Land (gemeinsam eindeutig, wenn eine Nummer existiert; leer bei einem Administrator ohne Nummer, Entscheidung 97) |
 | Sitzung | Haupt | Token-Hash, Konto, Gültigkeit, Widerruf |
 | Postausgang (Benachrichtigungen) | Haupt | Nachrichtentyp, Empfänger, Sprache, Vorlagendaten (nach dem Versand gelöscht), Zustand, Versuche, Mailing |
 | Organisations-Mailing | Haupt | Absender, niedrigste Rolle der Empfänger, Betreff und Inhalt (PL sowie optional DE und EN), Anzahl der Empfänger |
