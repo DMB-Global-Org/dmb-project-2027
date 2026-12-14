@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 09.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 09.12.2026.
+Status as of 14.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 14.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -244,7 +244,7 @@ Before deployment these arrangements should be confirmed with a lawyer.
 - [ ] Materials added by an Administrator: visible in the whole application (according to the minimum role), or only in their downline?
 - [ ] Reach of the recipients of marketing mailing (Contacts and Customers are shared across structures): whom may a Platinum invite, and whom an Administrator?
 - [ ] E-mail verification by a confirmation link before marketing mailings (consents without address verification are legally fragile); to be confirmed with a lawyer.
-- [ ] MailerSend plan: the account is approved but on the sandbox plan (100 messages, 10 per minute); before the real launch and larger mailings a paid plan is needed.
+- [x] MailerSend plan: paid Hobby plan since 14.12.2026 (limit of 10,000 messages, API: 120 sends per minute; decision 102).
 - [ ] Should the number of the Platinum's sponsor have its own country field (by default the account holder's country)?
 - [ ] Phone verification channel (SMS or WhatsApp): chosen during development, according to the availability and price of the services.
 - [ ] Retention and deletion of database backups after a request to delete data (decision 90).

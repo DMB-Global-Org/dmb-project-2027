@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 09.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 14.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -44,7 +44,7 @@ Stan na 09.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 - Administrator bez numeru Partnera (decyzja 97): decyzja zapisana, kodu jeszcze nie ma; otwarty sposób założenia konta i wpływ braku numeru na mailing, log i widoki.
 - Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/pl/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
-- Poza kodem: plan MailerSend powyżej sandboxa, kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
+- Poza kodem: kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
 
 ## Jakość
 

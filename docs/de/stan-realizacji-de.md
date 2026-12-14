@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 09.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 14.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -46,7 +46,7 @@ Stand: 09.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 
 - Administrator ohne Partnernummer (Entscheidung 97): die Entscheidung ist festgehalten, Code gibt es noch nicht; offen sind die Art der Kontoanlage und die Auswirkung der fehlenden Nummer auf Mailing, Log und Ansichten.
 - Entscheidungen und Punkte aus dem Abschnitt „Offene Punkte“ in `docs/de/ustalenia-i-kontekst-de.md`, darunter die Bestätigung der Arbeitsannahmen der Entscheidungen 82–89.
-- Außerhalb des Codes: MailerSend-Tarif oberhalb der Sandbox, Datenbanksicherungen in Supabase (eigene manuelle Sicherung: `db:backup`, Entscheidung 90), Schutz des Branches `production`.
+- Außerhalb des Codes: Datenbanksicherungen in Supabase (eigene manuelle Sicherung: `db:backup`, Entscheidung 90), Schutz des Branches `production`.
 
 ## Qualität
 

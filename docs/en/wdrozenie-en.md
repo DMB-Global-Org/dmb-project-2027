@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – deployment and environments
 
-Status as of 10.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
+Status as of 14.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
 
 ## Environments and addresses
 
@@ -11,7 +11,7 @@ Status as of 10.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 | Frontend | Vercel, project `dmb-project-2027` (Root Directory `frontend`) | https://project2027.dmbglobal.pl (old: https://dmb-project-2027.vercel.app) |
 | Backend | Render, service `dmb-backend` (Frankfurt, free plan: sleeps after about 15 min) | https://dmb-backend-6fxq.onrender.com |
 | Database | Supabase Postgres | pooler 6543 (application), session connection 5432 (migrations); only the `app` and `org_*` schemas |
-| Mail | MailerSend, account "dMb Global Dev" | domain `dmbglobal.pl`, sender `project2027@dmbglobal.pl`; sandbox plan (100 messages, 10/min) |
+| Mail | MailerSend, account "dMb Global Dev" | domain `dmbglobal.pl`, sender `project2027@dmbglobal.pl`; paid Hobby plan (limit of 10,000 messages, API: 120 sends/min; since 14.12.2026) |
 | CI and migrations | GitHub Actions | `ci.yml`, `db-migrate.yml`; the GitHub environment `production` holds the secret `DATABASE_DIRECT_URL` |
 
 ## Branches
@@ -53,7 +53,7 @@ Status as of 10.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 ## Smoke test on production (about 10 minutes)
 
 1. SuperAdministrator login.
-2. Invitation of a Platinum with the e-mail sent (the MailerSend sandbox allows the account's address), registration from the link in a private window, completing the profile (the SuperAdministrator gets the "profile completed" e-mail), activation by the SuperAdministrator.
+2. Invitation of a Platinum with the e-mail sent (to your own test address), registration from the link in a private window, completing the profile (the SuperAdministrator gets the "profile completed" e-mail), activation by the SuperAdministrator.
 3. The Platinum invites a Partner (link to copy), the Partner registers and completes the profile, the Platinum activates them and changes the role.
 4. Changing the sponsor, organizational mailing to one person, and finally, optionally, promotion to Platinum (detaching the organization).
 5. In DevTools the cookie `__Host-sid` with `HttpOnly`, `Secure`, `SameSite=Lax` (also in Safari); in the audit (`app.audit_log`) the `ip` column shows the real address.
@@ -107,6 +107,7 @@ Notes: never set `MAIL_DRIVER=mailersend` on a copy of production (real addresse
 - **Login does not work, `/api/graphql` returns 404 with `DNS_HOSTNAME_RESOLVED_PRIVATE`:** the frontend was built without `API_URL` (not set, not rebuilt or filtered out by Turborepo). Set the variable in Vercel, make sure it is in `turbo.json`, redeploy.
 - **Render puts the service to sleep** after about 15 minutes without traffic: the first request takes longer, and sending e-mails (outbox) starts only after it wakes up.
 - **Changing the frontend domain** invalidates sessions (the `__Host-sid` cookie is bound to the host) and requires changing `APP_BASE_URL`.
-- **MailerSend sandbox:** limit of 100 messages and 10 per minute; a sending error is visible in `app.notifications.last_error` (state `FAILED`).
+- **Build on Render:** no `corepack enable` in the build command (error `EROFS ... unlink '/usr/bin/pnpm'`); Render has its own pnpm, which switches to the version from `packageManager` by itself.
+- **MailerSend limits:** Hobby plan, limit of 10,000 messages and 120 sends per minute through the API (the dispatcher sends at most about 60/min per instance); a sending error is visible in `app.notifications.last_error` (state `FAILED`). The content of a failed message is deleted, so the operation has to be repeated.
 - **The outbox** sends 10 messages every 10 s, so a large mailing (1000 people) takes about 17 minutes to go out.
 - **The local database does not migrate itself:** after pulling or adding a migration, run `pnpm local migrate`. Without it, features that use the new tables do not work (with migration `0010`, the structure import: pressing “Import” stopped the frontend and the backend).

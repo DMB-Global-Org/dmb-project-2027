@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 09.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 09.12.2026 ergänzt.
+Stand: 14.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 14.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -244,7 +244,7 @@ Vor dem Start sollten diese Festlegungen mit einem Anwalt bestätigt werden.
 - [ ] Vom Administrator hinzugefügte Materialien: in der ganzen Anwendung sichtbar (nach Mindestrolle) oder nur in seiner Downline?
 - [ ] Reichweite der Empfänger des Marketing-Mailings (Kontakte und Kunden sind strukturübergreifend gemeinsam): Wen darf ein Platin einladen, wen ein Administrator?
 - [ ] Verifizierung der E-Mail durch einen Bestätigungslink vor Marketing-Versendungen (Einwilligungen ohne Adressverifizierung sind rechtlich schwach); mit einem Anwalt zu klären.
-- [ ] MailerSend-Tarif: Das Konto ist freigegeben, aber im Sandbox-Tarif (100 Nachrichten, 10 pro Minute); vor dem echten Start und größeren Mailings ist ein kostenpflichtiger Tarif nötig.
+- [x] MailerSend-Tarif: seit 14.12.2026 kostenpflichtiger Hobby-Tarif (Limit von 10 000 Nachrichten, API: 120 Sendungen pro Minute; Entscheidung 102).
 - [ ] Soll die Nummer des Sponsors des Platins ein eigenes Länderfeld haben (standardmäßig das Land des Kontoinhabers)?
 - [ ] Kanal der Telefonverifizierung (SMS oder WhatsApp): Auswahl bei der Umsetzung, nach Verfügbarkeit und Preis der Dienste.
 - [ ] Aufbewahrung und Löschung von Datenbanksicherungen nach einem Antrag auf Datenlöschung (Entscheidung 90).
