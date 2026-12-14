@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 01.11.2026 (po opisie funkcjonalności z 30.10.2026) · Marek Kustosz. Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81.
+Stan na 09.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 09.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/

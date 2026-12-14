@@ -26,3 +26,6 @@ coverage/
 
 # database backups (personal data, never commit)
 backend/_backup/
+
+# PDF copies of the docs (pnpm docs:pdf)
+docs/_pdf/

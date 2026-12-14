@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – decision log and context
 
-Status as of 20.11.2026 · Marek Kustosz
+Status as of 09.12.2026 · Marek Kustosz
 
 History of the arrangements from the conversations about the specification (20.10–01.11.2026). The current description of the features is in `docs/en/specyfikacja-en.md`; this file explains where the decisions came from and which ones were superseded.
 

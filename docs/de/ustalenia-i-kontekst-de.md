@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Entscheidungsprotokoll und Kontext
 
-Stand: 20.11.2026 · Marek Kustosz
+Stand: 09.12.2026 · Marek Kustosz
 
 Historie der Festlegungen aus den Gesprächen über die Spezifikation (20.10.–01.11.2026). Die aktuelle Beschreibung der Funktionen steht in `docs/de/specyfikacja-de.md`; diese Datei erklärt, woher die Entscheidungen stammen und welche ersetzt wurden.
 

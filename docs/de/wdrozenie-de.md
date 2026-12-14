@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Bereitstellung und Umgebungen
 
-Stand: 20.11.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
+Stand: 10.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
 
 ## Umgebungen und Adressen
 

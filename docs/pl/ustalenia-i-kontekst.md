@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – dziennik decyzji i kontekst
 
-Stan na 20.11.2026 · Marek Kustosz
+Stan na 09.12.2026 · Marek Kustosz
 
 Historia ustaleń z rozmów o specyfikacji (20.10–01.11.2026). Aktualny opis funkcjonalności jest w `docs/pl/specyfikacja.md`; ten plik wyjaśnia, skąd wzięły się decyzje i które zostały zastąpione.
 
