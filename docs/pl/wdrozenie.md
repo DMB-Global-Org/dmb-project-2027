@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – wdrożenie i środowiska
 
-Stan na 20.11.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
+Stan na 10.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
 
 ## Środowiska i adresy
 

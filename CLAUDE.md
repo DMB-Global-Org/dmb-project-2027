@@ -14,6 +14,8 @@ Właściciel produktu: Marek Kustosz. Rozmawiamy po polsku.
 - `docs/pl/stan-realizacji.md`: co jest zrobione, wycięte i zostało do 30.11. `docs/pl/wdrozenie.md`: środowiska, adresy, zmienne, procedura wdrożenia, test dymny, znane pułapki.
 - Nie zgaduj reguł biznesowych. Gdy specyfikacja milczy albo jest niejasna, zapytaj i zaproponuj dopisanie decyzji do `docs/pl/`.
 - Dokumentacja jest w trzech językach: `docs/pl/` (źródło, wiążąca), `docs/en/` i `docs/de/` (tłumaczenia; ta sama nazwa pliku z końcówką `-en` / `-de`, np. `docs/en/specyfikacja-en.md`). Każdą zmianę w `docs/pl/` nanieś w tej samej pracy na oba tłumaczenia; nowy plik w `docs/pl/` dostaje od razu wersję EN i DE.
+- Przy każdej zmianie treści dokumentu popraw datę „Stan na” w jego nagłówku (PL, EN, DE).
+- PDF-y dla odbiorcy (specyfikacja, funkcjonalności, stan realizacji; PL i DE): `pnpm docs:pdf` na prośbę właściciela, wynik w `docs/_pdf/` (poza Gitem).
 
 ## Stos i struktura repozytorium
 

@@ -12,9 +12,11 @@
     "db:migrate": "turbo run db:migrate",
     "db:check": "turbo run db:check",
     "db:studio": "turbo run db:studio",
-    "local": "pnpm --filter backend local"
+    "local": "pnpm --filter backend local",
+    "docs:pdf": "node scripts/docs-pdf.mjs"
   },
   "devDependencies": {
+    "marked": "^16",
     "turbo": "^2"
   },
   "packageManager": "pnpm@10.5.2",

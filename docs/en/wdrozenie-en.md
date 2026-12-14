@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – deployment and environments
 
-Status as of 20.11.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
+Status as of 10.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
 
 ## Environments and addresses
 
