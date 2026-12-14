@@ -9,8 +9,9 @@ services:
     # Deploy only after GitHub checks (incl. the DB migration workflow) have passed.
     autoDeployTrigger: checksPass
     # The whole monorepo is checked out; build only the backend workspace.
+    # No `corepack enable`: Render ships its own pnpm on a read-only path, and it
+    # switches to the version from `packageManager` in package.json by itself.
     buildCommand: >-
-      corepack enable &&
       pnpm install --frozen-lockfile --prod=false &&
       pnpm turbo run build --filter=backend
     startCommand: pnpm --filter backend start:prod
@@ -35,8 +36,8 @@ services:
         sync: false
       - key: APP_BASE_URL # public address of the frontend, e.g. https://project2027.dmbglobal.pl
         sync: false
-      - key: MAIL_DRIVER # console (log only) until the sending domain is set up, then mailersend
-        value: console
+      - key: MAIL_DRIVER # mailersend in production; unset means console (log only)
+        sync: false
       - key: MAILERSEND_API_KEY # only with MAIL_DRIVER=mailersend
         sync: false
       - key: MAIL_FROM_EMAIL # verified sender address, only with MAIL_DRIVER=mailersend

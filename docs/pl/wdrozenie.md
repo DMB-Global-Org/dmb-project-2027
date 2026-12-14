@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – wdrożenie i środowiska
 
-Stan na 10.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
+Stan na 14.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
 
 ## Środowiska i adresy
 
@@ -9,7 +9,7 @@ Stan na 10.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 | Frontend | Vercel, projekt `dmb-project-2027` (Root Directory `frontend`) | https://project2027.dmbglobal.pl (stary: https://dmb-project-2027.vercel.app) |
 | Backend | Render, usługa `dmb-backend` (Frankfurt, plan darmowy: usypia po ok. 15 min) | https://dmb-backend-6fxq.onrender.com |
 | Baza | Supabase Postgres | pooler 6543 (aplikacja), połączenie sesyjne 5432 (migracje); tylko schematy `app` i `org_*` |
-| Poczta | MailerSend, konto „dMb Global Dev” | domena `dmbglobal.pl`, nadawca `project2027@dmbglobal.pl`; plan sandbox (100 wiadomości, 10/min) |
+| Poczta | MailerSend, konto „dMb Global Dev” | domena `dmbglobal.pl`, nadawca `project2027@dmbglobal.pl`; płatny plan Hobby (10 000 wiadomości w limicie, API: 120 wysyłek/min; od 14.12.2026) |
 | CI i migracje | GitHub Actions | `ci.yml`, `db-migrate.yml`; środowisko GitHub `production` trzyma sekret `DATABASE_DIRECT_URL` |
 
 ## Gałęzie
@@ -51,7 +51,7 @@ Stan na 10.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 ## Test dymny na produkcji (ok. 10 minut)
 
 1. Logowanie SuperAdministratora.
-2. Zaproszenie Platyny z wysyłką e-maila (sandbox MailerSend dopuszcza adres konta), rejestracja z linku w oknie prywatnym, uzupełnienie profilu (SuperAdministrator dostaje e-mail „profil uzupełniony”), aktywacja przez SuperAdministratora.
+2. Zaproszenie Platyny z wysyłką e-maila (na własny adres testowy), rejestracja z linku w oknie prywatnym, uzupełnienie profilu (SuperAdministrator dostaje e-mail „profil uzupełniony”), aktywacja przez SuperAdministratora.
 3. Platyna zaprasza Partnera (link do skopiowania), Partner rejestruje się i uzupełnia profil, Platyna aktywuje i zmienia rolę.
 4. Zmiana rekomendującego, mailing organizacyjny do jednej osoby, na koniec ewentualny awans do Platinum (odpięcie organizacji).
 5. W DevTools ciasteczko `__Host-sid` z `HttpOnly`, `Secure`, `SameSite=Lax` (także w Safari); w audycie (`app.audit_log`) kolumna `ip` pokazuje prawdziwy adres.
@@ -105,6 +105,7 @@ Uwagi: nigdy nie ustawiać `MAIL_DRIVER=mailersend` na kopii produkcji (prawdziw
 - **Logowanie nie działa, `/api/graphql` zwraca 404 z `DNS_HOSTNAME_RESOLVED_PRIVATE`:** frontend zbudowano bez `API_URL` (nie ustawiona, nieprzebudowana albo odfiltrowana przez Turborepo). Ustawić zmienną w Vercelu, upewnić się, że jest w `turbo.json`, zrobić redeploy.
 - **Render usypia usługę** po ok. 15 minutach bez ruchu: pierwsze żądanie trwa dłużej, a wysyłka e-maili (skrzynka nadawcza) rusza dopiero po obudzeniu.
 - **Zmiana domeny frontendu** unieważnia sesje (ciasteczko `__Host-sid` jest przypisane do hosta) i wymaga zmiany `APP_BASE_URL`.
-- **MailerSend sandbox:** limit 100 wiadomości i 10 na minutę; błąd wysyłki widać w `app.notifications.last_error` (stan `FAILED`).
+- **Build na Renderze:** bez `corepack enable` w poleceniu budowania (błąd `EROFS ... unlink '/usr/bin/pnpm'`); Render ma własny pnpm, który sam przełącza się na wersję z `packageManager`.
+- **Limity MailerSend:** plan Hobby, 10 000 wiadomości w limicie i 120 wysyłek przez API na minutę (dispatcher wysyła najwyżej ok. 60/min na instancję); błąd wysyłki widać w `app.notifications.last_error` (stan `FAILED`). Treść nieudanej wiadomości jest kasowana, więc operację trzeba powtórzyć.
 - **Skrzynka nadawcza** wysyła po 10 wiadomości co 10 s, więc duży mailing (1000 osób) dochodzi ok. 17 minut.
 - **Lokalna baza nie migruje się sama:** po pobraniu lub dodaniu migracji uruchomić `pnpm local migrate`. Bez tego funkcje korzystające z nowych tabel nie działają (przy migracji `0010` import struktury, po naciśnięciu „Importuj” zatrzymały się frontend i backend).

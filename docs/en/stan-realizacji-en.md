@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 09.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 14.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -46,7 +46,7 @@ Status as of 09.12.2026. Implementation plan: accounts (3 methods), account admi
 
 - Administrator without a Partner number (decision 97): the decision is written down, there is no code yet; how the account is created and the effect of the missing number on mailing, log and views are open.
 - Decisions and items from the "Open items" section in `docs/en/ustalenia-i-kontekst-en.md`, including approval of the working assumptions of decisions 82–89.
-- Outside the code: a MailerSend plan above the sandbox, database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
+- Outside the code: database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
 
 ## Quality
 

@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Bereitstellung und Umgebungen
 
-Stand: 10.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
+Stand: 14.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
 
 ## Umgebungen und Adressen
 
@@ -11,7 +11,7 @@ Stand: 10.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 | Frontend | Vercel, Projekt `dmb-project-2027` (Root Directory `frontend`) | https://project2027.dmbglobal.pl (alt: https://dmb-project-2027.vercel.app) |
 | Backend | Render, Dienst `dmb-backend` (Frankfurt, kostenloser Tarif: schläft nach ca. 15 min ein) | https://dmb-backend-6fxq.onrender.com |
 | Datenbank | Supabase Postgres | Pooler 6543 (Anwendung), Sitzungsverbindung 5432 (Migrationen); nur die Schemas `app` und `org_*` |
-| E-Mail | MailerSend, Konto „dMb Global Dev“ | Domain `dmbglobal.pl`, Absender `project2027@dmbglobal.pl`; Sandbox-Tarif (100 Nachrichten, 10/min) |
+| E-Mail | MailerSend, Konto „dMb Global Dev“ | Domain `dmbglobal.pl`, Absender `project2027@dmbglobal.pl`; kostenpflichtiger Hobby-Tarif (Limit von 10 000 Nachrichten, API: 120 Sendungen/min; seit 14.12.2026) |
 | CI und Migrationen | GitHub Actions | `ci.yml`, `db-migrate.yml`; die GitHub-Umgebung `production` enthält das Secret `DATABASE_DIRECT_URL` |
 
 ## Branches
@@ -53,7 +53,7 @@ Stand: 10.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 ## Smoke-Test in Produktion (ca. 10 Minuten)
 
 1. Anmeldung des SuperAdministrators.
-2. Einladung eines Platins mit E-Mail-Versand (die MailerSend-Sandbox lässt die Adresse des Kontos zu), Registrierung über den Link in einem privaten Fenster, Vervollständigung des Profils (der SuperAdministrator erhält die E-Mail „Profil vervollständigt“), Aktivierung durch den SuperAdministrator.
+2. Einladung eines Platins mit E-Mail-Versand (an die eigene Testadresse), Registrierung über den Link in einem privaten Fenster, Vervollständigung des Profils (der SuperAdministrator erhält die E-Mail „Profil vervollständigt“), Aktivierung durch den SuperAdministrator.
 3. Das Platin lädt einen Partner ein (Link zum Kopieren), der Partner registriert sich und vervollständigt das Profil, das Platin aktiviert ihn und ändert die Rolle.
 4. Wechsel des Sponsors, Organisations-Mailing an eine Person, zum Schluss gegebenenfalls Beförderung zu Platinum (Abtrennung der Organisation).
 5. In den DevTools das Cookie `__Host-sid` mit `HttpOnly`, `Secure`, `SameSite=Lax` (auch in Safari); im Audit (`app.audit_log`) zeigt die Spalte `ip` die echte Adresse.
@@ -107,6 +107,7 @@ Hinweise: niemals `MAIL_DRIVER=mailersend` auf einer Kopie der Produktion setzen
 - **Anmeldung funktioniert nicht, `/api/graphql` liefert 404 mit `DNS_HOSTNAME_RESOLVED_PRIVATE`:** Das Frontend wurde ohne `API_URL` gebaut (nicht gesetzt, nicht neu gebaut oder von Turborepo herausgefiltert). Variable in Vercel setzen, sicherstellen, dass sie in `turbo.json` steht, Redeploy.
 - **Render schläft den Dienst ein** nach ca. 15 Minuten ohne Verkehr: Die erste Anfrage dauert länger, und der E-Mail-Versand (Postausgang) startet erst nach dem Aufwachen.
 - **Ein Wechsel der Frontend-Domain** macht Sitzungen ungültig (das Cookie `__Host-sid` ist an den Host gebunden) und erfordert eine Änderung von `APP_BASE_URL`.
-- **MailerSend-Sandbox:** Limit von 100 Nachrichten und 10 pro Minute; ein Versandfehler ist in `app.notifications.last_error` sichtbar (Zustand `FAILED`).
+- **Build auf Render:** kein `corepack enable` im Build-Befehl (Fehler `EROFS ... unlink '/usr/bin/pnpm'`); Render bringt ein eigenes pnpm mit, das selbst auf die Version aus `packageManager` wechselt.
+- **MailerSend-Limits:** Hobby-Tarif, Limit von 10 000 Nachrichten und 120 Sendungen pro Minute über die API (der Dispatcher versendet höchstens ca. 60/min je Instanz); ein Versandfehler ist in `app.notifications.last_error` sichtbar (Zustand `FAILED`). Der Inhalt einer fehlgeschlagenen Nachricht wird gelöscht, der Vorgang muss daher wiederholt werden.
 - **Der Postausgang** sendet 10 Nachrichten alle 10 s, daher braucht ein großes Mailing (1000 Personen) ca. 17 Minuten.
 - **Die lokale Datenbank migriert sich nicht selbst:** Nach dem Holen oder Hinzufügen einer Migration `pnpm local migrate` ausführen. Ohne das funktionieren Funktionen, die die neuen Tabellen nutzen, nicht (bei Migration `0010` der Strukturimport: Nach dem Drücken von „Importieren“ blieben Frontend und Backend stehen).
