@@ -17,6 +17,7 @@ export const roleEnum = appSchema.enum('role', ROLES);
 export const PARTNER_STATUSES = [
   'INACTIVE',
   'ACTIVE',
+  'LEADER_CLUB',
   'GO_MAGIC',
   'DIAMOND_SCHOOL',
 ] as const;

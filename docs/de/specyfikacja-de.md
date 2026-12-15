@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 14.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 14.12.2026 ergänzt.
+Stand: 15.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 15.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -46,7 +46,7 @@ Diese Bezeichnungen gelten in diesem Dokument, auf dem Event-Storming-Board und 
 | Rolle | Zugriffsebene auf Informations- und Bildungsressourcen: Allgemein, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
 | Platin (Platyna) | Person mit der Rolle Platinum. Administrator ihrer Organisation: aktiviert Konten, ändert Rollen und Status, befördert zu Platinum. Die Beförderung zu Platinum trennt ihre Organisation in ein eigenes Datenbankschema ab. |
 | Direktes Platin | Die erste Person mit der Rolle Platinum in der oberen Sponsorenlinie eines Benutzers. |
-| Status | Zusätzliche Information über den Kontoinhaber: Inaktiv, Aktiv, GoMagic, DiamondSchool. Wird vom direkten Platin aktualisiert. |
+| Status | Zusätzliche Information über den Kontoinhaber: Tätig, Nicht tätig, LeaderClub, GoMagic, DiamondSchool. Wird vom direkten Platin aktualisiert. |
 | Platin-Struktur | Alle Personen unter einem bestimmten Platin (bis zum nächsten Platin weiter unten). |
 | BOM | Business Opportunity Meeting: Treffen zu den Geschäftsmöglichkeiten, online oder vor Ort. Früher „BP“ (Präsentation des Businessplans). |
 | POM | Product Opportunity Meeting: Treffen zu Produkten und Lösungen von dMb/Amway, z. B. aus dem Bereich Wellbeing (MRA, MyBODY.ID). Die Liste der Lösungen ist offen. |
@@ -70,7 +70,7 @@ Die Rolle Gold wurde bewusst entfernt, und die Namen Foundation und Builder habe
 
 Die Rollen Allgemein, Foundation, Builder und Silver sind Zugriffsmerkmale für Ressourcen und haben keine Auswirkung auf die Struktur. Strukturell zählt nur Platinum (Abtrennung der Organisation); ein Platin wird am Eintrag im Platin-Register erkannt, nicht am Rollenwert allein.
 
-**Status** ist eine zusätzliche Information über den Kontoinhaber, unabhängig von der Rolle: Inaktiv, Aktiv, GoMagic, DiamondSchool. Er wird vom direkten Platin aktualisiert, also der ersten Person mit der Rolle Platinum in der oberen Sponsorenlinie.
+**Status** ist eine zusätzliche Information über den Kontoinhaber, unabhängig von der Rolle: Tätig, Nicht tätig, LeaderClub, GoMagic, DiamondSchool. Er wird vom direkten Platin aktualisiert, also der ersten Person mit der Rolle Platinum in der oberen Sponsorenlinie. „Tätig“ und „Nicht tätig“ beschreiben die Art der Aktivität des Partners und eine gewisse Zugriffsebene innerhalb der Organisation (vorerst nur informativ); nicht zu verwechseln mit dem Kontozustand (die Kontoaktivierung ist ein eigenes Feld). Ein neues Konto erhält den Status Tätig.
 
 Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Smaragd, Rubin, sind keine Rollen und geben keine zusätzlichen Berechtigungen. Der Pin bleibt ein eigenes Feld neben dem Status. Das Platin trägt ihn manuell in seinem Konto ein.
 
@@ -214,7 +214,7 @@ Gemeinsame Daten liegen im Hauptschema, und jede Platin-Struktur hat ein eigenes
 | Postausgang (Benachrichtigungen) | Haupt | Nachrichtentyp, Empfänger, Sprache, Vorlagendaten (nach dem Versand gelöscht), Zustand, Versuche, Mailing |
 | Organisations-Mailing | Haupt | Absender, niedrigste Rolle der Empfänger, Betreff und Inhalt (PL sowie optional DE und EN), Anzahl der Empfänger |
 | Einladung (Link) | Haupt | Einladender, Sponsor, Organisationsschema, Art (Platin / Partner), Empfänger (E-Mail oder Telefon), Ablauf (72 Std.), Nutzung (verfällt, sobald das Konto gespeichert ist) |
-| Partner | Platin | Vorname, Nachname, E-Mail, Telefon (WhatsApp), Partnernummer, Land der Nummer, Sponsor, eingeladen von (fest), Rolle, Status (Inaktiv, Aktiv, GoMagic, DiamondSchool), Kontozustand (wartet auf Aktivierung / aktiv / deaktiviert), Profil vervollständigt (Datum), Einwilligungen angenommen (Datum), aus der Struktur entfernt (Datum, von wem, Sponsor zum Zeitpunkt der Entfernung), Titel (Pin, nur beim Platin), Verifizierung (durchgeführt / vom Administrator übersprungen) |
+| Partner | Platin | Vorname, Nachname, E-Mail, Telefon (WhatsApp), Partnernummer, Land der Nummer, Sponsor, eingeladen von (fest), Rolle, Status (Tätig, Nicht tätig, LeaderClub, GoMagic, DiamondSchool), Kontozustand (wartet auf Aktivierung / aktiv / deaktiviert), Profil vervollständigt (Datum), Einwilligungen angenommen (Datum), aus der Struktur entfernt (Datum, von wem, Sponsor zum Zeitpunkt der Entfernung), Titel (Pin, nur beim Platin), Verifizierung (durchgeführt / vom Administrator übersprungen) |
 | Rollenhistorie | Platin | Partner, Rolle, Datum, wer vergeben hat |
 | Material | Haupt | Typ, Mindestrolle; Sprachversionen: Sprache, Titel, Datei |
 | Kontakt | Haupt | Vorname, Kontaktdaten, Status (Kontakt, Kunde, Partner), einladender Partner, letzter BOM-Partner, letzter POM-Partner je Lösung (z. B. MRA), Amway-Kundennummer (beim Kunden), Verifizierung (durchgeführt / vom Administrator übersprungen), MRA-Erklärung abgegeben (Markierung, Datum, Partner) |

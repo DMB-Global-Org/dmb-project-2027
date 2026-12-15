@@ -441,8 +441,25 @@ describe('account administration (integration)', () => {
       expect(errorOf(refused)?.reason).toBe('insufficient_role');
       const [entry] = await auditFor(a.accountId, 'account.status.change');
       expect(entry).toMatchObject({
-        before: { status: 'INACTIVE' },
+        before: { status: 'ACTIVE' },
         after: { status: 'GO_MAGIC' },
+      });
+    });
+
+    it('stores the LeaderClub status, which sits between Active and GoMagic', async () => {
+      const { org, root, a } = await newOrg();
+
+      const ok = await gql(await agentFor(root.email), STATUS, {
+        id: a.accountId,
+        status: 'LEADER_CLUB',
+      });
+
+      expect(ok.data!.changeAccountStatus.status).toBe('LEADER_CLUB');
+      expect((await stateOf(org, a.accountId)).status).toBe('LEADER_CLUB');
+      const [entry] = await auditFor(a.accountId, 'account.status.change');
+      expect(entry).toMatchObject({
+        before: { status: 'ACTIVE' },
+        after: { status: 'LEADER_CLUB' },
       });
     });
 

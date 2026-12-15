@@ -78,6 +78,13 @@
       "when": 1796840126575,
       "tag": "0010_clever_piledriver",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797342012228,
+      "tag": "0011_partner_status_leader_club",
+      "breakpoints": true
     }
   ]
 }

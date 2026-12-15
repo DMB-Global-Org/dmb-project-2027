@@ -1,0 +1,252 @@
+"use client";
+
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  displayName,
+  type AccountState,
+  type PartnerStatus,
+  type StructureEntry,
+} from "@/lib/graphql/types";
+
+const STATE_VARIANT: Record<
+  AccountState,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  ACTIVE: "default",
+  PENDING_ACTIVATION: "outline",
+  DEACTIVATED: "destructive",
+};
+
+/** Statuses above plain "active" get a label next to the name. */
+const HIGHLIGHTED_STATUSES: ReadonlySet<PartnerStatus> = new Set([
+  "LEADER_CLUB",
+  "GO_MAGIC",
+  "DIAMOND_SCHOOL",
+]);
+
+/** Deeper levels share the last indentation, so the columns on the right stay in view. */
+const MAX_INDENT_LEVELS = 6;
+
+/**
+ * The structure arrives as a flat list in tree order (a person is followed by
+ * everybody below them), so a person has sub-levels when the next entry is
+ * deeper, and collapsing hides the following entries that are deeper than it.
+ */
+export function StructureTable({ structure }: { structure: StructureEntry[] }) {
+  const format = useFormatter();
+  const t = useTranslations("accounts");
+  const tr = useTranslations("roles");
+  const ts = useTranslations("statuses");
+  const tst = useTranslations("states");
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+
+  const toggle = (id: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const parentIds = structure.flatMap((entry, index) =>
+    (structure[index + 1]?.depth ?? 0) > entry.depth ? [entry.account.id] : [],
+  );
+
+  const rows: { entry: StructureEntry; hasChildren: boolean }[] = [];
+  let hiddenBelow: number | null = null;
+  structure.forEach((entry, index) => {
+    if (hiddenBelow !== null) {
+      if (entry.depth > hiddenBelow) return;
+      hiddenBelow = null;
+    }
+    const hasChildren = (structure[index + 1]?.depth ?? 0) > entry.depth;
+    rows.push({ entry, hasChildren });
+    if (hasChildren && collapsed.has(entry.account.id))
+      hiddenBelow = entry.depth;
+  });
+
+  return (
+    <div className="flex flex-col gap-2">
+      {parentIds.length > 0 && (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCollapsed(new Set())}
+            disabled={collapsed.size === 0}
+          >
+            {t("expandAll")}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCollapsed(new Set(parentIds))}
+            disabled={parentIds.every((id) => collapsed.has(id))}
+          >
+            {t("collapseAll")}
+          </Button>
+        </div>
+      )}
+      <div className="overflow-x-auto rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("person")}</TableHead>
+              <TableHead>{t("role")}</TableHead>
+              <TableHead>{t("state")}</TableHead>
+              <TableHead>{t("profile")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map(({ entry: { depth, account }, hasChildren }) => {
+              const isCollapsed = collapsed.has(account.id);
+              const Chevron = isCollapsed ? ChevronRight : ChevronDown;
+              return (
+                <TableRow
+                  key={account.id}
+                  // The text of an account that is not active is dimmed.
+                  className={
+                    account.state !== "ACTIVE"
+                      ? "text-muted-foreground"
+                      : undefined
+                  }
+                >
+                  <TableCell className="max-w-[26rem]">
+                    {/* Indentation shows who stands below whom, up to a limit. */}
+                    <div
+                      className="flex items-start gap-1"
+                      style={{
+                        paddingLeft: `${Math.min(depth, MAX_INDENT_LEVELS) * 1.25}rem`,
+                      }}
+                    >
+                      {hasChildren ? (
+                        <button
+                          type="button"
+                          onClick={() => toggle(account.id)}
+                          aria-expanded={!isCollapsed}
+                          aria-label={isCollapsed ? t("expand") : t("collapse")}
+                          className="mt-0.5 size-5 shrink-0 rounded text-muted-foreground hover:bg-muted"
+                        >
+                          <Chevron className="size-4" aria-hidden />
+                        </button>
+                      ) : (
+                        <span className="size-5 shrink-0" aria-hidden />
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/accounts/${account.id}`}
+                            title={displayName(account)}
+                            className="min-w-0 truncate font-medium hover:underline"
+                          >
+                            {depth > MAX_INDENT_LEVELS && (
+                              <span
+                                className="mr-1 text-xs font-normal tabular-nums text-muted-foreground"
+                                title={t("level", { level: depth })}
+                              >
+                                ↳{depth}
+                              </span>
+                            )}
+                            {displayName(account)}
+                          </Link>
+                          {HIGHLIGHTED_STATUSES.has(account.status) ? (
+                            <Badge variant="secondary" className="shrink-0">
+                              {ts(account.status)}
+                            </Badge>
+                          ) : (
+                            /* Colour is not the only cue: screen readers get the status. */
+                            <span className="sr-only">
+                              {ts(account.status)}
+                            </span>
+                          )}
+                        </div>
+                        {account.detachedOrg && (
+                          <div className="text-xs text-gold-text">
+                            {t("detached", {
+                              date: format.dateTime(
+                                new Date(account.promotedAt ?? 0),
+                                {
+                                  dateStyle: "medium",
+                                },
+                              ),
+                            })}
+                          </div>
+                        )}
+                        {(account.firstName || account.lastName) && (
+                          <div
+                            className="truncate text-xs text-muted-foreground"
+                            title={account.email}
+                          >
+                            {account.email}
+                          </div>
+                        )}
+                        {account.partnerNumber && (
+                          <div className="text-xs tabular-nums text-muted-foreground">
+                            {`${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()}
+                          </div>
+                        )}
+                      </div>
+                      {/* The badge stands beside all the lines of the person. */}
+                      {account.role === "PLATINUM" && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <span className="-my-2 ml-1 shrink-0 self-center" />
+                            }
+                          >
+                            <Image
+                              src="/badges/platinum.png"
+                              alt={tr("PLATINUM")}
+                              width={48}
+                              height={48}
+                              className="size-12 object-contain"
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent>{tr("PLATINUM")}</TooltipContent>
+                        </Tooltip>
+                      )}
+                    </div>
+                  </TableCell>
+                  {/* "General" is the default and Platinum has its badge beside the name. */}
+                  <TableCell>
+                    {account.role === "GENERAL" || account.role === "PLATINUM"
+                      ? null
+                      : tr(account.role)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={STATE_VARIANT[account.state]}>
+                      {tst(account.state)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {account.profileCompleted
+                      ? t("profileDone")
+                      : t("profileMissing")}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

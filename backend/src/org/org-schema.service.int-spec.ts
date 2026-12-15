@@ -136,7 +136,7 @@ describe('OrgSchemaService and the organization migration track (integration)', 
         .returning();
 
       expect(row?.role).toBe('GENERAL');
-      expect(row?.status).toBe('INACTIVE');
+      expect(row?.status).toBe('ACTIVE');
       expect(row?.state).toBe('PENDING_ACTIVATION');
       expect(row?.recommenderId).toBeNull();
     });

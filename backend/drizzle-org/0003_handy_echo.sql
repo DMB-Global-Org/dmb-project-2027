@@ -1,0 +1,1 @@
+ALTER TABLE "org_template"."partners" ALTER COLUMN "status" SET DEFAULT 'ACTIVE';

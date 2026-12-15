@@ -29,8 +29,9 @@
     "SUPER_ADMINISTRATOR": "SuperAdministrator"
   },
   "statuses": {
-    "INACTIVE": "Inactive",
-    "ACTIVE": "Active",
+    "INACTIVE": "Non-operative",
+    "ACTIVE": "Operative",
+    "LEADER_CLUB": "LeaderClub",
     "GO_MAGIC": "GoMagic",
     "DIAMOND_SCHOOL": "DiamondSchool"
   },
@@ -87,9 +88,12 @@
   "accounts": {
     "title": "Structure",
     "person": "Person",
-    "partnerNumber": "Partner number",
+    "expand": "Show people below",
+    "collapse": "Hide people below",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "level": "Level {level}",
     "role": "Role",
-    "status": "Status",
     "state": "Account state",
     "profile": "Profile",
     "profileDone": "Complete",
