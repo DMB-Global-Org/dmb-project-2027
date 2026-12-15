@@ -91,6 +91,7 @@
     "collapse": "Hide people below",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
+    "level": "Level {level}",
     "role": "Role",
     "status": "Status",
     "state": "Account state",

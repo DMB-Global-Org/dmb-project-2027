@@ -29,6 +29,9 @@ const STATE_VARIANT: Record<
   DEACTIVATED: "destructive",
 };
 
+/** Deeper levels share the last indentation, so the columns on the right stay in view. */
+const MAX_INDENT_LEVELS = 6;
+
 /**
  * The structure arrives as a flat list in tree order (a person is followed by
  * everybody below them), so a person has sub-levels when the next entry is
@@ -105,11 +108,13 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
               const Chevron = isCollapsed ? ChevronRight : ChevronDown;
               return (
                 <TableRow key={account.id}>
-                  <TableCell>
-                    {/* Indentation shows who stands below whom. */}
+                  <TableCell className="max-w-[26rem]">
+                    {/* Indentation shows who stands below whom, up to a limit. */}
                     <div
                       className="flex items-start gap-1"
-                      style={{ paddingLeft: `${depth * 1.25}rem` }}
+                      style={{
+                        paddingLeft: `${Math.min(depth, MAX_INDENT_LEVELS) * 1.25}rem`,
+                      }}
                     >
                       {hasChildren ? (
                         <button
@@ -124,11 +129,20 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                       ) : (
                         <span className="size-5 shrink-0" aria-hidden />
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <Link
                           href={`/accounts/${account.id}`}
-                          className="font-medium hover:underline"
+                          title={displayName(account)}
+                          className="block truncate font-medium hover:underline"
                         >
+                          {depth > MAX_INDENT_LEVELS && (
+                            <span
+                              className="mr-1 text-xs font-normal tabular-nums text-muted-foreground"
+                              title={t("level", { level: depth })}
+                            >
+                              ↳{depth}
+                            </span>
+                          )}
                           {displayName(account)}
                         </Link>
                         {account.detachedOrg && (
@@ -144,7 +158,10 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                           </div>
                         )}
                         {(account.firstName || account.lastName) && (
-                          <div className="text-xs text-muted-foreground">
+                          <div
+                            className="truncate text-xs text-muted-foreground"
+                            title={account.email}
+                          >
                             {account.email}
                           </div>
                         )}
