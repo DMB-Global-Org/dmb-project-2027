@@ -43,7 +43,7 @@ export function defineOrgTables(schemaName: string) {
       // Phone number used in WhatsApp.
       phone: text('phone'),
       role: roleEnum('role').notNull().default('GENERAL'),
-      status: partnerStatusEnum('status').notNull().default('INACTIVE'),
+      status: partnerStatusEnum('status').notNull().default('ACTIVE'),
       state: accountStateEnum('state').notNull().default('PENDING_ACTIVATION'),
       profileCompletedAt: timestamp('profile_completed_at', {
         withTimezone: true,

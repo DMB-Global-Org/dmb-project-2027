@@ -441,7 +441,7 @@ describe('account administration (integration)', () => {
       expect(errorOf(refused)?.reason).toBe('insufficient_role');
       const [entry] = await auditFor(a.accountId, 'account.status.change');
       expect(entry).toMatchObject({
-        before: { status: 'INACTIVE' },
+        before: { status: 'ACTIVE' },
         after: { status: 'GO_MAGIC' },
       });
     });
@@ -458,7 +458,7 @@ describe('account administration (integration)', () => {
       expect((await stateOf(org, a.accountId)).status).toBe('LEADER_CLUB');
       const [entry] = await auditFor(a.accountId, 'account.status.change');
       expect(entry).toMatchObject({
-        before: { status: 'INACTIVE' },
+        before: { status: 'ACTIVE' },
         after: { status: 'LEADER_CLUB' },
       });
     });

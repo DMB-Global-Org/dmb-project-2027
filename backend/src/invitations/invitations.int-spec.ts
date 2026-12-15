@@ -483,7 +483,7 @@ describe('invitations and registration (integration)', () => {
       expect(partner).toMatchObject({
         role: 'GENERAL',
         state: 'PENDING_ACTIVATION',
-        status: 'INACTIVE',
+        status: 'ACTIVE',
         recommenderId: a.accountId,
         invitedById: a.accountId,
       });

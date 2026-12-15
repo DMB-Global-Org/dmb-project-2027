@@ -46,7 +46,7 @@ These names apply in this document, on the Event Storming board and later in the
 | Role | Level of access to information and educational resources: General, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
 | Platinum (Platyna) | A person with the Platinum role. Administrator of their organization: activates accounts, changes roles and statuses, promotes to Platinum. Promotion to Platinum separates their organization into its own database schema. |
 | Direct Platinum | The first person with the Platinum role in a given user's upline of sponsorship. |
-| Status | Additional information about the account holder: Non-operative, Operative, LeaderClub, GoMagic, DiamondSchool. Updated by the direct Platinum. |
+| Status | Additional information about the account holder: Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool. Updated by the direct Platinum. |
 | Platinum structure | Everyone under a given Platinum (down to the next Platinum below). |
 | BOM | Business Opportunity Meeting: a meeting about business opportunities, online or in person. Formerly "BP" (business plan presentation). |
 | POM | Product Opportunity Meeting: a meeting about dMb/Amway products and solutions, e.g. from the wellbeing area (MRA, MyBODY.ID). The list of solutions is open. |
@@ -70,7 +70,7 @@ The Gold role was deliberately removed, and the names Foundation and Builder rep
 
 The General, Foundation, Builder and Silver roles are flags for access to resources and have no effect on the structure. Structurally only Platinum counts (detaching the organization); a Platinum is recognized by an entry in the Platinum registry, not by the role value alone.
 
-**Status** is additional information about the account holder, independent of the role: Non-operative, Operative, LeaderClub, GoMagic, DiamondSchool. It is updated by the direct Platinum, i.e. the first person with the Platinum role in the upline of sponsorship. “Operative” and “Non-operative” describe the kind of activity of the Partner and a certain level of access within the organization (for now informational only); not to be confused with the account state (account activation is a separate field).
+**Status** is additional information about the account holder, independent of the role: Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool. It is updated by the direct Platinum, i.e. the first person with the Platinum role in the upline of sponsorship. “Operative” and “Non-operative” describe the kind of activity of the Partner and a certain level of access within the organization (for now informational only); not to be confused with the account state (account activation is a separate field). A new account gets the status Operative.
 
 Titles (pins) above Platinum, e.g. Sapphire, Pearl, Emerald, Ruby, are not roles and give no additional permissions. The pin stays a separate field next to the Status. The Platinum enters it manually on their own account.
 
@@ -214,7 +214,7 @@ Shared data is in the main schema, and every Platinum structure has its own Post
 | Outbox (notifications) | main | message type, recipient, language, template data (deleted after sending), state, attempts, mailing |
 | Organizational mailing | main | sender, lowest role of recipients, subject and content (PL and optionally DE and EN), number of recipients |
 | Invitation (link) | main | inviter, sponsor, organization schema, kind (Platinum / Partner), recipient (e-mail or phone), expiry (72 h), use (expires as soon as the account is saved) |
-| Partner | Platinum | first name, last name, e-mail, phone (WhatsApp), Partner number, country of the number, sponsor, invited by (permanent), role, status (Non-operative, Operative, LeaderClub, GoMagic, DiamondSchool), account state (pending activation / active / deactivated), profile completed (date), consents accepted (date), removed from the structure (date, by whom, sponsor at the moment of removal), title (pin, only for a Platinum), verification (done / skipped by an Administrator) |
+| Partner | Platinum | first name, last name, e-mail, phone (WhatsApp), Partner number, country of the number, sponsor, invited by (permanent), role, status (Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool), account state (pending activation / active / deactivated), profile completed (date), consents accepted (date), removed from the structure (date, by whom, sponsor at the moment of removal), title (pin, only for a Platinum), verification (done / skipped by an Administrator) |
 | Role history | Platinum | Partner, role, date, assigned by |
 | Material | main | type, minimum role; language versions: language, title, file |
 | Contact | main | first name, contact data, status (Contact, Customer, Partner), inviting Partner, last BOM Partner, last POM Partner for each solution (e.g. MRA), Amway Customer number (for a Customer), verification (done / skipped by an Administrator), MRA declaration submitted (marker, date, Partner) |

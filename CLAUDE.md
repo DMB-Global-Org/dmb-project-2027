@@ -52,7 +52,7 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 | Rekomendujący | `sponsor` | przy zaproszeniu = osoba zapraszająca |
 | Platyna, bezpośrednia Platyna | `Platinum`, `directPlatinum` | |
 | Rola | `Role` | `GENERAL`, `FOUNDATION`, `BUILDER`, `SILVER`, `PLATINUM`, `ADMINISTRATOR`, `SUPER_ADMINISTRATOR` |
-| Status | `PartnerStatus` | `INACTIVE` (Nieczynny), `ACTIVE` (Czynny), `LEADER_CLUB`, `GO_MAGIC`, `DIAMOND_SCHOOL` |
+| Status | `PartnerStatus` | `ACTIVE` (Czynny, domyślny dla nowego konta), `INACTIVE` (Nieczynny), `LEADER_CLUB`, `GO_MAGIC`, `DIAMOND_SCHOOL` |
 | Stan konta | `AccountState` | `PENDING_ACTIVATION`, `ACTIVE`, `DEACTIVATED`; osobny od statusu (stąd „Czynny”/„Nieczynny” zamiast „Aktywny”, decyzja 103) |
 | Pin (tytuł) | `pinTitle` | tylko informacyjnie, wolny tekst wpisywany przez Platynę |
 | BOM / POM | `BOM` / `POM` | Business / Product Opportunity Meeting |

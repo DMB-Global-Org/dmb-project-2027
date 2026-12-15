@@ -13,8 +13,8 @@
 		6. **Administrator** – kann ausschließlich innerhalb einer Organisation agieren (Konten in der unteren Empfehlungslinie)
 		7. **SuperAdministrator**
 	5. **Status** – zusätzliche Informationen über den Kontoinhaber, die von einem Benutzer mit der Rolle Platinum aktualisiert werden (die erste solche Person in der oberen Sponsorenlinie – „direktes Platin“)
-		1. **Nicht tätig**
-		2. **Tätig**
+		1. **Tätig**
+		2. **Nicht tätig**
 		3. **LeaderClub**
 		4. **GoMagic**
 		5. **DiamondSchool**

@@ -15,8 +15,8 @@
 		6. **Administrator** - may act only within one organization (accounts in their downline of recommendation)
 		7. **SuperAdministrator**
 	5.  **Status** - additional information about the account holder, updated by a user with the Platinum role (the first such person in the upline of sponsorship - the "direct Platinum")
-		1. **Non-operative**
-		2. **Operative**
+		1. **Operative**
+		2. **Non-operative**
 		3. **LeaderClub**
 		4. **GoMagic**
 		5. **DiamondSchool**

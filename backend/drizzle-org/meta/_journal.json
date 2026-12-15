@@ -22,6 +22,13 @@
       "when": 1795196054584,
       "tag": "0002_partners_removed",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797342561128,
+      "tag": "0003_handy_echo",
+      "breakpoints": true
     }
   ]
 }

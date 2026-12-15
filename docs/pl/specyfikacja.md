@@ -44,7 +44,7 @@ Te nazwy obowiązują w dokumencie, na tablicy Event Storming i później w kodz
 | Rola | Poziom dostępu do zasobów informacyjnych i edukacyjnych: Ogólne, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
 | Platyna | Osoba z rolą Platinum. Administrator swojej organizacji: aktywuje konta, zmienia role i statusy, promuje do Platinum. Promocja do Platinum wydziela jej organizację do osobnego schematu bazy. |
 | Bezpośrednia Platyna | Pierwsza osoba z rolą Platinum w górnej linii sponsorowania danego użytkownika. |
-| Status | Dodatkowa informacja o właścicielu konta: Nieczynny, Czynny, LeaderClub, GoMagic, DiamondSchool. Aktualizuje go bezpośrednia Platyna. |
+| Status | Dodatkowa informacja o właścicielu konta: Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool. Aktualizuje go bezpośrednia Platyna. |
 | Struktura platynowa | Wszystkie osoby pod daną Platyną (do kolejnej Platyny w dole). |
 | BOM | Business Opportunity Meeting: spotkanie o możliwościach biznesowych, online lub na żywo. Dawniej „BP” (prezentacja biznesplanu). |
 | POM | Product Opportunity Meeting: spotkanie o produktach i rozwiązaniach dMb/Amway, np. z obszaru wellbeing (MRA, MyBODY.ID). Lista rozwiązań jest otwarta. |
@@ -68,7 +68,7 @@ Rola Gold została celowo usunięta, a nazwy Brąz Foundation i Brąz Builder za
 
 Role Ogólne, Foundation, Builder i Silver są flagami dostępu do zasobów i nie mają skutków dla struktury. Strukturalnie liczy się tylko Platinum (odpięcie organizacji); Platynę rozpoznaje wpis w rejestrze Platyn, a nie sama wartość roli.
 
-**Status** to dodatkowa informacja o właścicielu konta, niezależna od roli: Nieczynny, Czynny, LeaderClub, GoMagic, DiamondSchool. Aktualizuje go bezpośrednia Platyna, czyli pierwsza osoba z rolą Platinum w górnej linii sponsorowania. „Czynny” i „Nieczynny” opisują rodzaj aktywności Partnera i pewien poziom dostępu w ramach organizacji (na razie tylko informacyjnie); nie mylić ze stanem konta (aktywacja konta to osobne pole).
+**Status** to dodatkowa informacja o właścicielu konta, niezależna od roli: Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool. Aktualizuje go bezpośrednia Platyna, czyli pierwsza osoba z rolą Platinum w górnej linii sponsorowania. „Czynny” i „Nieczynny” opisują rodzaj aktywności Partnera i pewien poziom dostępu w ramach organizacji (na razie tylko informacyjnie); nie mylić ze stanem konta (aktywacja konta to osobne pole). Nowe konto dostaje status Czynny.
 
 Tytuły (piny) powyżej Platyny, np. Szafir, Perła, Szmaragd, Rubin, nie są rolami i nie dają dodatkowych uprawnień. Pin zostaje osobnym polem obok Statusu. Platyna wpisuje go ręcznie na swoim koncie.
 
@@ -212,7 +212,7 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | Skrzynka nadawcza (powiadomienia) | główny | typ wiadomości, adresat, język, dane do szablonu (kasowane po wysłaniu), stan, próby, mailing |
 | Mailing organizacyjny | główny | nadawca, najniższa rola adresatów, temat i treść (PL oraz opcjonalnie DE i EN), liczba adresatów |
 | Zaproszenie (link) | główny | zapraszający, rekomendujący, schemat organizacji, rodzaj (Platyna / Partner), adresat (e-mail lub telefon), termin ważności (72 godz.), wykorzystanie (wygasa z chwilą zapisu konta) |
-| Partner | platynowy | imię, nazwisko, e-mail, telefon (WhatsApp), numer Partnera, kraj numeru, rekomendujący, kto zaprosił (stałe), rola, status (Nieczynny, Czynny, LeaderClub, GoMagic, DiamondSchool), stan konta (oczekuje na aktywację / aktywne / dezaktywowane), profil uzupełniony (data), zgody zaakceptowane (data), usunięte ze struktury (data, kto, rekomendujący w chwili usunięcia), tytuł (pin, tylko u Platyny), weryfikacja (wykonana / pominięta przez Administratora) |
+| Partner | platynowy | imię, nazwisko, e-mail, telefon (WhatsApp), numer Partnera, kraj numeru, rekomendujący, kto zaprosił (stałe), rola, status (Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool), stan konta (oczekuje na aktywację / aktywne / dezaktywowane), profil uzupełniony (data), zgody zaakceptowane (data), usunięte ze struktury (data, kto, rekomendujący w chwili usunięcia), tytuł (pin, tylko u Platyny), weryfikacja (wykonana / pominięta przez Administratora) |
 | Historia ról | platynowy | Partner, rola, data, kto nadał |
 | Materiał | główny | typ, minimalna rola; wersje językowe: język, tytuł, plik |
 | Kontakt | główny | imię, dane kontaktowe, status (Kontakt, Klient, Partner), Partner zapraszający, ostatni Partner BOM, ostatni Partner POM dla każdego rozwiązania (np. MRA), numer Klienta Amway (u Klienta), weryfikacja (wykonana / pominięta przez Administratora), oświadczenie MRA złożone (znacznik, data, Partner) |

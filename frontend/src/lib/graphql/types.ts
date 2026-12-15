@@ -10,8 +10,9 @@ export const ROLES = [
 export type Role = (typeof ROLES)[number];
 
 export const PARTNER_STATUSES = [
-  "INACTIVE",
+  // Display order: the first one is also the default of a new account.
   "ACTIVE",
+  "INACTIVE",
   "LEADER_CLUB",
   "GO_MAGIC",
   "DIAMOND_SCHOOL",
