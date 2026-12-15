@@ -97,7 +97,6 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
             <TableRow>
               <TableHead>{t("person")}</TableHead>
               <TableHead>{t("role")}</TableHead>
-              <TableHead>{t("status")}</TableHead>
               <TableHead>{t("state")}</TableHead>
               <TableHead>{t("profile")}</TableHead>
             </TableRow>
@@ -107,7 +106,14 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
               const isCollapsed = collapsed.has(account.id);
               const Chevron = isCollapsed ? ChevronRight : ChevronDown;
               return (
-                <TableRow key={account.id}>
+                <TableRow
+                  key={account.id}
+                  className={
+                    account.status === "INACTIVE"
+                      ? "text-muted-foreground"
+                      : undefined
+                  }
+                >
                   <TableCell className="max-w-[26rem]">
                     {/* Indentation shows who stands below whom, up to a limit. */}
                     <div
@@ -145,6 +151,8 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                           )}
                           {displayName(account)}
                         </Link>
+                        {/* Colour is not the only cue: screen readers get the status. */}
+                        <span className="sr-only">{ts(account.status)}</span>
                         {account.detachedOrg && (
                           <div className="text-xs text-gold-text">
                             {t("detached", {
@@ -174,7 +182,6 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                     </div>
                   </TableCell>
                   <TableCell>{tr(account.role)}</TableCell>
-                  <TableCell>{ts(account.status)}</TableCell>
                   <TableCell>
                     <Badge variant={STATE_VARIANT[account.state]}>
                       {tst(account.state)}
