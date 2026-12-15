@@ -122,8 +122,9 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
               return (
                 <TableRow
                   key={account.id}
+                  // The text of an account that is not active is dimmed.
                   className={
-                    account.status === "INACTIVE"
+                    account.state !== "ACTIVE"
                       ? "text-muted-foreground"
                       : undefined
                   }
