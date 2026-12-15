@@ -87,6 +87,10 @@
   "accounts": {
     "title": "Struktur",
     "person": "Person",
+    "expand": "Untergeordnete Personen einblenden",
+    "collapse": "Untergeordnete Personen ausblenden",
+    "expandAll": "Alle einblenden",
+    "collapseAll": "Alle ausblenden",
     "role": "Rolle",
     "status": "Status",
     "state": "Kontozustand",

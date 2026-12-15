@@ -92,6 +92,10 @@
   "accounts": {
     "title": "Struktura",
     "person": "Osoba",
+    "expand": "Rozwiń podległe osoby",
+    "collapse": "Zwiń podległe osoby",
+    "expandAll": "Rozwiń wszystko",
+    "collapseAll": "Zwiń wszystko",
     "role": "Rola",
     "status": "Status",
     "state": "Stan konta",

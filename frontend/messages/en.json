@@ -87,6 +87,10 @@
   "accounts": {
     "title": "Structure",
     "person": "Person",
+    "expand": "Show people below",
+    "collapse": "Hide people below",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
     "role": "Role",
     "status": "Status",
     "state": "Account state",

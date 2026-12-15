@@ -1,0 +1,179 @@
+"use client";
+
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  displayName,
+  type AccountState,
+  type StructureEntry,
+} from "@/lib/graphql/types";
+
+const STATE_VARIANT: Record<
+  AccountState,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  ACTIVE: "default",
+  PENDING_ACTIVATION: "outline",
+  DEACTIVATED: "destructive",
+};
+
+/**
+ * The structure arrives as a flat list in tree order (a person is followed by
+ * everybody below them), so a person has sub-levels when the next entry is
+ * deeper, and collapsing hides the following entries that are deeper than it.
+ */
+export function StructureTable({ structure }: { structure: StructureEntry[] }) {
+  const format = useFormatter();
+  const t = useTranslations("accounts");
+  const tr = useTranslations("roles");
+  const ts = useTranslations("statuses");
+  const tst = useTranslations("states");
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+
+  const toggle = (id: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const parentIds = structure.flatMap((entry, index) =>
+    (structure[index + 1]?.depth ?? 0) > entry.depth ? [entry.account.id] : [],
+  );
+
+  const rows: { entry: StructureEntry; hasChildren: boolean }[] = [];
+  let hiddenBelow: number | null = null;
+  structure.forEach((entry, index) => {
+    if (hiddenBelow !== null) {
+      if (entry.depth > hiddenBelow) return;
+      hiddenBelow = null;
+    }
+    const hasChildren = (structure[index + 1]?.depth ?? 0) > entry.depth;
+    rows.push({ entry, hasChildren });
+    if (hasChildren && collapsed.has(entry.account.id))
+      hiddenBelow = entry.depth;
+  });
+
+  return (
+    <div className="flex flex-col gap-2">
+      {parentIds.length > 0 && (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCollapsed(new Set())}
+            disabled={collapsed.size === 0}
+          >
+            {t("expandAll")}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCollapsed(new Set(parentIds))}
+            disabled={parentIds.every((id) => collapsed.has(id))}
+          >
+            {t("collapseAll")}
+          </Button>
+        </div>
+      )}
+      <div className="overflow-x-auto rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("person")}</TableHead>
+              <TableHead>{t("role")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("state")}</TableHead>
+              <TableHead>{t("profile")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map(({ entry: { depth, account }, hasChildren }) => {
+              const isCollapsed = collapsed.has(account.id);
+              const Chevron = isCollapsed ? ChevronRight : ChevronDown;
+              return (
+                <TableRow key={account.id}>
+                  <TableCell>
+                    {/* Indentation shows who stands below whom. */}
+                    <div
+                      className="flex items-start gap-1"
+                      style={{ paddingLeft: `${depth * 1.25}rem` }}
+                    >
+                      {hasChildren ? (
+                        <button
+                          type="button"
+                          onClick={() => toggle(account.id)}
+                          aria-expanded={!isCollapsed}
+                          aria-label={isCollapsed ? t("expand") : t("collapse")}
+                          className="mt-0.5 size-5 shrink-0 rounded text-muted-foreground hover:bg-muted"
+                        >
+                          <Chevron className="size-4" aria-hidden />
+                        </button>
+                      ) : (
+                        <span className="size-5 shrink-0" aria-hidden />
+                      )}
+                      <div>
+                        <Link
+                          href={`/accounts/${account.id}`}
+                          className="font-medium hover:underline"
+                        >
+                          {displayName(account)}
+                        </Link>
+                        {account.detachedOrg && (
+                          <div className="text-xs text-gold-text">
+                            {t("detached", {
+                              date: format.dateTime(
+                                new Date(account.promotedAt ?? 0),
+                                {
+                                  dateStyle: "medium",
+                                },
+                              ),
+                            })}
+                          </div>
+                        )}
+                        {(account.firstName || account.lastName) && (
+                          <div className="text-xs text-muted-foreground">
+                            {account.email}
+                          </div>
+                        )}
+                        {account.partnerNumber && (
+                          <div className="text-xs tabular-nums text-muted-foreground">
+                            {`${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>{tr(account.role)}</TableCell>
+                  <TableCell>{ts(account.status)}</TableCell>
+                  <TableCell>
+                    <Badge variant={STATE_VARIANT[account.state]}>
+                      {tst(account.state)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {account.profileCompleted
+                      ? t("profileDone")
+                      : t("profileMissing")}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
