@@ -180,6 +180,7 @@ enum PartnerStatus {
   DIAMOND_SCHOOL
   GO_MAGIC
   INACTIVE
+  LEADER_CLUB
 }
 
 type Query {

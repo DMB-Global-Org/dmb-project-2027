@@ -38,6 +38,7 @@ const STATE_VARIANT: Record<
 
 /** Statuses above plain "active" get a label next to the name. */
 const HIGHLIGHTED_STATUSES: ReadonlySet<PartnerStatus> = new Set([
+  "LEADER_CLUB",
   "GO_MAGIC",
   "DIAMOND_SCHOOL",
 ]);

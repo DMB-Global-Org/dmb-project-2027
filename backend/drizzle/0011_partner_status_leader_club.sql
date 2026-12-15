@@ -1,0 +1,1 @@
+ALTER TYPE "app"."partner_status" ADD VALUE 'LEADER_CLUB' BEFORE 'GO_MAGIC';

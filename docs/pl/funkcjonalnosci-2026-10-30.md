@@ -13,10 +13,11 @@
 		6. **Administrator** - może działać wyłącznie w ramach jednej organizacji (konta w dolnej linii rekomendacji)
 		7. **SuperAdministrator**
 	5.  **Status** - dodatkowe informacje o właścicielu konta aktualizowane przez użytkownika o roli Platinum (pierwszą taką osobę w górnej linii sponsorowania - "bezpośrednia Platyna")
-		1. **Nieaktywny**
-		2. **Aktywny**
-		3. **GoMagic**
-		4. **DiamondSchool**
+		1. **Nieczynny**
+		2. **Czynny**
+		3. **LeaderClub**
+		4. **GoMagic**
+		5. **DiamondSchool**
 
 2. Funkcjonalności
 	1. **Zakładanie kont - metody**:

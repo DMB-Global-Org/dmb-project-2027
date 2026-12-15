@@ -29,8 +29,9 @@
     "SUPER_ADMINISTRATOR": "SuperAdministrator"
   },
   "statuses": {
-    "INACTIVE": "Inactive",
-    "ACTIVE": "Active",
+    "INACTIVE": "Non-operative",
+    "ACTIVE": "Operative",
+    "LEADER_CLUB": "LeaderClub",
     "GO_MAGIC": "GoMagic",
     "DIAMOND_SCHOOL": "DiamondSchool"
   },
