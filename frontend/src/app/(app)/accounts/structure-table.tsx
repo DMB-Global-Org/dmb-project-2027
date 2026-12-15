@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   displayName,
   type AccountState,
@@ -196,9 +202,33 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                           </div>
                         )}
                       </div>
+                      {/* The badge stands beside all the lines of the person. */}
+                      {account.role === "PLATINUM" && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <span className="-my-2 ml-1 shrink-0 self-center" />
+                            }
+                          >
+                            <Image
+                              src="/badges/platinum.png"
+                              alt={tr("PLATINUM")}
+                              width={48}
+                              height={48}
+                              className="size-12 object-contain"
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent>{tr("PLATINUM")}</TooltipContent>
+                        </Tooltip>
+                      )}
                     </div>
                   </TableCell>
-                  <TableCell>{tr(account.role)}</TableCell>
+                  {/* "General" is the default and Platinum has its badge beside the name. */}
+                  <TableCell>
+                    {account.role === "GENERAL" || account.role === "PLATINUM"
+                      ? null
+                      : tr(account.role)}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={STATE_VARIANT[account.state]}>
                       {tst(account.state)}
