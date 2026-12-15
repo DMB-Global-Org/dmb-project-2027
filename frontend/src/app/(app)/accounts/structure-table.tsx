@@ -17,6 +17,7 @@ import {
 import {
   displayName,
   type AccountState,
+  type PartnerStatus,
   type StructureEntry,
 } from "@/lib/graphql/types";
 
@@ -28,6 +29,12 @@ const STATE_VARIANT: Record<
   PENDING_ACTIVATION: "outline",
   DEACTIVATED: "destructive",
 };
+
+/** Statuses above plain "active" get a label next to the name. */
+const HIGHLIGHTED_STATUSES: ReadonlySet<PartnerStatus> = new Set([
+  "GO_MAGIC",
+  "DIAMOND_SCHOOL",
+]);
 
 /** Deeper levels share the last indentation, so the columns on the right stay in view. */
 const MAX_INDENT_LEVELS = 6;
@@ -136,23 +143,33 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                         <span className="size-5 shrink-0" aria-hidden />
                       )}
                       <div className="min-w-0">
-                        <Link
-                          href={`/accounts/${account.id}`}
-                          title={displayName(account)}
-                          className="block truncate font-medium hover:underline"
-                        >
-                          {depth > MAX_INDENT_LEVELS && (
-                            <span
-                              className="mr-1 text-xs font-normal tabular-nums text-muted-foreground"
-                              title={t("level", { level: depth })}
-                            >
-                              ↳{depth}
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/accounts/${account.id}`}
+                            title={displayName(account)}
+                            className="min-w-0 truncate font-medium hover:underline"
+                          >
+                            {depth > MAX_INDENT_LEVELS && (
+                              <span
+                                className="mr-1 text-xs font-normal tabular-nums text-muted-foreground"
+                                title={t("level", { level: depth })}
+                              >
+                                ↳{depth}
+                              </span>
+                            )}
+                            {displayName(account)}
+                          </Link>
+                          {HIGHLIGHTED_STATUSES.has(account.status) ? (
+                            <Badge variant="secondary" className="shrink-0">
+                              {ts(account.status)}
+                            </Badge>
+                          ) : (
+                            /* Colour is not the only cue: screen readers get the status. */
+                            <span className="sr-only">
+                              {ts(account.status)}
                             </span>
                           )}
-                          {displayName(account)}
-                        </Link>
-                        {/* Colour is not the only cue: screen readers get the status. */}
-                        <span className="sr-only">{ts(account.status)}</span>
+                        </div>
                         {account.detachedOrg && (
                           <div className="text-xs text-gold-text">
                             {t("detached", {
