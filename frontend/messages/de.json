@@ -87,7 +87,6 @@
   "accounts": {
     "title": "Struktur",
     "person": "Person",
-    "partnerNumber": "Partnernummer",
     "role": "Rolle",
     "status": "Status",
     "state": "Kontozustand",

@@ -39,7 +39,6 @@ export default async function AccountsPage() {
           <TableHeader>
             <TableRow>
               <TableHead>{t("person")}</TableHead>
-              <TableHead>{t("partnerNumber")}</TableHead>
               <TableHead>{t("role")}</TableHead>
               <TableHead>{t("status")}</TableHead>
               <TableHead>{t("state")}</TableHead>
@@ -67,12 +66,12 @@ export default async function AccountsPage() {
                     {(account.firstName || account.lastName) && (
                       <div className="text-xs text-muted-foreground">{account.email}</div>
                     )}
+                    {account.partnerNumber && (
+                      <div className="text-xs tabular-nums text-muted-foreground">
+                        {`${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()}
+                      </div>
+                    )}
                   </div>
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {account.partnerNumber
-                    ? `${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()
-                    : "–"}
                 </TableCell>
                 <TableCell>{tr(account.role)}</TableCell>
                 <TableCell>{ts(account.status)}</TableCell>
