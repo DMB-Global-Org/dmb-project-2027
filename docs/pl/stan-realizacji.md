@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 14.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 16.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -39,6 +39,7 @@ Stan na 14.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 - Metoda 3 zakładania kont (manualne założenie przez uprawnioną osobę), kod QR (jest sam link), interaktywne drzewo (jest lista z wcięciem).
 - Reset hasła e-mailem (decyzja 80), weryfikacja telefonu, weryfikacja e-maila.
 - Mailing marketingowy, Kontakty, Zgody (treści i wersje), repozytorium materiałów (decyzja 78).
+- Pomysły przeanalizowane na przyszłość (m.in. usunięcie osoby z całą podstrukturą): `docs/pl/pomysly-na-przyszlosc.md`.
 
 ## Zostało do 30.11
 
