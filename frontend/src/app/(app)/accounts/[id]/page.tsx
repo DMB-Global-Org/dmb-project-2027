@@ -54,7 +54,7 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[id]"
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <Link href="/accounts" className="text-sm text-muted-foreground hover:underline">
           ← {t("back")}

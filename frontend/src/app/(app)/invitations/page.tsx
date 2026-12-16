@@ -19,7 +19,7 @@ export default async function InvitationsPage() {
     .map(({ depth, account }) => ({ id: account.id, name: displayName(account), depth }));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <InvitationsView
         viewerId={viewer.id}
