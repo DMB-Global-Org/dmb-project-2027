@@ -96,6 +96,9 @@
     "state": "Kontozustand",
     "profileDone": "Profil: vollständig",
     "profileMissing": "Profil: zu ergänzen",
+    "search": "Suchen:",
+    "searchPlaceholder": "Nachname, Vorname, E-Mail, Land, Partnernummer",
+    "searchEmpty": "Niemand gefunden.",
     "indentLevels": "Einrückung bis Ebene",
     "detached": "Abgetrennte Organisation (seit {date})"
   },

@@ -96,6 +96,9 @@
     "state": "Account state",
     "profileDone": "Profile: complete",
     "profileMissing": "Profile: to be completed",
+    "search": "Search:",
+    "searchPlaceholder": "Last name, first name, e-mail, country, Partner number",
+    "searchEmpty": "No one found.",
     "indentLevels": "Indent up to level",
     "detached": "Detached organization (since {date})"
   },

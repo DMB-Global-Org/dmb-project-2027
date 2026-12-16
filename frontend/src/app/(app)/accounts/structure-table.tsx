@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
   Table,
@@ -89,6 +90,41 @@ function saveIndentLevels(levels: number) {
 const indentOf = (depth: number, limit: number) =>
   `${Math.min(depth, limit) * 1.25}rem`;
 
+/** Lower case without accents, so "lukasz" finds "Łukasz". */
+const searchable = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/ł/g, "l");
+
+/**
+ * Accounts matching the query (every word must occur in the joined fields) and
+ * everybody above them, so that a match keeps its place in the tree.
+ */
+function searchStructure(structure: StructureEntry[], words: string[]) {
+  const matching = new Set<string>();
+  const visible = new Set<string>();
+  const path: StructureEntry[] = [];
+  for (const entry of structure) {
+    while (path.length > 0 && path[path.length - 1].depth >= entry.depth)
+      path.pop();
+    path.push(entry);
+    const { lastName, firstName, email, partnerCountry, partnerNumber } =
+      entry.account;
+    const text = searchable(
+      [lastName, firstName, email, partnerCountry, partnerNumber]
+        .filter(Boolean)
+        .join(" "),
+    );
+    if (words.every((word) => text.includes(word))) {
+      matching.add(entry.account.id);
+      path.forEach(({ account }) => visible.add(account.id));
+    }
+  }
+  return { matching, visible };
+}
+
 /**
  * The structure arrives as a flat list in tree order (a person is followed by
  * everybody below them), so a person has sub-levels when the next entry is
@@ -101,6 +137,9 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const ts = useTranslations("statuses");
   const tst = useTranslations("states");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [query, setQuery] = useState("");
+  const words = searchable(query).split(/\s+/).filter(Boolean);
+  const search = words.length > 0 ? searchStructure(structure, words) : null;
   const indentLevels = useSyncExternalStore(
     subscribeToIndentLevels,
     readIndentLevels,
@@ -121,6 +160,12 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const rows: { entry: StructureEntry; hasChildren: boolean }[] = [];
   let hiddenBelow: number | null = null;
   structure.forEach((entry, index) => {
+    // A search shows its results whatever is collapsed.
+    if (search) {
+      if (search.visible.has(entry.account.id))
+        rows.push({ entry, hasChildren: false });
+      return;
+    }
     if (hiddenBelow !== null) {
       if (entry.depth > hiddenBelow) return;
       hiddenBelow = null;
@@ -133,39 +178,53 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
 
   return (
     <div className="flex flex-col gap-2">
-      {parentIds.length > 0 && (
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCollapsed(new Set())}
-            disabled={collapsed.size === 0}
-          >
-            {t("expandAll")}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCollapsed(new Set(parentIds))}
-            disabled={parentIds.every((id) => collapsed.has(id))}
-          >
-            {t("collapseAll")}
-          </Button>
-          <label className="ml-auto hidden items-center gap-2 text-sm text-muted-foreground md:flex">
-            {t("indentLevels")}
-            <NativeSelect
-              value={indentLevels}
-              onChange={(e) => saveIndentLevels(Number(e.target.value))}
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex w-full items-center gap-2 text-sm text-muted-foreground md:w-auto">
+          {t("search")}
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("searchPlaceholder")}
+            className="min-w-0 flex-1 text-foreground md:w-80 md:flex-none"
+          />
+        </label>
+        {parentIds.length > 0 && (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCollapsed(new Set())}
+              disabled={search !== null || collapsed.size === 0}
             >
-              {INDENT_LEVEL_OPTIONS.map((levels) => (
-                <option key={levels} value={levels}>
-                  {levels}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
-        </div>
-      )}
+              {t("expandAll")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCollapsed(new Set(parentIds))}
+              disabled={
+                search !== null || parentIds.every((id) => collapsed.has(id))
+              }
+            >
+              {t("collapseAll")}
+            </Button>
+            <label className="ml-auto hidden items-center gap-2 text-sm text-muted-foreground md:flex">
+              {t("indentLevels")}
+              <NativeSelect
+                value={indentLevels}
+                onChange={(e) => saveIndentLevels(Number(e.target.value))}
+              >
+                {INDENT_LEVEL_OPTIONS.map((levels) => (
+                  <option key={levels} value={levels}>
+                    {levels}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          </>
+        )}
+      </div>
       <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
@@ -175,6 +234,16 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {search && rows.length === 0 && (
+              <TableRow>
+                <TableCell
+                  colSpan={2}
+                  className="py-6 text-center text-muted-foreground"
+                >
+                  {t("searchEmpty")}
+                </TableCell>
+              </TableRow>
+            )}
             {rows.map(({ entry: { depth, account }, hasChildren }) => {
               const isCollapsed = collapsed.has(account.id);
               const Chevron = isCollapsed ? ChevronRight : ChevronDown;
@@ -182,11 +251,13 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                 <TableRow
                   key={account.id}
                   // The text of an account that is not active is dimmed.
-                  className={
-                    account.state !== "ACTIVE"
-                      ? "text-muted-foreground"
-                      : undefined
-                  }
+                  className={[
+                    account.state !== "ACTIVE" && "text-muted-foreground",
+                    // Shown only to place a search result in the tree.
+                    search && !search.matching.has(account.id) && "opacity-50",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                 >
                   {/* Takes all the width the state column leaves; long names are truncated. */}
                   <TableCell className="w-full max-w-0 min-w-[30rem]">
