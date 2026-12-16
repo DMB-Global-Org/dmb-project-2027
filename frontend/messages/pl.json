@@ -98,10 +98,10 @@
     "expandAll": "Rozwiń wszystko",
     "collapseAll": "Zwiń wszystko",
     "level": "Poziom {level}",
-    "role": "Rola",
     "state": "Stan konta",
     "profileDone": "Profil: uzupełniony",
     "profileMissing": "Profil: do uzupełnienia",
+    "indentLevels": "Wcięcia do poziomu",
     "detached": "Odpięta organizacja (od {date})"
   },
   "invitations": {

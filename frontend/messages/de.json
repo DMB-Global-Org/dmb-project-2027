@@ -93,10 +93,10 @@
     "expandAll": "Alle einblenden",
     "collapseAll": "Alle ausblenden",
     "level": "Ebene {level}",
-    "role": "Rolle",
     "state": "Kontozustand",
     "profileDone": "Profil: vollständig",
     "profileMissing": "Profil: zu ergänzen",
+    "indentLevels": "Einrückung bis Ebene",
     "detached": "Abgetrennte Organisation (seit {date})"
   },
   "invitations": {

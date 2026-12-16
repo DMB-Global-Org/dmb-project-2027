@@ -93,10 +93,10 @@
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "level": "Level {level}",
-    "role": "Role",
     "state": "Account state",
     "profileDone": "Profile: complete",
     "profileMissing": "Profile: to be completed",
+    "indentLevels": "Indent up to level",
     "detached": "Detached organization (since {date})"
   },
   "invitations": {
