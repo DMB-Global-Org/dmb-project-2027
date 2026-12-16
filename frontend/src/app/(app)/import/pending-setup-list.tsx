@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ChangeEmailButton } from "@/components/change-email-button";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -116,6 +117,7 @@ export function PendingSetupList({
                     <TableHead>{t("number")}</TableHead>
                     <TableHead>{t("sponsor")}</TableHead>
                     <TableHead>{t("link")}</TableHead>
+                    <TableHead />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -139,6 +141,11 @@ export function PendingSetupList({
                       </TableCell>
                       <TableCell>{names[account.recommenderId ?? ""] ?? "–"}</TableCell>
                       <TableCell className="text-xs">{linkState(account)}</TableCell>
+                      <TableCell className="text-right">
+                        {account.allowedActions.includes("CHANGE_ACCOUNT_EMAIL") && (
+                          <ChangeEmailButton account={account} />
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

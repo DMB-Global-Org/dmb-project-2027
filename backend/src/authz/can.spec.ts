@@ -911,6 +911,10 @@ describe('completeness', () => {
         action: 'SEND_ACCOUNT_SETUP',
         target: downlineTarget({ awaitingSetup: true }),
       },
+      CHANGE_ACCOUNT_EMAIL: {
+        action: 'CHANGE_ACCOUNT_EMAIL',
+        target: downlineTarget({ awaitingSetup: true }),
+      },
     };
 
     for (const request of Object.values(everything)) {
@@ -1000,6 +1004,51 @@ describe('import from an Amway export (decision 96)', () => {
       reasonOf(importUnder(actor, inviteRecommender({ removed: true }))),
     ).toBe('recommender_removed');
     expect(ok(importUnder(actor, inviteRecommender()))).toBe(true);
+  });
+});
+
+describe('correcting the e-mail before a password is set (decision 108)', () => {
+  const change = (actor: Actor, over: Partial<TargetFacts> = {}) =>
+    can(actor, {
+      action: 'CHANGE_ACCOUNT_EMAIL',
+      target: downlineTarget({
+        state: 'PENDING_ACTIVATION',
+        profileCompleted: false,
+        awaitingSetup: true,
+        ...over,
+      }),
+    });
+
+  it('is for the roles that correct name and phone, not for every upline', () => {
+    for (const role of LOW_ROLES) {
+      expect(ok(change(actorOf(role)))).toBe(false);
+    }
+    for (const role of [
+      'PLATINUM',
+      'ADMINISTRATOR',
+      'SUPER_ADMINISTRATOR',
+    ] as const) {
+      expect(ok(change(actorOf(role)))).toBe(true);
+    }
+  });
+
+  it('stays inside the scope of the role', () => {
+    expect(ok(change(actorOf('PLATINUM'), { sameOrg: false }))).toBe(false);
+    expect(ok(change(actorOf('ADMINISTRATOR'), { actorIsAncestor: false }))).toBe(
+      false,
+    );
+  });
+
+  it('ends once the holder has a password', () => {
+    expect(
+      reasonOf(change(actorOf('SUPER_ADMINISTRATOR'), { awaitingSetup: false })),
+    ).toBe('invalid_state');
+  });
+
+  it('never applies to a removed or own account', () => {
+    const actor = actorOf('SUPER_ADMINISTRATOR');
+    expect(reasonOf(change(actor, { removed: true }))).toBe('target_removed');
+    expect(reasonOf(change(actor, { isSelf: true }))).toBe('self');
   });
 });
 

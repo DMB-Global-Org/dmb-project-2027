@@ -70,7 +70,8 @@ export type Action =
   | 'UPDATE_OWN_PROFILE'
   | 'IMPORT_STRUCTURE'
   | 'MANAGE_IMPORT_WAITING'
-  | 'SEND_ACCOUNT_SETUP';
+  | 'SEND_ACCOUNT_SETUP'
+  | 'CHANGE_ACCOUNT_EMAIL';
 
 export type Request =
   | { action: 'INVITE'; recommender: InviteRecommenderFacts }
@@ -85,7 +86,8 @@ export type Request =
         | 'VIEW_AUDIT'
         | 'UPDATE_ACCOUNT'
         | 'CHANGE_PARTNER_NUMBER'
-        | 'SEND_ACCOUNT_SETUP';
+        | 'SEND_ACCOUNT_SETUP'
+        | 'CHANGE_ACCOUNT_EMAIL';
       target: TargetFacts;
     }
   | { action: 'CHANGE_ROLE'; target: TargetFacts; newRole: Role }

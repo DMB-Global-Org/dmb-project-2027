@@ -332,6 +332,78 @@ export class AccountsService {
     return Promise.all(unique.map((id) => this.viewAfterChange(auth, id)));
   }
 
+  /**
+   * Corrects the e-mail of an account that has no password yet (decision 108).
+   * Links already sent stop working in the same transaction: they may have
+   * gone to a stranger.
+   */
+  async changeEmail(
+    auth: AuthContext,
+    id: string,
+    email: string,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<AccountNode> {
+    await this.tx.run(async (tx) => {
+      const target = await this.lockTarget(auth, id, tx);
+      assertAllowed(
+        can(auth.actor, {
+          action: 'CHANGE_ACCOUNT_EMAIL',
+          target: target.facts,
+        }),
+      );
+      const [current] = await tx
+        .select({ email: accounts.email })
+        .from(accounts)
+        .where(eq(accounts.id, id));
+      if (!current) throw appError('NOT_FOUND');
+      if (current.email === email) return;
+
+      // The tokens first: a holder setting the password right now holds the
+      // lock of their token, so this waits for them and the check below sees it.
+      await tx
+        .update(accountSetupTokens)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(accountSetupTokens.accountId, id),
+            isNull(accountSetupTokens.consumedAt),
+            isNull(accountSetupTokens.revokedAt),
+          ),
+        );
+      let changed: { id: string }[];
+      try {
+        changed = await tx
+          .update(accounts)
+          .set({ email })
+          .where(and(eq(accounts.id, id), isNull(accounts.passwordHash)))
+          .returning({ id: accounts.id });
+      } catch (error) {
+        if (
+          pgErrorCode(error) === PG_UNIQUE_VIOLATION &&
+          pgConstraintName(error) === 'accounts_email_key'
+        ) {
+          throw appError('EMAIL_TAKEN');
+        }
+        throw error;
+      }
+      if (changed.length === 0) {
+        throw appError('FORBIDDEN', { reason: 'invalid_state' });
+      }
+      await this.audit.record(tx, {
+        actorAccountId: auth.accountId,
+        action: 'account.email.change',
+        objectType: 'account',
+        objectId: id,
+        subjectAccountId: id,
+        before: { email: current.email },
+        after: { email },
+        meta,
+      });
+    });
+    return this.viewAfterChange(auth, id);
+  }
+
   async changeRole(
     auth: AuthContext,
     id: string,

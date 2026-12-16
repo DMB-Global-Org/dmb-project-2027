@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { gql } from "@/lib/graphql/client";
-import { DISCARD_WAITING_MUTATION, INVITE_WAITING_MUTATION } from "@/lib/graphql/operations";
+import {
+  DISCARD_WAITING_MUTATION,
+  INVITE_WAITING_MUTATION,
+  SET_WAITING_EMAIL_MUTATION,
+} from "@/lib/graphql/operations";
 import type { ImportWaitingEntry } from "@/lib/graphql/types";
 import { searchMatcher } from "@/lib/search";
 import { useApiErrorText } from "@/lib/use-api-error";
@@ -51,6 +55,32 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null);
   const [discarding, setDiscarding] = useState<ImportWaitingEntry | null>(null);
+  const [emailFor, setEmailFor] = useState<ImportWaitingEntry | null>(null);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+
+  function openEmail(entry: ImportWaitingEntry) {
+    setEmail("");
+    setEmailError("");
+    setEmailFor(entry);
+  }
+
+  async function saveEmail(event: FormEvent) {
+    event.preventDefault();
+    if (!emailFor) return;
+    setBusy(true);
+    setEmailError("");
+    try {
+      await gql(SET_WAITING_EMAIL_MUTATION, { id: emailFor.id, email });
+      toast.success(t("emailSaved"));
+      setEmailFor(null);
+      router.refresh();
+    } catch (e) {
+      setEmailError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function invite(id: string) {
     setBusy(true);
@@ -140,6 +170,14 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
                           size="sm"
                           variant="outline"
                           disabled={busy}
+                          onClick={() => openEmail(entry)}
+                        >
+                          {t("enterEmail")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
                           onClick={() => setDiscarding(entry)}
                         >
                           {t("discard")}
@@ -174,6 +212,44 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
             </Button>
             <Button onClick={() => link && copy(link.url)}>{t("copy")}</Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={emailFor !== null} onOpenChange={(open) => !open && setEmailFor(null)}>
+        <DialogContent>
+          <form onSubmit={saveEmail} className="contents" noValidate>
+            <DialogHeader>
+              <DialogTitle>
+                {emailFor && t("emailTitle", { name: personName(emailFor) })}
+              </DialogTitle>
+              <DialogDescription>{t("emailText")}</DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col gap-2">
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-label={t("emailLabel")}
+                aria-invalid={emailError ? true : undefined}
+                placeholder={t("emailLabel")}
+                autoComplete="off"
+                autoFocus
+              />
+              {emailError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {emailError}
+                </p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEmailFor(null)}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit" disabled={busy || email.trim() === ""}>
+                {t("emailSave")}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
