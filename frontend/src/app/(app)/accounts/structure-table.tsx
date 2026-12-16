@@ -4,9 +4,10 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   Table,
   TableBody,
@@ -43,8 +44,50 @@ const HIGHLIGHTED_STATUSES: ReadonlySet<PartnerStatus> = new Set([
   "DIAMOND_SCHOOL",
 ]);
 
-/** Deeper levels share the last indentation, so the columns on the right stay in view. */
-const MAX_INDENT_LEVELS = 6;
+/**
+ * Levels deeper than the limit share the last indentation. On desktop the
+ * viewer picks the limit (remembered in the browser); on mobile it is fixed.
+ */
+const MOBILE_INDENT_LEVELS = 6;
+const DEFAULT_INDENT_LEVELS = 32;
+const INDENT_LEVEL_OPTIONS = [6, 9, 12, 15, 18, 21, 24, 32];
+const INDENT_STORAGE_KEY = "structure.indentLevels";
+
+const indentListeners = new Set<() => void>();
+/** Keeps the choice for this visit when the browser refuses storage. */
+let unsavedIndentLevels: number | null = null;
+
+function subscribeToIndentLevels(listener: () => void) {
+  indentListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    indentListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function readIndentLevels(): number {
+  if (unsavedIndentLevels !== null) return unsavedIndentLevels;
+  try {
+    const stored = Number(window.localStorage.getItem(INDENT_STORAGE_KEY));
+    return INDENT_LEVEL_OPTIONS.includes(stored) ? stored : DEFAULT_INDENT_LEVELS;
+  } catch {
+    return DEFAULT_INDENT_LEVELS;
+  }
+}
+
+function saveIndentLevels(levels: number) {
+  try {
+    window.localStorage.setItem(INDENT_STORAGE_KEY, String(levels));
+    unsavedIndentLevels = null;
+  } catch {
+    unsavedIndentLevels = levels;
+  }
+  indentListeners.forEach((listener) => listener());
+}
+
+const indentOf = (depth: number, limit: number) =>
+  `${Math.min(depth, limit) * 1.25}rem`;
 
 /**
  * The structure arrives as a flat list in tree order (a person is followed by
@@ -58,6 +101,11 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const ts = useTranslations("statuses");
   const tst = useTranslations("states");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const indentLevels = useSyncExternalStore(
+    subscribeToIndentLevels,
+    readIndentLevels,
+    () => DEFAULT_INDENT_LEVELS,
+  );
 
   const toggle = (id: string) =>
     setCollapsed((current) => {
@@ -86,7 +134,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   return (
     <div className="flex flex-col gap-2">
       {parentIds.length > 0 && (
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -103,6 +151,19 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
           >
             {t("collapseAll")}
           </Button>
+          <label className="ml-auto hidden items-center gap-2 text-sm text-muted-foreground md:flex">
+            {t("indentLevels")}
+            <NativeSelect
+              value={indentLevels}
+              onChange={(e) => saveIndentLevels(Number(e.target.value))}
+            >
+              {INDENT_LEVEL_OPTIONS.map((levels) => (
+                <option key={levels} value={levels}>
+                  {levels}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
         </div>
       )}
       <div className="overflow-x-auto rounded-lg border">
@@ -110,8 +171,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
           <TableHeader>
             <TableRow>
               <TableHead>{t("person")}</TableHead>
-              <TableHead>{t("role")}</TableHead>
-              <TableHead>{t("state")}</TableHead>
+              <TableHead className="w-px">{t("state")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -128,13 +188,17 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                       : undefined
                   }
                 >
-                  <TableCell className="max-w-[26rem]">
+                  {/* Takes all the width the state column leaves; long names are truncated. */}
+                  <TableCell className="w-full max-w-0 min-w-[30rem]">
                     {/* Indentation shows who stands below whom, up to a limit. */}
                     <div
-                      className="flex items-start gap-1"
-                      style={{
-                        paddingLeft: `${Math.min(depth, MAX_INDENT_LEVELS) * 1.25}rem`,
-                      }}
+                      className="flex items-start gap-1 pl-(--indent-mobile) md:pl-(--indent-desktop)"
+                      style={
+                        {
+                          "--indent-mobile": indentOf(depth, MOBILE_INDENT_LEVELS),
+                          "--indent-desktop": indentOf(depth, indentLevels),
+                        } as CSSProperties
+                      }
                     >
                       {hasChildren ? (
                         <button
@@ -150,15 +214,17 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                         <span className="size-5 shrink-0" aria-hidden />
                       )}
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <Link
                             href={`/accounts/${account.id}`}
                             title={displayName(account)}
                             className="min-w-0 truncate font-medium hover:underline"
                           >
-                            {depth > MAX_INDENT_LEVELS && (
+                            {depth > Math.min(MOBILE_INDENT_LEVELS, indentLevels) && (
                               <span
-                                className="mr-1 text-xs font-normal tabular-nums text-muted-foreground"
+                                className={`mr-1 text-xs font-normal tabular-nums text-muted-foreground${
+                                  depth > indentLevels ? "" : " md:hidden"
+                                }`}
                                 title={t("level", { level: depth })}
                               >
                                 ↳{depth}
@@ -166,6 +232,13 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                             )}
                             {displayName(account)}
                           </Link>
+                          {/* "General" is the default and Platinum has its image badge. */}
+                          {account.role !== "GENERAL" &&
+                            account.role !== "PLATINUM" && (
+                              <Badge variant="outline" className="shrink-0">
+                                {tr(account.role)}
+                              </Badge>
+                            )}
                           {HIGHLIGHTED_STATUSES.has(account.status) ? (
                             <Badge variant="secondary" className="shrink-0">
                               {ts(account.status)}
@@ -224,13 +297,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                       )}
                     </div>
                   </TableCell>
-                  {/* "General" is the default and Platinum has its badge beside the name. */}
-                  <TableCell>
-                    {account.role === "GENERAL" || account.role === "PLATINUM"
-                      ? null
-                      : tr(account.role)}
-                  </TableCell>
-                  <TableCell>
+                  <TableCell className="w-px">
                     <div className="flex flex-col items-start gap-1">
                       <Badge variant={STATE_VARIANT[account.state]}>
                         {tst(account.state)}
