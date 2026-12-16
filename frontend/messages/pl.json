@@ -100,9 +100,8 @@
     "level": "Poziom {level}",
     "role": "Rola",
     "state": "Stan konta",
-    "profile": "Profil",
-    "profileDone": "Uzupełniony",
-    "profileMissing": "Do uzupełnienia",
+    "profileDone": "Profil: uzupełniony",
+    "profileMissing": "Profil: do uzupełnienia",
     "detached": "Odpięta organizacja (od {date})"
   },
   "invitations": {

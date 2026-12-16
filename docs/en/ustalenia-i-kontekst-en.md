@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – decision log and context
 
-Status as of 15.12.2026 · Marek Kustosz
+Status as of 16.12.2026 · Marek Kustosz
 
 History of the arrangements from the conversations about the specification (20.10–01.11.2026). The current description of the features is in `docs/en/specyfikacja-en.md`; this file explains where the decisions came from and which ones were superseded.
 
@@ -118,7 +118,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 71. Changing the sponsor: any Partner for their downline, whatever their role, provided they are an ancestor (or themselves) of both the person being moved and the new sponsor. The downline of the person being moved goes with them. Only within one organization; the new sponsor cannot be the person being moved or belong to their downline; roots of organizations (Platinums) are not moved. The account has a permanent "invited by" field and a variable "sponsor"; the previous value stays in the log. The person moved and the new sponsor are notified (the Platinum is not).
 72. Removing a person from the structure: the people they sponsored move to their sponsor. The account is marked as removed from the structure (date, by whom, sponsor at the moment of removal), deactivated and disappears from the tree and the lists; the row stays, the Partner number remains reserved. This is not deletion of data (anonymization is a separate operation, decision 33). One cannot remove oneself or the root of an organization. Who may remove and restoring: decision 79.
 73. (clarifies 65 and 66) An account has three states: pending activation → active ↔ deactivated. Stage 1 (pending activation): the account can log in only to complete its profile; it has no operational capabilities (sponsoring, generating links, creating accounts etc.) and no access to the repository. Stage 2 (activation by an authorized person, usually the Platinum): turns on all operational capabilities and access to the materials of the General role. A deactivated account cannot log in (server-side sessions, immediate cut-off), stays in the tree with its role, status and data, its downline does not change. It drops out of organizational mailing, and its unused registration links expire. Reactivation by the same group of authorized people, without registering again; role and status stay. A deactivated Platinum: the organization keeps working and is managed by the Administrator and the SuperAdministrator; a Platinum higher in the line may change their role and status, but not deactivate their organization.
-74. At the start there is no import of existing structures: everyone registers through links, so accounts are created from the top (first the Platinum, then their organization).
+74. (superseded, see 96) At the start there is no import of existing structures: everyone registers through links, so accounts are created from the top (first the Platinum, then their organization).
 75. A registration link can be opened many times to start registration, but it expires as soon as the account is saved, and without saving 72 hours after it was generated.
 76. A Platinum's account created from a SuperAdministrator's link is not active at once: it goes through the same two stages as any account (decision 73).
 77. Mechanics of separate organization schemas in Drizzle (accepted on 20.11.2026):

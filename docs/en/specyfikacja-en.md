@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 15.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 15.12.2026.
+Status as of 16.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 16.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -98,6 +98,17 @@ A user sees only the materials their role entitles them to.
 
 An account has three states: **pending activation** → **active** ↔ **deactivated**. Stage 1: a pending account can log in only to complete its profile; it has no operational capabilities (sponsoring, generating links, creating accounts etc.) and no access to the repository. When the holder gives all the required information and grants the consents, the account automatically gets the "profile completed" marker, and the authorized person (a Platinum in their own organization, an Administrator or the SuperAdministrator) gets a message. That person activates the account (only after the profile is completed, decision 95) and gives it the right role; activation (stage 2) turns on all operational capabilities and access to the materials of the General role. The account state is separate from the Status, which is only information updated by the direct Platinum. Every Partner, whatever their role, sees the whole structure below them, except detached Platinum organizations, with all account data.
 
+**An account's path from creation to activation**
+
+| Step | Account from a registration link | Account from an import | Account state | Profile |
+| --- | --- | --- | --- | --- |
+| 1. Account creation | the holder fills in the form from the link, including setting a password, and is logged in at once | a person in the upline imports the structure; the account has no password yet | Pending activation | to be completed |
+| 2. Access to the account | already has it (password from step 1) | the holder gets a link valid for 7 days and sets a password | Pending activation | to be completed |
+| 3. Completing the profile | the holder enters or checks the first name, last name and phone, and accepts the consents | the same | Pending activation | complete; the authorized person gets an e-mail (only once) |
+| 4. Activation | the authorized person activates the account | the same | Active | complete |
+
+Setting a password alone changes neither the account state nor the profile state. The profile becomes complete in step 3, and activation is possible only after it (decisions 73, 85, 95, 96). A profile that was completed once stays complete.
+
 **Methods of creating accounts**
 
 | Method | The creator must know | What the account holder receives | What the holder gives |
@@ -115,7 +126,7 @@ Before activation a Partner's account is completed with the data agreed earlier:
 
 **First accounts and login**
 
-- Accounts are created from registration links, not from a publicly available form. The form contains: e-mail address, password (with confirmation), country (chosen from a list, PL by default) and the account holder's Partner number. The remaining data is completed before activation. The link can be opened many times to start registration, but it expires as soon as the account is saved, and without saving 72 hours after it was generated. The recipient of the link (e-mail or phone) is required when generating it; the link itself is shown only once (decision 82). At the start there is no import of existing structures, so accounts are created from the top.
+- Accounts are created from registration links, not from a publicly available form. The form contains: e-mail address, password (with confirmation), country (chosen from a list, PL by default) and the account holder's Partner number. The remaining data is completed before activation. The link can be opened many times to start registration, but it expires as soon as the account is saved, and without saving 72 hours after it was generated. The recipient of the link (e-mail or phone) is required when generating it; the link itself is shown only once (decision 82).
 - A second way: import of an Amway structure export (decision 96). Accounts are created without a password; the holder sets it from a link valid for 7 days that a person in the upline sends, then completes the profile and consents. The file may be in Polish or English, and rows from the countries of the organization's SLOS/CLOS group are imported (decision 98). When the first row of the file is the person the import is made for, it is skipped and only their downline is imported (decision 99). After the import a report remains with the skipped people and the reasons, and the log holds the counts of the skipped by reason (decision 100). People with a missing or used e-mail go to the waiting room, from which the upline invites them with a link, and the automaton puts them and their people in their remembered place in the structure (decision 101).
 - Country of the Partner number (decisions 92 and 94): a two-letter ISO code, chosen from the list (entry "PL - Poland": code and name in the interface language, ordered by code) of countries of the organization's SLOS/CLOS group, i.e. the group of the country of its root Platinum (for an organization from Poland: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). A link of the "Platinum" kind allows any configured country. The number is digits only, 6–12 characters; the pair country + number is unique.
 - The link carries the sponsor and the organization, so the form does not ask for the number of the sponsor or the Platinum. The direct Platinum follows from the organization schema and is not an account field. When generating a link, the inviter may name themselves or a person from their downline as the sponsor.

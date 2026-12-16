@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 15.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 15.12.2026.
+Stan na 16.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 16.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -96,6 +96,17 @@ Użytkownik widzi tylko te materiały, do których uprawnia go jego rola.
 
 Konto ma trzy stany: **oczekuje na aktywację** → **aktywne** ↔ **dezaktywowane**. Etap 1: konto oczekujące może się zalogować wyłącznie po to, by uzupełnić profil; nie ma żadnych możliwości operacyjnych (rekomendowanie, generowanie linków, zakładanie kont itp.) ani dostępu do repozytorium. Gdy właściciel poda wszystkie wymagane informacje i wyrazi zgody, konto dostaje automatycznie znacznik „profil uzupełniony”, a uprawniona osoba (Platyna we własnej organizacji, Administrator lub SuperAdministrator) dostaje wiadomość. To ona aktywuje konto (dopiero po uzupełnieniu profilu, decyzja 95) i nadaje mu właściwą rolę; aktywacja (etap 2) włącza wszystkie możliwości operacyjne i dostęp do materiałów roli Ogólne. Stan konta jest odrębny od Statusu, który jest tylko informacją aktualizowaną przez bezpośrednią Platynę. Każdy Partner, niezależnie od roli, widzi całą strukturę pod sobą, z wyjątkiem odpiętych organizacji platynowych, wraz ze wszystkimi danymi kont.
 
+**Droga konta od założenia do aktywacji**
+
+| Krok | Konto z linku rejestracyjnego | Konto z importu | Stan konta | Profil |
+| --- | --- | --- | --- | --- |
+| 1. Założenie konta | właściciel wypełnia formularz z linku, w tym ustawia hasło, i jest od razu zalogowany | osoba z górnej linii importuje strukturę; konto nie ma jeszcze hasła | Oczekuje na aktywację | do uzupełnienia |
+| 2. Dostęp do konta | już go ma (hasło z kroku 1) | właściciel dostaje link ważny 7 dni i ustawia hasło | Oczekuje na aktywację | do uzupełnienia |
+| 3. Uzupełnienie profilu | właściciel podaje lub sprawdza imię, nazwisko i telefon oraz akceptuje zgody | tak samo | Oczekuje na aktywację | uzupełniony; uprawniona osoba dostaje e-mail (tylko raz) |
+| 4. Aktywacja | uprawniona osoba aktywuje konto | tak samo | Aktywne | uzupełniony |
+
+Samo ustawienie hasła nie zmienia ani stanu konta, ani stanu profilu. Profil staje się uzupełniony w kroku 3, a aktywacja jest możliwa dopiero po nim (decyzje 73, 85, 95, 96). Raz uzupełniony profil pozostaje uzupełniony.
+
 **Metody zakładania kont**
 
 | Metoda | Zakładający musi znać | Co dostaje właściciel konta | Co podaje właściciel |
@@ -113,7 +124,7 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 
 **Pierwsze konta i logowanie**
 
-- Konta powstają z linków rejestracyjnych, nie z ogólnodostępnego formularza. Formularz zawiera: adres e-mail, hasło (z potwierdzeniem), kraj (wybór z listy, domyślnie PL) i numer Partnera właściciela konta. Pozostałe dane uzupełnia się przed aktywacją. Link można otwierać wielokrotnie, aby rozpocząć rejestrację, ale traci ważność z chwilą zapisania konta, a bez zapisu po 72 godzinach od wygenerowania. Adresat linku (e-mail lub telefon) jest wymagany przy generowaniu; treść linku widać tylko raz (decyzja 82). Na starcie nie ma importu istniejących struktur, więc konta powstają od góry.
+- Konta powstają z linków rejestracyjnych, nie z ogólnodostępnego formularza. Formularz zawiera: adres e-mail, hasło (z potwierdzeniem), kraj (wybór z listy, domyślnie PL) i numer Partnera właściciela konta. Pozostałe dane uzupełnia się przed aktywacją. Link można otwierać wielokrotnie, aby rozpocząć rejestrację, ale traci ważność z chwilą zapisania konta, a bez zapisu po 72 godzinach od wygenerowania. Adresat linku (e-mail lub telefon) jest wymagany przy generowaniu; treść linku widać tylko raz (decyzja 82).
 - Drugi sposób: import eksportu struktury z Amway (decyzja 96). Konta powstają bez hasła; właściciel ustawia je z linku ważnego 7 dni, który wysyła mu osoba z górnej linii, a potem uzupełnia profil i zgody. Plik może być po polsku lub po angielsku, a importowane są wiersze z krajów grupy SLOS/CLOS organizacji (decyzja 98). Gdy pierwszy wiersz pliku to osoba, dla której importujemy, pomijamy go i importujemy tylko jej dolną linię (decyzja 99). Po imporcie zostaje raport z pominiętymi osobami i powodami, a w logu liczby pominiętych według powodów (decyzja 100). Osoby z brakującym lub zajętym e-mailem trafiają do poczekalni, skąd upline zaprasza je linkiem, a automat wpina je i ich ludzi w zapamiętane miejsce struktury (decyzja 101).
 - Kraj numeru Partnera (decyzje 92 i 94): dwuliterowy kod ISO, wybierany z listy (pozycja „PL - Polska”: kod i nazwa w języku interfejsu, kolejność według kodu) krajów grupy SLOS/CLOS organizacji, czyli grupy kraju jej Platyny w korzeniu (dla organizacji z Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Link rodzaju „Platyna” dopuszcza dowolny skonfigurowany kraj. Numer to same cyfry, 6–12 znaków; para kraj + numer jest unikalna.
 - Link niesie rekomendującego i organizację, więc formularz nie pyta o numer rekomendującego ani Platyny. Bezpośrednia Platyna wynika ze schematu organizacji i nie jest polem konta. Zapraszający może przy generowaniu linku wskazać siebie albo osobę ze swojej dolnej linii jako rekomendującego.

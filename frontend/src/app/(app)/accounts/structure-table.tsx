@@ -112,7 +112,6 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
               <TableHead>{t("person")}</TableHead>
               <TableHead>{t("role")}</TableHead>
               <TableHead>{t("state")}</TableHead>
-              <TableHead>{t("profile")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -232,14 +231,20 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                       : tr(account.role)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={STATE_VARIANT[account.state]}>
-                      {tst(account.state)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {account.profileCompleted
-                      ? t("profileDone")
-                      : t("profileMissing")}
+                    <div className="flex flex-col items-start gap-1">
+                      <Badge variant={STATE_VARIANT[account.state]}>
+                        {tst(account.state)}
+                      </Badge>
+                      <Badge
+                        variant={
+                          account.profileCompleted ? "secondary" : "outline"
+                        }
+                      >
+                        {account.profileCompleted
+                          ? t("profileDone")
+                          : t("profileMissing")}
+                      </Badge>
+                    </div>
                   </TableCell>
                 </TableRow>
               );
