@@ -101,6 +101,9 @@
     "state": "Stan konta",
     "profileDone": "Profil: uzupełniony",
     "profileMissing": "Profil: do uzupełnienia",
+    "search": "Wyszukaj:",
+    "searchPlaceholder": "Nazwisko, imię, e-mail, kraj, numer PA",
+    "searchEmpty": "Nikogo nie znaleziono.",
     "indentLevels": "Wcięcia do poziomu",
     "detached": "Odpięta organizacja (od {date})"
   },
