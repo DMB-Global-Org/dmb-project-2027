@@ -13,6 +13,9 @@
     "version": "wersja"
   },
   "nav": {
+    "menu": "Menu",
+    "showMenu": "Pokaż menu",
+    "hideMenu": "Ukryj menu",
     "accounts": "Struktura",
     "invitations": "Zaproszenia",
     "profile": "Mój profil",

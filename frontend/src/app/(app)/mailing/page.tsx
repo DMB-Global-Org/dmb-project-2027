@@ -14,7 +14,7 @@ export default async function MailingPage() {
   const { myMailings } = await serverGql<{ myMailings: Mailing[] }>(MY_MAILINGS_QUERY);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <MailingView mailings={myMailings} />
     </div>

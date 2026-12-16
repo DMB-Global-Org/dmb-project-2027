@@ -209,7 +209,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
             >
               {t("collapseAll")}
             </Button>
-            <label className="ml-auto hidden items-center gap-2 text-sm text-muted-foreground md:flex">
+            <label className="ml-auto hidden items-center gap-2 text-sm whitespace-nowrap text-muted-foreground md:flex">
               {t("indentLevels")}
               <NativeSelect
                 value={indentLevels}

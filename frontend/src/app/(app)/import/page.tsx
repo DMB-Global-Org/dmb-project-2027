@@ -40,7 +40,7 @@ export default async function ImportPage() {
     anchors.find((anchor) => anchor.id === viewer.id)?.id ?? anchors[0]?.id ?? "";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <ImportView anchors={anchors} names={names} defaultAnchor={defaultAnchor} />
       <WaitingList entries={importWaiting} />
