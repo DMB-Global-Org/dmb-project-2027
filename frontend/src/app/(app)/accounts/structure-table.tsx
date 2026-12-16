@@ -8,7 +8,6 @@ import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   Table,
   TableBody,
@@ -47,12 +46,18 @@ const HIGHLIGHTED_STATUSES: ReadonlySet<PartnerStatus> = new Set([
 
 /**
  * Levels deeper than the limit share the last indentation. On desktop the
- * viewer picks the limit (remembered in the browser); on mobile it is fixed.
+ * viewer picks the limit (remembered in the browser) and until then it depends
+ * on the screen: desktop or tablet. On mobile it is fixed.
  */
 const MOBILE_INDENT_LEVELS = 6;
-const DEFAULT_INDENT_LEVELS = 32;
-const INDENT_LEVEL_OPTIONS = [6, 9, 12, 15, 18, 21, 24, 32];
-const INDENT_STORAGE_KEY = "structure.indentLevels";
+const DEFAULT_INDENT_LEVELS = 64;
+const TABLET_INDENT_LEVELS = 32;
+/** The same breakpoint from which the menu panel stands beside the content. */
+const DESKTOP_QUERY = "(min-width: 64rem)";
+const MIN_INDENT_LEVELS = 8;
+const MAX_INDENT_LEVELS = 64;
+const INDENT_LEVELS_STEP = 8;
+const INDENT_STORAGE_KEY = "structure.maxIndentLevel";
 
 const indentListeners = new Set<() => void>();
 /** Keeps the choice for this visit when the browser refuses storage. */
@@ -61,7 +66,10 @@ let unsavedIndentLevels: number | null = null;
 function subscribeToIndentLevels(listener: () => void) {
   indentListeners.add(listener);
   window.addEventListener("storage", listener);
+  const desktop = window.matchMedia(DESKTOP_QUERY);
+  desktop.addEventListener("change", listener);
   return () => {
+    desktop.removeEventListener("change", listener);
     indentListeners.delete(listener);
     window.removeEventListener("storage", listener);
   };
@@ -71,10 +79,18 @@ function readIndentLevels(): number {
   if (unsavedIndentLevels !== null) return unsavedIndentLevels;
   try {
     const stored = Number(window.localStorage.getItem(INDENT_STORAGE_KEY));
-    return INDENT_LEVEL_OPTIONS.includes(stored) ? stored : DEFAULT_INDENT_LEVELS;
+    if (
+      stored >= MIN_INDENT_LEVELS &&
+      stored <= MAX_INDENT_LEVELS &&
+      stored % INDENT_LEVELS_STEP === 0
+    )
+      return stored;
   } catch {
-    return DEFAULT_INDENT_LEVELS;
+    // No access to storage: the default for the screen applies.
   }
+  return window.matchMedia(DESKTOP_QUERY).matches
+    ? DEFAULT_INDENT_LEVELS
+    : TABLET_INDENT_LEVELS;
 }
 
 function saveIndentLevels(levels: number) {
@@ -211,16 +227,18 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
             </Button>
             <label className="ml-auto hidden items-center gap-2 text-sm whitespace-nowrap text-muted-foreground md:flex">
               {t("indentLevels")}
-              <NativeSelect
+              <input
+                type="range"
+                min={MIN_INDENT_LEVELS}
+                max={MAX_INDENT_LEVELS}
+                step={INDENT_LEVELS_STEP}
                 value={indentLevels}
                 onChange={(e) => saveIndentLevels(Number(e.target.value))}
-              >
-                {INDENT_LEVEL_OPTIONS.map((levels) => (
-                  <option key={levels} value={levels}>
-                    {levels}
-                  </option>
-                ))}
-              </NativeSelect>
+                className="w-32 accent-gold"
+              />
+              <span className="w-6 text-right tabular-nums text-foreground" aria-hidden>
+                {indentLevels}
+              </span>
             </label>
           </>
         )}
