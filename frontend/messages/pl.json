@@ -38,7 +38,7 @@
   "states": {
     "PENDING_ACTIVATION": "Oczekuje na aktywację",
     "ACTIVE": "Aktywne",
-    "DEACTIVATED": "Dezaktywowane"
+    "DEACTIVATED": "Zablokowane"
   },
   "languages": {
     "pl": "Polski",
@@ -136,7 +136,7 @@
     "FORBIDDEN": "Nie masz uprawnień do tej operacji.",
     "NOT_FOUND": "Nie znaleziono.",
     "INVALID_CREDENTIALS": "Nieprawidłowy e-mail lub hasło.",
-    "ACCOUNT_DEACTIVATED": "To konto jest dezaktywowane.",
+    "ACCOUNT_DEACTIVATED": "To konto jest zablokowane.",
     "TOO_MANY_ATTEMPTS": "Zbyt wiele prób. Spróbuj ponownie później.",
     "INVITATION_INVALID": "Ten link jest nieważny lub wygasł.",
     "EMAIL_TAKEN": "Konto z tym adresem e-mail już istnieje.",
@@ -169,7 +169,10 @@
     "saved": "Zapisano.",
     "stateSection": "Stan konta",
     "activate": "Aktywuj konto",
-    "deactivate": "Dezaktywuj konto",
+    "block": "Zablokuj konto",
+    "unblock": "Odblokuj konto",
+    "blockTitle": "Zablokować konto: {name}?",
+    "blockText": "Właściciel zostanie od razu wylogowany i nie będzie mógł się zalogować, a jego linki przestaną działać. Konto zostanie w strukturze. Można je później odblokować.",
     "activateNeedsProfile": "Konto można aktywować, gdy właściciel uzupełni profil i zaakceptuje zgody.",
     "roleSection": "Rola",
     "change": "Zmień",
@@ -186,7 +189,7 @@
     "cancel": "Anuluj",
     "move": "Przenieś",
     "removeTitle": "Usunąć {name} ze struktury?",
-    "removeText": "Osoby przez nią zarekomendowane przejdą do jej rekomendującego. Konto zostanie dezaktywowane i zniknie z listy. Tej operacji nie można cofnąć w aplikacji.",
+    "removeText": "Osoby przez nią zarekomendowane przejdą do jej rekomendującego. Konto zostanie zablokowane i zniknie z listy. Tej operacji nie można cofnąć w aplikacji.",
     "promoteSection": "Awans",
     "promoteHint": "Osoba i jej dolna linia przejdą do odrębnej organizacji platynowej.",
     "promote": "Awansuj do Platinum",
@@ -218,7 +221,7 @@
   "mailing": {
     "title": "Mailing organizacyjny",
     "new": "Nowa wiadomość",
-    "newHint": "Wiadomość dostaną aktywni Partnerzy z Twojego zasięgu, z wybraną rolą i wyższymi. Nie dostaną jej osoby oczekujące na aktywację ani dezaktywowane.",
+    "newHint": "Wiadomość dostaną aktywni Partnerzy z Twojego zasięgu, z wybraną rolą i wyższymi. Nie dostaną jej osoby oczekujące na aktywację ani zablokowane.",
     "minRole": "Najniższa rola adresatów",
     "minRoleHint": "Wiadomość dostają osoby z tą rolą i wyższymi.",
     "audience": "Dotrze do {count, plural, one {# osoby} other {# osób}}.",

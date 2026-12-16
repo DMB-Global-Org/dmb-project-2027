@@ -224,6 +224,32 @@ describe('account administration (integration)', () => {
       expect((await stateOf(org, a.accountId)).role).toBe('SILVER');
     });
 
+    it('unblocks an account without a completed profile back to pending (decision 106)', async () => {
+      const { org, root, a1 } = await newOrg();
+      const newcomer = await newcomerIn(org, a1.accountId);
+      const rootAgent = await agentFor(root.email);
+      await gql(rootAgent, DEACTIVATE, { id: newcomer.accountId });
+
+      const body = await gql(rootAgent, ACTIVATE, { id: newcomer.accountId });
+
+      expect(body.data!.activateAccount.state).toBe('PENDING_ACTIVATION');
+      expect((await stateOf(org, newcomer.accountId)).state).toBe(
+        'PENDING_ACTIVATION',
+      );
+      const [entry] = await auditFor(newcomer.accountId, 'account.unblock');
+      expect(entry?.before).toEqual({ state: 'DEACTIVATED' });
+      expect(entry?.after).toEqual({ state: 'PENDING_ACTIVATION' });
+      expect(
+        await auditFor(newcomer.accountId, 'account.activate'),
+      ).toHaveLength(0);
+      // Unblocked is still not activated: the profile comes first.
+      const again = await gql(rootAgent, ACTIVATE, { id: newcomer.accountId });
+      expect(errorOf(again)).toMatchObject({
+        code: 'FORBIDDEN',
+        reason: 'profile_incomplete',
+      });
+    });
+
     it('does not let an ordinary partner activate anybody', async () => {
       const { org, a, a1 } = await newOrg();
       const pending = await pendingIn(org, a1.accountId);

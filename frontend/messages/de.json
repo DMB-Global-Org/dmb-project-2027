@@ -38,7 +38,7 @@
   "states": {
     "PENDING_ACTIVATION": "Wartet auf Aktivierung",
     "ACTIVE": "Aktiv",
-    "DEACTIVATED": "Deaktiviert"
+    "DEACTIVATED": "Gesperrt"
   },
   "fields": {
     "email": "E-Mail-Adresse",
@@ -136,7 +136,7 @@
     "FORBIDDEN": "Sie sind für diese Aktion nicht berechtigt.",
     "NOT_FOUND": "Nicht gefunden.",
     "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch.",
-    "ACCOUNT_DEACTIVATED": "Dieses Konto wurde deaktiviert.",
+    "ACCOUNT_DEACTIVATED": "Dieses Konto wurde gesperrt.",
     "TOO_MANY_ATTEMPTS": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
     "INVITATION_INVALID": "Dieser Link ist ungültig oder abgelaufen.",
     "EMAIL_TAKEN": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
@@ -169,7 +169,10 @@
     "saved": "Gespeichert.",
     "stateSection": "Kontozustand",
     "activate": "Konto aktivieren",
-    "deactivate": "Konto deaktivieren",
+    "block": "Konto sperren",
+    "unblock": "Konto entsperren",
+    "blockTitle": "Konto sperren: {name}?",
+    "blockText": "Der Inhaber wird sofort abgemeldet und kann sich nicht mehr anmelden, und seine Links funktionieren nicht mehr. Das Konto bleibt in der Struktur. Es kann später entsperrt werden.",
     "activateNeedsProfile": "Das Konto kann aktiviert werden, sobald der Inhaber das Profil vervollständigt und die Einwilligungen akzeptiert hat.",
     "roleSection": "Rolle",
     "change": "Ändern",
@@ -186,7 +189,7 @@
     "cancel": "Abbrechen",
     "move": "Verschieben",
     "removeTitle": "{name} aus der Struktur entfernen?",
-    "removeText": "Die von ihr gesponserten Personen wechseln zu ihrem Sponsor. Das Konto wird deaktiviert und verschwindet aus der Liste. In der Anwendung lässt sich das nicht rückgängig machen.",
+    "removeText": "Die von ihr gesponserten Personen wechseln zu ihrem Sponsor. Das Konto wird gesperrt und verschwindet aus der Liste. In der Anwendung lässt sich das nicht rückgängig machen.",
     "promoteSection": "Beförderung",
     "promoteHint": "Die Person und ihre Downline wechseln in eine eigene Platinum-Organisation.",
     "promote": "Zu Platinum befördern",
@@ -218,7 +221,7 @@
   "mailing": {
     "title": "Organisations-Mailing",
     "new": "Neue Nachricht",
-    "newHint": "Aktive Partner in Ihrem Bereich mit der gewählten Rolle und höher erhalten sie. Personen, die auf die Aktivierung warten, und deaktivierte Konten nicht.",
+    "newHint": "Aktive Partner in Ihrem Bereich mit der gewählten Rolle und höher erhalten sie. Personen, die auf die Aktivierung warten, und gesperrte Konten nicht.",
     "minRole": "Niedrigste Rolle der Empfänger",
     "minRoleHint": "Personen mit dieser Rolle und höher erhalten die Nachricht.",
     "audience": "Sie erreicht {count, plural, one {# Person} other {# Personen}}.",

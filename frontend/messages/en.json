@@ -38,7 +38,7 @@
   "states": {
     "PENDING_ACTIVATION": "Awaiting activation",
     "ACTIVE": "Active",
-    "DEACTIVATED": "Deactivated"
+    "DEACTIVATED": "Blocked"
   },
   "fields": {
     "email": "E-mail address",
@@ -136,7 +136,7 @@
     "FORBIDDEN": "You are not allowed to do this.",
     "NOT_FOUND": "Not found.",
     "INVALID_CREDENTIALS": "Incorrect e-mail or password.",
-    "ACCOUNT_DEACTIVATED": "This account has been deactivated.",
+    "ACCOUNT_DEACTIVATED": "This account has been blocked.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Please try again later.",
     "INVITATION_INVALID": "This link is invalid or has expired.",
     "EMAIL_TAKEN": "An account with this e-mail already exists.",
@@ -169,7 +169,10 @@
     "saved": "Saved.",
     "stateSection": "Account state",
     "activate": "Activate account",
-    "deactivate": "Deactivate account",
+    "block": "Block account",
+    "unblock": "Unblock account",
+    "blockTitle": "Block account: {name}?",
+    "blockText": "The holder will be logged out at once and will not be able to log in, and their links will stop working. The account stays in the structure. It can be unblocked later.",
     "activateNeedsProfile": "The account can be activated once the holder completes the profile and accepts the consents.",
     "roleSection": "Role",
     "change": "Change",
@@ -186,7 +189,7 @@
     "cancel": "Cancel",
     "move": "Move",
     "removeTitle": "Remove {name} from the structure?",
-    "removeText": "The people they sponsored move up to their sponsor. The account is deactivated and disappears from the list. This cannot be undone in the application.",
+    "removeText": "The people they sponsored move up to their sponsor. The account is blocked and disappears from the list. This cannot be undone in the application.",
     "promoteSection": "Promotion",
     "promoteHint": "The person and their downline will move into a separate Platinum organization.",
     "promote": "Promote to Platinum",
@@ -218,7 +221,7 @@
   "mailing": {
     "title": "Organizational mailing",
     "new": "New message",
-    "newHint": "Active Partners in your scope with the chosen role and higher receive it. People awaiting activation and deactivated ones do not.",
+    "newHint": "Active Partners in your scope with the chosen role and higher receive it. People awaiting activation and blocked ones do not.",
     "minRole": "Lowest role of the recipients",
     "minRoleHint": "People with this role and higher receive the message.",
     "audience": "It will reach {count, plural, one {# person} other {# people}}.",

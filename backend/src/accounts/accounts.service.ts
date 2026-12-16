@@ -226,22 +226,33 @@ export class AccountsService {
           target: target.facts,
         }),
       );
+      // An account blocked before its profile was completed is unblocked back
+      // to pending, not activated (decision 106).
+      const next =
+        state === 'ACTIVE' && !target.facts.profileCompleted
+          ? 'PENDING_ACTIVATION'
+          : state;
+      const action = {
+        ACTIVE: 'account.activate',
+        DEACTIVATED: 'account.deactivate',
+        PENDING_ACTIVATION: 'account.unblock',
+      }[next];
       const { partners } = orgTables(target.orgSchema);
       await tx
         .update(partners)
-        .set({ state })
+        .set({ state: next })
         .where(eq(partners.accountId, id));
       // Deactivation cuts the person off at once, in the same transaction.
       if (state === 'DEACTIVATED') await this.sessions.revokeAllFor(id, tx);
 
       await this.audit.record(tx, {
         actorAccountId: auth.accountId,
-        action: state === 'ACTIVE' ? 'account.activate' : 'account.deactivate',
+        action,
         objectType: 'account',
         objectId: id,
         subjectAccountId: id,
         before: { state: target.partner.state },
-        after: { state },
+        after: { state: next },
         meta,
       });
     });
