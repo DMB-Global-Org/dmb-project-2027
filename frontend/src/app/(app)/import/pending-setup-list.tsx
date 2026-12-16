@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -20,6 +19,7 @@ import { gql } from "@/lib/graphql/client";
 import { SEND_SETUP_LINKS_MUTATION } from "@/lib/graphql/operations";
 import { displayName, type Account } from "@/lib/graphql/types";
 import { useApiErrorText } from "@/lib/use-api-error";
+import { CollapsibleCard } from "./collapsible-card";
 
 /** Imported accounts whose holders have no password yet; the caller sends them links (decision 96). */
 export function PendingSetupList({
@@ -74,12 +74,12 @@ export function PendingSetupList({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("pendingTitle")}</CardTitle>
-        <CardDescription>{t("pendingHint")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <CollapsibleCard
+      title={t("pendingTitle")}
+      count={accounts.length}
+      description={t("pendingHint")}
+      contentClassName="flex flex-col gap-4"
+    >
         {accounts.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("pendingEmpty")}</p>
         ) : (
@@ -136,7 +136,6 @@ export function PendingSetupList({
             </div>
           </>
         )}
-      </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }
