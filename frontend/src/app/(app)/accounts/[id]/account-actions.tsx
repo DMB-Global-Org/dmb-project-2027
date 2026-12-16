@@ -78,6 +78,7 @@ export function AccountActions({ account }: { account: Account }) {
   const [moveOpen, setMoveOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [promoteOpen, setPromoteOpen] = useState(false);
+  const [blockOpen, setBlockOpen] = useState(false);
   const [candidates, setCandidates] = useState<RecommenderCandidate[]>([]);
   const [sponsorId, setSponsorId] = useState("");
 
@@ -200,16 +201,19 @@ export function AccountActions({ account }: { account: Account }) {
                   disabled={busy}
                   onClick={() => run("state", () => gql(ACTIVATE_MUTATION, { id }))}
                 >
-                  {t("activate")}
+                  {t(account.state === "DEACTIVATED" ? "unblock" : "activate")}
                 </Button>
               )}
               {allowed.has("DEACTIVATE") && (
                 <Button
                   variant="outline"
                   disabled={busy}
-                  onClick={() => run("state", () => gql(DEACTIVATE_MUTATION, { id }))}
+                  onClick={() => {
+                    setErrors({});
+                    setBlockOpen(true);
+                  }}
                 >
-                  {t("deactivate")}
+                  {t("block")}
                 </Button>
               )}
             </div>
@@ -431,6 +435,33 @@ export function AccountActions({ account }: { account: Account }) {
               }}
             >
               {t("promote")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={blockOpen} onOpenChange={setBlockOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("blockTitle", { name: displayName(account) })}</DialogTitle>
+            <DialogDescription>{t("blockText")}</DialogDescription>
+          </DialogHeader>
+          <Alert text={errors.state} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBlockOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={busy}
+              onClick={async () => {
+                const done = await run("state", () =>
+                  gql(DEACTIVATE_MUTATION, { id }),
+                );
+                if (done) setBlockOpen(false);
+              }}
+            >
+              {t("block")}
             </Button>
           </DialogFooter>
         </DialogContent>

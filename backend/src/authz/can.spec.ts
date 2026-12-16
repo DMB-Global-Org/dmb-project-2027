@@ -942,7 +942,7 @@ describe('activation needs a completed profile (decision 95)', () => {
     }
   });
 
-  it('applies to the root Platinum and to reactivation', () => {
+  it('applies to the root Platinum', () => {
     expect(
       reasonOf(
         activate(
@@ -951,14 +951,18 @@ describe('activation needs a completed profile (decision 95)', () => {
         ),
       ),
     ).toBe('profile_incomplete');
-    expect(
-      reasonOf(
-        activate(
-          actorOf('PLATINUM'),
-          pending({ state: 'DEACTIVATED', profileCompleted: false }),
-        ),
-      ),
-    ).toBe('profile_incomplete');
+  });
+
+  it('does not stop unblocking, which stays within the same scope (decision 106)', () => {
+    const blocked = pending({ state: 'DEACTIVATED', profileCompleted: false });
+    for (const role of [
+      'PLATINUM',
+      'ADMINISTRATOR',
+      'SUPER_ADMINISTRATOR',
+    ] as const) {
+      expect(ok(activate(actorOf(role), blocked))).toBe(true);
+    }
+    expect(ok(activate(actorOf('GENERAL'), blocked))).toBe(false);
   });
 
   it('does not affect deactivation, and an active account still reports invalid_state', () => {

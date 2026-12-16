@@ -152,8 +152,14 @@ function canSetActivation(
       ? target.state !== 'ACTIVE'
       : target.state !== 'DEACTIVATED';
   if (!validState) return deny('invalid_state');
-  // Activation only after the holder completed the profile and accepted the consents (decision 95).
-  if (change === 'activate' && !target.profileCompleted) {
+  // Activation only after the holder completed the profile and accepted the
+  // consents (decision 95). Unblocking needs no profile: without one the account
+  // goes back to pending, so the holder can log in and complete it (decision 106).
+  if (
+    change === 'activate' &&
+    target.state !== 'DEACTIVATED' &&
+    !target.profileCompleted
+  ) {
     return deny('profile_incomplete');
   }
   return ALLOW;
