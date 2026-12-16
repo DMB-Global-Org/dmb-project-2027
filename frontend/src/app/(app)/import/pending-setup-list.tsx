@@ -18,8 +18,10 @@ import {
 import { gql } from "@/lib/graphql/client";
 import { SEND_SETUP_LINKS_MUTATION } from "@/lib/graphql/operations";
 import { displayName, type Account } from "@/lib/graphql/types";
+import { searchMatcher } from "@/lib/search";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { CollapsibleCard } from "./collapsible-card";
+import { SearchField } from "./search-field";
 
 /** Imported accounts whose holders have no password yet; the caller sends them links (decision 96). */
 export function PendingSetupList({
@@ -30,6 +32,14 @@ export function PendingSetupList({
   names: Record<string, string>;
 }) {
   const t = useTranslations("import");
+  const ta = useTranslations("accounts");
+  const [query, setQuery] = useState("");
+  const matches = searchMatcher(query);
+  const visible = matches
+    ? accounts.filter((a) =>
+        matches([a.lastName, a.firstName, a.email, a.partnerCountry, a.partnerNumber]),
+      )
+    : accounts;
   const format = useFormatter();
   const errorText = useApiErrorText();
   const router = useRouter();
@@ -44,8 +54,9 @@ export function PendingSetupList({
       else next.delete(id);
       return next;
     });
-  const ids = [...selected].filter((id) => accounts.some((a) => a.id === id));
-  const allSelected = accounts.length > 0 && ids.length === accounts.length;
+  // Links go only to people on the screen: a search never leaves hidden recipients.
+  const ids = [...selected].filter((id) => visible.some((a) => a.id === id));
+  const allSelected = visible.length > 0 && ids.length === visible.length;
 
   async function send() {
     setBusy(true);
@@ -84,7 +95,11 @@ export function PendingSetupList({
           <p className="text-sm text-muted-foreground">{t("pendingEmpty")}</p>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-lg border">
+            <SearchField value={query} onChange={setQuery} placeholder={ta("searchPlaceholder")} />
+            {visible.length === 0 && (
+              <p className="text-sm text-muted-foreground">{ta("searchEmpty")}</p>
+            )}
+            <div hidden={visible.length === 0} className="overflow-x-auto rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -93,7 +108,7 @@ export function PendingSetupList({
                         aria-label={t("selectAll")}
                         checked={allSelected}
                         onCheckedChange={(on) =>
-                          setSelected(on ? new Set(accounts.map((a) => a.id)) : new Set())
+                          setSelected(on ? new Set(visible.map((a) => a.id)) : new Set())
                         }
                       />
                     </TableHead>
@@ -104,7 +119,7 @@ export function PendingSetupList({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {accounts.map((account) => (
+                  {visible.map((account) => (
                     <TableRow key={account.id}>
                       <TableCell>
                         <Checkbox

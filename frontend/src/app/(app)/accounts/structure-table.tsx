@@ -21,6 +21,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { searchMatcher } from "@/lib/search";
 import {
   displayName,
   type AccountState,
@@ -106,19 +107,14 @@ function saveIndentLevels(levels: number) {
 const indentOf = (depth: number, limit: number) =>
   `${Math.min(depth, limit) * 1.25}rem`;
 
-/** Lower case without accents, so "lukasz" finds "Łukasz". */
-const searchable = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/ł/g, "l");
-
 /**
  * Accounts matching the query (every word must occur in the joined fields) and
  * everybody above them, so that a match keeps its place in the tree.
  */
-function searchStructure(structure: StructureEntry[], words: string[]) {
+function searchStructure(
+  structure: StructureEntry[],
+  matches: NonNullable<ReturnType<typeof searchMatcher>>,
+) {
   const matching = new Set<string>();
   const visible = new Set<string>();
   const path: StructureEntry[] = [];
@@ -128,12 +124,7 @@ function searchStructure(structure: StructureEntry[], words: string[]) {
     path.push(entry);
     const { lastName, firstName, email, partnerCountry, partnerNumber } =
       entry.account;
-    const text = searchable(
-      [lastName, firstName, email, partnerCountry, partnerNumber]
-        .filter(Boolean)
-        .join(" "),
-    );
-    if (words.every((word) => text.includes(word))) {
+    if (matches([lastName, firstName, email, partnerCountry, partnerNumber])) {
       matching.add(entry.account.id);
       path.forEach(({ account }) => visible.add(account.id));
     }
@@ -154,8 +145,8 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const tst = useTranslations("states");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState("");
-  const words = searchable(query).split(/\s+/).filter(Boolean);
-  const search = words.length > 0 ? searchStructure(structure, words) : null;
+  const matches = searchMatcher(query);
+  const search = matches && searchStructure(structure, matches);
   const indentLevels = useSyncExternalStore(
     subscribeToIndentLevels,
     readIndentLevels,

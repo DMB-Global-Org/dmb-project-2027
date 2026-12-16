@@ -302,6 +302,7 @@
     "waitingRow": "Ins Wartezimmer: {reason}",
     "confirmWaiting": "Personen ohne brauchbare E-Mail ({count}) kommen ins Wartezimmer; Sie laden sie später ein.",
     "waiting": {
+      "searchPlaceholder": "Nachname, Vorname, Land, Partnernummer",
       "title": "Wartezimmer",
       "hint": "Personen der Datei, deren E-Mail nicht verwendet werden kann (fehlt oder gehört zu einem anderen Konto). Sie haben keine Konten. Erstellen Sie für sie einen Einladungslink und senden Sie ihn selbst (z. B. per WhatsApp); die Person gibt eine eigene, freie E-Mail an, und die Anwendung setzt sie an den gemerkten Platz der Struktur, zusammen mit ihren Leuten.",
       "empty": "Das Wartezimmer ist leer.",
