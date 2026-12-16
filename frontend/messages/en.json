@@ -302,6 +302,7 @@
     "waitingRow": "To the waiting room: {reason}",
     "confirmWaiting": "People without a usable e-mail ({count}) go to the waiting room; you invite them later.",
     "waiting": {
+      "searchPlaceholder": "Last name, first name, country, Partner number",
       "title": "Waiting room",
       "hint": "People of the file whose e-mail cannot be used (missing or belonging to another account). They have no accounts. Create an invitation link for them and send it yourself (e.g. by WhatsApp); the person gives an e-mail of their own that is free, and the application puts them in their remembered place in the structure together with their people.",
       "empty": "The waiting room is empty.",

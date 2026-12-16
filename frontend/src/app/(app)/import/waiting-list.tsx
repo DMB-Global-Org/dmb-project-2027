@@ -25,8 +25,10 @@ import {
 import { gql } from "@/lib/graphql/client";
 import { DISCARD_WAITING_MUTATION, INVITE_WAITING_MUTATION } from "@/lib/graphql/operations";
 import type { ImportWaitingEntry } from "@/lib/graphql/types";
+import { searchMatcher } from "@/lib/search";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { CollapsibleCard } from "./collapsible-card";
+import { SearchField } from "./search-field";
 
 const personName = (entry: ImportWaitingEntry) =>
   [entry.firstName, entry.lastName].filter(Boolean).join(" ") || "–";
@@ -37,6 +39,12 @@ const personName = (entry: ImportWaitingEntry) =>
  */
 export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
   const t = useTranslations("import.waiting");
+  const ta = useTranslations("accounts");
+  const [query, setQuery] = useState("");
+  const matches = searchMatcher(query);
+  const visible = matches
+    ? entries.filter((e) => matches([e.lastName, e.firstName, e.partnerCountry, e.partnerNumber]))
+    : entries;
   const format = useFormatter();
   const errorText = useApiErrorText();
   const router = useRouter();
@@ -85,9 +93,19 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
 
   return (
     <>
-      <CollapsibleCard title={t("title")} count={entries.length} description={t("hint")}>
+      <CollapsibleCard
+        title={t("title")}
+        count={entries.length}
+        description={t("hint")}
+        contentClassName="flex flex-col gap-4"
+      >
+        {entries.length > 0 && (
+          <SearchField value={query} onChange={setQuery} placeholder={t("searchPlaceholder")} />
+        )}
           {entries.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          ) : visible.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{ta("searchEmpty")}</p>
           ) : (
             <div className="overflow-x-auto rounded-lg border">
               <Table>
@@ -101,7 +119,7 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {entries.map((entry) => (
+                  {visible.map((entry) => (
                     <TableRow key={entry.id}>
                       <TableCell>
                         <div className="font-medium">{personName(entry)}</div>

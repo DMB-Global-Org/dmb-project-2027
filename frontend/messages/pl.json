@@ -302,6 +302,7 @@
     "waitingRow": "Do poczekalni: {reason}",
     "confirmWaiting": "Osoby bez użytecznego e-maila ({count}) trafią do poczekalni; zaprosisz je później.",
     "waiting": {
+      "searchPlaceholder": "Nazwisko, imię, kraj, numer PA",
       "title": "Poczekalnia",
       "hint": "Osoby z pliku, których e-maila nie można użyć (brak albo należy do innego konta). Nie mają kont. Utwórz im link zaproszenia i wyślij go sam (np. przez WhatsApp); osoba poda własny, wolny e-mail, a aplikacja wepnie ją w zapamiętane miejsce struktury razem z jej ludźmi.",
       "empty": "Poczekalnia jest pusta.",
