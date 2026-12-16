@@ -141,3 +141,18 @@
     @apply font-sans;
   }
 }
+/*
+ * A page marked with data-fill-viewport takes exactly the window height, so its
+ * own scroll area scrolls instead of the document. Not on phones or in very low
+ * windows, where the fixed part would leave too little room.
+ */
+@media (min-width: 48rem) and (min-height: 32rem) {
+  body:has([data-fill-viewport]) {
+    height: 100dvh;
+  }
+  body:has([data-fill-viewport]) main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+}

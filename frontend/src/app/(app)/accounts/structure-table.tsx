@@ -177,7 +177,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   });
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-h-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex w-full items-center gap-2 text-sm text-muted-foreground md:w-auto">
           {t("search")}
@@ -225,9 +225,10 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
           </>
         )}
       </div>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border *:data-[slot=table-container]:min-h-0 *:data-[slot=table-container]:overflow-auto">
         <Table>
-          <TableHeader>
+          {/* The header row stays in place while the rows scroll under it. */}
+          <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-background [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
             <TableRow>
               <TableHead>{t("person")}</TableHead>
               <TableHead className="w-px">{t("state")}</TableHead>
