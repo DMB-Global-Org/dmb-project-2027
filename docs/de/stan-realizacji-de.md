@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 14.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 16.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -41,6 +41,7 @@ Stand: 14.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 - Methode 3 der Kontoerstellung (manuelle Anlage durch eine berechtigte Person), QR-Code (es gibt nur den Link), interaktiver Baum (es gibt eine eingerückte Liste).
 - Passwort-Reset per E-Mail (Entscheidung 80), Telefonverifizierung, E-Mail-Verifizierung.
 - Marketing-Mailing, Kontakte, Einwilligungen (Texte und Versionen), Materialarchiv (Entscheidung 78).
+- Für später analysierte Ideen (u. a. Löschen einer Person mit ihrer gesamten Unterstruktur): `docs/de/pomysly-na-przyszlosc-de.md`.
 
 ## Offen bis 30.11
 

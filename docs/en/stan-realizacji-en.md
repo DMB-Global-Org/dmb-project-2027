@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 14.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 16.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -41,6 +41,7 @@ Status as of 14.12.2026. Implementation plan: accounts (3 methods), account admi
 - Method 3 of creating accounts (manual creation by an authorized person), QR code (only the link exists), interactive tree (an indented list exists).
 - Password reset by e-mail (decision 80), phone verification, e-mail verification.
 - Marketing mailing, Contacts, Consents (texts and versions), materials repository (decision 78).
+- Ideas analysed for the future (e.g. deleting a person with their whole substructure): `docs/en/pomysly-na-przyszlosc-en.md`.
 
 ## Left until 30.11
 
