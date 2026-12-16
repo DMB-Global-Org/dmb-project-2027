@@ -6,7 +6,7 @@ import { RequireAuth } from '../auth/current-actor.decorator.js';
 import { Public } from '../auth/public.decorator.js';
 import { SessionCookie } from '../auth/session-cookie.js';
 import { Viewer } from '../auth/viewer.model.js';
-import { parseId } from '../common/field-schemas.js';
+import { email as emailSchema, parseId } from '../common/field-schemas.js';
 import { appError } from '../common/graphql-error.js';
 import { AccountSetupService } from './account-setup.service.js';
 import {
@@ -75,6 +75,29 @@ export class ImportResolver {
     @Context() ctx: GqlContext,
   ): Promise<WaitingInvitation> {
     return this.waiting.invite(auth, parseId(id), requestMeta(ctx.req));
+  }
+
+  /** Creates the account of a waiting person with the e-mail typed in (decision 107); returns its id. */
+  @Mutation(() => ID)
+  setWaitingEmail(
+    @Args('id', { type: () => ID }) id: string,
+    @Args('email') email: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<string> {
+    const parsed = emailSchema.safeParse(email);
+    if (!parsed.success) {
+      throw appError('VALIDATION_FAILED', {
+        field: 'email',
+        reason: 'invalid_email',
+      });
+    }
+    return this.waiting.setEmail(
+      auth,
+      parseId(id),
+      parsed.data,
+      requestMeta(ctx.req),
+    );
   }
 
   /** Removes a person from the waiting room. */

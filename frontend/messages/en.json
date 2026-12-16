@@ -253,6 +253,15 @@
     "apiDown": "Cannot reach the server.",
     "login": "Log in"
   },
+  "changeEmail": {
+    "action": "Correct e-mail",
+    "title": "Correct e-mail: {name}",
+    "text": "The address can be changed until the holder has set a password. A link to set the password sent to the previous address will stop working at once. Send the new link separately.",
+    "label": "E-mail address",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Address changed. Remember to send a new link to set the password."
+  },
   "import": {
     "title": "Structure import",
     "fileTitle": "Structure export from Amway",
@@ -302,9 +311,15 @@
     "waitingRow": "To the waiting room: {reason}",
     "confirmWaiting": "People without a usable e-mail ({count}) go to the waiting room; you invite them later.",
     "waiting": {
+      "enterEmail": "Enter e-mail",
+      "emailTitle": "E-mail: {name}",
+      "emailText": "An account will be created for this person with the given address and no password. It will appear in the Structure and in the list of accounts waiting for a password, from where you send the link to set the password. No e-mail will be sent now. A registration link created earlier will stop working.",
+      "emailLabel": "E-mail address",
+      "emailSave": "Create account",
+      "emailSaved": "Account created. It is in the list of accounts waiting for a password.",
       "searchPlaceholder": "Last name, first name, country, Partner number",
       "title": "Waiting room",
-      "hint": "People of the file whose e-mail cannot be used (missing or belonging to another account). They have no accounts. Create an invitation link for them and send it yourself (e.g. by WhatsApp); the person gives an e-mail of their own that is free, and the application puts them in their remembered place in the structure together with their people.",
+      "hint": "People of the file whose e-mail cannot be used (missing or belonging to another account). They have no accounts. Create an invitation link for them and send it yourself (e.g. by WhatsApp); the person gives an e-mail of their own that is free, and the application puts them in their remembered place in the structure together with their people. If you know the address, you can also type in the e-mail right away.",
       "empty": "The waiting room is empty.",
       "person": "Person",
       "number": "Partner number",

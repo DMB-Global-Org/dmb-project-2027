@@ -60,6 +60,10 @@ export const IMPORT_WAITING_QUERY = `query { importWaiting { id firstName lastNa
   partnerCountry phone reason createdAt } }`;
 export const INVITE_WAITING_MUTATION = `mutation ($id: ID!) {
   inviteWaiting(id: $id) { url expiresAt } }`;
+export const SET_WAITING_EMAIL_MUTATION = `mutation ($id: ID!, $email: String!) {
+  setWaitingEmail(id: $id, email: $email) }`;
+export const CHANGE_ACCOUNT_EMAIL_MUTATION = `mutation ($id: ID!, $email: String!) {
+  changeAccountEmail(id: $id, email: $email) { id } }`;
 export const DISCARD_WAITING_MUTATION = `mutation ($id: ID!) { discardWaiting(id: $id) }`;
 export const SEND_SETUP_LINKS_MUTATION = `mutation ($ids: [ID!]!) {
   sendAccountSetupLinks(ids: $ids) { id } }`;

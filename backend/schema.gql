@@ -4,6 +4,7 @@
 
 enum AccountAction {
   ACTIVATE
+  CHANGE_ACCOUNT_EMAIL
   CHANGE_PARTNER_NUMBER
   CHANGE_RECOMMENDER
   CHANGE_ROLE
@@ -135,6 +136,7 @@ type Mailing {
 
 type Mutation {
   activateAccount(id: ID!): AccountNode!
+  changeAccountEmail(email: String!, id: ID!): AccountNode!
   changeAccountRecommender(id: ID!, recommenderId: ID!): AccountNode!
   changeAccountRole(id: ID!, role: Role!): AccountNode!
   changeAccountStatus(id: ID!, status: PartnerStatus!): AccountNode!
@@ -152,6 +154,7 @@ type Mutation {
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
+  setWaitingEmail(email: String!, id: ID!): ID!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!

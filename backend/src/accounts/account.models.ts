@@ -40,6 +40,7 @@ export const ACCOUNT_ACTIONS = [
   'REMOVE_FROM_STRUCTURE',
   'PROMOTE',
   'SEND_ACCOUNT_SETUP',
+  'CHANGE_ACCOUNT_EMAIL',
 ] as const;
 export type AccountAction = (typeof ACCOUNT_ACTIONS)[number];
 export const AccountActionEnum = enumObject(ACCOUNT_ACTIONS);

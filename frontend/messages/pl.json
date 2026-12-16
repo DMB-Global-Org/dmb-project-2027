@@ -253,6 +253,15 @@
     "apiDown": "Brak połączenia z serwerem.",
     "login": "Zaloguj"
   },
+  "changeEmail": {
+    "action": "Popraw e-mail",
+    "title": "Popraw e-mail: {name}",
+    "text": "Adres można zmienić, dopóki właściciel nie ustawił hasła. Link do ustawienia hasła wysłany na poprzedni adres od razu przestanie działać. Nowy link wyślij osobno.",
+    "label": "Adres e-mail",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "saved": "Adres zmieniony. Pamiętaj, żeby wysłać nowy link do ustawienia hasła."
+  },
   "import": {
     "title": "Import struktury",
     "fileTitle": "Eksport struktury z Amway",
@@ -302,9 +311,15 @@
     "waitingRow": "Do poczekalni: {reason}",
     "confirmWaiting": "Osoby bez użytecznego e-maila ({count}) trafią do poczekalni; zaprosisz je później.",
     "waiting": {
+      "enterEmail": "Wprowadź e-mail",
+      "emailTitle": "E-mail: {name}",
+      "emailText": "Powstanie konto tej osoby z podanym adresem, bez hasła. Trafi do Struktury i na listę „Konta czekające na hasło”, skąd wyślesz link do ustawienia hasła. Teraz żaden e-mail nie zostanie wysłany. Wcześniej utworzony link rejestracyjny przestanie działać.",
+      "emailLabel": "Adres e-mail",
+      "emailSave": "Załóż konto",
+      "emailSaved": "Konto założone. Jest na liście „Konta czekające na hasło”.",
       "searchPlaceholder": "Nazwisko, imię, kraj, numer PA",
       "title": "Poczekalnia",
-      "hint": "Osoby z pliku, których e-maila nie można użyć (brak albo należy do innego konta). Nie mają kont. Utwórz im link zaproszenia i wyślij go sam (np. przez WhatsApp); osoba poda własny, wolny e-mail, a aplikacja wepnie ją w zapamiętane miejsce struktury razem z jej ludźmi.",
+      "hint": "Osoby z pliku, których e-maila nie można użyć (brak albo należy do innego konta). Nie mają kont. Utwórz im link zaproszenia i wyślij go sam (np. przez WhatsApp); osoba poda własny, wolny e-mail, a aplikacja wepnie ją w zapamiętane miejsce struktury razem z jej ludźmi. Jeśli znasz jej adres, możesz też od razu wpisać e-mail.",
       "empty": "Poczekalnia jest pusta.",
       "person": "Osoba",
       "number": "Numer Partnera",

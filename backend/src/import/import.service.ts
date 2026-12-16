@@ -444,11 +444,15 @@ export class ImportService {
     return row.orgSchema;
   }
 
-  private async createAccount(
+  /** An account without a password, as the import creates it; also used for a waiting person given an e-mail. */
+  async createAccount(
     tx: Tx,
     auth: AuthContext,
     orgSchema: string,
-    row: AmwayRow,
+    row: Pick<
+      AmwayRow,
+      'email' | 'partnerNumber' | 'country' | 'firstName' | 'lastName' | 'phone'
+    >,
     recommenderId: string,
   ): Promise<string> {
     let account: { id: string } | undefined;

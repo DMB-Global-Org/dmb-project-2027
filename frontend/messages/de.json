@@ -253,6 +253,15 @@
     "apiDown": "Der Server ist nicht erreichbar.",
     "login": "Anmelden"
   },
+  "changeEmail": {
+    "action": "E-Mail korrigieren",
+    "title": "E-Mail korrigieren: {name}",
+    "text": "Die Adresse kann geändert werden, solange der Inhaber noch kein Passwort festgelegt hat. Ein an die bisherige Adresse gesendeter Link zum Festlegen des Passworts funktioniert sofort nicht mehr. Senden Sie den neuen Link separat.",
+    "label": "E-Mail-Adresse",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "saved": "Adresse geändert. Denken Sie daran, einen neuen Link zum Festlegen des Passworts zu senden."
+  },
   "import": {
     "title": "Strukturimport",
     "fileTitle": "Strukturexport von Amway",
@@ -302,9 +311,15 @@
     "waitingRow": "Ins Wartezimmer: {reason}",
     "confirmWaiting": "Personen ohne brauchbare E-Mail ({count}) kommen ins Wartezimmer; Sie laden sie später ein.",
     "waiting": {
+      "enterEmail": "E-Mail eingeben",
+      "emailTitle": "E-Mail: {name}",
+      "emailText": "Für diese Person wird ein Konto mit der angegebenen Adresse und ohne Passwort angelegt. Es erscheint in der Struktur und in der Liste „Konten, die auf ein Passwort warten“, von wo Sie den Link zum Festlegen des Passworts senden. Jetzt wird keine E-Mail versendet. Ein zuvor erstellter Registrierungslink funktioniert dann nicht mehr.",
+      "emailLabel": "E-Mail-Adresse",
+      "emailSave": "Konto anlegen",
+      "emailSaved": "Konto angelegt. Es steht in der Liste der Konten, die auf ein Passwort warten.",
       "searchPlaceholder": "Nachname, Vorname, Land, Partnernummer",
       "title": "Wartezimmer",
-      "hint": "Personen der Datei, deren E-Mail nicht verwendet werden kann (fehlt oder gehört zu einem anderen Konto). Sie haben keine Konten. Erstellen Sie für sie einen Einladungslink und senden Sie ihn selbst (z. B. per WhatsApp); die Person gibt eine eigene, freie E-Mail an, und die Anwendung setzt sie an den gemerkten Platz der Struktur, zusammen mit ihren Leuten.",
+      "hint": "Personen der Datei, deren E-Mail nicht verwendet werden kann (fehlt oder gehört zu einem anderen Konto). Sie haben keine Konten. Erstellen Sie für sie einen Einladungslink und senden Sie ihn selbst (z. B. per WhatsApp); die Person gibt eine eigene, freie E-Mail an, und die Anwendung setzt sie an den gemerkten Platz der Struktur, zusammen mit ihren Leuten. Wenn Sie die Adresse kennen, können Sie die E-Mail auch direkt eintragen.",
       "empty": "Das Wartezimmer ist leer.",
       "person": "Person",
       "number": "Partnernummer",

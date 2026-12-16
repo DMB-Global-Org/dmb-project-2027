@@ -37,6 +37,8 @@ export class PlacementService {
     entry: ImportWaitingRow,
     standIn: string,
     meta: RequestMeta,
+    /** Who caused the placement, for the log; by default the person themselves. */
+    actorId = accountId,
   ): Promise<string> {
     if (!entry.wantedSponsorNumber) return standIn;
     const sponsorId = await this.accountWithNumber(
@@ -55,7 +57,7 @@ export class PlacementService {
       return standIn;
     }
     // A brand-new account has no downline: it cannot close a cycle.
-    await this.move(tx, orgSchema, accountId, standIn, sponsorId, meta);
+    await this.move(tx, orgSchema, accountId, standIn, sponsorId, meta, actorId);
     return sponsorId;
   }
 
@@ -68,6 +70,8 @@ export class PlacementService {
     orgSchema: string,
     account: { id: string; number: string; country: string },
     meta: RequestMeta,
+    /** Who caused the moves, for the log; by default each moved person. */
+    actorId?: string,
   ): Promise<number> {
     const waiting = await tx
       .select()
@@ -118,6 +122,7 @@ export class PlacementService {
         partner.recommenderId,
         account.id,
         meta,
+        actorId ?? placement.accountId,
       );
       moved++;
     }
@@ -131,6 +136,7 @@ export class PlacementService {
     from: string,
     to: string,
     meta: RequestMeta,
+    actorId: string,
   ): Promise<void> {
     if (from === to) return;
     const { partners } = orgTables(orgSchema);
@@ -139,7 +145,7 @@ export class PlacementService {
       .set({ recommenderId: to })
       .where(eq(partners.accountId, accountId));
     await this.audit.record(tx, {
-      actorAccountId: accountId,
+      actorAccountId: actorId,
       action: 'account.recommender.auto',
       objectType: 'account',
       objectId: accountId,

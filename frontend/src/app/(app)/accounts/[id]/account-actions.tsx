@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
+import { ChangeEmailButton } from "@/components/change-email-button";
 import { CountrySelect } from "@/components/country-select";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -180,7 +181,7 @@ export function AccountActions({ account }: { account: Account }) {
                   })
                 : t("setupLinkNone")}
             </p>
-            <div>
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 disabled={busy}
@@ -188,8 +189,18 @@ export function AccountActions({ account }: { account: Account }) {
               >
                 {t("sendSetupLink")}
               </Button>
+              {allowed.has("CHANGE_ACCOUNT_EMAIL") && <ChangeEmailButton account={account} />}
             </div>
             <Alert text={errors.setup} />
+          </Section>
+        )}
+
+        {/* A blocked account gets no link, but its address can still be corrected. */}
+        {allowed.has("CHANGE_ACCOUNT_EMAIL") && !allowed.has("SEND_ACCOUNT_SETUP") && (
+          <Section title={t("setupSection")}>
+            <div>
+              <ChangeEmailButton account={account} />
+            </div>
           </Section>
         )}
 

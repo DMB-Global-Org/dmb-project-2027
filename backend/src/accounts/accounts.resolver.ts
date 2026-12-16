@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { AuthContext, GqlContext } from '../auth/auth.types.js';
 import { requestMeta } from '../auth/cookies.js';
 import { RequireAuth } from '../auth/current-actor.decorator.js';
-import { firstInvalidField, parseId } from '../common/field-schemas.js';
+import { email as emailSchema, firstInvalidField, parseId } from '../common/field-schemas.js';
 import { appError } from '../common/graphql-error.js';
 import type { PartnerStatus, Role } from '../db/schema/index.js';
 import {
@@ -74,6 +74,29 @@ export class AccountsResolver {
     return this.accounts.sendSetupLinks(
       auth,
       ids.map(parseId),
+      requestMeta(ctx.req),
+    );
+  }
+
+  /** Corrects the e-mail of an account that has no password yet (decision 108). */
+  @Mutation(() => AccountNode)
+  changeAccountEmail(
+    @Args('id', { type: () => ID }) id: string,
+    @Args('email') email: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<AccountNode> {
+    const parsed = emailSchema.safeParse(email);
+    if (!parsed.success) {
+      throw appError('VALIDATION_FAILED', {
+        field: 'email',
+        reason: 'invalid_email',
+      });
+    }
+    return this.accounts.changeEmail(
+      auth,
+      parseId(id),
+      parsed.data,
       requestMeta(ctx.req),
     );
   }

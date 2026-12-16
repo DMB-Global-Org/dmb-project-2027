@@ -46,6 +46,10 @@ const PROMOTE = `mutation ($id: ID!) { promoteAccount(id: $id) { id } }`;
 const WAITING = `query { importWaiting { id firstName lastName partnerNumber partnerCountry phone reason } }`;
 const INVITE_WAITING = `mutation ($id: ID!) { inviteWaiting(id: $id) { url expiresAt } }`;
 const DISCARD_WAITING = `mutation ($id: ID!) { discardWaiting(id: $id) }`;
+const SET_WAITING_EMAIL = `mutation ($id: ID!, $email: String!) {
+  setWaitingEmail(id: $id, email: $email) }`;
+const CHANGE_EMAIL = `mutation ($id: ID!, $email: String!) {
+  changeAccountEmail(id: $id, email: $email) { ${NODE} } }`;
 const INVITATION = `query ($token: String!) {
   invitation(token: $token) { lockedPartnerNumber lockedPartnerCountry partnerCountries } }`;
 const REGISTER = `mutation ($input: RegisterInput!) { register(input: $input) { id email } }`;
@@ -497,6 +501,92 @@ describe('structure import and the link to set a password (integration, decision
       expect(left.data!.importWaiting).toHaveLength(1);
     });
 
+    it('creates the account when the upline types in the e-mail, puts the person and their people in place, and sends nothing (decision 107)', async () => {
+      const { org, root, agent, a, w, c } = await importWithWaiting();
+      const entry = (await waitingOf(w.number))!;
+      const invite = await gql(agent, INVITE_WAITING, { id: entry.id });
+      const token = invite.data!.inviteWaiting.url.split('/register/')[1];
+      const mailsBefore = mailbox.length;
+
+      const email = uniqueEmail();
+      const body = await gql(agent, SET_WAITING_EMAIL, {
+        id: entry.id,
+        email: `  ${email.toUpperCase()} `,
+      });
+
+      expect(body.errors).toBeUndefined();
+      const wRow = (await accountOf(w.number))!;
+      expect(body.data!.setWaitingEmail).toBe(wRow.id);
+      expect(wRow).toMatchObject({
+        email,
+        passwordHash: null,
+        orgSchema: org,
+        partnerCountry: 'PL',
+      });
+      const aRow = (await accountOf(a.number))!;
+      const cRow = (await accountOf(c.number))!;
+      expect(await partnerOf(org, wRow.id)).toMatchObject({
+        recommenderId: aRow.id,
+        invitedById: root.accountId,
+        role: 'GENERAL',
+        state: 'PENDING_ACTIVATION',
+      });
+      expect((await partnerOf(org, cRow.id)).recommenderId).toBe(wRow.id);
+      const [moved] = await testDb.db
+        .select()
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.action, 'account.recommender.auto'),
+            eq(auditLog.objectId, cRow.id),
+          ),
+        );
+      expect(moved!.actorAccountId).toBe(root.accountId);
+      expect((await waitingOf(w.number))!.consumedAccountId).toBe(wRow.id);
+      // The link created earlier stops working, and no message is queued.
+      expect(
+        (await gql(request(app.getHttpServer()), INVITATION, { token })).data!
+          .invitation,
+      ).toBeNull();
+      expect(mailbox).toHaveLength(mailsBefore);
+      const account = await gql(agent, ACCOUNT, { id: wRow.id });
+      expect(account.data!.account).toMatchObject({
+        awaitingSetup: true,
+        setupLinkSentAt: null,
+      });
+      expect(account.data!.account.allowedActions).toContain(
+        'SEND_ACCOUNT_SETUP',
+      );
+
+      const again = await gql(agent, SET_WAITING_EMAIL, {
+        id: entry.id,
+        email: uniqueEmail(),
+      });
+      expect(errorOf(again)?.code).toBe('NOT_FOUND');
+    });
+
+    it('refuses an invalid or used e-mail and leaves the person waiting', async () => {
+      const { agent, root, w } = await importWithWaiting();
+      const entry = (await waitingOf(w.number))!;
+
+      const invalid = await gql(agent, SET_WAITING_EMAIL, {
+        id: entry.id,
+        email: 'not an e-mail',
+      });
+      expect(errorOf(invalid)).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        field: 'email',
+      });
+      const taken = await gql(agent, SET_WAITING_EMAIL, {
+        id: entry.id,
+        email: root.email,
+      });
+      expect(errorOf(taken)?.code).toBe('EMAIL_TAKEN');
+
+      expect(await accountOf(w.number)).toBeUndefined();
+      expect((await waitingOf(w.number))!.consumedAt).toBeNull();
+    });
+
     it('a new link replaces the old one, and a discarded person cannot register', async () => {
       const { agent, w } = await importWithWaiting();
       const entry = (await waitingOf(w.number))!;
@@ -564,6 +654,11 @@ describe('structure import and the link to set a password (integration, decision
       expect(errorOf(invite)?.code).toBe('NOT_FOUND');
       const discard = await gql(stranger, DISCARD_WAITING, { id: entry.id });
       expect(errorOf(discard)?.code).toBe('NOT_FOUND');
+      const setEmail = await gql(stranger, SET_WAITING_EMAIL, {
+        id: entry.id,
+        email: uniqueEmail(),
+      });
+      expect(errorOf(setEmail)?.code).toBe('NOT_FOUND');
     });
   });
 
@@ -596,6 +691,132 @@ describe('structure import and the link to set a password (integration, decision
       anchorId: root.accountId,
     });
     expect(errorOf(body)?.code).toBe('IMPORT_FILE_INVALID');
+  });
+
+  describe('correcting the e-mail before a password is set (decision 108)', () => {
+    async function importedWithLink() {
+      const { root } = await createOrgWithRoot(testDb, {
+        partnerCountry: 'PL',
+      });
+      const { csv, me, sylwia } = sampleFile();
+      const platinum = await agentFor(root.email);
+      await gql(platinum, RUN, { csv, anchorId: root.accountId });
+      const id = (await accountOf(me.number))!.id;
+      await gql(platinum, SEND, { ids: [id] });
+      await dispatchUntil(app, () => Boolean(linkFrom(me.email)));
+      return { root, platinum, id, me, sylwia, token: linkFrom(me.email)! };
+    }
+
+    it('changes the address, kills the link sent to the old one and logs both addresses', async () => {
+      const { root, platinum, id, me, token } = await importedWithLink();
+      const email = uniqueEmail();
+
+      const body = await gql(platinum, CHANGE_EMAIL, { id, email });
+
+      expect(body.errors).toBeUndefined();
+      expect(body.data!.changeAccountEmail).toMatchObject({
+        awaitingSetup: true,
+        setupLinkSentAt: null,
+      });
+      expect((await accountOf2(id)).email).toBe(email);
+      const anon = request(app.getHttpServer());
+      expect(
+        (await gql(anon, SETUP_PREVIEW, { token })).data!.accountSetup,
+      ).toBeNull();
+      const used = await gql(anon, SETUP, {
+        input: {
+          token,
+          password: NEW_PASSWORD,
+          passwordConfirmation: NEW_PASSWORD,
+        },
+      });
+      expect(errorOf(used)?.code).toBe('SETUP_LINK_INVALID');
+      const [entry] = await testDb.db
+        .select()
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.action, 'account.email.change'),
+            eq(auditLog.objectId, id),
+          ),
+        );
+      expect(entry).toMatchObject({
+        actorAccountId: root.accountId,
+        before: { email: me.email },
+        after: { email },
+      });
+    });
+
+    it('refuses an invalid or used address and leaves the sent link working', async () => {
+      const { platinum, id, sylwia, token } = await importedWithLink();
+
+      const invalid = await gql(platinum, CHANGE_EMAIL, {
+        id,
+        email: 'not an e-mail',
+      });
+      expect(errorOf(invalid)).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        field: 'email',
+      });
+      const taken = await gql(platinum, CHANGE_EMAIL, {
+        id,
+        email: sylwia.email,
+      });
+      expect(errorOf(taken)?.code).toBe('EMAIL_TAKEN');
+      expect(
+        (await gql(request(app.getHttpServer()), SETUP_PREVIEW, { token }))
+          .data!.accountSetup,
+      ).not.toBeNull();
+    });
+
+    it('refuses once the holder has set a password', async () => {
+      const { platinum, id, token } = await importedWithLink();
+      const done = await gql(request(app.getHttpServer()), SETUP, {
+        input: {
+          token,
+          password: NEW_PASSWORD,
+          passwordConfirmation: NEW_PASSWORD,
+        },
+      });
+      expect(done.errors).toBeUndefined();
+
+      const body = await gql(platinum, CHANGE_EMAIL, {
+        id,
+        email: uniqueEmail(),
+      });
+      expect(errorOf(body)).toMatchObject({
+        code: 'FORBIDDEN',
+        reason: 'invalid_state',
+      });
+    });
+
+    it('refuses an ordinary upline, who may send the link but not choose where it goes', async () => {
+      const { org, root } = await createOrgWithRoot(testDb);
+      const upline = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+      });
+      const person = { number: number(), email: uniqueEmail() };
+      const agent = await agentFor(upline.email);
+      await gql(agent, RUN, {
+        csv: exportOf([[person.number, number(), 'Polska', person.email]]),
+        anchorId: upline.accountId,
+      });
+      const id = (await accountOf(person.number))!.id;
+
+      const account = await gql(agent, ACCOUNT, { id });
+      expect(account.data!.account.allowedActions).toContain(
+        'SEND_ACCOUNT_SETUP',
+      );
+      expect(account.data!.account.allowedActions).not.toContain(
+        'CHANGE_ACCOUNT_EMAIL',
+      );
+      const body = await gql(agent, CHANGE_EMAIL, { id, email: uniqueEmail() });
+      expect(errorOf(body)).toMatchObject({
+        code: 'FORBIDDEN',
+        reason: 'insufficient_role',
+      });
+      expect((await accountOf2(id)).email).toBe(person.email);
+    });
   });
 
   it('sends the link, sets the password, and then profile and activation work as usual', async () => {
