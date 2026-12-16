@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +26,7 @@ import { gql } from "@/lib/graphql/client";
 import { DISCARD_WAITING_MUTATION, INVITE_WAITING_MUTATION } from "@/lib/graphql/operations";
 import type { ImportWaitingEntry } from "@/lib/graphql/types";
 import { useApiErrorText } from "@/lib/use-api-error";
+import { CollapsibleCard } from "./collapsible-card";
 
 const personName = (entry: ImportWaitingEntry) =>
   [entry.firstName, entry.lastName].filter(Boolean).join(" ") || "–";
@@ -85,12 +85,7 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>{t("hint")}</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <CollapsibleCard title={t("title")} count={entries.length} description={t("hint")}>
           {entries.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("empty")}</p>
           ) : (
@@ -138,8 +133,7 @@ export function WaitingList({ entries }: { entries: ImportWaitingEntry[] }) {
               </Table>
             </div>
           )}
-        </CardContent>
-      </Card>
+      </CollapsibleCard>
 
       <Dialog open={link !== null} onOpenChange={(open) => !open && setLink(null)}>
         <DialogContent>
