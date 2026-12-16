@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – dziennik decyzji i kontekst
 
-Stan na 15.12.2026 · Marek Kustosz
+Stan na 16.12.2026 · Marek Kustosz
 
 Historia ustaleń z rozmów o specyfikacji (20.10–01.11.2026). Aktualny opis funkcjonalności jest w `docs/pl/specyfikacja.md`; ten plik wyjaśnia, skąd wzięły się decyzje i które zostały zastąpione.
 
@@ -116,7 +116,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 71. Zmiana rekomendującego: każdy Partner wobec swojej dolnej linii, niezależnie od roli, pod warunkiem że jest przodkiem (lub sobą) zarówno przenoszonej osoby, jak i nowego rekomendującego. Dolna linia przenoszonej osoby idzie razem z nią. Tylko w obrębie jednej organizacji; nowy rekomendujący nie może być przenoszoną osobą ani należeć do jej dolnej linii; korzeni organizacji (Platyn) nie przenosimy. Konto ma stałe pole „kto zaprosił” i zmienne „rekomendujący”; poprzednia wartość zostaje w logu. Powiadomienie dostają przeniesiona osoba i nowy rekomendujący (Platyna nie).
 72. Usunięcie osoby ze struktury: osoby przez nią zarekomendowane przechodzą do jej rekomendującego. Konto jest oznaczone jako usunięte ze struktury (data, kto, rekomendujący w chwili usunięcia), dezaktywowane i znika z drzewa oraz list; wiersz zostaje, numer Partnera pozostaje zarezerwowany. To nie jest usunięcie danych (anonimizacja to osobna operacja, decyzja 33). Nie można usunąć siebie ani korzenia organizacji. Kto może usuwać i przywracanie: decyzja 79.
 73. (doprecyzowuje 65 i 66) Konto ma trzy stany: oczekuje na aktywację → aktywne ↔ dezaktywowane. Etap 1 (oczekuje na aktywację): konto może się zalogować wyłącznie po to, by uzupełnić profil; nie ma żadnych możliwości operacyjnych (rekomendowanie, generowanie linków, zakładanie kont itp.) ani dostępu do repozytorium. Etap 2 (aktywacja przez uprawnioną osobę, zwykle Platynę): włącza wszystkie możliwości operacyjne i dostęp do materiałów roli Ogólne. Dezaktywowane konto nie może się zalogować (sesje po stronie serwera, odcięcie natychmiastowe), zostaje w drzewie z rolą, statusem i danymi, jego dolna linia się nie zmienia. Wypada z mailingu organizacyjnego, a jego nieużyte linki rejestracyjne tracą ważność. Reaktywacja przez tę samą grupę uprawnionych, bez ponownej rejestracji; rola i status zostają. Dezaktywowana Platyna: organizacja działa dalej, zarządzają nią Administrator i SuperAdministrator; Platyna wyżej w linii może zmieniać jej rolę i status, ale nie dezaktywować jej organizacji.
-74. Na starcie nie ma importu istniejących struktur: wszyscy rejestrują się przez linki, więc konta powstają od góry (najpierw Platyna, potem jej organizacja).
+74. (zastąpione, patrz 96) Na starcie nie ma importu istniejących struktur: wszyscy rejestrują się przez linki, więc konta powstają od góry (najpierw Platyna, potem jej organizacja).
 75. Link rejestracyjny można otwierać wielokrotnie, aby rozpocząć rejestrację, ale traci ważność z chwilą zapisania konta, a bez zapisu po 72 godzinach od wygenerowania.
 76. Konto Platyny założone z linku SuperAdministratora nie jest aktywne od razu: przechodzi te same dwa etapy co każde konto (decyzja 73).
 77. Mechanika osobnych schematów organizacji w Drizzle (zaakceptowana 20.11.2026):

@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 15.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 15.12.2026 ergänzt.
+Stand: 16.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 16.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -98,6 +98,17 @@ Ein Benutzer sieht nur die Materialien, zu denen ihn seine Rolle berechtigt.
 
 Ein Konto hat drei Zustände: **wartet auf Aktivierung** → **aktiv** ↔ **deaktiviert**. Stufe 1: Ein wartendes Konto kann sich nur anmelden, um das Profil zu vervollständigen; es hat keine operativen Möglichkeiten (Sponsern, Links erzeugen, Konten anlegen usw.) und keinen Zugriff auf das Archiv. Wenn der Inhaber alle erforderlichen Angaben macht und die Einwilligungen erteilt, erhält das Konto automatisch die Markierung „Profil vervollständigt“, und die berechtigte Person (ein Platin in der eigenen Organisation, ein Administrator oder der SuperAdministrator) erhält eine Nachricht. Sie aktiviert das Konto (erst nach vervollständigtem Profil, Entscheidung 95) und gibt ihm die passende Rolle; die Aktivierung (Stufe 2) schaltet alle operativen Möglichkeiten und den Zugriff auf die Materialien der Rolle Allgemein frei. Der Kontozustand ist getrennt vom Status, der nur eine vom direkten Platin aktualisierte Information ist. Jeder Partner, unabhängig von der Rolle, sieht die gesamte Struktur unter sich, mit Ausnahme abgetrennter Platinum-Organisationen, samt allen Kontodaten.
 
+**Weg eines Kontos von der Erstellung bis zur Aktivierung**
+
+| Schritt | Konto aus einem Registrierungslink | Konto aus einem Import | Kontozustand | Profil |
+| --- | --- | --- | --- | --- |
+| 1. Kontoerstellung | der Inhaber füllt das Formular aus dem Link aus, legt dabei das Passwort fest und ist sofort angemeldet | eine Person der oberen Linie importiert die Struktur; das Konto hat noch kein Passwort | Wartet auf Aktivierung | zu ergänzen |
+| 2. Zugang zum Konto | hat er bereits (Passwort aus Schritt 1) | der Inhaber erhält einen 7 Tage gültigen Link und legt das Passwort fest | Wartet auf Aktivierung | zu ergänzen |
+| 3. Vervollständigung des Profils | der Inhaber gibt Vorname, Nachname und Telefon an oder prüft sie und akzeptiert die Einwilligungen | ebenso | Wartet auf Aktivierung | vollständig; die berechtigte Person erhält eine E-Mail (nur einmal) |
+| 4. Aktivierung | die berechtigte Person aktiviert das Konto | ebenso | Aktiv | vollständig |
+
+Das Festlegen des Passworts allein ändert weder den Kontozustand noch den Profilzustand. Das Profil wird in Schritt 3 vollständig, und die Aktivierung ist erst danach möglich (Entscheidungen 73, 85, 95, 96). Ein einmal vervollständigtes Profil bleibt vollständig.
+
 **Methoden der Kontoerstellung**
 
 | Methode | Der Anlegende muss kennen | Was der Kontoinhaber erhält | Was der Inhaber angibt |
@@ -115,7 +126,7 @@ Vor der Aktivierung wird das Konto des Partners um die zuvor festgelegten Daten 
 
 **Erste Konten und Anmeldung**
 
-- Konten entstehen aus Registrierungslinks, nicht aus einem öffentlich zugänglichen Formular. Das Formular enthält: E-Mail-Adresse, Passwort (mit Bestätigung), Land (Auswahl aus einer Liste, standardmäßig PL) und die Partnernummer des Kontoinhabers. Die übrigen Daten werden vor der Aktivierung ergänzt. Der Link kann mehrfach geöffnet werden, um die Registrierung zu beginnen, verliert aber seine Gültigkeit, sobald das Konto gespeichert ist, und ohne Speicherung 72 Stunden nach seiner Erzeugung. Der Empfänger des Links (E-Mail oder Telefon) ist bei der Erzeugung Pflicht; der Link selbst wird nur einmal angezeigt (Entscheidung 82). Zum Start gibt es keinen Import bestehender Strukturen, daher entstehen die Konten von oben.
+- Konten entstehen aus Registrierungslinks, nicht aus einem öffentlich zugänglichen Formular. Das Formular enthält: E-Mail-Adresse, Passwort (mit Bestätigung), Land (Auswahl aus einer Liste, standardmäßig PL) und die Partnernummer des Kontoinhabers. Die übrigen Daten werden vor der Aktivierung ergänzt. Der Link kann mehrfach geöffnet werden, um die Registrierung zu beginnen, verliert aber seine Gültigkeit, sobald das Konto gespeichert ist, und ohne Speicherung 72 Stunden nach seiner Erzeugung. Der Empfänger des Links (E-Mail oder Telefon) ist bei der Erzeugung Pflicht; der Link selbst wird nur einmal angezeigt (Entscheidung 82).
 - Ein zweiter Weg: Import eines Strukturexports aus Amway (Entscheidung 96). Die Konten entstehen ohne Passwort; der Inhaber legt es über einen 7 Tage gültigen Link fest, den ihm eine Person der oberen Linie sendet, und vervollständigt dann Profil und Einwilligungen. Die Datei darf auf Polnisch oder Englisch sein, und es werden Zeilen aus den Ländern der SLOS/CLOS-Gruppe der Organisation importiert (Entscheidung 98). Ist die erste Zeile der Datei die Person, für die importiert wird, wird sie übersprungen und nur ihre Downline importiert (Entscheidung 99). Nach dem Import bleibt ein Bericht mit den übersprungenen Personen und den Gründen, und das Log enthält die Zahlen der Übersprungenen nach Grund (Entscheidung 100). Personen mit fehlender oder verwendeter E-Mail kommen ins Wartezimmer, aus dem die obere Linie sie per Link einlädt, und der Automat setzt sie und ihre Leute an den gemerkten Platz der Struktur (Entscheidung 101).
 - Land der Partnernummer (Entscheidungen 92 und 94): zweistelliger ISO-Code, ausgewählt aus der Liste (Eintrag „PL - Polen“: Code und Name in der Sprache der Oberfläche, nach Code sortiert) der Länder der SLOS/CLOS-Gruppe der Organisation, also der Gruppe des Landes ihres Platins an der Wurzel (für eine Organisation aus Polen: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Ein Link der Art „Platinum“ lässt jedes konfigurierte Land zu. Die Nummer besteht nur aus Ziffern, 6–12 Zeichen; das Paar Land + Nummer ist eindeutig.
 - Der Link trägt den Sponsor und die Organisation, daher fragt das Formular nicht nach der Nummer des Sponsors oder des Platins. Das direkte Platin ergibt sich aus dem Organisationsschema und ist kein Kontofeld. Der Einladende kann beim Erzeugen des Links sich selbst oder eine Person aus seiner Downline als Sponsor angeben.

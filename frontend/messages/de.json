@@ -95,9 +95,8 @@
     "level": "Ebene {level}",
     "role": "Rolle",
     "state": "Kontozustand",
-    "profile": "Profil",
-    "profileDone": "Vollständig",
-    "profileMissing": "Zu ergänzen",
+    "profileDone": "Profil: vollständig",
+    "profileMissing": "Profil: zu ergänzen",
     "detached": "Abgetrennte Organisation (seit {date})"
   },
   "invitations": {

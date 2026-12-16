@@ -95,9 +95,8 @@
     "level": "Level {level}",
     "role": "Role",
     "state": "Account state",
-    "profile": "Profile",
-    "profileDone": "Complete",
-    "profileMissing": "To be completed",
+    "profileDone": "Profile: complete",
+    "profileMissing": "Profile: to be completed",
     "detached": "Detached organization (since {date})"
   },
   "invitations": {
