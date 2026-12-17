@@ -119,7 +119,7 @@ export class AccountNode {
   @Field(() => [RoleEnum])
   assignableRoles!: Role[];
 
-  /** The caller may import a structure under this account (decisions 96 and 110). */
+  /** The caller may import or invite people under this account (decisions 96, 110 and 112). */
   @Field()
   canReceiveImport!: boolean;
 

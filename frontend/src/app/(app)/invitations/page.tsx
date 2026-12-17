@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { MY_INVITATIONS_QUERY, STRUCTURE_QUERY } from "@/lib/graphql/operations";
 import { serverGql } from "@/lib/graphql/server";
-import { displayName, type Invitation, type StructureEntry } from "@/lib/graphql/types";
+import { personOptionLabel, type Invitation, type StructureEntry } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { InvitationsView } from "./invitations-view";
 
@@ -13,10 +13,11 @@ export default async function InvitationsPage() {
     serverGql<{ structure: StructureEntry[] }>(STRUCTURE_QUERY),
   ]);
 
-  // Whom the link may name as sponsor: activated people the caller can see.
+  // Whom the link may name as sponsor is the backend's decision; the rule is
+  // the same as for an import anchor (decisions 110 and 112).
   const recommenders = structure
-    .filter(({ account }) => account.state === "ACTIVE")
-    .map(({ depth, account }) => ({ id: account.id, name: displayName(account), depth }));
+    .filter(({ account }) => account.canReceiveImport)
+    .map(({ depth, account }) => ({ id: account.id, name: personOptionLabel(account), depth }));
 
   return (
     <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">

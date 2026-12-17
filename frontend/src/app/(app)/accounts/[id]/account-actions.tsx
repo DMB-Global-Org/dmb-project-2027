@@ -35,6 +35,7 @@ import {
 } from "@/lib/graphql/operations";
 import {
   displayName,
+  personOptionLabel,
   PARTNER_STATUSES,
   type Account,
   type RecommenderCandidate,
@@ -408,9 +409,7 @@ export function AccountActions({ account }: { account: Account }) {
             >
               {candidates.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {`${"– ".repeat(c.depth)}${displayName(c)}${
-                    c.partnerNumber ? ` - ${c.partnerCountry} ${c.partnerNumber}` : ""
-                  }`}
+                  {`${"– ".repeat(c.depth)}${personOptionLabel(c)}`}
                 </option>
               ))}
             </NativeSelect>

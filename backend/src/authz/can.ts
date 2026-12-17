@@ -38,9 +38,8 @@ export function can(actor: Actor, request: Request): Decision {
 
   switch (request.action) {
     case 'INVITE':
-      // A sponsor other than the inviter must be able to operate (decision 73).
-      if (!request.recommender.removed && request.recommender.state !== 'ACTIVE')
-        return deny('recommender_not_active');
+      // The sponsor must be activated (decision 73), or pending for a
+      // SuperAdministrator (decision 112).
       return canPlaceUnder(actor, request.recommender);
     case 'IMPORT_STRUCTURE':
       // Importing creates accounts under the anchor, like an invitation with

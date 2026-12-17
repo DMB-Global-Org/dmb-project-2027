@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { IMPORT_WAITING_QUERY, STRUCTURE_QUERY } from "@/lib/graphql/operations";
 import { serverGql } from "@/lib/graphql/server";
-import { displayName, type ImportWaitingEntry, type StructureEntry } from "@/lib/graphql/types";
+import { displayName, personOptionLabel, type ImportWaitingEntry, type StructureEntry } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { ImportView } from "./import-view";
 import { PendingSetupList } from "./pending-setup-list";
@@ -22,9 +22,7 @@ export default async function ImportPage() {
     .map(({ depth, account }) => ({
       id: account.id,
       depth,
-      label: account.partnerNumber
-        ? `${displayName(account)} - ${account.partnerCountry} ${account.partnerNumber}`
-        : displayName(account),
+      label: personOptionLabel(account),
     }));
   const names = Object.fromEntries(
     structure.map(({ account }) => [account.id, displayName(account)]),

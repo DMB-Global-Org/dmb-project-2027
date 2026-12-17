@@ -1020,11 +1020,16 @@ describe('import from an Amway export (decision 96)', () => {
     expect(ok(importUnder(actor, inviteRecommender()))).toBe(true);
   });
 
-  it.each(['IMPORT_STRUCTURE', 'MANAGE_IMPORT_WAITING'] as const)(
-    '%s: a pending anchor only for a SuperAdministrator, a blocked or removed one for nobody (decision 110)',
+  it.each(['INVITE', 'IMPORT_STRUCTURE', 'MANAGE_IMPORT_WAITING'] as const)(
+    '%s: a pending sponsor or anchor only for a SuperAdministrator, a blocked or removed one for nobody (decisions 110 and 112)',
     (action) => {
-      const under = (role: Role, anchor: Partial<InviteRecommenderFacts>) =>
-        can(actorOf(role), { action, anchor: inviteRecommender(anchor) });
+      const under = (role: Role, over: Partial<InviteRecommenderFacts>) =>
+        can(
+          actorOf(role),
+          action === 'INVITE'
+            ? { action, recommender: inviteRecommender(over) }
+            : { action, anchor: inviteRecommender(over) },
+        );
       const pending = { state: 'PENDING_ACTIVATION' } as const;
 
       expect(ok(under('SUPER_ADMINISTRATOR', pending))).toBe(true);
@@ -1039,17 +1044,6 @@ describe('import from an Amway export (decision 96)', () => {
       ).toBe('recommender_removed');
     },
   );
-
-  it('does not extend to invitations', () => {
-    expect(
-      reasonOf(
-        can(actorOf('SUPER_ADMINISTRATOR'), {
-          action: 'INVITE',
-          recommender: inviteRecommender({ state: 'PENDING_ACTIVATION' }),
-        }),
-      ),
-    ).toBe('recommender_not_active');
-  });
 });
 
 describe('correcting the e-mail before a password is set (decision 108)', () => {
