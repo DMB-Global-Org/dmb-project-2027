@@ -408,7 +408,9 @@ export function AccountActions({ account }: { account: Account }) {
             >
               {candidates.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {`${"– ".repeat(c.depth)}${displayName(c)}`}
+                  {`${"– ".repeat(c.depth)}${displayName(c)}${
+                    c.partnerNumber ? ` - ${c.partnerCountry} ${c.partnerNumber}` : ""
+                  }`}
                 </option>
               ))}
             </NativeSelect>
