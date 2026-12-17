@@ -25,7 +25,9 @@ export default async function ImportPage() {
     .map(({ depth, account }) => ({
       id: account.id,
       depth,
-      label: displayName(account),
+      label: account.partnerNumber
+        ? `${displayName(account)} - ${account.partnerCountry} ${account.partnerNumber}`
+        : displayName(account),
     }));
   const names = Object.fromEntries(
     structure.map(({ account }) => [account.id, displayName(account)]),
