@@ -155,6 +155,7 @@
     "retry": "Erneut versuchen",
     "NO_RECIPIENTS": "Keine Empfänger: Die Nachricht würde niemanden erreichen.",
     "IMPORT_FILE_INVALID": "Das ist kein Strukturexport von Amway, oder es fehlen benötigte Spalten.",
+    "IMPORT_LEVELS_INVALID": "Die Struktur kann nicht gelesen werden: Die Ebene in Zeile {line} passt nicht zu den Zeilen darüber. Prüfen Sie die Spalte mit der Ebene und ob Zeilen sortiert oder gelöscht wurden.",
     "IMPORT_TOO_LARGE": "Die Datei ist zu groß (höchstens 1 MB und 2000 Personen).",
     "SETUP_LINK_INVALID": "Dieser Link ist ungültig, abgelaufen oder wurde durch einen neuen ersetzt."
   },
@@ -265,7 +266,7 @@
   "import": {
     "title": "Strukturimport",
     "fileTitle": "Strukturexport von Amway",
-    "fileHint": "Wählen Sie die aus Amway exportierte CSV-Datei. Zuerst sehen Sie eine Vorschau; die Konten entstehen erst nach der Bestätigung. Die Datei darf auf Polnisch oder Englisch sein (in der Sprache, in der Amway sie exportiert hat); wir importieren Personen aus den Ländern der SLOS/CLOS-Gruppe der Organisation.",
+    "fileHint": "Wählen Sie die aus Amway exportierte CSV-Datei. Zuerst sehen Sie eine Vorschau; die Konten entstehen erst nach der Bestätigung. Die Datei darf auf Polnisch oder Englisch sein (in der Sprache, in der Amway sie exportiert hat); wir importieren Personen aus den Ländern der SLOS/CLOS-Gruppe der Organisation. Den Sponsor jeder Person bestimmen wir aus der Spalte mit der Ebene („ABO Level“ bzw. „Poziom PA“) und der Reihenfolge der Zeilen, sortieren Sie die Datei also nicht.",
     "file": "CSV-Datei",
     "anchor": "Personen ohne Sponsor in der Datei und in der Anwendung kommen unter",
     "anchorHint": "Alle anderen kommen unter ihre Sponsoren aus der Datei oder aus der Anwendung.",

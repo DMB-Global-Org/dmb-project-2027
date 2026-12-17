@@ -24,6 +24,8 @@ export type ErrorCode =
   | 'NO_RECIPIENTS'
   // Not an Amway structure export, or one without the needed columns (decision 96).
   | 'IMPORT_FILE_INVALID'
+  // A row's level does not fit the rows above it; `line` says which (decision 109).
+  | 'IMPORT_LEVELS_INVALID'
   // Over the size or row limit of one import.
   | 'IMPORT_TOO_LARGE'
   // Unknown, expired, used or replaced link to set a password (decision 96).

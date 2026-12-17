@@ -155,6 +155,7 @@
     "retry": "Spróbuj ponownie",
     "NO_RECIPIENTS": "Brak adresatów: wiadomość nikogo by nie dotarła.",
     "IMPORT_FILE_INVALID": "To nie jest eksport struktury z Amway albo brakuje w nim potrzebnych kolumn.",
+    "IMPORT_LEVELS_INVALID": "Nie można odczytać struktury: poziom w wierszu {line} nie pasuje do wierszy powyżej. Sprawdź kolumnę z poziomem i to, czy wiersze nie były sortowane ani usuwane.",
     "IMPORT_TOO_LARGE": "Plik jest za duży (najwyżej 1 MB i 2000 osób).",
     "SETUP_LINK_INVALID": "Ten link jest nieważny, wygasł albo został zastąpiony nowym."
   },
@@ -265,7 +266,7 @@
   "import": {
     "title": "Import struktury",
     "fileTitle": "Eksport struktury z Amway",
-    "fileHint": "Wybierz plik CSV wyeksportowany z Amway. Najpierw zobaczysz podgląd; konta powstaną dopiero po potwierdzeniu. Plik może być po polsku lub po angielsku (język, w którym Amway go wyeksportował); importujemy osoby z krajów grupy SLOS/CLOS organizacji.",
+    "fileHint": "Wybierz plik CSV wyeksportowany z Amway. Najpierw zobaczysz podgląd; konta powstaną dopiero po potwierdzeniu. Plik może być po polsku lub po angielsku (język, w którym Amway go wyeksportował); importujemy osoby z krajów grupy SLOS/CLOS organizacji. Sponsora każdej osoby wyznaczamy z kolumny „Poziom PA” i kolejności wierszy, więc nie sortuj pliku.",
     "file": "Plik CSV",
     "anchor": "Osoby bez rekomendującego w pliku i w aplikacji trafią pod",
     "anchorHint": "Pozostali trafią pod swoich rekomendujących z pliku albo z aplikacji.",
@@ -294,7 +295,7 @@
       "anchor_itself": "Pominięta: to osoba, dla której importujesz"
     },
     "confirmTitle": "Założyć konta?",
-    "confirmText": "Powstanie {count, plural, one {# konto} few {# konta} other {# kont}} oczekujących na aktywację, bez haseł. E-maile wyślesz osobno.",
+    "confirmText": "{count, plural, one {Powstanie # konto oczekujące na aktywację, bez hasła} few {Powstaną # konta oczekujące na aktywację, bez haseł} other {Powstanie # kont oczekujących na aktywację, bez haseł}}. E-maile wyślesz osobno.",
     "cancel": "Anuluj",
     "confirm": "Importuj",
     "done": "Założono {count, plural, one {# konto} few {# konta} other {# kont}}.",

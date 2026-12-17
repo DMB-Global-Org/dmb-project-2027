@@ -64,10 +64,14 @@ const number = () => String(randomInt(100_000_000, 999_999_999));
 function exportOf(people: [string, string, string, string][]): string {
   const header =
     '"Poziom PA","Numer PA osoby rekomendującej","Numer PA","Kraj","Nazwisko","Telefon","E-mail","Adres"';
-  const lines = people.map(
-    ([num, sponsor, country, email], i) =>
-      `"1","'${sponsor}","'${num}","'${country}","'OSOBA, TESTOWA ${i}","'Główny: +48 600 100 ${String(100 + i)}","'${email}","'ul. Testowa ${i}"`,
-  );
+  // The sponsor is written as the level (decision 109); the sponsor column is
+  // filled only for the first row. A sponsor from outside the file means level 2.
+  const levels = new Map<string, number>();
+  const lines = people.map(([num, sponsor, country, email], i) => {
+    const level = i === 0 ? 1 : (levels.get(sponsor) ?? 1) + 1;
+    levels.set(num, levels.get(num) ?? level);
+    return `"${level}","'${i === 0 ? sponsor : ''}","'${num}","'${country}","'OSOBA, TESTOWA ${i}","'Główny: +48 600 100 ${String(100 + i)}","'${email}","'ul. Testowa ${i}"`;
+  });
   return [
     '﻿"Amway","POUFNE"',
     '"Okres przyznania premii","202612"',
@@ -337,6 +341,74 @@ describe('structure import and the link to set a password (integration, decision
     expect((await partnerOf(org, created.id)).recommenderId).toBe(
       anchor.accountId,
     );
+  });
+
+  describe('the sponsor from the level (decision 109)', () => {
+    it('puts people under a person of a skipped country under the nearest one above', async () => {
+      const { org, root } = await createOrgWithRoot(testDb);
+      const a = { number: number(), email: uniqueEmail() };
+      const german = number();
+      const c = { number: number(), email: uniqueEmail() };
+
+      const body = await gql(await agentFor(root.email), RUN, {
+        csv: exportOf([
+          [a.number, number(), 'Polska', a.email],
+          [german, a.number, 'Niemcy', uniqueEmail()],
+          [c.number, german, 'Polska', c.email],
+        ]),
+        anchorId: root.accountId,
+      });
+
+      expect(body.errors).toBeUndefined();
+      expect(body.data!.runStructureImport).toMatchObject({
+        created: 2,
+        skipped: 1,
+      });
+      const aRow = (await accountOf(a.number))!;
+      const cRow = (await accountOf(c.number))!;
+      expect((await partnerOf(org, cRow.id)).recommenderId).toBe(aRow.id);
+    });
+
+    it('does not place anybody under an account that has the number of a skipped row', async () => {
+      const { org, root } = await createOrgWithRoot(testDb);
+      const shared = number();
+      await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+        partnerNumber: shared,
+      });
+      const a = { number: number(), email: uniqueEmail() };
+      const c = { number: number(), email: uniqueEmail() };
+
+      await gql(await agentFor(root.email), RUN, {
+        csv: exportOf([
+          [a.number, number(), 'Polska', a.email],
+          [shared, a.number, 'Niemcy', uniqueEmail()],
+          [c.number, shared, 'Polska', c.email],
+        ]),
+        anchorId: root.accountId,
+      });
+
+      const aRow = (await accountOf(a.number))!;
+      const cRow = (await accountOf(c.number))!;
+      expect((await partnerOf(org, cRow.id)).recommenderId).toBe(aRow.id);
+    });
+
+    it('refuses a file with a skipped level and creates nothing', async () => {
+      const { root } = await createOrgWithRoot(testDb);
+      const a = { number: number(), email: uniqueEmail() };
+      const csv = exportOf([
+        [a.number, number(), 'Polska', a.email],
+        [number(), a.number, 'Polska', uniqueEmail()],
+      ]).replace('"2",', '"4",');
+
+      const body = await gql(await agentFor(root.email), RUN, {
+        csv,
+        anchorId: root.accountId,
+      });
+
+      expect(errorOf(body)?.code).toBe('IMPORT_LEVELS_INVALID');
+      expect(await accountOf(a.number)).toBeUndefined();
+    });
   });
 
   describe('the waiting room (decision 101)', () => {
