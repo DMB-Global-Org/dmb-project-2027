@@ -3,6 +3,7 @@
 # postgres-test (5434): throwaway database for `pnpm test:int`; tests drop schemas.
 # postgres-dev  (5435): persistent database for trying the app on a copy of
 #   production data (see docs/pl/wdrozenie.md, "Lokalna baza deweloperska").
+# mailpit       (1025 SMTP, 8025 web): local inbox for outgoing e-mail.
 services:
   postgres-test:
     image: postgres:17-alpine
@@ -40,6 +41,15 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  # Catches all e-mail sent with MAIL_DRIVER=smtp; inbox at http://localhost:8025.
+  # Nothing is forwarded and nothing is kept after the container is recreated.
+  mailpit:
+    image: axllent/mailpit:v1
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
 
 volumes:
   dmb-dev-data:

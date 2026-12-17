@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – deployment and environments
 
-Status as of 14.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
+Status as of 17.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
 
 ## Environments and addresses
 
@@ -71,7 +71,7 @@ Status as of 14.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 
 The persistent container `postgres-dev` (port 5435, database `dmb_dev`, volume `dmb-dev-data`) is for trials on a copy of production data. It is separate from `postgres-test` (port 5434), which the integration tests wipe. The default address of the local database is `postgres://postgres:postgres@localhost:5435/dmb_dev` (`DATABASE_URL_LOCAL`, needs no entry in `.env`).
 
-One entry point: `pnpm local <command>` (from the root directory; decision 91). Once: `cp backend/.env.docker.example backend/.env.docker` (backend on the local database, `MAIL_DRIVER=console`) and `backend/.env.superadmin` with `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD`. You start the backend and frontend separately from the IDE (`pnpm --filter backend dev:local`, the frontend as usual with `API_URL` set to `http://localhost:8000`).
+One entry point: `pnpm local <command>` (from the root directory; decision 91). Once: `cp backend/.env.docker.example backend/.env.docker` (backend on the local database, `MAIL_DRIVER=smtp`) and `backend/.env.superadmin` with `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD`. You start the backend and frontend separately from the IDE (`pnpm --filter backend dev:local`, the frontend as usual with `API_URL` set to `http://localhost:8000`).
 
 | Command | What it does |
 | --- | --- |
@@ -93,11 +93,11 @@ Access to the local database from an SQL client (DataGrip in the IDE etc.): host
 | File | Who reads it | Contents |
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **local database** (`localhost:5435/dmb_dev`); never production |
-| `backend/.env.docker` | only the `*:local` commands (`dev:local`, `db:migrate:all:local`) | overlay: wins over `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
+| `backend/.env.docker` | only the `*:local` commands (`dev:local`, `db:migrate:all:local`) | overlay: wins over `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=smtp` |
 | `backend/.env.production.local` | only `create-superadmin:file` and `pnpm local pull` (read) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` of production |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | only `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
-The `.env*` files are outside Git. `.env` must not point to production: every script without the `:local` suffix (including `db:restore` with `--wipe` and the migrations) reads exactly this file. For commands on production use `--url-env` explicitly or `.env.production.local`. Sending mail locally: `MAIL_DRIVER=mailersend` plus `MAILERSEND_API_KEY` and `MAIL_FROM_EMAIL` in `.env` (for `dev:local` in `.env.docker`, because that file takes precedence).
+The `.env*` files are outside Git. `.env` must not point to production: every script without the `:local` suffix (including `db:restore` with `--wipe` and the migrations) reads exactly this file. For commands on production use `--url-env` explicitly or `.env.production.local`. Mail locally: `MAIL_DRIVER=smtp` sends it to Mailpit from `docker-compose.yml` (`docker compose up -d mailpit`, inbox at `http://localhost:8025`, nothing leaves the computer); `console` only prints it in the log. Outside production the backend refuses to start with `MAIL_DRIVER=mailersend` (and with `smtp` to a machine other than the local one); deliberate real sending additionally needs `MAIL_ALLOW_REAL_SEND=true`. Production means `NODE_ENV=production` or `RENDER=true`.
 
 Notes: never set `MAIL_DRIVER=mailersend` on a copy of production (real addresses); after testing delete the copy and, if no longer needed, the database (`docker compose down -v`). Do not run `dev:local` alongside `pnpm dev` on the same port.
 

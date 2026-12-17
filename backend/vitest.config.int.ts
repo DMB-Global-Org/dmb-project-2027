@@ -8,6 +8,9 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
+    // The app under test reads backend/.env; these win, so tests never
+    // depend on how the developer has mail set up.
+    env: { MAIL_DRIVER: 'console' },
     include: ['src/**/*.int-spec.ts', 'test/**/*.int-spec.ts'],
     globalSetup: ['./test/support/global-setup.ts'],
     fileParallelism: false,

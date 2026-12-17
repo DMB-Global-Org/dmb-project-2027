@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Bereitstellung und Umgebungen
 
-Stand: 14.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
+Stand: 17.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
 
 ## Umgebungen und Adressen
 
@@ -71,7 +71,7 @@ Stand: 14.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 
 Der dauerhafte Container `postgres-dev` (Port 5435, Datenbank `dmb_dev`, Volume `dmb-dev-data`) dient Versuchen mit einer Kopie der Produktionsdaten. Er ist getrennt von `postgres-test` (Port 5434), den die Integrationstests leeren. Die Standardadresse der lokalen Datenbank ist `postgres://postgres:postgres@localhost:5435/dmb_dev` (`DATABASE_URL_LOCAL`, braucht keinen Eintrag in `.env`).
 
-Ein Einstiegspunkt: `pnpm local <befehl>` (aus dem Hauptverzeichnis; Entscheidung 91). Einmalig: `cp backend/.env.docker.example backend/.env.docker` (Backend auf der lokalen Datenbank, `MAIL_DRIVER=console`) sowie `backend/.env.superadmin` mit `SUPERADMIN_EMAIL` und `SUPERADMIN_PASSWORD`. Backend und Frontend startest du getrennt aus der IDE (`pnpm --filter backend dev:local`, das Frontend wie üblich mit `API_URL` auf `http://localhost:8000`).
+Ein Einstiegspunkt: `pnpm local <befehl>` (aus dem Hauptverzeichnis; Entscheidung 91). Einmalig: `cp backend/.env.docker.example backend/.env.docker` (Backend auf der lokalen Datenbank, `MAIL_DRIVER=smtp`) sowie `backend/.env.superadmin` mit `SUPERADMIN_EMAIL` und `SUPERADMIN_PASSWORD`. Backend und Frontend startest du getrennt aus der IDE (`pnpm --filter backend dev:local`, das Frontend wie üblich mit `API_URL` auf `http://localhost:8000`).
 
 | Befehl | Was er tut |
 | --- | --- |
@@ -93,11 +93,11 @@ Zugriff auf die lokale Datenbank aus einem SQL-Client (DataGrip in der IDE usw.)
 | Datei | Wer sie liest | Inhalt |
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **lokale Datenbank** (`localhost:5435/dmb_dev`); niemals Produktion |
-| `backend/.env.docker` | nur die Befehle `*:local` (`dev:local`, `db:migrate:all:local`) | Überlagerung: hat Vorrang vor `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
+| `backend/.env.docker` | nur die Befehle `*:local` (`dev:local`, `db:migrate:all:local`) | Überlagerung: hat Vorrang vor `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=smtp` |
 | `backend/.env.production.local` | nur `create-superadmin:file` und `pnpm local pull` (lesend) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` der Produktion |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | nur `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
-Die Dateien `.env*` liegen außerhalb von Git. `.env` darf nicht auf die Produktion zeigen: Alle Skripte ohne Suffix `:local` (auch `db:restore` mit `--wipe` und die Migrationen) lesen genau diese Datei. Für Befehle auf der Produktion ausdrücklich `--url-env` oder `.env.production.local` verwenden. E-Mail-Versand lokal: `MAIL_DRIVER=mailersend` sowie `MAILERSEND_API_KEY` und `MAIL_FROM_EMAIL` in `.env` (für `dev:local` in `.env.docker`, weil diese Datei Vorrang hat).
+Die Dateien `.env*` liegen außerhalb von Git. `.env` darf nicht auf die Produktion zeigen: Alle Skripte ohne Suffix `:local` (auch `db:restore` mit `--wipe` und die Migrationen) lesen genau diese Datei. Für Befehle auf der Produktion ausdrücklich `--url-env` oder `.env.production.local` verwenden. E-Mails lokal: `MAIL_DRIVER=smtp` schickt sie an Mailpit aus `docker-compose.yml` (`docker compose up -d mailpit`, Postfach unter `http://localhost:8025`, nichts verlässt den Rechner); `console` gibt sie nur im Log aus. Außerhalb der Produktion verweigert das Backend den Start mit `MAIL_DRIVER=mailersend` (und mit `smtp` an einen anderen als den lokalen Rechner); bewusster echter Versand braucht zusätzlich `MAIL_ALLOW_REAL_SEND=true`. Als Produktion gilt `NODE_ENV=production` oder `RENDER=true`.
 
 Hinweise: niemals `MAIL_DRIVER=mailersend` auf einer Kopie der Produktion setzen (echte Adressen); nach den Tests die Kopie und, falls nicht mehr nötig, die Datenbank löschen (`docker compose down -v`). `dev:local` nicht parallel zu `pnpm dev` auf demselben Port starten.
 

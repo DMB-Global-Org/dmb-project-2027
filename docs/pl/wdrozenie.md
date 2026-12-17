@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – wdrożenie i środowiska
 
-Stan na 14.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
+Stan na 17.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
 
 ## Środowiska i adresy
 
@@ -69,7 +69,7 @@ Stan na 14.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 
 Trwały kontener `postgres-dev` (port 5435, baza `dmb_dev`, wolumen `dmb-dev-data`) służy do prób na kopii danych produkcyjnych. Jest osobny od `postgres-test` (port 5434), który testy integracyjne czyszczą. Domyślny adres lokalnej bazy to `postgres://postgres:postgres@localhost:5435/dmb_dev` (`DATABASE_URL_LOCAL`, nie wymaga wpisu w `.env`).
 
-Jedno wejście: `pnpm local <polecenie>` (z katalogu głównego; decyzja 91). Jednorazowo: `cp backend/.env.docker.example backend/.env.docker` (backend na lokalną bazę, `MAIL_DRIVER=console`) oraz `backend/.env.superadmin` z `SUPERADMIN_EMAIL` i `SUPERADMIN_PASSWORD`. Backend i frontend uruchamiasz osobno z IDE (`pnpm --filter backend dev:local`, frontend jak zwykle z `API_URL` na `http://localhost:8000`).
+Jedno wejście: `pnpm local <polecenie>` (z katalogu głównego; decyzja 91). Jednorazowo: `cp backend/.env.docker.example backend/.env.docker` (backend na lokalną bazę, `MAIL_DRIVER=smtp`) oraz `backend/.env.superadmin` z `SUPERADMIN_EMAIL` i `SUPERADMIN_PASSWORD`. Backend i frontend uruchamiasz osobno z IDE (`pnpm --filter backend dev:local`, frontend jak zwykle z `API_URL` na `http://localhost:8000`).
 
 | Polecenie | Co robi |
 | --- | --- |
@@ -91,11 +91,11 @@ Dostęp do lokalnej bazy z klienta SQL (DataGrip w IDE itp.): host `localhost`, 
 | Plik | Kto go czyta | Zawartość |
 | --- | --- | --- |
 | `backend/.env` | `pnpm dev`, `start*`, `db:migrate`, `db:generate`, `db:studio`, `db:migrate:all`, `db:backup`, `db:restore`, `create-superadmin` | **lokalna baza** (`localhost:5435/dmb_dev`); nigdy produkcja |
-| `backend/.env.docker` | tylko komendy `*:local` (`dev:local`, `db:migrate:all:local`) | nakładka: wygrywa z `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=console` |
+| `backend/.env.docker` | tylko komendy `*:local` (`dev:local`, `db:migrate:all:local`) | nakładka: wygrywa z `.env`; `PORT`, `CORS_ORIGINS`, `APP_BASE_URL`, `MAIL_DRIVER=smtp` |
 | `backend/.env.production.local` | tylko `create-superadmin:file` i `pnpm local pull` (odczyt) | `DATABASE_URL` (5432), `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` produkcji |
 | `backend/.env.superadmin` | `pnpm local empty`, `create-superadmin:file` | tylko `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` |
 
-Pliki `.env*` są poza Gitem. `.env` nie może wskazywać na produkcję: wszystkie skrypty bez sufiksu `:local` (w tym `db:restore` z `--wipe` i migracje) czytają właśnie ten plik. Do poleceń na produkcji używaj jawnie `--url-env` albo `.env.production.local`. Wysyłka maili lokalnie: `MAIL_DRIVER=mailersend` plus `MAILERSEND_API_KEY` i `MAIL_FROM_EMAIL` w `.env` (dla `dev:local` w `.env.docker`, bo ten plik ma pierwszeństwo).
+Pliki `.env*` są poza Gitem. `.env` nie może wskazywać na produkcję: wszystkie skrypty bez sufiksu `:local` (w tym `db:restore` z `--wipe` i migracje) czytają właśnie ten plik. Do poleceń na produkcji używaj jawnie `--url-env` albo `.env.production.local`. Maile lokalnie: `MAIL_DRIVER=smtp` wysyła je do Mailpita z `docker-compose.yml` (`docker compose up -d mailpit`, skrzynka pod `http://localhost:8025`, nic nie wychodzi z komputera); `console` tylko wypisuje je w logu. Poza produkcją backend odmawia startu z `MAIL_DRIVER=mailersend` (i z `smtp` na inny komputer niż lokalny); świadoma prawdziwa wysyłka wymaga dodatkowo `MAIL_ALLOW_REAL_SEND=true`. Za produkcję uznawane jest `NODE_ENV=production` albo `RENDER=true`.
 
 Uwagi: nigdy nie ustawiać `MAIL_DRIVER=mailersend` na kopii produkcji (prawdziwe adresy); po testach usunąć kopię i, jeśli niepotrzebna, bazę (`docker compose down -v`). Nie uruchamiać `dev:local` równolegle z `pnpm dev` na tym samym porcie.
 

@@ -6,6 +6,7 @@ import { MAIL_TRANSPORT, type MailTransport } from './mail.types.js';
 import { MailerSendTransport } from './mailersend.transport.js';
 import { OutboxDispatcher } from './outbox-dispatcher.js';
 import { OutboxService } from './outbox.service.js';
+import { SmtpTransport } from './smtp.transport.js';
 
 @Module({
   providers: [
@@ -13,8 +14,17 @@ import { OutboxService } from './outbox.service.js';
       provide: MAIL_TRANSPORT,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): MailTransport => {
-        if (config.get('MAIL_DRIVER', { infer: true }) !== 'mailersend') {
-          return new ConsoleTransport();
+        const driver = config.get('MAIL_DRIVER', { infer: true });
+        if (driver === 'console') return new ConsoleTransport();
+        if (driver === 'smtp') {
+          return new SmtpTransport({
+            host: config.get('SMTP_HOST', { infer: true }),
+            port: config.get('SMTP_PORT', { infer: true }),
+            fromEmail:
+              config.get('MAIL_FROM_EMAIL', { infer: true }) ??
+              'no-reply@localhost.test',
+            fromName: config.get('MAIL_FROM_NAME', { infer: true }),
+          });
         }
         // validateEnv guarantees these two when the driver is mailersend.
         return new MailerSendTransport({
