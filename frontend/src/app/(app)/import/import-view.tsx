@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { PersonSelect, type PersonOption } from "@/components/person-select";
 import {
   Table,
   TableBody,
@@ -31,12 +31,6 @@ import { IMPORT_PREVIEW_QUERY, IMPORT_RUN_MUTATION } from "@/lib/graphql/operati
 import type { StructureImport, StructureImportRow } from "@/lib/graphql/types";
 import { useApiErrorText } from "@/lib/use-api-error";
 
-interface Anchor {
-  id: string;
-  depth: number;
-  label: string;
-}
-
 const personName = (row: Pick<StructureImportRow, "firstName" | "lastName" | "email">) =>
   [row.firstName, row.lastName].filter(Boolean).join(" ") || row.email || "–";
 
@@ -45,7 +39,7 @@ export function ImportView({
   names,
   defaultAnchor,
 }: {
-  anchors: Anchor[];
+  anchors: PersonOption[];
   /** Names of the accounts the caller sees, by id. */
   names: Record<string, string>;
   defaultAnchor: string;
@@ -150,20 +144,16 @@ export function ImportView({
               <Input id="import-file" type="file" accept=".csv,text/csv" onChange={pickFile} />
             </FormField>
             <FormField id="anchor" label={t("anchor")} hint={t("anchorHint")}>
-              <NativeSelect
+              <PersonSelect
                 id="anchor"
+                options={anchors}
                 value={anchorId}
-                onChange={(e) => {
-                  setAnchorId(e.target.value);
+                indent={"\u00a0\u00a0"}
+                onChange={(id) => {
+                  setAnchorId(id);
                   setPlan(null);
                 }}
-              >
-                {anchors.map((anchor) => (
-                  <option key={anchor.id} value={anchor.id}>
-                    {`${"  ".repeat(anchor.depth)}${anchor.label}`}
-                  </option>
-                ))}
-              </NativeSelect>
+              />
             </FormField>
           </div>
           <p className="text-xs text-muted-foreground">{t("privacy")}</p>

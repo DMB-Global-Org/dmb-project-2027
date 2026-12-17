@@ -106,6 +106,7 @@
     "profileMissing": "Profil: do uzupełnienia",
     "search": "Wyszukaj:",
     "searchPlaceholder": "Nazwisko, imię, e-mail, kraj, numer PA",
+    "searchFound": "Znaleziono: {count}",
     "searchEmpty": "Nikogo nie znaleziono.",
     "indentLevels": "Wcięcia do poziomu",
     "detached": "Odpięta organizacja (od {date})"

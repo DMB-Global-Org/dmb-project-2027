@@ -101,6 +101,7 @@
     "profileMissing": "Profile: to be completed",
     "search": "Search:",
     "searchPlaceholder": "Last name, first name, e-mail, country, Partner number",
+    "searchFound": "Found: {count}",
     "searchEmpty": "No one found.",
     "indentLevels": "Indent up to level",
     "detached": "Detached organization (since {date})"
