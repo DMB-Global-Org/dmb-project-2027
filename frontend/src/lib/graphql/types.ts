@@ -184,3 +184,13 @@ export interface AccountSetupPreview {
   email: string;
   expiresAt: string;
 }
+
+/** Name with the country and Partner number, for lists a person is picked from. */
+export function personOptionLabel(
+  person: Pick<Account, "firstName" | "lastName" | "email" | "partnerNumber" | "partnerCountry">,
+): string {
+  const name = displayName(person);
+  return person.partnerNumber
+    ? `${name} - ${person.partnerCountry} ${person.partnerNumber}`
+    : name;
+}

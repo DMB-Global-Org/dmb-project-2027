@@ -254,6 +254,31 @@ describe('invitations and registration (integration)', () => {
       });
     });
 
+    it('lets only a SuperAdministrator name a sponsor who awaits activation (decision 112)', async () => {
+      const { org, root } = await newOrg();
+      const pending = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+        state: 'PENDING_ACTIVATION',
+      });
+      const superAdmin = await createSuperAdmin(testDb);
+      const input = {
+        kind: 'PARTNER',
+        recipientEmail: uniqueEmail(),
+        recommenderId: pending.accountId,
+      };
+
+      const refused = await gql(await agentFor(root.email), CREATE, { input });
+      expect(errorOf(refused)).toMatchObject({
+        code: 'FORBIDDEN',
+        reason: 'recommender_not_active',
+      });
+
+      const allowed = await gql(await agentFor(superAdmin.email), CREATE, {
+        input,
+      });
+      expect(allowed.errors).toBeUndefined();
+    });
+
     it('refuses an account that still awaits activation', async () => {
       const { org, root } = await newOrg();
       const pending = await createPartner(testDb, org, {
