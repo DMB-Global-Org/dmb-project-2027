@@ -142,7 +142,7 @@ async function confirm(question: string): Promise<boolean> {
 const commands: Record<string, (name?: string) => Promise<void>> = {
   async up() {
     guardEnvDocker();
-    await run('docker', [...COMPOSE, 'up', '-d', '--wait', 'postgres-dev']);
+    await run('docker', [...COMPOSE, 'up', '-d', '--wait', 'postgres-dev', 'mailpit']);
     if (await hasAppSchema()) {
       console.log(
         'Local database already has data; use "pull" to refresh it from production.',

@@ -44,9 +44,18 @@ const envSchema = z
     // Number of reverse proxies in front of the app (Render, Vercel). With it
     // set correctly, req.ip is the real client IP (login throttling, audit log).
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
-    // Outgoing e-mail: `console` only logs messages (development, and until the
-    // sending domain is set up); `mailersend` sends them through MailerSend.
-    MAIL_DRIVER: z.enum(['console', 'mailersend']).default('console'),
+    // Set to "true" by Render in every service it runs.
+    RENDER: z.string().optional(),
+    // Outgoing e-mail: `console` only logs messages, `smtp` hands them to a
+    // local mail catcher (Mailpit), `mailersend` sends them through MailerSend.
+    MAIL_DRIVER: z.enum(['console', 'smtp', 'mailersend']).default('console'),
+    SMTP_HOST: z.string().min(1).default('127.0.0.1'),
+    SMTP_PORT: z.coerce.number().int().positive().default(1025),
+    // Outside production, sending to real addresses needs this set to "true".
+    MAIL_ALLOW_REAL_SEND: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
     MAILERSEND_API_KEY: z.string().min(1).optional(),
     MAIL_FROM_EMAIL: z.email().optional(),
     MAIL_FROM_NAME: z.string().min(1).default('dMb Global Projekt 2027'),
@@ -54,6 +63,32 @@ const envSchema = z
     MAIL_DISPATCH_INTERVAL_MS: z.coerce.number().int().min(0).default(10_000),
   })
   .superRefine((env, ctx) => {
+    // A development database holds real addresses (imports, copies of
+    // production), so reaching them must be a deliberate choice.
+    const production = env.NODE_ENV === 'production' || env.RENDER === 'true';
+    if (!production && !env.MAIL_ALLOW_REAL_SEND) {
+      if (env.MAIL_DRIVER === 'mailersend') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MAIL_DRIVER'],
+          message:
+            'MAIL_DRIVER=mailersend sends real e-mail and this is not production. ' +
+            'Use smtp (Mailpit) or console, or set MAIL_ALLOW_REAL_SEND=true on purpose',
+        });
+      }
+      if (
+        env.MAIL_DRIVER === 'smtp' &&
+        !['127.0.0.1', 'localhost', '::1'].includes(env.SMTP_HOST)
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['SMTP_HOST'],
+          message:
+            'SMTP_HOST is not this computer and this is not production. ' +
+            'Use 127.0.0.1 (Mailpit), or set MAIL_ALLOW_REAL_SEND=true on purpose',
+        });
+      }
+    }
     if (env.MAIL_DRIVER !== 'mailersend') return;
     for (const key of ['MAILERSEND_API_KEY', 'MAIL_FROM_EMAIL'] as const) {
       if (!env[key]) {
