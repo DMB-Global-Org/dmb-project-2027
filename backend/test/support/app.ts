@@ -54,7 +54,7 @@ export const errorOf = (body: GqlBody) => body.errors?.[0]?.extensions;
 export async function dispatchUntil(
   app: INestApplication,
   delivered: () => boolean,
-  maxRuns = 50,
+  maxRuns = 200,
 ): Promise<void> {
   const dispatcher = app.get(OutboxDispatcher);
   for (let run = 0; run < maxRuns && !delivered(); run++) {

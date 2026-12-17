@@ -1,3 +1,4 @@
+import type { AccountState } from '../db/schema/enums.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
@@ -663,7 +664,8 @@ export class AccountsService {
   /**
    * Moves a person, with their whole downline, under another sponsor of the
    * same organization (decision 71). `invited_by_id` never changes; the old
-   * sponsor stays in the log. The moved person and the new sponsor are told.
+   * sponsor stays in the log. The moved person, the new sponsor and the
+   * previous one are told, each only if their account is active (decision 111).
    */
   async changeRecommender(
     auth: AuthContext,
@@ -714,27 +716,32 @@ export class AccountsService {
         target.orgSchema,
         newRecommenderId,
       );
+      const previousId = target.partner.recommenderId;
+      const previous = previousId
+        ? await this.contact(tx, target.orgSchema, previousId)
+        : null;
       if (moved && sponsor) {
-        await this.outbox.enqueue(tx, {
-          type: 'recommenderChanged',
-          recipientEmail: moved.email,
-          locale: moved.locale,
-          payload: {
-            variant: 'moved',
-            personName: moved.name,
-            recommenderName: sponsor.name,
-          },
-        });
-        await this.outbox.enqueue(tx, {
-          type: 'recommenderChanged',
-          recipientEmail: sponsor.email,
-          locale: sponsor.locale,
-          payload: {
-            variant: 'newRecommender',
-            personName: moved.name,
-            recommenderName: sponsor.name,
-          },
-        });
+        const recipients = [
+          { variant: 'moved', to: moved },
+          { variant: 'newRecommender', to: sponsor },
+          { variant: 'previousRecommender', to: previous },
+        ] as const;
+        for (const { variant, to } of recipients) {
+          // Only activated accounts are told (decision 111).
+          if (to?.state !== 'ACTIVE') continue;
+          await this.outbox.enqueue(tx, {
+            type: 'recommenderChanged',
+            recipientEmail: to.email,
+            locale: to.locale,
+            payload: {
+              variant,
+              personName: moved.name,
+              // The previous sponsor is not told where the person went.
+              recommenderName:
+                variant === 'previousRecommender' ? '' : sponsor.name,
+            },
+          });
+        }
       }
     });
     return this.viewAfterChange(auth, id);
@@ -822,9 +829,9 @@ export class AccountsService {
   }
 
   /**
-   * Whom the person could be moved under: activated members of the caller's
-   * downline (a SuperAdministrator: of the whole organization), except the
-   * person, their downline and their current sponsor.
+   * Whom the person could be moved under: members of the caller's downline
+   * (a SuperAdministrator: of the whole organization) that `can` accepts as
+   * the new sponsor, except the person, their downline and their current sponsor.
    */
   async recommenderCandidates(
     auth: AuthContext,
@@ -865,13 +872,25 @@ export class AccountsService {
     );
     return candidates.flatMap(({ accountId, depth }) => {
       const row = rows.get(accountId);
-      if (!row || row.partner.state !== 'ACTIVE') return [];
+      if (!row) return [];
+      const decision = can(auth.actor, {
+        action: 'CHANGE_RECOMMENDER',
+        target: target.facts,
+        newRecommender: {
+          ...ANY_VALID_RECOMMENDER,
+          state: row.partner.state,
+          removed: row.partner.removedAt !== null,
+        },
+      });
+      if (!decision.allowed) return [];
       return [
         {
           id: accountId,
           email: row.email,
           firstName: row.partner.firstName,
           lastName: row.partner.lastName,
+          partnerNumber: row.partnerNumber,
+          partnerCountry: row.partnerCountry,
           depth,
         },
       ];
@@ -933,12 +952,18 @@ export class AccountsService {
     tx: Tx,
     orgSchema: string,
     accountId: string,
-  ): Promise<{ email: string; locale: string; name: string } | null> {
+  ): Promise<{
+    email: string;
+    locale: string;
+    name: string;
+    state: AccountState;
+  } | null> {
     const { partners } = orgTables(orgSchema);
     const [row] = await tx
       .select({
         email: accounts.email,
         locale: accounts.locale,
+        state: partners.state,
         firstName: partners.firstName,
         lastName: partners.lastName,
       })
@@ -950,6 +975,7 @@ export class AccountsService {
       email: row.email,
       locale: row.locale,
       name: fullName(row.firstName, row.lastName) || row.email,
+      state: row.state,
     };
   }
 
@@ -1164,6 +1190,16 @@ export class AccountsService {
       createdAt: partner.createdAt,
       allowedActions,
       assignableRoles,
+      canReceiveImport:
+        row.detached === null &&
+        can(actor, {
+          action: 'IMPORT_STRUCTURE',
+          anchor: {
+            actorIsAncestorOrSelf: facts.isSelf || facts.actorIsAncestor,
+            state: partner.state,
+            removed: facts.removed,
+          },
+        }).allowed,
       partnerCountries: [],
       awaitingSetup: row.awaitingSetup,
       setupLinkSentAt: row.setupLink?.sentAt ?? null,

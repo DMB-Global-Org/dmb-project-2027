@@ -616,6 +616,18 @@ describe('change of sponsor (decision 71)', () => {
     ).toBe(true);
   });
 
+  it('lets a SuperAdministrator move people under a pending account (decision 110)', () => {
+    expect(
+      ok(
+        move(
+          actorOf('SUPER_ADMINISTRATOR'),
+          outsideTarget(),
+          newRecommender({ state: 'PENDING_ACTIVATION' }),
+        ),
+      ),
+    ).toBe(true);
+  });
+
   it.each(['PENDING_ACTIVATION', 'DEACTIVATED'] as const)(
     'refuses a new sponsor in state %s (decision 86)',
     (state) => {
@@ -626,15 +638,17 @@ describe('change of sponsor (decision 71)', () => {
           ),
         ).toBe('recommender_not_active');
       }
-      expect(
-        reasonOf(
-          move(
-            actorOf('SUPER_ADMINISTRATOR'),
-            outsideTarget(),
-            newRecommender({ state }),
+      if (state === 'DEACTIVATED') {
+        expect(
+          reasonOf(
+            move(
+              actorOf('SUPER_ADMINISTRATOR'),
+              outsideTarget(),
+              newRecommender({ state }),
+            ),
           ),
-        ),
-      ).toBe('recommender_not_active');
+        ).toBe('recommender_not_active');
+      }
     },
   );
 
@@ -1004,6 +1018,37 @@ describe('import from an Amway export (decision 96)', () => {
       reasonOf(importUnder(actor, inviteRecommender({ removed: true }))),
     ).toBe('recommender_removed');
     expect(ok(importUnder(actor, inviteRecommender()))).toBe(true);
+  });
+
+  it.each(['IMPORT_STRUCTURE', 'MANAGE_IMPORT_WAITING'] as const)(
+    '%s: a pending anchor only for a SuperAdministrator, a blocked or removed one for nobody (decision 110)',
+    (action) => {
+      const under = (role: Role, anchor: Partial<InviteRecommenderFacts>) =>
+        can(actorOf(role), { action, anchor: inviteRecommender(anchor) });
+      const pending = { state: 'PENDING_ACTIVATION' } as const;
+
+      expect(ok(under('SUPER_ADMINISTRATOR', pending))).toBe(true);
+      for (const role of ROLES.filter((r) => r !== 'SUPER_ADMINISTRATOR')) {
+        expect(reasonOf(under(role, pending))).toBe('recommender_not_active');
+      }
+      expect(
+        reasonOf(under('SUPER_ADMINISTRATOR', { state: 'DEACTIVATED' })),
+      ).toBe('recommender_not_active');
+      expect(
+        reasonOf(under('SUPER_ADMINISTRATOR', { ...pending, removed: true })),
+      ).toBe('recommender_removed');
+    },
+  );
+
+  it('does not extend to invitations', () => {
+    expect(
+      reasonOf(
+        can(actorOf('SUPER_ADMINISTRATOR'), {
+          action: 'INVITE',
+          recommender: inviteRecommender({ state: 'PENDING_ACTIVATION' }),
+        }),
+      ),
+    ).toBe('recommender_not_active');
   });
 });
 

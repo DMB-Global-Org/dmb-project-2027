@@ -1,4 +1,4 @@
-import type { Role } from '../db/schema/enums.js';
+import type { AccountState, Role } from '../db/schema/enums.js';
 import { isAccessRole, isAtLeast, roleLevel } from './roles.js';
 import type {
   Actor,
@@ -38,15 +38,18 @@ export function can(actor: Actor, request: Request): Decision {
 
   switch (request.action) {
     case 'INVITE':
-      return canInvite(actor, request.recommender);
+      // A sponsor other than the inviter must be able to operate (decision 73).
+      if (!request.recommender.removed && request.recommender.state !== 'ACTIVE')
+        return deny('recommender_not_active');
+      return canPlaceUnder(actor, request.recommender);
     case 'IMPORT_STRUCTURE':
       // Importing creates accounts under the anchor, like an invitation with
       // that sponsor: anybody active, in their own downline (decision 96).
-      return canInvite(actor, request.anchor);
+      return canPlaceUnder(actor, request.anchor);
     case 'MANAGE_IMPORT_WAITING':
       // Whoever may import under the anchor handles the people waiting
       // from that import (decision 101).
-      return canInvite(actor, request.anchor);
+      return canPlaceUnder(actor, request.anchor);
     case 'SEND_ACCOUNT_SETUP':
       return canSendAccountSetup(actor, request.target);
     case 'CHANGE_ACCOUNT_EMAIL':
@@ -119,13 +122,24 @@ function commonTargetChecks(target: TargetFacts): Decision | null {
   return null;
 }
 
-function canInvite(
+/**
+ * May people be put under this account? It must be activated; a
+ * SuperAdministrator may also use one that awaits activation (decision 110).
+ */
+function mayReceive(actor: Actor, state: AccountState): boolean {
+  return (
+    state === 'ACTIVE' ||
+    (isSuperAdmin(actor) && state === 'PENDING_ACTIVATION')
+  );
+}
+
+function canPlaceUnder(
   actor: Actor,
   recommender: InviteRecommenderFacts,
 ): Decision {
   if (recommender.removed) return deny('recommender_removed');
-  // A sponsor other than the inviter must be able to operate (decision 73).
-  if (recommender.state !== 'ACTIVE') return deny('recommender_not_active');
+  if (!mayReceive(actor, recommender.state))
+    return deny('recommender_not_active');
   if (isSuperAdmin(actor)) return ALLOW;
   return recommender.actorIsAncestorOrSelf ? ALLOW : deny('not_in_scope');
 }
@@ -302,8 +316,9 @@ function canChangeRecommender(
 
   if (!newRecommender.sameOrgAsTarget) return deny('other_org');
   if (newRecommender.removed) return deny('recommender_removed');
-  // Like in invitations (decision 73): the new sponsor must be able to operate (decision 86).
-  if (newRecommender.state !== 'ACTIVE') return deny('recommender_not_active');
+  // Activated (decision 86), or pending for a SuperAdministrator (decision 110).
+  if (!mayReceive(actor, newRecommender.state))
+    return deny('recommender_not_active');
   if (newRecommender.isTargetOrInTargetSubtree) return deny('cycle');
   return ALLOW;
 }

@@ -27,7 +27,7 @@ const NODE = 'id recommenderId state removed allowedActions';
 const MOVE = `mutation ($id: ID!, $recommenderId: ID!) {
   changeAccountRecommender(id: $id, recommenderId: $recommenderId) { ${NODE} } }`;
 const REMOVE = 'mutation ($id: ID!) { removeAccountFromStructure(id: $id) }';
-const CANDIDATES = `query ($id: ID!) { recommenderCandidates(id: $id) { id depth } }`;
+const CANDIDATES = `query ($id: ID!) { recommenderCandidates(id: $id) { id partnerNumber partnerCountry depth } }`;
 const STRUCTURE = '{ structure { depth account { id recommenderId } } }';
 const ACCOUNT = `query ($id: ID!) { account(id: $id) { ${NODE} } }`;
 const MINE = '{ myInvitations { id status } }';
@@ -164,29 +164,54 @@ describe('moving and removing people in the structure (integration)', () => {
       });
     });
 
-    it('tells the moved person and the new sponsor, not the Platinum', async () => {
+    it('tells the moved person, the new sponsor and the previous one (decision 111)', async () => {
       const { root, a, b } = await newOrg();
 
       await gql(await agentFor(root.email), MOVE, {
         id: a.accountId,
         recommenderId: b.accountId,
       });
-      await dispatchUntil(
-        app,
-        () =>
-          mailbox.some((m) => m.to === a.email) &&
-          mailbox.some((m) => m.to === b.email),
+      const to = [a.email, b.email, root.email];
+      await dispatchUntil(app, () =>
+        to.every((email) => mailbox.some((m) => m.to === email)),
       );
 
-      const toMoved = mailbox.find((m) => m.to === a.email);
-      const toSponsor = mailbox.find((m) => m.to === b.email);
-      expect(toMoved?.text).toContain('Bogdan Brzeski');
-      expect(toSponsor?.text).toContain('Anna Adamska');
-      const rootMail = (await queuedFor(root.email)).filter(
-        (n) => n.type === 'recommenderChanged',
-      );
-      expect(rootMail).toHaveLength(0);
+      const textTo = (email: string) =>
+        mailbox.find((m) => m.to === email)?.text;
+      expect(textTo(a.email)).toContain('Bogdan Brzeski');
+      expect(textTo(b.email)).toContain('Anna Adamska');
+      expect(textTo(root.email)).toContain('Anna Adamska');
+      // The previous sponsor does not learn where the person went.
+      expect(textTo(root.email)).not.toContain('Bogdan Brzeski');
     });
+
+    it.each(['PENDING_ACTIVATION', 'DEACTIVATED'] as const)(
+      'tells nobody whose account is %s (decision 111)',
+      async (state) => {
+        const { org } = await newOrg();
+        const previous = await createPartner(testDb, org, { state });
+        const moved = await createPartner(testDb, org, {
+          recommenderId: previous.accountId,
+          state,
+        });
+        const sponsor = await createPartner(testDb, org);
+        const superAdmin = await createSuperAdmin(testDb);
+
+        const body = await gql(await agentFor(superAdmin.email), MOVE, {
+          id: moved.accountId,
+          recommenderId: sponsor.accountId,
+        });
+        expect(body.errors).toBeUndefined();
+
+        const count = async (email: string) =>
+          (await queuedFor(email)).filter((n) => n.type === 'recommenderChanged')
+            .length;
+        expect(await count(moved.email)).toBe(0);
+        expect(await count(previous.email)).toBe(0);
+        // The active one of the three is still told.
+        expect(await count(sponsor.email)).toBe(1);
+      },
+    );
 
     it('lets any partner rearrange their own downline, whatever their role', async () => {
       const { org, a, a1, a2 } = await newOrg();
@@ -333,6 +358,72 @@ describe('moving and removing people in the structure (integration)', () => {
         });
         expect(errorOf(body)?.reason).toBe('recommender_not_active');
       }
+    });
+
+    it('lets a SuperAdministrator list and pick a pending sponsor, not a deactivated one (decision 110)', async () => {
+      const { org, root, a } = await newOrg();
+      const pending = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+        state: 'PENDING_ACTIVATION',
+        partnerNumber: '7654321',
+        partnerCountry: 'DE',
+      });
+      const idle = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+        state: 'DEACTIVATED',
+      });
+      const superAdmin = await createSuperAdmin(testDb);
+      const agent = await agentFor(superAdmin.email);
+
+      // The same accounts are offered as the place for an import.
+      const STRUCTURE = `query { structure { account { id canReceiveImport } } }`;
+      const receiving = async (as: typeof agent) => {
+        const body = await gql(as, STRUCTURE);
+        return new Map<string, boolean>(
+          body.data!.structure.map(
+            (e: { account: { id: string; canReceiveImport: boolean } }) => [
+              e.account.id,
+              e.account.canReceiveImport,
+            ],
+          ),
+        );
+      };
+      const forSuper = await receiving(agent);
+      expect(forSuper.get(pending.accountId)).toBe(true);
+      expect(forSuper.get(idle.accountId)).toBe(false);
+      const forPlatinum = await receiving(await agentFor(root.email));
+      expect(forPlatinum.get(root.accountId)).toBe(true);
+      expect(forPlatinum.get(pending.accountId)).toBe(false);
+
+      const listed = await gql(agent, CANDIDATES, { id: a.accountId });
+      const ids = listed.data!.recommenderCandidates.map(
+        (r: { id: string }) => r.id,
+      );
+      expect(ids).toContain(pending.accountId);
+      expect(ids).not.toContain(idle.accountId);
+      // The list names people with their Partner number and its country.
+      expect(listed.data!.recommenderCandidates).toContainEqual(
+        expect.objectContaining({
+          id: pending.accountId,
+          partnerNumber: '7654321',
+          partnerCountry: 'DE',
+        }),
+      );
+
+      const refused = await gql(agent, MOVE, {
+        id: a.accountId,
+        recommenderId: idle.accountId,
+      });
+      expect(errorOf(refused)?.reason).toBe('recommender_not_active');
+
+      const moved = await gql(agent, MOVE, {
+        id: a.accountId,
+        recommenderId: pending.accountId,
+      });
+      expect(moved.errors).toBeUndefined();
+      expect((await partnerRow(org, a.accountId)).recommenderId).toBe(
+        pending.accountId,
+      );
     });
 
     it('lets only one of two simultaneous moves that would close a cycle win', async () => {

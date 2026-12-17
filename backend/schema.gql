@@ -20,6 +20,7 @@ type AccountNode {
   allowedActions: [AccountAction!]!
   assignableRoles: [Role!]!
   awaitingSetup: Boolean!
+  canReceiveImport: Boolean!
   createdAt: DateTime!
   detachedOrg: Boolean!
   email: String!
@@ -209,6 +210,8 @@ type RecommenderCandidate {
   firstName: String
   id: ID!
   lastName: String
+  partnerCountry: String
+  partnerNumber: String
 }
 
 input RegisterInput {

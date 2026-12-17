@@ -16,12 +16,9 @@ export default async function ImportPage() {
     serverGql<{ importWaiting: ImportWaitingEntry[] }>(IMPORT_WAITING_QUERY),
   ]);
 
-  // People may go under any active account of the caller's structure.
+  // Which accounts may take imported people is the backend's decision.
   const anchors = structure
-    .filter(
-      ({ account }) =>
-        account.state === "ACTIVE" && !account.removed && !account.detachedOrg,
-    )
+    .filter(({ account }) => account.canReceiveImport)
     .map(({ depth, account }) => ({
       id: account.id,
       depth,

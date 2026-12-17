@@ -119,6 +119,10 @@ export class AccountNode {
   @Field(() => [RoleEnum])
   assignableRoles!: Role[];
 
+  /** The caller may import a structure under this account (decisions 96 and 110). */
+  @Field()
+  canReceiveImport!: boolean;
+
   /**
    * ISO codes the caller may set as the Partner number's country (decision
    * 92); filled only on the single-account view, when the number may change.
@@ -152,6 +156,12 @@ export class RecommenderCandidate {
 
   @Field(() => String, { nullable: true })
   lastName!: string | null;
+
+  @Field(() => String, { nullable: true })
+  partnerNumber!: string | null;
+
+  @Field(() => String, { nullable: true })
+  partnerCountry!: string | null;
 
   /** Depth below the top of what the caller sees (for the indentation of a list). */
   @Field(() => Int)

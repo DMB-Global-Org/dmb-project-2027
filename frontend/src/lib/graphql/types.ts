@@ -65,6 +65,8 @@ export interface Account {
   removed: boolean;
   allowedActions: string[];
   assignableRoles: Role[];
+  /** The caller may import a structure under this account. */
+  canReceiveImport: boolean;
   /** ISO codes allowed for the Partner number; filled on the account page only. */
   partnerCountries: string[];
   /** Imported, the holder has not set a password yet (decision 96). */
@@ -76,6 +78,8 @@ export interface Account {
 
 export interface RecommenderCandidate {
   id: string;
+  partnerNumber: string | null;
+  partnerCountry: string | null;
   email: string;
   firstName: string | null;
   lastName: string | null;

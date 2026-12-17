@@ -1,6 +1,6 @@
 export const ACCOUNT_FIELDS = `id email firstName lastName phone partnerNumber partnerCountry
   role status state profileCompleted recommenderId isOrgRoot detachedOrg promotedAt promotedBy removed allowedActions assignableRoles
-  partnerCountries awaitingSetup setupLinkSentAt setupLinkExpiresAt`;
+  canReceiveImport partnerCountries awaitingSetup setupLinkSentAt setupLinkExpiresAt`;
 
 export const VIEWER_QUERY = "query { viewer { id email role state locale } }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
@@ -26,7 +26,7 @@ export const REVOKE_INVITATION_MUTATION = `mutation ($id: ID!) {
 
 export const ACCOUNT_QUERY = `query ($id: ID!) { account(id: $id) { ${ACCOUNT_FIELDS} } }`;
 export const CANDIDATES_QUERY = `query ($id: ID!) {
-  recommenderCandidates(id: $id) { id email firstName lastName depth } }`;
+  recommenderCandidates(id: $id) { id email firstName lastName partnerNumber partnerCountry depth } }`;
 export const ACTIVATE_MUTATION = "mutation ($id: ID!) { activateAccount(id: $id) { id } }";
 export const DEACTIVATE_MUTATION = "mutation ($id: ID!) { deactivateAccount(id: $id) { id } }";
 export const CHANGE_ROLE_MUTATION = `mutation ($id: ID!, $role: Role!) {
