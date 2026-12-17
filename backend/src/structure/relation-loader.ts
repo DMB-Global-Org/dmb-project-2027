@@ -186,18 +186,25 @@ export class RelationLoader {
   ): Promise<DownlineEntry[]> {
     assertOrgSchemaName(orgSchema);
     const partners = sql`${sql.identifier(orgSchema)}.${sql.identifier('partners')}`;
+    // The sort key of one row: when it was created, then its id. The id is
+    // part of every level of the path, because the accounts of one import
+    // share created_at and tied siblings would mix their subtrees.
+    const key = (row: string) =>
+      sql.raw(
+        `to_char(${row}created_at at time zone 'UTC', 'YYYYMMDDHH24MISSUS') || ${row}account_id::text`,
+      );
     const rows = await executor.execute<{ account_id: string; depth: number }>(
       sql`
       with recursive tree(account_id, depth, ids, path) as (
-        select account_id, 0, array[account_id], array[created_at]
+        select account_id, 0, array[account_id], array[${key('')}]
           from ${partners} where account_id = ${rootId} and removed_at is null
         union all
-        select p.account_id, t.depth + 1, t.ids || p.account_id, t.path || p.created_at
+        select p.account_id, t.depth + 1, t.ids || p.account_id, t.path || (${key('p.')})
           from ${partners} p
           join tree t on p.recommender_id = t.account_id
           where p.account_id <> all(t.ids) and p.removed_at is null
       )
-      select account_id, depth from tree order by path, account_id
+      select account_id, depth from tree order by path collate "C"
     `,
     );
     return rows.map((row) => ({

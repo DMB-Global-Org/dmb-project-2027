@@ -45,6 +45,11 @@ export interface PlannedRow {
   placement: Placement | null;
   /** Set when the person goes to the waiting room (then `skip` is null and no account is created). */
   waiting: WaitingReason | null;
+  /**
+   * Partner number of the nearest person above in the file, rows of countries
+   * that are not imported left out (decision 109).
+   */
+  sponsorNumber: string | null;
   /** Partner number of the sponsor the account goes under (FILE) or its account (EXISTING, ANCHOR). */
   recommenderNumber: string | null;
   recommenderId: string | null;
@@ -166,7 +171,7 @@ export class ImportService {
             phone: row.phone,
             reason: planned.waiting,
             fallbackRecommenderId,
-            wantedSponsorNumber: row.sponsorNumber,
+            wantedSponsorNumber: planned.sponsorNumber,
             wantedSponsorCountry: null,
           })
           .returning({ id: importWaiting.id });
@@ -266,6 +271,7 @@ export class ImportService {
         skip,
         waiting,
         placement: null,
+        sponsorNumber: null,
         recommenderNumber: null,
         recommenderId: null,
         wantedNumber: null,
@@ -293,28 +299,33 @@ export class ImportService {
     );
     for (const p of planned) {
       if (p.skip) continue;
-      // Walk up through sponsors who wait for an account: the person stands
-      // under the nearest one that has (or gets) an account, and is moved
-      // under the first waiting one when that person registers (decision 101).
-      let sponsor = p.row.sponsorNumber;
-      const visited = new Set<string>([p.row.partnerNumber!]);
+      // Walk up the file (decision 109): the person stands under the nearest
+      // one above that has (or gets) an account, and is moved under the first
+      // waiting one when that person registers (decision 101).
+      const { candidates, top } = uplineOf(p, planned);
+      p.sponsorNumber = candidates[0] ?? top;
       let wanted: PlannedRow | null = null;
-      while (sponsor && waitingByNumber.has(sponsor) && !visited.has(sponsor)) {
-        visited.add(sponsor);
-        const waitingSponsor = waitingByNumber.get(sponsor)!;
-        wanted ??= waitingSponsor;
-        sponsor = waitingSponsor.row.sponsorNumber;
-      }
-      if (sponsor && creating.has(sponsor) && !visited.has(sponsor)) {
-        p.placement = 'FILE';
-        p.recommenderNumber = sponsor;
-      } else if (sponsor && existing.has(sponsor) && !visited.has(sponsor)) {
-        p.placement = 'EXISTING';
-        p.recommenderNumber = sponsor;
-        p.recommenderId = existing.get(sponsor)!;
-      } else {
-        p.placement = 'ANCHOR';
-        p.recommenderId = anchorId;
+      p.placement = 'ANCHOR';
+      p.recommenderId = anchorId;
+      for (const sponsor of top ? [...candidates, top] : candidates) {
+        const waitingSponsor = waitingByNumber.get(sponsor);
+        if (waitingSponsor) {
+          wanted ??= waitingSponsor;
+          continue;
+        }
+        if (creating.has(sponsor) && sponsor !== p.row.partnerNumber) {
+          p.placement = 'FILE';
+          p.recommenderNumber = sponsor;
+          p.recommenderId = null;
+          break;
+        }
+        const id = existing.get(sponsor);
+        if (id) {
+          p.placement = 'EXISTING';
+          p.recommenderNumber = sponsor;
+          p.recommenderId = id;
+          break;
+        }
       }
       if (wanted && !p.waiting) {
         p.wantedNumber = wanted.row.partnerNumber;
@@ -499,6 +510,28 @@ export class ImportService {
     });
     return id;
   }
+}
+
+/**
+ * The partner numbers above a row, nearest first, and `top`: the sponsor of the
+ * first row, who is not a row of the file. Rows with a bad number or a country
+ * that is not imported are passed over: their data means nothing to us.
+ */
+function uplineOf(p: PlannedRow, planned: PlannedRow[]) {
+  const ignored = (row: PlannedRow) =>
+    row.skip === 'invalid_partner_number' ||
+    row.skip === 'unknown_country' ||
+    row.skip === 'country_not_allowed';
+  const candidates: string[] = [];
+  let current = p;
+  while (current.row.parent !== null) {
+    current = planned[current.row.parent]!;
+    if (!ignored(current)) candidates.push(current.row.partnerNumber!);
+  }
+  return {
+    candidates,
+    top: ignored(current) ? null : current.row.sponsorNumber,
+  };
 }
 
 /** How many rows were skipped for each reason. */

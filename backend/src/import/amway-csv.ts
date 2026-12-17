@@ -21,6 +21,16 @@ export interface AmwayRow {
   /** Line in the file, counted from 1, for messages. */
   line: number;
   partnerNumber: string | null;
+  /**
+   * Index in the returned array of the row this person stands under: the
+   * nearest row above with a level lower by one (decision 109). Null for the
+   * first row, which has nobody above it.
+   */
+  parent: number | null;
+  /**
+   * Partner number of the sponsor: the parent row's number; for the first row,
+   * the value of the sponsor column, the only place that column is used.
+   */
   sponsorNumber: string | null;
   /** ISO 3166-1 alpha-2, or null when the name is not recognized. */
   country: string | null;
@@ -40,6 +50,7 @@ export interface AmwayRow {
  */
 const COLUMNS_BY_LANGUAGE = [
   {
+    level: 'Poziom PA',
     partnerNumber: 'Numer PA',
     sponsorNumber: 'Numer PA osoby rekomendującej',
     country: 'Kraj',
@@ -48,6 +59,7 @@ const COLUMNS_BY_LANGUAGE = [
     email: 'E-mail',
   },
   {
+    level: 'ABO Level',
     partnerNumber: 'ABO Number',
     sponsorNumber: 'Sponsor ABO Number',
     country: 'Country',
@@ -82,11 +94,36 @@ export function parseAmwayExport(text: string): AmwayRow[] {
     if (!index) throw appError('IMPORT_FILE_INVALID');
 
     const rows: AmwayRow[] = [];
+    // The export lists the tree depth first: the path from the first row down
+    // to the previous one, by level.
+    const path: number[] = [];
+    let firstLevel = 0;
     for (let i = headerAt + 1; i < records.length; i++) {
       const record = records[i]!;
       if (record.every((cell) => clean(cell) === '')) continue;
       if (rows.length === MAX_IMPORT_ROWS) throw appError('IMPORT_TOO_LARGE');
-      rows.push(toRow(record, index, i + 1));
+      const row = toRow(record, index, i + 1);
+
+      // A missing level, a skipped level or a second top row would put people
+      // under the wrong sponsor, so the whole file is refused (decision 109).
+      const written = clean(record[index.level] ?? '');
+      const level = /^\d+$/.test(written) ? Number(written) : NaN;
+      if (rows.length === 0) firstLevel = level;
+      const depth = level - firstLevel;
+      if (
+        Number.isNaN(depth) ||
+        (rows.length > 0 && (depth < 1 || depth > path.length))
+      ) {
+        throw appError('IMPORT_LEVELS_INVALID', { line: String(i + 1) });
+      }
+      path.length = depth;
+      const parent = path.at(-1) ?? null;
+      if (parent !== null) {
+        row.parent = parent;
+        row.sponsorNumber = rows[parent]!.partnerNumber;
+      }
+      path.push(rows.length);
+      rows.push(row);
     }
     return rows;
   }
@@ -129,6 +166,7 @@ function toRow(
   return {
     line,
     partnerNumber: number.success ? number.data : null,
+    parent: null,
     sponsorNumber: sponsor.success ? sponsor.data : null,
     country,
     countryName,

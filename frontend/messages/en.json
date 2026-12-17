@@ -155,6 +155,7 @@
     "retry": "Try again",
     "NO_RECIPIENTS": "No recipients: the message would reach nobody.",
     "IMPORT_FILE_INVALID": "This is not an Amway structure export, or the needed columns are missing.",
+    "IMPORT_LEVELS_INVALID": "The structure cannot be read: the level in line {line} does not fit the rows above it. Check the level column and whether rows were sorted or deleted.",
     "IMPORT_TOO_LARGE": "The file is too large (at most 1 MB and 2000 people).",
     "SETUP_LINK_INVALID": "This link is invalid, has expired or was replaced by a new one."
   },
@@ -265,7 +266,7 @@
   "import": {
     "title": "Structure import",
     "fileTitle": "Structure export from Amway",
-    "fileHint": "Choose the CSV file exported from Amway. You will see a preview first; the accounts are created only after you confirm. The file may be in Polish or English (the language Amway exported it in); we import people from the countries of the organization's SLOS/CLOS group.",
+    "fileHint": "Choose the CSV file exported from Amway. You will see a preview first; the accounts are created only after you confirm. The file may be in Polish or English (the language Amway exported it in); we import people from the countries of the organization's SLOS/CLOS group. We take each person's sponsor from the “ABO Level” column and the order of the rows, so do not sort the file.",
     "file": "CSV file",
     "anchor": "People whose sponsor is neither in the file nor in the application go under",
     "anchorHint": "Everybody else goes under their sponsor from the file or from the application.",

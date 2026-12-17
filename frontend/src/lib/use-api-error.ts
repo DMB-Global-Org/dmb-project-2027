@@ -26,6 +26,8 @@ export function useApiErrorText() {
     if (error.code === "FORBIDDEN" && typeof reason === "string" && tr.has(reason)) {
       return tr(reason);
     }
-    return t.has(error.code) ? t(error.code) : t("UNKNOWN");
+    return t.has(error.code)
+      ? t(error.code, { line: String(error.details.line ?? "") })
+      : t("UNKNOWN");
   };
 }

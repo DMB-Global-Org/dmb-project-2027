@@ -38,6 +38,7 @@ describe('parseAmwayExport', () => {
     expect(anna).toEqual({
       line: 4,
       partnerNumber: '2000001',
+      parent: null,
       sponsorNumber: '1000001',
       country: 'PL',
       countryName: 'Polska',
@@ -58,8 +59,8 @@ describe('parseAmwayExport', () => {
     const rows = parseAmwayExport(
       exportOf(
         row({ number: "'2000002", country: "'Niemcy" }),
-        row({ number: "'2000003", country: "'Czechy" }),
-        row({ number: "'2000004", country: "'Atlantyda" }),
+        row({ level: '2', number: "'2000003", country: "'Czechy" }),
+        row({ level: '2', number: "'2000004", country: "'Atlantyda" }),
       ),
     );
     expect(rows.map((r) => r.country)).toEqual(['DE', 'CZ', null]);
@@ -70,12 +71,84 @@ describe('parseAmwayExport', () => {
     const [noMail, badNumber] = parseAmwayExport(
       exportOf(
         row({ email: "'", phone: "'Główny: brak" }),
-        row({ number: "'12AB" }),
+        row({ level: '2', number: "'12AB" }),
       ),
     );
     expect(noMail!.problems).toEqual(['email']);
     expect(noMail!.phone).toBeNull();
     expect(badNumber!.problems).toEqual(['partner_number']);
+  });
+
+  describe('the sponsor from the level (decision 109)', () => {
+    const person = (level: string, n: number, sponsor = "'") =>
+      row({ level, number: `'${n}`, sponsor });
+    const sponsors = (...rows: string[][]) =>
+      parseAmwayExport(exportOf(...rows)).map((r) => r.sponsorNumber);
+
+    it('is the nearest row above with a level lower by one', () => {
+      expect(
+        sponsors(
+          person('1', 2000001, "'1000001"),
+          person('2', 2000002),
+          person('2', 2000003),
+          person('3', 2000004),
+          person('4', 2000005),
+          person('5', 2000006),
+          person('3', 2000007),
+          person('4', 2000008),
+          person('2', 2000009),
+          person('3', 2000010),
+        ),
+      ).toEqual([
+        '1000001',
+        '2000001',
+        '2000001',
+        '2000003',
+        '2000004',
+        '2000005',
+        '2000003',
+        '2000007',
+        '2000001',
+        '2000009',
+      ]);
+    });
+
+    it('ignores the sponsor column below the first row', () => {
+      expect(
+        sponsors(
+          person('1', 2000001, "'1000001"),
+          person('2', 2000002, "'9999999"),
+        ),
+      ).toEqual(['1000001', '2000001']);
+    });
+
+    it('counts from the level of the first row', () => {
+      expect(sponsors(person('3', 2000001), person('4', 2000002))).toEqual([
+        null,
+        '2000001',
+      ]);
+    });
+
+    it.each([
+      ['a skipped level', ['1', '2', '4'], '6'],
+      ['a missing level', ['1', ''], '5'],
+      ['a level that is not a number', ['1', 'x'], '5'],
+      ['a second top row', ['1', '2', '1'], '6'],
+      ['a row above the first one', ['2', '1'], '5'],
+      ['no level in the first row', [''], '4'],
+    ])('refuses the file with %s', (_, levels, line) => {
+      const text = exportOf(...levels.map((l, i) => person(l, 2000001 + i)));
+      expect(() => parseAmwayExport(text)).toThrow(
+        expect.objectContaining({
+          extensions: { code: 'IMPORT_LEVELS_INVALID', line },
+        }),
+      );
+    });
+
+    it('refuses a file without the level column', () => {
+      const text = exportOf(row()).replace('"Poziom PA"', '"Cokolwiek"');
+      expect(() => parseAmwayExport(text)).toThrow('IMPORT_FILE_INVALID');
+    });
   });
 
   it('skips empty lines and accepts a semicolon export', () => {
@@ -160,7 +233,7 @@ describe('parseAmwayExport', () => {
       'IMPORT_TOO_LARGE',
     );
     const many = Array.from({ length: 2001 }, (_, i) =>
-      row({ number: `'${3000000 + i}` }),
+      row({ level: i === 0 ? '1' : '2', number: `'${3000000 + i}` }),
     );
     expect(() => parseAmwayExport(exportOf(...many))).toThrow(
       'IMPORT_TOO_LARGE',

@@ -216,6 +216,40 @@ describe('RelationLoader (integration)', () => {
   });
 
   describe('downline', () => {
+    // The accounts of one import are created in one transaction, so they all
+    // have the same created_at.
+    it('keeps every subtree together when siblings were created at the same moment', async () => {
+      const sOrg = await createOrg(testDb);
+      const add = async (recommenderId?: string) =>
+        (await createPartner(testDb, sOrg, { recommenderId })).accountId;
+      const top = await add();
+      const parentOf = new Map<string, string>();
+      for (let i = 0; i < 3; i++) {
+        const child = await add(top);
+        parentOf.set(child, top);
+        for (let j = 0; j < 2; j++) {
+          const grandchild = await add(child);
+          parentOf.set(grandchild, child);
+          parentOf.set(await add(grandchild), grandchild);
+        }
+      }
+      await testDb.db
+        .update(orgTables(sOrg).partners)
+        .set({ createdAt: new Date('2026-12-17T10:00:00Z') });
+
+      const rows = await loader.downline(sOrg, top);
+
+      expect(rows).toHaveLength(parentOf.size + 1);
+      // In tree order the parent of a row is the nearest row above it that is
+      // one level higher; the structure view draws the tree this way.
+      const path: string[] = [];
+      for (const { accountId, depth } of rows) {
+        if (depth > 0) expect(path[depth - 1]).toBe(parentOf.get(accountId));
+        path.length = depth;
+        path.push(accountId);
+      }
+    });
+
     it('lists the root and everybody below, parents before children', async () => {
       const dOrg = await createOrg(testDb);
       const r = (await createPartner(testDb, dOrg, { role: 'PLATINUM' }))
