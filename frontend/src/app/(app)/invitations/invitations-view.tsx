@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PersonSelect, type PersonOption } from "@/components/person-select";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
   Table,
@@ -29,12 +30,6 @@ import {
 import type { Invitation, InvitationKind, InvitationStatus } from "@/lib/graphql/types";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
 
-interface Recommender {
-  id: string;
-  name: string;
-  depth: number;
-}
-
 const LOCALES = ["pl", "de", "en"] as const;
 const STATUS_VARIANT: Record<InvitationStatus, "default" | "secondary" | "outline"> = {
   PENDING: "default",
@@ -50,7 +45,7 @@ export function InvitationsView({
 }: {
   viewerId: string;
   isSuperAdmin: boolean;
-  recommenders: Recommender[];
+  recommenders: PersonOption[];
   invitations: Invitation[];
 }) {
   const t = useTranslations("invitations");
@@ -62,6 +57,10 @@ export function InvitationsView({
   const router = useRouter();
 
   const [kind, setKind] = useState<InvitationKind>("PARTNER");
+  const defaultRecommender = isSuperAdmin ? "" : viewerId;
+  const [recommenderId, setRecommenderId] = useState(defaultRecommender);
+  // A new key clears the search box of the sponsor list after a link was made.
+  const [formKey, setFormKey] = useState(0);
   const [email, setEmail] = useState("");
   const [sendEmail, setSendEmail] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -87,7 +86,7 @@ export function InvitationsView({
         {
           input: {
             kind,
-            recommenderId: kind === "PARTNER" ? value("recommenderId") || undefined : undefined,
+            recommenderId: kind === "PARTNER" ? recommenderId || undefined : undefined,
             recipientEmail: value("recipientEmail") || undefined,
             recipientPhone: value("recipientPhone") || undefined,
             locale: value("locale"),
@@ -97,6 +96,8 @@ export function InvitationsView({
       );
       setCreatedUrl(createInvitation.url);
       formElement.reset();
+      setRecommenderId(defaultRecommender);
+      setFormKey((key) => key + 1);
       setEmail("");
       setSendEmail(false);
       router.refresh();
@@ -155,19 +156,15 @@ export function InvitationsView({
                 label={tf("recommenderId")}
                 error={errors.recommenderId}
               >
-                <NativeSelect
+                <PersonSelect
+                  key={formKey}
                   id="recommenderId"
-                  name="recommenderId"
-                  defaultValue={isSuperAdmin ? "" : viewerId}
+                  options={recommenders}
+                  value={recommenderId}
+                  onChange={setRecommenderId}
+                  emptyOption={isSuperAdmin}
                   aria-invalid={invalid("recommenderId")}
-                >
-                  {isSuperAdmin && <option value="">–</option>}
-                  {recommenders.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {`${"– ".repeat(r.depth)}${r.name}`}
-                    </option>
-                  ))}
-                </NativeSelect>
+                />
               </FormField>
             )}
             <FormField

@@ -23,6 +23,7 @@ export default async function ImportPage() {
       id: account.id,
       depth,
       label: personOptionLabel(account),
+      email: account.email,
     }));
   const names = Object.fromEntries(
     structure.map(({ account }) => [account.id, displayName(account)]),

@@ -17,7 +17,7 @@ export default async function InvitationsPage() {
   // the same as for an import anchor (decisions 110 and 112).
   const recommenders = structure
     .filter(({ account }) => account.canReceiveImport)
-    .map(({ depth, account }) => ({ id: account.id, name: personOptionLabel(account), depth }));
+    .map(({ depth, account }) => ({ id: account.id, label: personOptionLabel(account), email: account.email, depth }));
 
   return (
     <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">

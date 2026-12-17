@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { PersonSelect } from "@/components/person-select";
 import { gql } from "@/lib/graphql/client";
 import {
   ACTIVATE_MUTATION,
@@ -402,17 +403,17 @@ export function AccountActions({ account }: { account: Account }) {
           {candidates.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noCandidates")}</p>
           ) : (
-            <NativeSelect
+            <PersonSelect
               aria-label={t("newRecommender")}
+              options={candidates.map((c) => ({
+                id: c.id,
+                depth: c.depth,
+                email: c.email,
+                label: personOptionLabel(c),
+              }))}
               value={sponsorId}
-              onChange={(e) => setSponsorId(e.target.value)}
-            >
-              {candidates.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {`${"– ".repeat(c.depth)}${personOptionLabel(c)}`}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setSponsorId}
+            />
           )}
           <Alert text={errors.move} />
           <DialogFooter>
