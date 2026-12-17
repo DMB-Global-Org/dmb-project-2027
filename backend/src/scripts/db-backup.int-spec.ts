@@ -1,5 +1,12 @@
 import { execFile } from 'node:child_process';
-import { readdirSync, rmSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { createTestDb, type TestDb } from '../../test/support/test-db.js';
@@ -125,6 +132,73 @@ describe.skipIf(!hasTools)('db:backup and db:restore (integration)', () => {
       `select 1 from information_schema.schemata where schema_name = 'org_bak00002'`,
     );
     expect(rows).toHaveLength(0);
+  });
+
+  describe('damaged backup file', () => {
+    let dir: string;
+
+    beforeEach(async () => {
+      dir = mkdtempSync(join(tmpdir(), 'dmb-restore-'));
+      const sql = testDb.client;
+      await sql.unsafe('drop schema if exists "org_bak00001" cascade');
+      await sql.unsafe('create schema "org_bak00001"');
+      await sql.unsafe('create table "org_bak00001".marker (v text)');
+      await sql.unsafe(`insert into "org_bak00001".marker values ('current')`);
+    });
+
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    /** An uncompressed zip with a valid dump that would overwrite the marker. */
+    async function makeZip(): Promise<string> {
+      writeFileSync(
+        join(dir, 'dump.sql'),
+        `drop table if exists "org_bak00001".marker;\n` +
+          `create schema if not exists "org_bak00001";\n` +
+          `create table "org_bak00001".marker (v text);\n` +
+          `insert into "org_bak00001".marker values ('from-backup');\n`,
+      );
+      await run('zip', ['-0', '-j', '-q', 'dump.zip', 'dump.sql'], { cwd: dir });
+      return join(dir, 'dump.zip');
+    }
+
+    async function expectRefused(zip: string, extra: string[]) {
+      const u = new URL(url);
+      const error: unknown = await run(
+        'pnpm',
+        [
+          'exec',
+          'tsx',
+          'src/scripts/db-restore.ts',
+          zip,
+          ...extra,
+          '--url-env=DATABASE_URL_TEST',
+          `--confirm-host=${u.hostname}:${u.port}`,
+        ],
+        { env },
+      ).catch((e: unknown) => e);
+      const rows = await testDb.client.unsafe(
+        'select v from "org_bak00001".marker',
+      );
+      expect(rows.map((r) => r.v)).toEqual(['current']);
+      expect(error).toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining('nothing was changed'),
+      });
+    }
+
+    it('changes nothing when the zip is truncated, even with --wipe', async () => {
+      const zip = await makeZip();
+      writeFileSync(zip, readFileSync(zip).subarray(0, 120));
+      await expectRefused(zip, ['--wipe']);
+    });
+
+    it('changes nothing when the data fails the CRC check', async () => {
+      const zip = await makeZip();
+      const bytes = readFileSync(zip);
+      bytes.write('from-BACKUP', bytes.indexOf('from-backup'));
+      writeFileSync(zip, bytes);
+      await expectRefused(zip, []);
+    });
   });
 
   it('refuses to restore when the host is not confirmed', async () => {

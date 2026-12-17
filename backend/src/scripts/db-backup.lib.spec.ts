@@ -1,6 +1,8 @@
 import {
   DEFAULT_LOCAL_URL,
   backupBaseName,
+  createDumpLineFilter,
+  dumpFilterStream,
   isOwnedSchema,
   pgDumpArgs,
   resolveDbUrl,
@@ -102,5 +104,71 @@ describe('local database helpers', () => {
     expect(sql).toContain('"drizzle"');
     expect(sql).not.toContain('"auth"');
     expect(sql).not.toContain('"public"');
+  });
+});
+
+describe('restore dump filter', () => {
+  const filter = (lines: string[]) => lines.filter(createDumpLineFilter());
+  const dropTrigger =
+    'DROP TRIGGER IF EXISTS audit_log_no_truncate ON app.audit_log;';
+  const attver =
+    'ALTER TABLE ONLY app.accounts ALTER COLUMN id SET (pg_attver=49998464);';
+
+  it('drops DROP TRIGGER from the clean section', () => {
+    expect(
+      filter([dropTrigger, 'DROP TABLE IF EXISTS app.audit_log;']),
+    ).toEqual(['DROP TABLE IF EXISTS app.audit_log;']);
+  });
+
+  it('keeps DROP TRIGGER after the clean section (e.g. a function body)', () => {
+    const lines = ['CREATE FUNCTION app.f() RETURNS void', dropTrigger];
+    expect(filter(lines)).toEqual(lines);
+  });
+
+  it('keeps CREATE TRIGGER', () => {
+    const line =
+      'CREATE TRIGGER t BEFORE TRUNCATE ON app.audit_log FOR EACH STATEMENT EXECUTE FUNCTION app.f();';
+    expect(filter([line])).toEqual([line]);
+  });
+
+  it('drops pg_attver column options, also for quoted columns', () => {
+    expect(
+      filter([
+        'CREATE TABLE app.accounts (',
+        attver,
+        'ALTER TABLE ONLY app.t ALTER COLUMN "at" SET (pg_attver=1);',
+      ]),
+    ).toEqual(['CREATE TABLE app.accounts (']);
+  });
+
+  it('keeps other column options', () => {
+    const line =
+      'ALTER TABLE ONLY app.t ALTER COLUMN id SET (n_distinct=100);';
+    expect(filter([line])).toEqual([line]);
+  });
+
+  it('never touches COPY data', () => {
+    const lines = [
+      'COPY app.audit_log (v) FROM stdin;',
+      dropTrigger,
+      attver,
+      'CREATE ',
+      '\\.',
+    ];
+    expect(filter(lines)).toEqual(lines);
+    expect(filter([...lines, attver])).toEqual(lines);
+  });
+
+  it('works on a stream split at any byte, preserving UTF-8', async () => {
+    const data = 'COPY app.t (v) FROM stdin;\nZażółć gęślą jaźń\n\\.\n';
+    const input = Buffer.from(`${dropTrigger}\n${data}${attver}\n-- koniec`);
+    const stream = dumpFilterStream();
+    const out: Buffer[] = [];
+    stream.on('data', (c: Buffer) => out.push(c));
+    const ended = new Promise((resolve) => stream.on('end', resolve));
+    for (const byte of input) stream.write(Buffer.from([byte]));
+    stream.end();
+    await ended;
+    expect(Buffer.concat(out).toString('utf8')).toBe(`${data}-- koniec`);
   });
 });

@@ -63,6 +63,8 @@ Stan na 17.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 - **Odtwarzanie:** `pnpm --filter backend db:restore [plik.zip]` (bez pliku: najnowsza kopia). Skrypt pokazuje host docelowy i wymaga jego wpisania (albo `--confirm-host=HOST`), potem wczytuje całość w jednej transakcji i nadpisuje tabele z kopii. Przy wielu schematach `org_*` transakcja może przekroczyć `max_locks_per_transaction` serwera („out of shared memory”): wtedy zwiększyć ten parametr albo użyć `--no-transaction` (bez atomowości). Na produkcji tylko świadomie; próby robić na lokalnej bazie (`docker compose up -d --wait`, `--url-env=DATABASE_URL_TEST`).
 - **Potwierdzenie:** wpisuje się `host:port` bazy docelowej (np. `localhost:5435`), nie samą nazwę hosta.
 - **`--wipe`:** przed wczytaniem kopii usuwa wszystkie schematy aplikacji (`app`, `drizzle`, `org_*`), więc schematy utworzone po zrobieniu kopii też znikają (prawdziwe cofnięcie stanu). Bez niego odtwarzane są tylko tabele obecne w kopii.
+- **Sprawdzenie pliku:** przed połączeniem z bazą restore sprawdza cały zip (`unzip -t`, w tym sumy CRC). Uszkodzona albo ucięta kopia kończy skrypt bez żadnej zmiany w bazie, także z `--wipe`.
+- **Filtrowanie zrzutu:** restore pomija `DROP TRIGGER IF EXISTS` z sekcji czyszczącej (Supabase odrzuca to, gdy schematu jeszcze nie ma: `--wipe`, pusta baza) oraz opcje kolumn `SET (pg_attver=…)` ze zrzutów lokalnej bazy. Dane w blokach `COPY` przechodzą bez zmian; plików kopii nie trzeba poprawiać.
 - **Dane osobowe:** kopia zawiera Kontakty, zgody i log. Trzymać lokalnie, nie wysyłać i nie commitować; stare kopie usuwać.
 
 ## Lokalna baza deweloperska (kopia produkcji)
