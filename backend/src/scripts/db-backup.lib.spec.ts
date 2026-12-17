@@ -69,6 +69,18 @@ describe('db-backup helpers', () => {
     expect(conninfo).not.toContain('p%40ss');
     expect(env.PGPASSWORD).toBe('p@ss');
   });
+
+  it('turns GSS encryption off, so an expired Kerberos ticket cannot hang libpq', () => {
+    const { env } = splitConnection('postgres://u@h:5432/db', {});
+    expect(env.PGGSSENCMODE).toBe('disable');
+  });
+
+  it('keeps PGGSSENCMODE when it is set explicitly', () => {
+    const { env } = splitConnection('postgres://u@h:5432/db', {
+      PGGSSENCMODE: 'prefer',
+    });
+    expect(env.PGGSSENCMODE).toBe('prefer');
+  });
 });
 
 describe('local database helpers', () => {
