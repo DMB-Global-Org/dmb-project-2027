@@ -61,13 +61,23 @@ export function pgDumpArgs(schemas: string[], outFile: string): string[] {
   ];
 }
 
-/** Connection string without the password, plus the password as environment. */
-export function splitConnection(url: string): {
+/**
+ * Connection string without the password, plus the environment for pg_dump /
+ * psql: the password, and GSS encryption off unless PGGSSENCMODE is set. We do
+ * not use Kerberos, and libpq's default (prefer) hangs on a DNS lookup when the
+ * machine holds an expired ticket.
+ */
+export function splitConnection(
+  url: string,
+  processEnv: NodeJS.ProcessEnv = process.env,
+): {
   conninfo: string;
   env: Record<string, string>;
 } {
   const u = new URL(url);
-  const env: Record<string, string> = {};
+  const env: Record<string, string> = {
+    PGGSSENCMODE: processEnv.PGGSSENCMODE ?? 'disable',
+  };
   if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
   u.password = '';
   return { conninfo: u.toString(), env };
