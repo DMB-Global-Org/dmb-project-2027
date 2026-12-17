@@ -15,6 +15,8 @@ import { createInterface } from 'node:readline/promises';
 import postgres from 'postgres';
 import {
   BACKUP_DIR,
+  dumpFilterStream,
+  execFileAsync,
   findPgTool,
   isOwnedSchema,
   resolveDbUrl,
@@ -52,6 +54,20 @@ function newestBackup(): string {
 
 const zipFile =
   process.argv.slice(2).find((a) => !a.startsWith('--')) ?? newestBackup();
+// Checked before anything touches the database: when unzip fails while streaming,
+// psql only sees the end of its input and COMMITS what it got so far (with --wipe,
+// possibly nothing but the DROPs).
+try {
+  await execFileAsync('unzip', ['-tqq', zipFile]);
+} catch (e) {
+  const { stdout = '', stderr = '' } = e as { stdout?: string; stderr?: string };
+  console.error(`${stdout}${stderr}`.trim());
+  console.error(
+    `Backup file is damaged or unreadable: ${zipFile}\nRestore not started, nothing was changed.`,
+  );
+  process.exit(1);
+}
+
 const target = new URL(url);
 const host = `${target.hostname}:${target.port || 5432}`;
 
@@ -120,7 +136,7 @@ client.stdin.on('error', () => {});
 // ...and unzip must not block forever on a dead psql.
 client.on('close', () => unzip.kill());
 if (prelude) client.stdin.write(prelude);
-unzip.stdout.pipe(client.stdin);
+unzip.stdout.pipe(dumpFilterStream()).pipe(client.stdin);
 
 const [unzipCode, psqlCode] = await Promise.all(
   [unzip, client].map(

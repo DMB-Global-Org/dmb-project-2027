@@ -2,6 +2,7 @@
 // db-backup.ts and db-restore.ts (see decision 90 in docs/pl/ustalenia-i-kontekst.md).
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { Transform } from 'node:stream';
 import { promisify } from 'node:util';
 
 export const execFileAsync = promisify(execFile);
@@ -127,4 +128,52 @@ export function wipeSql(schemas: string[]): string {
     .filter(isOwnedSchema)
     .map((s) => `DROP SCHEMA IF EXISTS "${s.replaceAll('"', '""')}" CASCADE;\n`)
     .join('');
+}
+
+const PG_ATTVER =
+  /^ALTER TABLE ONLY .+ ALTER COLUMN .+ SET \(pg_attver=\d+\);\r?$/;
+
+/**
+ * Says which lines of a plain pg_dump may be fed to psql on restore. Skips
+ * (outside COPY data only):
+ * - `DROP TRIGGER IF EXISTS` from the --clean section (before the first CREATE):
+ *   Supabase fails on it when the schema is missing (--wipe, empty database), and
+ *   DROP TABLE removes the trigger anyway;
+ * - `SET (pg_attver=N)`: a column option some local Postgres builds store and
+ *   dump, which Supabase rejects as an unrecognized parameter.
+ */
+export function createDumpLineFilter(): (line: string) => boolean {
+  let inCopy = false;
+  let inCleanSection = true;
+  return (line) => {
+    if (inCopy) {
+      if (/^\\\.\r?$/.test(line)) inCopy = false;
+      return true;
+    }
+    if (/^COPY .+ FROM stdin;\r?$/.test(line)) {
+      inCopy = true;
+      return true;
+    }
+    if (line.startsWith('CREATE ')) inCleanSection = false;
+    if (inCleanSection && /^DROP TRIGGER IF EXISTS .+;\r?$/.test(line))
+      return false;
+    return !PG_ATTVER.test(line);
+  };
+}
+
+/** Stream form of createDumpLineFilter; latin1 round-trips every byte unchanged. */
+export function dumpFilterStream(): Transform {
+  const keep = createDumpLineFilter();
+  let rest = '';
+  return new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      const lines = (rest + chunk.toString('latin1')).split('\n');
+      rest = lines.pop() ?? '';
+      const kept = lines.filter(keep).map((l) => `${l}\n`);
+      done(null, Buffer.from(kept.join(''), 'latin1'));
+    },
+    flush(done) {
+      done(null, Buffer.from(rest && keep(rest) ? rest : '', 'latin1'));
+    },
+  });
 }
