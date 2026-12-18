@@ -1,18 +1,25 @@
 "use client";
 
 import {
+  Building2Icon,
   MailIcon,
   NetworkIcon,
   SendIcon,
   UploadIcon,
   UserIcon,
+  ZapIcon,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavKey = "accounts" | "invitations" | "import" | "mailing" | "profile";
+export type NavKey =
+  | "accounts"
+  | "invitations"
+  | "import"
+  | "mailing"
+  | "profile";
 
 const ICONS: Record<NavKey, LucideIcon> = {
   accounts: NetworkIcon,
@@ -21,6 +28,26 @@ const ICONS: Record<NavKey, LucideIcon> = {
   mailing: MailIcon,
   profile: UserIcon,
 };
+
+/** Groups of the menu: a label with its entries as sub-items; empty groups are hidden. */
+const GROUPS: readonly {
+  id: string;
+  label: "organization" | "actions";
+  icon: LucideIcon;
+  keys: readonly NavKey[];
+}[] = [
+  {
+    id: "organization",
+    label: "organization",
+    icon: Building2Icon,
+    keys: ["accounts", "invitations", "import"],
+  },
+  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing"] },
+];
+const GROUPED_KEYS = GROUPS.flatMap((group) => group.keys);
+
+const LINK_CLASS =
+  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-gold";
 
 /** Menu of the signed-in application; which entries appear is decided by the layout. */
 export function AppNav({
@@ -32,25 +59,50 @@ export function AppNav({
 }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
+  const renderLink = (key: NavKey) => {
+    const href = `/${key}`;
+    const current = pathname === href || pathname.startsWith(`${href}/`);
+    const Icon = ICONS[key];
+    return (
+      <Link
+        key={key}
+        href={href}
+        onClick={onNavigate}
+        aria-current={current ? "page" : undefined}
+        className={LINK_CLASS}
+      >
+        <Icon className="size-4 shrink-0" aria-hidden />
+        {t(key)}
+      </Link>
+    );
+  };
+  const rest = items.filter((key) => !GROUPED_KEYS.includes(key));
   return (
     <nav className="flex flex-col gap-1">
-      {items.map((key) => {
-        const href = `/${key}`;
-        const current = pathname === href || pathname.startsWith(`${href}/`);
-        const Icon = ICONS[key];
+      {GROUPS.map(({ id, label, icon: GroupIcon, keys }) => {
+        const visible = items.filter((key) => keys.includes(key));
+        if (visible.length === 0) return null;
         return (
-          <Link
-            key={key}
-            href={href}
-            onClick={onNavigate}
-            aria-current={current ? "page" : undefined}
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-gold"
+          <div
+            key={id}
+            role="group"
+            aria-labelledby={`nav-${id}`}
+            className="flex flex-col gap-1"
           >
-            <Icon className="size-4 shrink-0" aria-hidden />
-            {t(key)}
-          </Link>
+            <div
+              id={`nav-${id}`}
+              className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-sidebar-foreground"
+            >
+              <GroupIcon className="size-4 shrink-0" aria-hidden />
+              {t(label)}
+            </div>
+            <div className="ml-5 flex flex-col gap-1 border-l border-sidebar-border pl-2">
+              {visible.map(renderLink)}
+            </div>
+          </div>
         );
       })}
+      {rest.map(renderLink)}
     </nav>
   );
 }
