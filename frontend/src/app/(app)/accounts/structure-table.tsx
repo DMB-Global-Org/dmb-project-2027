@@ -31,9 +31,9 @@ import {
 
 const STATE_VARIANT: Record<
   AccountState,
-  "default" | "secondary" | "destructive" | "outline"
+  "success" | "secondary" | "destructive" | "outline"
 > = {
-  ACTIVE: "default",
+  ACTIVE: "success",
   PENDING_ACTIVATION: "outline",
   DEACTIVATED: "destructive",
 };

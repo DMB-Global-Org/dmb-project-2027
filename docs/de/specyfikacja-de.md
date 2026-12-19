@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 17.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 17.12.2026 ergänzt.
+Stand: 19.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 17.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -58,7 +58,7 @@ Diese Bezeichnungen gelten in diesem Dokument, auf dem Event-Storming-Board und 
 
 Eine Rolle beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen. Die Rollen sind vordefiniert, und jede höhere Rolle umfasst die Berechtigungen der niedrigeren (Stand nach der Beschreibung vom 30.10.2026).
 
-1. **Allgemein** (Ogólne): wird bei der Kontoerstellung automatisch vergeben.
+1. **Allgemein** (Ogólne; in der Oberfläche „keine“, Entscheidung 113): wird bei der Kontoerstellung automatisch vergeben.
 2. **Foundation**
 3. **Builder**
 4. **Silver**

@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Entscheidungsprotokoll und Kontext
 
-Stand: 17.12.2026 · Marek Kustosz
+Stand: 19.12.2026 · Marek Kustosz
 
 Historie der Festlegungen aus den Gesprächen über die Spezifikation (20.10.–01.11.2026). Die aktuelle Beschreibung der Funktionen steht in `docs/de/specyfikacja-de.md`; diese Datei erklärt, woher die Entscheidungen stammen und welche ersetzt wurden.
 
@@ -171,6 +171,7 @@ Mit „(ersetzt)“ markierte Entscheidungen wurden durch den Abschnitt „Ände
 110. (Import und Verschieben unter ein wartendes Konto, 17.12.2026; Entscheidung von Marek; Ausnahme von 73, 86 und 96) 1) Ein SuperAdministrator kann eine Struktur unter ein Konto im Zustand „Wartet auf Aktivierung“ importieren und den Sponsor auf ein solches Konto ändern; er bearbeitet auch den Warteraum eines solchen Imports. Der Kontozustand ändert sich dabei nicht. 2) Übrige Rollen: unverändert, das aufnehmende Konto muss aktiv sein. 3) Ein gesperrtes oder aus der Struktur entferntes Konto kann niemand verwenden. 4) Einladungen unverändert: Der Sponsor in einem Registrierungslink muss aktiv sein. (Punkt 4 ersetzt durch 112.)
 111. (Empfänger der Benachrichtigung über den Sponsorwechsel, 17.12.2026; Entscheidung von Marek; ändert 71 und 86 bezüglich der Empfänger) 1) Nach einem Wechsel des Sponsors geht eine E-Mail an die verschobene Person, den neuen Sponsor und den bisherigen Sponsor (auch wenn das der Platin ist). 2) Jede dieser Personen erhält sie nur bei aktivem Konto; an Konten, die auf Aktivierung warten oder gesperrt sind, geht nichts. 3) Die Nachricht an den bisherigen Sponsor nennt den neuen Sponsor nicht (er soll nicht erfahren, wohin die abgetrennte Struktur geht) und verweist bei Fragen an den Platin.
 112. (Einladung unter ein wartendes Konto, 17.12.2026; Entscheidung von Marek; ersetzt 110 Punkt 4) 1) Ein SuperAdministrator kann einen Registrierungslink erzeugen, dessen Sponsor ein Konto im Zustand „Wartet auf Aktivierung“ ist. Der Kontozustand ändert sich dabei nicht. 2) Übrige Rollen: unverändert, der Sponsor muss aktiv sein. 3) Ein gesperrtes oder aus der Struktur entferntes Konto kann niemand angeben.
+113. (Name der Grundrolle in der Oberfläche, 19.12.2026; Entscheidung von Marek; ergänzt 38) Die Rolle, die ein neues Konto automatisch erhält (Code `GENERAL`), heißt in der Oberfläche „brak“ (PL), „keine“ (DE), „none“ (EN) statt „Ogólne“/„Allgemein“; nur die Bezeichnung ändert sich, nicht der Code oder die Daten. Die Strukturliste zeigt für diese Rolle weiterhin kein Kennzeichen.
 
 ## Offene Punkte
 

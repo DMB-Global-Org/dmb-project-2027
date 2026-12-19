@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 17.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 17.12.2026.
+Status as of 19.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 17.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -58,7 +58,7 @@ These names apply in this document, on the Event Storming board and later in the
 
 A role describes the level of access to information and educational resources. Roles are predefined, and every higher role includes the permissions of the lower ones (status after the description of 30.10.2026).
 
-1. **General** (Ogólne): assigned automatically when the account is created.
+1. **General** (Ogólne; shown as "none" in the interface, decision 113): assigned automatically when the account is created.
 2. **Foundation**
 3. **Builder**
 4. **Silver**
