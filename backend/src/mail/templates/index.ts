@@ -8,6 +8,10 @@ import {
   type AccountSetupMailPayload,
   renderAccountSetup,
 } from './account-setup.js';
+import {
+  type EmailVerificationMailPayload,
+  renderEmailVerification,
+} from './email-verification.js';
 import { type InvitationMailPayload, renderInvitation } from './invitation.js';
 import { type OrgMailingMailPayload, renderOrgMailing } from './org-mailing.js';
 import { type PromotedMailPayload, renderPromoted } from './promoted.js';
@@ -28,6 +32,7 @@ export interface NotificationPayloads {
   promoted: PromotedMailPayload;
   orgMailing: OrgMailingMailPayload;
   accountSetup: AccountSetupMailPayload;
+  emailVerification: EmailVerificationMailPayload;
 }
 export type NotificationType = keyof NotificationPayloads;
 
@@ -43,6 +48,7 @@ const RENDERERS: {
   promoted: renderPromoted,
   orgMailing: renderOrgMailing,
   accountSetup: renderAccountSetup,
+  emailVerification: renderEmailVerification,
 };
 
 /** An unknown or unsupported language falls back to Polish (rule 10). */

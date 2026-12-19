@@ -160,7 +160,12 @@
     "IMPORT_FILE_INVALID": "This is not an Amway structure export, or the needed columns are missing.",
     "IMPORT_LEVELS_INVALID": "The structure cannot be read: the level in line {line} does not fit the rows above it. Check the level column and whether rows were sorted or deleted.",
     "IMPORT_TOO_LARGE": "The file is too large (at most 1 MB and 2000 people).",
-    "SETUP_LINK_INVALID": "This link is invalid, has expired or was replaced by a new one."
+    "SETUP_LINK_INVALID": "This link is invalid, has expired or was replaced by a new one.",
+    "EMAIL_CODE_TOO_SOON": "The code has already been sent. You can request another in {seconds} s.",
+    "EMAIL_CODE_LIMIT": "Too many codes have been sent. Try again in an hour.",
+    "EMAIL_CODE_INVALID": "Wrong code. Attempts left: {attemptsLeft}.",
+    "EMAIL_CODE_EXPIRED": "The code has expired or all attempts are used up. Ask for a new code.",
+    "EMAIL_NOT_VERIFIED": "Verify the e-mail address with the code from the message first."
   },
   "account": {
     "back": "Structure",
@@ -373,5 +378,21 @@
     "chars": "Any characters: letters (including accented ones), digits, spaces and special characters. Digits or special characters are not required.",
     "tip": "Best is a long password, such as a phrase of several words that you use nowhere else.",
     "same": "Type it twice, the same."
+  },
+  "emailVerification": {
+    "verify": "Verify",
+    "sending": "Sending…",
+    "resend": "Send again",
+    "resendIn": "Send again in {seconds} s",
+    "sent": "We sent a code to {email}. Get it within {minutes} minutes and enter it below.",
+    "codeLabel": "Verification code",
+    "digit": "Digit {n} of 6",
+    "checking": "Checking…",
+    "verified": "Verified",
+    "change": "Change address",
+    "verifyFirst": "Verify the e-mail address first.",
+    "unverified": "Not verified",
+    "hint": "Enter your e-mail address and click “Verify” to send the code.",
+    "notReceived": "No code yet?"
   }
 }

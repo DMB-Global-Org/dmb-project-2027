@@ -264,3 +264,23 @@ describe('account setup e-mail (decision 96)', () => {
     expect(mail.text).not.toContain('Link wysyła');
   });
 });
+
+describe('e-mail verification e-mail', () => {
+  const payload = { code: '048213', validMinutes: 10 };
+
+  it.each([
+    ['pl', 'Kod weryfikacyjny dMb Global: 048213', 'w ciągu 10 minut'],
+    ['de', 'Bestätigungscode dMb Global: 048213', 'innerhalb von 10 Minuten'],
+    ['en', 'dMb Global verification code: 048213', 'within 10 minutes'],
+  ])(
+    'is written in %s and says how long the code works',
+    (locale, subject, limit) => {
+      const mail = renderMail('emailVerification', payload, locale, 'a@b.pl');
+
+      expect(mail.subject).toBe(subject);
+      expect(mail.text).toContain('048 213');
+      expect(mail.text).toContain(limit);
+      expect(mail.html).toContain('048 213');
+    },
+  );
+});

@@ -8,6 +8,11 @@ import { SessionCookie } from '../auth/session-cookie.js';
 import { Viewer } from '../auth/viewer.model.js';
 import { email as emailSchema, parseId } from '../common/field-schemas.js';
 import { appError } from '../common/graphql-error.js';
+import {
+  ConfirmEmailCodeInput,
+  EmailCodeSent,
+  SendEmailCodeInput,
+} from '../email-verification/email-verification.models.js';
 import { AccountSetupService } from './account-setup.service.js';
 import {
   AccountSetupPreview,
@@ -18,6 +23,28 @@ import {
 } from './import.models.js';
 import { ImportService } from './import.service.js';
 import { WaitingService } from './waiting.service.js';
+
+function parseEmail(value: string): string {
+  const parsed = emailSchema.safeParse(value);
+  if (!parsed.success) {
+    throw appError('VALIDATION_FAILED', {
+      field: 'email',
+      reason: 'invalid_email',
+    });
+  }
+  return parsed.data;
+}
+
+function parseCode(value: string): string {
+  const code = value.replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(code)) {
+    throw appError('VALIDATION_FAILED', {
+      field: 'code',
+      reason: 'invalid_code',
+    });
+  }
+  return code;
+}
 
 @Resolver()
 export class ImportResolver {
@@ -120,6 +147,31 @@ export class ImportResolver {
     return this.setup.preview(token);
   }
 
+  /** Sends a six-digit code to the address typed on the setup page (decision 116). */
+  @Public()
+  @Mutation(() => EmailCodeSent)
+  async sendSetupEmailCode(
+    @Args('input') input: SendEmailCodeInput,
+  ): Promise<EmailCodeSent> {
+    if (input.token.length > 200) throw appError('SETUP_LINK_INVALID');
+    return this.setup.sendEmailCode(input.token, parseEmail(input.email));
+  }
+
+  /** Checks the code; a right one marks the address verified for this link. */
+  @Public()
+  @Mutation(() => Boolean)
+  async confirmSetupEmailCode(
+    @Args('input') input: ConfirmEmailCodeInput,
+  ): Promise<boolean> {
+    if (input.token.length > 200) throw appError('SETUP_LINK_INVALID');
+    await this.setup.confirmEmailCode(
+      input.token,
+      parseEmail(input.email),
+      parseCode(input.code),
+    );
+    return true;
+  }
+
   /** Sets the password of an imported account and logs the holder in. */
   @Public()
   @Mutation(() => Viewer)
@@ -143,6 +195,7 @@ export class ImportResolver {
     }
     const result = await this.setup.complete(
       input.token,
+      parseEmail(input.email),
       input.password,
       requestMeta(ctx.req),
     );

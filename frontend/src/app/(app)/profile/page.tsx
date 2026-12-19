@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MY_PROFILE_QUERY } from "@/lib/graphql/operations";
 import { serverGql } from "@/lib/graphql/server";
@@ -8,7 +9,7 @@ import { ProfileForm } from "./profile-form";
 
 export default async function ProfilePage() {
   const viewer = await requireViewer();
-  const t = await getTranslations("profile");
+  const [t, tev] = await Promise.all([getTranslations("profile"), getTranslations("emailVerification")]);
   const { myProfile } = await serverGql<{ myProfile: MyProfile | null }>(MY_PROFILE_QUERY);
 
   // A SuperAdministrator has no Partner profile.
@@ -26,7 +27,12 @@ export default async function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">{t("title")}</CardTitle>
-          <CardDescription>{myProfile.email}</CardDescription>
+          <CardDescription className="flex flex-wrap items-center gap-2">
+            <span className="break-all">{myProfile.email}</span>
+            <Badge variant={myProfile.emailVerified ? "success" : "outline"}>
+              {myProfile.emailVerified ? tev("verified") : tev("unverified")}
+            </Badge>
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <ProfileForm profile={myProfile} />

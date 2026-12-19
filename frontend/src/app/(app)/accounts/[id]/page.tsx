@@ -34,8 +34,9 @@ export default async function AccountPage({
 }: PageProps<"/accounts/[id]">) {
   const { id } = await params;
   await requireActiveViewer();
-  const [t, tr, ts, tst, { account }, { structure }] = await Promise.all([
+  const [t, tev, tr, ts, tst, { account }, { structure }] = await Promise.all([
     getTranslations("account"),
+    getTranslations("emailVerification"),
     getTranslations("roles"),
     getTranslations("statuses"),
     getTranslations("states"),
@@ -57,7 +58,12 @@ export default async function AccountPage({
   const contactRows: [string, ReactNode][] = [
     [
       t("email"),
-      <ContactValue key="email" kind="email" value={account.email} />,
+      <span key="email" className="flex flex-col items-start gap-1">
+        <ContactValue kind="email" value={account.email} />
+        <Badge variant={account.emailVerified ? "success" : "outline"}>
+          {account.emailVerified ? tev("verified") : tev("unverified")}
+        </Badge>
+      </span>,
     ],
     [
       t("phone"),

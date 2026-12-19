@@ -24,6 +24,7 @@ type AccountNode {
   createdAt: DateTime!
   detachedOrg: Boolean!
   email: String!
+  emailVerified: Boolean!
   firstName: String
   id: ID!
   isOrgRoot: Boolean!
@@ -56,8 +57,15 @@ enum AccountState {
 }
 
 input CompleteAccountSetupInput {
+  email: String!
   password: String!
   passwordConfirmation: String!
+  token: String!
+}
+
+input ConfirmEmailCodeInput {
+  code: String!
+  email: String!
   token: String!
 }
 
@@ -79,6 +87,11 @@ type CreatedInvitation {
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+type EmailCodeSent {
+  expiresAt: DateTime!
+  resendAt: DateTime!
+}
 
 type ImportWaitingEntry {
   createdAt: DateTime!
@@ -142,6 +155,8 @@ type Mutation {
   changeAccountRole(id: ID!, role: Role!): AccountNode!
   changeAccountStatus(id: ID!, status: PartnerStatus!): AccountNode!
   completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
+  confirmRegistrationEmailCode(input: ConfirmEmailCodeInput!): Boolean!
+  confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
   discardWaiting(id: ID!): Boolean!
@@ -155,6 +170,8 @@ type Mutation {
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
+  sendRegistrationEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
+  sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   setWaitingEmail(email: String!, id: ID!): ID!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
@@ -164,6 +181,7 @@ type Mutation {
 type MyProfile {
   consentsAcceptedAt: DateTime
   email: String!
+  emailVerified: Boolean!
   firstName: String
   id: ID!
   lastName: String
@@ -231,6 +249,11 @@ enum Role {
   PLATINUM
   SILVER
   SUPER_ADMINISTRATOR
+}
+
+input SendEmailCodeInput {
+  email: String!
+  token: String!
 }
 
 input SendOrgMailingInput {

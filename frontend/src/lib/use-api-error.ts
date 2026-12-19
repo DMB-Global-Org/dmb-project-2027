@@ -27,7 +27,11 @@ export function useApiErrorText() {
       return tr(reason);
     }
     return t.has(error.code)
-      ? t(error.code, { line: String(error.details.line ?? "") })
+      ? t(error.code, {
+          line: String(error.details.line ?? ""),
+          attemptsLeft: String(error.details.attemptsLeft ?? ""),
+          seconds: String(error.details.retryAfterSeconds ?? ""),
+        })
       : t("UNKNOWN");
   };
 }

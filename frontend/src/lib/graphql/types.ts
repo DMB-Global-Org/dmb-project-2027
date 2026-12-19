@@ -48,6 +48,8 @@ export interface Viewer {
 export interface Account {
   id: string;
   email: string;
+  /** The owner proved the address with a code (decision 116). */
+  emailVerified: boolean;
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
@@ -94,6 +96,7 @@ export interface StructureEntry {
 export interface MyProfile {
   id: string;
   email: string;
+  emailVerified: boolean;
   firstName: string | null;
   lastName: string | null;
   phone: string | null;

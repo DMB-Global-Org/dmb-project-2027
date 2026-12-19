@@ -5,6 +5,7 @@ import { ActorService } from '../auth/actor.service.js';
 import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import { hashPassword } from '../auth/password.js';
 import { SessionService } from '../auth/session.service.js';
+import { EmailVerificationService } from '../email-verification/email-verification.service.js';
 import { appError } from '../common/graphql-error.js';
 import {
   pgConstraintName,
@@ -50,7 +51,37 @@ export class RegistrationService {
     private readonly audit: AuditService,
     private readonly relations: RelationLoader,
     private readonly placement: PlacementService,
+    private readonly verification: EmailVerificationService,
   ) {}
+
+  /** Sends a six-digit code to the address typed in the form (decision 116). */
+  async sendEmailCode(
+    token: string,
+    email: string,
+    now = new Date(),
+  ): Promise<{ expiresAt: Date; resendAt: Date }> {
+    const invitation = await this.invitations.findUsable(token, now);
+    if (!invitation) throw appError('INVITATION_INVALID');
+    return this.verification.send(
+      'REGISTER',
+      token,
+      email,
+      invitation.locale,
+      now,
+    );
+  }
+
+  async confirmEmailCode(
+    token: string,
+    email: string,
+    code: string,
+    now = new Date(),
+  ): Promise<void> {
+    if (!(await this.invitations.findUsable(token, now))) {
+      throw appError('INVITATION_INVALID');
+    }
+    await this.verification.confirm('REGISTER', token, email, code, now);
+  }
 
   /**
    * Saves the account behind a registration link and logs it in. Everything
@@ -136,6 +167,15 @@ export class RegistrationService {
         ? await this.orgs.create(tx)
         : invitation.orgSchema!;
 
+      // The address must have been proved with a code (decision 116).
+      await this.verification.consumeVerified(
+        tx,
+        'REGISTER',
+        token,
+        input.email,
+        now,
+      );
+
       let account: { id: string };
       try {
         [account] = await tx
@@ -143,6 +183,7 @@ export class RegistrationService {
           .values({
             email: input.email,
             passwordHash,
+            emailVerifiedAt: now,
             orgSchema,
             locale: invitation.locale,
             partnerNumber,
