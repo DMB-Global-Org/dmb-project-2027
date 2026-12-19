@@ -160,6 +160,10 @@ export class CompleteAccountSetupInput {
   @Field()
   token!: string;
 
+  /** The verified address (decision 116); may differ from the account's. */
+  @Field()
+  email!: string;
+
   @Field()
   password!: string;
 

@@ -51,7 +51,7 @@ export function LoginForm() {
           aria-invalid={error ? true : undefined}
         />
       </FormField>
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" loading={busy}>
         {t("submit")}
       </Button>
     </form>

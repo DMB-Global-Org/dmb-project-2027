@@ -118,7 +118,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
           {errors.form}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" loading={busy}>
         {t("save")}
       </Button>
     </form>

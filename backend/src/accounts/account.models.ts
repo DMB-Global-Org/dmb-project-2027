@@ -54,6 +54,10 @@ export class AccountNode {
   @Field()
   email!: string;
 
+  /** The owner proved the address with a code (decision 116). */
+  @Field()
+  emailVerified!: boolean;
+
   @Field(() => String, { nullable: true })
   firstName!: string | null;
 
@@ -186,6 +190,9 @@ export class MyProfile {
 
   @Field()
   email!: string;
+
+  @Field()
+  emailVerified!: boolean;
 
   @Field(() => String, { nullable: true })
   firstName!: string | null;

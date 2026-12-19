@@ -129,7 +129,7 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 - Kraj numeru Partnera (decyzje 92 i 94): dwuliterowy kod ISO, wybierany z listy (pozycja „PL - Polska”: kod i nazwa w języku interfejsu, kolejność według kodu) krajów grupy SLOS/CLOS organizacji, czyli grupy kraju jej Platyny w korzeniu (dla organizacji z Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Link rodzaju „Platyna” dopuszcza dowolny skonfigurowany kraj. Numer to same cyfry, 6–12 znaków; para kraj + numer jest unikalna.
 - Link niesie rekomendującego i organizację, więc formularz nie pyta o numer rekomendującego ani Platyny. Bezpośrednia Platyna wynika ze schematu organizacji i nie jest polem konta. Zapraszający może przy generowaniu linku wskazać siebie albo osobę ze swojej dolnej linii jako rekomendującego.
 - Pierwsze konta to Platyny. SuperAdministrator generuje link rodzaju „Platyna”; po wypełnieniu formularza aplikacja tworzy nowy schemat i zakłada w nim konto jako korzeń organizacji z rolą Platinum (promocja organizacji o pustej dolnej linii). Numer rekomendującego Platyny (osoby spoza organizacji, często spoza aplikacji) jest deklaracją uzupełnianą o powiązanie, gdy ta osoba pojawi się w aplikacji. Konto takiej Platyny nie jest aktywne od razu: przechodzi te same dwa etapy co każde konto.
-- Logowanie: e-mail i hasło (przy ustalaniu hasło trzeba potwierdzić; hasło ma 10–128 znaków, bez wymogu składu, decyzja 115), własne rozwiązanie w backendzie. Na start bez weryfikacji adresu e-mail. Powiadomienia i zaproszenia wysyła MailerSend. Resetu hasła e-mailem na 30.11 nie ma: uprawniona osoba wystawia nowy link ustawienia hasła.
+- Logowanie: e-mail i hasło (przy ustalaniu hasło trzeba potwierdzić; hasło ma 10–128 znaków, bez wymogu składu, decyzja 115), własne rozwiązanie w backendzie. Adres e-mail jest weryfikowany sześciocyfrowym kodem przy ustawianiu hasła z linku i przy rejestracji z linku (decyzja 116). Powiadomienia i zaproszenia wysyła MailerSend. Resetu hasła e-mailem na 30.11 nie ma: uprawniona osoba wystawia nowy link ustawienia hasła.
 
 **Administrowanie kontem**
 
@@ -216,7 +216,7 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | --- | --- | --- |
 | Rola | główny | nazwa, poziom w hierarchii |
 | Platyna (rejestr organizacji) | główny | nazwa schematu, korzeń (konto Platyny), schemat źródłowy (z którego organizację odpięto), kto wypromował, data promocji, rekomendujący Platyny w chwili promocji; organizacje założone linkiem Platyny nie mają schematu źródłowego. Zadeklarowany numer rekomendującego Platyny (spoza organizacji) czeka na rozstrzygnięcie |
-| Konto (katalog) | główny | e-mail, hasło (skrót), schemat organizacji, SuperAdministrator, język, numer Partnera i kraj (unikalne razem, gdy numer jest; puste u Administratora bez numeru, decyzja 97) |
+| Konto (katalog) | główny | e-mail, data weryfikacji e-maila (decyzja 116), hasło (skrót), schemat organizacji, SuperAdministrator, język, numer Partnera i kraj (unikalne razem, gdy numer jest; puste u Administratora bez numeru, decyzja 97) |
 | Poczekalnia importu | główny | organizacja, kotwica i wgrywający, numer Partnera i kraj, imię, nazwisko, telefon, powód (brak e-maila / e-mail zajęty), rekomendujący z pliku, zastępczy rekomendujący, data użycia lub usunięcia (decyzja 101) |
 | Oczekujące wpięcie | główny | organizacja, konto, numer i kraj rekomendującego, pod którego ma trafić po jego rejestracji (decyzja 101) |
 | Sesja | główny | skrót tokenu, konto, ważność, unieważnienie |

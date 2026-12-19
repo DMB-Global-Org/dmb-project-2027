@@ -160,7 +160,12 @@
     "IMPORT_FILE_INVALID": "To nie jest eksport struktury z Amway albo brakuje w nim potrzebnych kolumn.",
     "IMPORT_LEVELS_INVALID": "Nie można odczytać struktury: poziom w wierszu {line} nie pasuje do wierszy powyżej. Sprawdź kolumnę z poziomem i to, czy wiersze nie były sortowane ani usuwane.",
     "IMPORT_TOO_LARGE": "Plik jest za duży (najwyżej 1 MB i 2000 osób).",
-    "SETUP_LINK_INVALID": "Ten link jest nieważny, wygasł albo został zastąpiony nowym."
+    "SETUP_LINK_INVALID": "Ten link jest nieważny, wygasł albo został zastąpiony nowym.",
+    "EMAIL_CODE_TOO_SOON": "Kod został już wysłany. Kolejny możesz zamówić za {seconds} s.",
+    "EMAIL_CODE_LIMIT": "Wysłano już zbyt wiele kodów. Spróbuj ponownie za godzinę.",
+    "EMAIL_CODE_INVALID": "Nieprawidłowy kod. Pozostało prób: {attemptsLeft}.",
+    "EMAIL_CODE_EXPIRED": "Kod wygasł albo wykorzystano wszystkie próby. Poproś o nowy kod.",
+    "EMAIL_NOT_VERIFIED": "Najpierw zweryfikuj adres e-mail kodem z wiadomości."
   },
   "account": {
     "back": "Struktura",
@@ -373,5 +378,21 @@
     "chars": "Dowolne znaki: litery (także polskie), cyfry, spacje i znaki specjalne. Nie wymagamy cyfr ani znaków specjalnych.",
     "tip": "Najlepiej długie hasło, np. fraza z kilku słów, której nie używasz nigdzie indziej.",
     "same": "Wpisz je dwa razy tak samo."
+  },
+  "emailVerification": {
+    "verify": "Weryfikuj",
+    "sending": "Wysyłanie…",
+    "resend": "Wyślij ponownie",
+    "resendIn": "Wyślij ponownie za {seconds} s",
+    "sent": "Wysłaliśmy kod na adres {email}. Odbierz go w ciągu {minutes} minut i wpisz poniżej.",
+    "codeLabel": "Kod weryfikacyjny",
+    "digit": "Cyfra {n} z 6",
+    "checking": "Sprawdzanie…",
+    "verified": "Zweryfikowany",
+    "change": "Zmień adres",
+    "verifyFirst": "Najpierw zweryfikuj adres e-mail.",
+    "unverified": "Niezweryfikowany",
+    "hint": "Wpisz adres e-mail i kliknij „Weryfikuj”, aby wysłać kod.",
+    "notReceived": "Nie dotarł kod?"
   }
 }

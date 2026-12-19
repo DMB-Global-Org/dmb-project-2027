@@ -160,7 +160,12 @@
     "IMPORT_FILE_INVALID": "Das ist kein Strukturexport von Amway, oder es fehlen benötigte Spalten.",
     "IMPORT_LEVELS_INVALID": "Die Struktur kann nicht gelesen werden: Die Ebene in Zeile {line} passt nicht zu den Zeilen darüber. Prüfen Sie die Spalte mit der Ebene und ob Zeilen sortiert oder gelöscht wurden.",
     "IMPORT_TOO_LARGE": "Die Datei ist zu groß (höchstens 1 MB und 2000 Personen).",
-    "SETUP_LINK_INVALID": "Dieser Link ist ungültig, abgelaufen oder wurde durch einen neuen ersetzt."
+    "SETUP_LINK_INVALID": "Dieser Link ist ungültig, abgelaufen oder wurde durch einen neuen ersetzt.",
+    "EMAIL_CODE_TOO_SOON": "Der Code wurde bereits gesendet. Einen neuen können Sie in {seconds} s anfordern.",
+    "EMAIL_CODE_LIMIT": "Es wurden bereits zu viele Codes gesendet. Versuchen Sie es in einer Stunde erneut.",
+    "EMAIL_CODE_INVALID": "Ungültiger Code. Verbleibende Versuche: {attemptsLeft}.",
+    "EMAIL_CODE_EXPIRED": "Der Code ist abgelaufen oder alle Versuche wurden verbraucht. Fordern Sie einen neuen Code an.",
+    "EMAIL_NOT_VERIFIED": "Bestätigen Sie zuerst die E-Mail-Adresse mit dem Code aus der Nachricht."
   },
   "account": {
     "back": "Struktur",
@@ -373,5 +378,21 @@
     "chars": "Beliebige Zeichen: Buchstaben (auch Umlaute), Ziffern, Leerzeichen und Sonderzeichen. Ziffern oder Sonderzeichen sind nicht vorgeschrieben.",
     "tip": "Am besten ein langes Passwort, z. B. eine Wortfolge, die Sie nirgendwo sonst verwenden.",
     "same": "Geben Sie es zweimal gleich ein."
+  },
+  "emailVerification": {
+    "verify": "Bestätigen",
+    "sending": "Wird gesendet…",
+    "resend": "Erneut senden",
+    "resendIn": "Erneut senden in {seconds} s",
+    "sent": "Wir haben einen Code an {email} gesendet. Rufen Sie ihn innerhalb von {minutes} Minuten ab und geben Sie ihn unten ein.",
+    "codeLabel": "Bestätigungscode",
+    "digit": "Ziffer {n} von 6",
+    "checking": "Wird geprüft…",
+    "verified": "Bestätigt",
+    "change": "Adresse ändern",
+    "verifyFirst": "Bestätigen Sie zuerst die E-Mail-Adresse.",
+    "unverified": "Nicht bestätigt",
+    "hint": "Geben Sie Ihre E-Mail-Adresse ein und klicken Sie auf „Bestätigen“, um den Code zu senden.",
+    "notReceived": "Code nicht erhalten?"
   }
 }

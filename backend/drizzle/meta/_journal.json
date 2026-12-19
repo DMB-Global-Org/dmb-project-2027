@@ -85,6 +85,20 @@
       "when": 1797342012228,
       "tag": "0011_partner_status_leader_club",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797719579946,
+      "tag": "0012_chemical_scalphunter",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797719583630,
+      "tag": "0013_backfill_email_verified_at",
+      "breakpoints": true
     }
   ]
 }

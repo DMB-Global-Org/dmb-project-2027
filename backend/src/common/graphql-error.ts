@@ -29,7 +29,13 @@ export type ErrorCode =
   // Over the size or row limit of one import.
   | 'IMPORT_TOO_LARGE'
   // Unknown, expired, used or replaced link to set a password (decision 96).
-  | 'SETUP_LINK_INVALID';
+  | 'SETUP_LINK_INVALID'
+  // E-mail verification by a six-digit code (decision 116).
+  | 'EMAIL_CODE_TOO_SOON' // `retryAfterSeconds`
+  | 'EMAIL_CODE_LIMIT'
+  | 'EMAIL_CODE_INVALID' // `attemptsLeft`
+  | 'EMAIL_CODE_EXPIRED' // none, too old or too many wrong tries: ask for a new one
+  | 'EMAIL_NOT_VERIFIED';
 
 /** `details` (e.g. `{ field }` or `{ reason }`) ends up in `extensions` next to the code. */
 export function appError(

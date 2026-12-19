@@ -4,6 +4,12 @@ import { AuditService } from '../audit/audit.service.js';
 import { ActorService } from '../auth/actor.service.js';
 import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import { hashPassword } from '../auth/password.js';
+import { EmailVerificationService } from '../email-verification/email-verification.service.js';
+import {
+  pgConstraintName,
+  pgErrorCode,
+  PG_UNIQUE_VIOLATION,
+} from '../db/pg-error.js';
 import { SessionService } from '../auth/session.service.js';
 import { appError } from '../common/graphql-error.js';
 import { DB, type Database } from '../db/database.tokens.js';
@@ -25,6 +31,7 @@ export class AccountSetupService {
     private readonly sessions: SessionService,
     private readonly actors: ActorService,
     private readonly audit: AuditService,
+    private readonly verification: EmailVerificationService,
   ) {}
 
   /** The link's account, or null when the link cannot be used. */
@@ -36,8 +43,32 @@ export class AccountSetupService {
     return usable ? { email: usable.email, expiresAt: usable.expiresAt } : null;
   }
 
+  /** Sends a code to the address typed on the page (decision 116). */
+  async sendEmailCode(
+    token: string,
+    email: string,
+    now = new Date(),
+  ): Promise<{ expiresAt: Date; resendAt: Date }> {
+    const link = await this.usable(this.db, token, now);
+    if (!link) throw appError('SETUP_LINK_INVALID');
+    return this.verification.send('SETUP', token, email, link.locale, now);
+  }
+
+  async confirmEmailCode(
+    token: string,
+    email: string,
+    code: string,
+    now = new Date(),
+  ): Promise<void> {
+    if (!(await this.usable(this.db, token, now))) {
+      throw appError('SETUP_LINK_INVALID');
+    }
+    await this.verification.confirm('SETUP', token, email, code, now);
+  }
+
   async complete(
     token: string,
+    email: string,
     password: string,
     meta: RequestMeta,
     now = new Date(),
@@ -52,10 +83,43 @@ export class AccountSetupService {
       // Locked and checked again: of two saves with one link, the second fails.
       const link = await this.usable(tx, token, now, { lock: true });
       if (!link) throw appError('SETUP_LINK_INVALID');
-      await tx
-        .update(accounts)
-        .set({ passwordHash })
-        .where(eq(accounts.id, link.accountId));
+      // The address must have been proved with a code (decision 116); the
+      // holder may have typed another one than the account had.
+      await this.verification.consumeVerified(tx, 'SETUP', token, email, now);
+      try {
+        await tx
+          .update(accounts)
+          .set({ passwordHash, email, emailVerifiedAt: now })
+          .where(eq(accounts.id, link.accountId));
+      } catch (error) {
+        if (
+          pgErrorCode(error) === PG_UNIQUE_VIOLATION &&
+          pgConstraintName(error) === 'accounts_email_key'
+        ) {
+          throw appError('EMAIL_TAKEN', { field: 'email' });
+        }
+        throw error;
+      }
+      if (email !== link.email) {
+        await this.audit.record(tx, {
+          actorAccountId: link.accountId,
+          action: 'account.email.change',
+          objectType: 'account',
+          objectId: link.accountId,
+          subjectAccountId: link.accountId,
+          before: { email: link.email },
+          after: { email },
+          meta,
+        });
+      }
+      await this.audit.record(tx, {
+        actorAccountId: link.accountId,
+        action: 'account.email.verify',
+        objectType: 'account',
+        objectId: link.accountId,
+        subjectAccountId: link.accountId,
+        meta,
+      });
       await tx
         .update(accountSetupTokens)
         .set({ consumedAt: now })
@@ -94,6 +158,7 @@ export class AccountSetupService {
         accountId: accountSetupTokens.accountId,
         expiresAt: accountSetupTokens.expiresAt,
         email: accounts.email,
+        locale: accounts.locale,
         orgSchema: accounts.orgSchema,
         passwordHash: accounts.passwordHash,
       })

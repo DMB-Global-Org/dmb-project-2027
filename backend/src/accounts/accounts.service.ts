@@ -66,6 +66,7 @@ function assertAllowed(decision: Decision): void {
 interface AccountRow {
   partner: PartnerRow;
   email: string;
+  emailVerified: boolean;
   partnerNumber: string | null;
   partnerCountry: string | null;
   /** Set on the marker of an organization detached by a promotion (decision 87). */
@@ -192,6 +193,7 @@ export class AccountsService {
     return {
       id: auth.accountId,
       email: row.email,
+      emailVerified: row.emailVerified,
       firstName: row.partner.firstName,
       lastName: row.partner.lastName,
       phone: row.partner.phone,
@@ -386,7 +388,7 @@ export class AccountsService {
       try {
         changed = await tx
           .update(accounts)
-          .set({ email })
+          .set({ email, emailVerifiedAt: null })
           .where(and(eq(accounts.id, id), isNull(accounts.passwordHash)))
           .returning({ id: accounts.id });
       } catch (error) {
@@ -1074,6 +1076,7 @@ export class AccountsService {
       .select({
         partner: partners,
         email: accounts.email,
+        emailVerified: sql<boolean>`${accounts.emailVerifiedAt} is not null`,
         partnerNumber: accounts.partnerNumber,
         partnerCountry: accounts.partnerCountry,
         accountOrg: accounts.orgSchema,
@@ -1182,6 +1185,7 @@ export class AccountsService {
     return {
       id: partner.accountId,
       email: row.email,
+      emailVerified: row.emailVerified,
       firstName: partner.firstName,
       lastName: partner.lastName,
       phone: partner.phone,

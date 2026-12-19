@@ -1,10 +1,10 @@
-export const ACCOUNT_FIELDS = `id email firstName lastName phone partnerNumber partnerCountry
+export const ACCOUNT_FIELDS = `id email emailVerified firstName lastName phone partnerNumber partnerCountry
   role status state profileCompleted recommenderId isOrgRoot detachedOrg promotedAt promotedBy removed allowedActions assignableRoles
   canReceiveImport partnerCountries awaitingSetup setupLinkSentAt setupLinkExpiresAt`;
 
 export const VIEWER_QUERY = "query { viewer { id email role state locale } }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
-export const MY_PROFILE_QUERY = `query { myProfile { id email firstName lastName phone
+export const MY_PROFILE_QUERY = `query { myProfile { id email emailVerified firstName lastName phone
   partnerNumber partnerCountry state profileCompletedAt consentsAcceptedAt } }`;
 export const MY_INVITATIONS_QUERY = `query { myInvitations { id kind recipientEmail
   recipientPhone locale createdAt expiresAt status } }`;
@@ -69,5 +69,13 @@ export const SEND_SETUP_LINKS_MUTATION = `mutation ($ids: [ID!]!) {
   sendAccountSetupLinks(ids: $ids) { id } }`;
 export const ACCOUNT_SETUP_QUERY = `query ($token: String!) {
   accountSetup(token: $token) { email expiresAt } }`;
+export const SEND_SETUP_EMAIL_CODE_MUTATION = `mutation ($input: SendEmailCodeInput!) {
+  sendSetupEmailCode(input: $input) { expiresAt resendAt } }`;
+export const CONFIRM_SETUP_EMAIL_CODE_MUTATION = `mutation ($input: ConfirmEmailCodeInput!) {
+  confirmSetupEmailCode(input: $input) }`;
+export const SEND_REGISTRATION_EMAIL_CODE_MUTATION = `mutation ($input: SendEmailCodeInput!) {
+  sendRegistrationEmailCode(input: $input) { expiresAt resendAt } }`;
+export const CONFIRM_REGISTRATION_EMAIL_CODE_MUTATION = `mutation ($input: ConfirmEmailCodeInput!) {
+  confirmRegistrationEmailCode(input: $input) }`;
 export const COMPLETE_SETUP_MUTATION = `mutation ($input: CompleteAccountSetupInput!) {
   completeAccountSetup(input: $input) { id } }`;
