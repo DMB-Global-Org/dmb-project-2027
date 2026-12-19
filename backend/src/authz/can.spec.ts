@@ -296,23 +296,55 @@ describe('actor state', () => {
   });
 
   it.each(['PENDING_ACTIVATION', 'ACTIVE'] as const)(
-    'an account in state %s may update its own profile',
+    'an account in state %s may fill in its profile',
     (state) => {
       expect(
-        ok(can(actorOf('GENERAL', state), { action: 'UPDATE_OWN_PROFILE' })),
+        ok(
+          can(actorOf('GENERAL', state), {
+            action: 'UPDATE_OWN_PROFILE',
+            profileCompleted: false,
+          }),
+        ),
       ).toBe(true);
     },
   );
 
-  it('a deactivated account may not update its profile', () => {
+  // Decision 117: a completed profile waits for the activation unchanged.
+  it('a pending account cannot change a profile it has completed', () => {
     expect(
       reasonOf(
-        can(actorOf('GENERAL', 'DEACTIVATED'), {
+        can(actorOf('GENERAL', 'PENDING_ACTIVATION'), {
           action: 'UPDATE_OWN_PROFILE',
+          profileCompleted: true,
         }),
       ),
-    ).toBe('actor_not_active');
+    ).toBe('profile_locked');
   });
+
+  it('an active account may change a completed profile', () => {
+    expect(
+      ok(
+        can(actorOf('GENERAL', 'ACTIVE'), {
+          action: 'UPDATE_OWN_PROFILE',
+          profileCompleted: true,
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it.each([true, false])(
+    'a deactivated account may not update its profile (completed: %s)',
+    (profileCompleted) => {
+      expect(
+        reasonOf(
+          can(actorOf('GENERAL', 'DEACTIVATED'), {
+            action: 'UPDATE_OWN_PROFILE',
+            profileCompleted,
+          }),
+        ),
+      ).toBe('actor_not_active');
+    },
+  );
 });
 
 // ------------------------------------------------------ rules beyond the grid
@@ -912,7 +944,10 @@ describe('completeness', () => {
         target: downlineTarget(),
       },
       REVOKE_INVITATION: { action: 'REVOKE_INVITATION', isInviter: true },
-      UPDATE_OWN_PROFILE: { action: 'UPDATE_OWN_PROFILE' },
+      UPDATE_OWN_PROFILE: {
+        action: 'UPDATE_OWN_PROFILE',
+        profileCompleted: false,
+      },
       IMPORT_STRUCTURE: {
         action: 'IMPORT_STRUCTURE',
         anchor: inviteRecommender(),

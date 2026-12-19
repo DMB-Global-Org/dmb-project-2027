@@ -93,7 +93,8 @@
     "save": "Zapisz",
     "phoneHint": "Numer używany w WhatsApp",
     "lockedHint": "Numer zmienia SuperAdministrator",
-    "consents": "Akceptuję regulamin i zgody."
+    "consents": "Akceptuję regulamin i zgody.",
+    "lockedNotice": "Dane i zgody zostały zapisane. Do czasu aktywacji konta nie można ich zmieniać. Po aktywacji będziesz mógł je edytować."
   },
   "accounts": {
     "title": "Struktura",
@@ -242,7 +243,8 @@
     "cycle": "Nowy rekomendujący nie może być tą osobą ani należeć do jej dolnej linii.",
     "recommender_not_active": "Rekomendujący musi mieć aktywne konto.",
     "recommender_removed": "Ten rekomendujący został usunięty ze struktury.",
-    "profile_incomplete": "Konto można aktywować dopiero po uzupełnieniu profilu przez właściciela."
+    "profile_incomplete": "Konto można aktywować dopiero po uzupełnieniu profilu przez właściciela.",
+    "profile_locked": "Profil czeka na aktywację i nie można go teraz zmienić."
   },
   "mailing": {
     "title": "Mailing organizacyjny",

@@ -88,7 +88,8 @@
     "save": "Speichern",
     "phoneHint": "Die Nummer, die Sie in WhatsApp nutzen",
     "lockedHint": "Die Nummer ändert nur ein SuperAdministrator",
-    "consents": "Ich akzeptiere die Bedingungen und Einwilligungen."
+    "consents": "Ich akzeptiere die Bedingungen und Einwilligungen.",
+    "lockedNotice": "Daten und Einwilligungen sind gespeichert. Bis zur Aktivierung des Kontos können sie nicht geändert werden. Nach der Aktivierung können Sie sie bearbeiten."
   },
   "accounts": {
     "title": "Struktur",
@@ -242,7 +243,8 @@
     "cycle": "Der neue Sponsor darf weder diese Person sein noch zu ihrer Downline gehören.",
     "recommender_not_active": "Der Sponsor muss ein aktives Konto haben.",
     "recommender_removed": "Dieser Sponsor wurde aus der Struktur entfernt.",
-    "profile_incomplete": "Das Konto kann erst aktiviert werden, wenn der Inhaber das Profil vervollständigt hat."
+    "profile_incomplete": "Das Konto kann erst aktiviert werden, wenn der Inhaber das Profil vervollständigt hat.",
+    "profile_locked": "Das Profil wartet auf die Aktivierung und kann jetzt nicht geändert werden."
   },
   "mailing": {
     "title": "Organisations-Mailing",

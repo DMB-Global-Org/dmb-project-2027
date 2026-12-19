@@ -499,7 +499,6 @@ export class AccountsService {
     meta: RequestMeta,
     now = new Date(),
   ): Promise<MyProfile> {
-    assertAllowed(can(auth.actor, { action: 'UPDATE_OWN_PROFILE' }));
     // A SuperAdministrator has no Partner profile.
     if (!auth.orgSchema) {
       throw appError('FORBIDDEN', { reason: 'insufficient_role' });
@@ -514,6 +513,12 @@ export class AccountsService {
         .where(eq(partners.accountId, auth.accountId))
         .for('update');
       if (!current) throw appError('NOT_FOUND');
+      assertAllowed(
+        can(auth.actor, {
+          action: 'UPDATE_OWN_PROFILE',
+          profileCompleted: current.profileCompletedAt !== null,
+        }),
+      );
 
       const firstName = input.firstName ?? current.firstName;
       const lastName = input.lastName ?? current.lastName;

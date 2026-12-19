@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 19.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 17.12.2026.
+Status as of 20.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 17.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -107,7 +107,7 @@ An account has three states: **pending activation** → **active** ↔ **blocked
 | 3. Completing the profile | the holder enters or checks the first name, last name and phone, and accepts the consents | the same | Pending activation | complete; the authorized person gets an e-mail (only once) |
 | 4. Activation | the authorized person activates the account | the same | Active | complete |
 
-Setting a password alone changes neither the account state nor the profile state. The profile becomes complete in step 3, and activation is possible only after it (decisions 73, 85, 95, 96). A profile that was completed once stays complete.
+Setting a password alone changes neither the account state nor the profile state. The profile becomes complete in step 3, and activation is possible only after it (decisions 73, 85, 95, 96). A profile that was completed once stays complete. Until the activation it is read-only (decision 117); after the activation the owner changes it freely.
 
 **Methods of creating accounts**
 

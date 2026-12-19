@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 19.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 17.12.2026 ergänzt.
+Stand: 20.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 17.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -107,7 +107,7 @@ Ein Konto hat drei Zustände: **wartet auf Aktivierung** → **aktiv** ↔ **ges
 | 3. Vervollständigung des Profils | der Inhaber gibt Vorname, Nachname und Telefon an oder prüft sie und akzeptiert die Einwilligungen | ebenso | Wartet auf Aktivierung | vollständig; die berechtigte Person erhält eine E-Mail (nur einmal) |
 | 4. Aktivierung | die berechtigte Person aktiviert das Konto | ebenso | Aktiv | vollständig |
 
-Das Festlegen des Passworts allein ändert weder den Kontozustand noch den Profilzustand. Das Profil wird in Schritt 3 vollständig, und die Aktivierung ist erst danach möglich (Entscheidungen 73, 85, 95, 96). Ein einmal vervollständigtes Profil bleibt vollständig.
+Das Festlegen des Passworts allein ändert weder den Kontozustand noch den Profilzustand. Das Profil wird in Schritt 3 vollständig, und die Aktivierung ist erst danach möglich (Entscheidungen 73, 85, 95, 96). Ein einmal vervollständigtes Profil bleibt vollständig. Bis zur Aktivierung ist es schreibgeschützt (Entscheidung 117); nach der Aktivierung ändert es der Inhaber frei.
 
 **Methoden der Kontoerstellung**
 

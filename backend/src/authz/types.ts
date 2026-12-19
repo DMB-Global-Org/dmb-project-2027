@@ -100,7 +100,8 @@ export type Request =
   | { action: 'VIEW_STRUCTURE' }
   // The actor is the account that created the invitation.
   | { action: 'REVOKE_INVITATION'; isInviter: boolean }
-  | { action: 'UPDATE_OWN_PROFILE' }
+  // `profileCompleted`: the owner already completed the profile (decision 117).
+  | { action: 'UPDATE_OWN_PROFILE'; profileCompleted: boolean }
   // The account the imported people go under when their sponsor is unknown (decision 96).
   | { action: 'IMPORT_STRUCTURE'; anchor: InviteRecommenderFacts }
   // The people of an import waiting for an invitation, who belong to this
@@ -123,7 +124,9 @@ export type DenyReason =
   | 'cycle'
   | 'recommender_not_active'
   | 'recommender_removed'
-  | 'profile_incomplete';
+  | 'profile_incomplete'
+  // The completed profile of an account awaiting activation is read-only (decision 117).
+  | 'profile_locked';
 
 export type Decision =
   { allowed: true } | { allowed: false; reason: DenyReason };

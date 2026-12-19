@@ -23,7 +23,10 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(Boolean(profile.consentsAcceptedAt));
   const [busy, setBusy] = useState(false);
-  const consentsLocked = Boolean(profile.consentsAcceptedAt);
+  // A completed profile waits for the activation unchanged (decision 117);
+  // an active account edits it freely.
+  const locked = profile.state === "PENDING_ACTIVATION" && Boolean(profile.profileCompletedAt);
+  const consentsLocked = locked || Boolean(profile.consentsAcceptedAt);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,6 +64,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
             autoComplete="given-name"
             autoCapitalize="words"
             defaultValue={profile.firstName ?? ""}
+            disabled={locked}
             aria-invalid={invalid("firstName")}
           />
         </FormField>
@@ -71,6 +75,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
             autoComplete="family-name"
             autoCapitalize="words"
             defaultValue={profile.lastName ?? ""}
+            disabled={locked}
             aria-invalid={invalid("lastName")}
           />
         </FormField>
@@ -85,6 +90,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
           id="phone"
           name="phone"
           defaultValue={profile.phone}
+          disabled={locked}
           aria-invalid={invalid("phone")}
         />
       </FormField>
@@ -118,9 +124,13 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
           {errors.form}
         </p>
       )}
-      <Button type="submit" loading={busy}>
-        {t("save")}
-      </Button>
+      {locked ? (
+        <p className="text-sm text-muted-foreground">{t("lockedNotice")}</p>
+      ) : (
+        <Button type="submit" loading={busy}>
+          {t("save")}
+        </Button>
+      )}
     </form>
   );
 }
