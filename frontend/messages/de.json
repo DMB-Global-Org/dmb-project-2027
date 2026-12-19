@@ -153,7 +153,7 @@
     "PARTNER_COUNTRY_NOT_ALLOWED": "Eine Partnernummer aus diesem Land kann in dieser Organisation nicht registriert werden.",
     "VALIDATION_FAILED": "Bitte prüfen Sie Ihre Eingaben.",
     "VALIDATION_FIELD": "Bitte prüfen Sie das Feld: {field}.",
-    "NETWORK": "Der Server ist nicht erreichbar. Bitte erneut versuchen.",
+    "NETWORK": "Keine Internetverbindung. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     "UNKNOWN": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
     "retry": "Erneut versuchen",
     "NO_RECIPIENTS": "Keine Empfänger: Die Nachricht würde niemanden erreichen.",
@@ -165,7 +165,8 @@
     "EMAIL_CODE_LIMIT": "Es wurden bereits zu viele Codes gesendet. Versuchen Sie es in einer Stunde erneut.",
     "EMAIL_CODE_INVALID": "Ungültiger Code. Verbleibende Versuche: {attemptsLeft}.",
     "EMAIL_CODE_EXPIRED": "Der Code ist abgelaufen oder alle Versuche wurden verbraucht. Fordern Sie einen neuen Code an.",
-    "EMAIL_NOT_VERIFIED": "Bestätigen Sie zuerst die E-Mail-Adresse mit dem Code aus der Nachricht."
+    "EMAIL_NOT_VERIFIED": "Bestätigen Sie zuerst die E-Mail-Adresse mit dem Code aus der Nachricht.",
+    "SERVER_ERROR": "Serverfehler. Versuchen Sie es in Kürze erneut."
   },
   "account": {
     "back": "Struktur",

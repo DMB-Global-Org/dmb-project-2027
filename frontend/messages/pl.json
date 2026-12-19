@@ -153,7 +153,7 @@
     "PARTNER_COUNTRY_NOT_ALLOWED": "Numer Partnera z tego kraju nie może zostać zarejestrowany w tej organizacji.",
     "VALIDATION_FAILED": "Sprawdź poprawność wprowadzonych danych.",
     "VALIDATION_FIELD": "Sprawdź pole: {field}.",
-    "NETWORK": "Brak połączenia z serwerem. Spróbuj ponownie.",
+    "NETWORK": "Brak połączenia z internetem. Sprawdź połączenie i spróbuj ponownie.",
     "UNKNOWN": "Coś poszło nie tak. Spróbuj ponownie.",
     "retry": "Spróbuj ponownie",
     "NO_RECIPIENTS": "Brak adresatów: wiadomość nikogo by nie dotarła.",
@@ -165,7 +165,8 @@
     "EMAIL_CODE_LIMIT": "Wysłano już zbyt wiele kodów. Spróbuj ponownie za godzinę.",
     "EMAIL_CODE_INVALID": "Nieprawidłowy kod. Pozostało prób: {attemptsLeft}.",
     "EMAIL_CODE_EXPIRED": "Kod wygasł albo wykorzystano wszystkie próby. Poproś o nowy kod.",
-    "EMAIL_NOT_VERIFIED": "Najpierw zweryfikuj adres e-mail kodem z wiadomości."
+    "EMAIL_NOT_VERIFIED": "Najpierw zweryfikuj adres e-mail kodem z wiadomości.",
+    "SERVER_ERROR": "Błąd serwera. Spróbuj ponownie za chwilę."
   },
   "account": {
     "back": "Struktura",
