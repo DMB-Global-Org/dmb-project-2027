@@ -98,6 +98,8 @@ export async function createPartner(
     state: options.state ?? 'ACTIVE',
     recommenderId: options.recommenderId,
     profileCompletedAt: (options.profileCompleted ?? true) ? new Date() : null,
+    // An account created active has been activated (decision 114).
+    activatedAt: (options.state ?? 'ACTIVE') === 'ACTIVE' ? new Date() : null,
   });
   return { accountId: account!.id, email, password };
 }

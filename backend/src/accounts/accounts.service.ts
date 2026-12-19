@@ -227,10 +227,14 @@ export class AccountsService {
           target: target.facts,
         }),
       );
-      // An account blocked before its profile was completed is unblocked back
-      // to pending, not activated (decision 106).
+      // An unblock gives back the state from before the block (decision 114): an
+      // account that never was activated, or whose profile is not completed
+      // (decision 106), returns to pending and waits for an activation.
+      const unblocking = state === 'ACTIVE' && target.partner.state === 'DEACTIVATED';
       const next =
-        state === 'ACTIVE' && !target.facts.profileCompleted
+        state === 'ACTIVE' &&
+        (!target.facts.profileCompleted ||
+          (unblocking && !target.partner.activatedAt))
           ? 'PENDING_ACTIVATION'
           : state;
       const action = {
@@ -241,7 +245,13 @@ export class AccountsService {
       const { partners } = orgTables(target.orgSchema);
       await tx
         .update(partners)
-        .set({ state: next })
+        .set({
+          state: next,
+          // Only the first activation counts.
+          ...(next === 'ACTIVE' && !target.partner.activatedAt
+            ? { activatedAt: new Date() }
+            : {}),
+        })
         .where(eq(partners.accountId, id));
       // Deactivation cuts the person off at once, in the same transaction.
       if (state === 'DEACTIVATED') await this.sessions.revokeAllFor(id, tx);

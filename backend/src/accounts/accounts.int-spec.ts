@@ -250,6 +250,41 @@ describe('account administration (integration)', () => {
       });
     });
 
+    it('unblocks an account that never was activated back to pending, even with a completed profile (decision 114)', async () => {
+      const { org, root, a1 } = await newOrg();
+      const waiting = await pendingIn(org, a1.accountId);
+      const rootAgent = await agentFor(root.email);
+      await gql(rootAgent, DEACTIVATE, { id: waiting.accountId });
+
+      const body = await gql(rootAgent, ACTIVATE, { id: waiting.accountId });
+
+      expect(body.data!.activateAccount.state).toBe('PENDING_ACTIVATION');
+      expect((await stateOf(org, waiting.accountId)).activatedAt).toBeNull();
+      const [entry] = await auditFor(waiting.accountId, 'account.unblock');
+      expect(entry?.after).toEqual({ state: 'PENDING_ACTIVATION' });
+      // Only a deliberate activation makes it active, and it is remembered.
+      const activated = await gql(rootAgent, ACTIVATE, {
+        id: waiting.accountId,
+      });
+      expect(activated.data!.activateAccount.state).toBe('ACTIVE');
+      expect(
+        (await stateOf(org, waiting.accountId)).activatedAt,
+      ).not.toBeNull();
+    });
+
+    it('unblocks a once-activated account back to active and keeps the first activation time (decision 114)', async () => {
+      const { org, root, a } = await newOrg();
+      const rootAgent = await agentFor(root.email);
+      const first = (await stateOf(org, a.accountId)).activatedAt;
+      expect(first).not.toBeNull();
+      await gql(rootAgent, DEACTIVATE, { id: a.accountId });
+
+      const body = await gql(rootAgent, ACTIVATE, { id: a.accountId });
+
+      expect(body.data!.activateAccount.state).toBe('ACTIVE');
+      expect((await stateOf(org, a.accountId)).activatedAt).toEqual(first);
+    });
+
     it('does not let an ordinary partner activate anybody', async () => {
       const { org, a, a1 } = await newOrg();
       const pending = await pendingIn(org, a1.accountId);

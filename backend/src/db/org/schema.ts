@@ -45,6 +45,10 @@ export function defineOrgTables(schemaName: string) {
       role: roleEnum('role').notNull().default('GENERAL'),
       status: partnerStatusEnum('status').notNull().default('ACTIVE'),
       state: accountStateEnum('state').notNull().default('PENDING_ACTIVATION'),
+      // When the account was activated for the first time (decision 114): an
+      // unblock gives back the state from before the block, so an account that
+      // never was activated returns to pending instead of becoming active.
+      activatedAt: timestamp('activated_at', { withTimezone: true }),
       profileCompletedAt: timestamp('profile_completed_at', {
         withTimezone: true,
       }),
