@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PhoneInput } from "@/components/phone-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { gql } from "@/lib/graphql/client";
@@ -78,12 +79,10 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
         hint={t("phoneHint")}
         error={errors.phone}
       >
-        <Input
+        <PhoneInput
           id="phone"
           name="phone"
-          type="tel"
-          autoComplete="tel"
-          defaultValue={profile.phone ?? ""}
+          defaultValue={profile.phone}
           aria-invalid={invalid("phone")}
         />
       </FormField>
@@ -108,7 +107,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
           disabled={consentsLocked}
           onCheckedChange={(checked) => setConsent(checked === true)}
         />
-        <Label htmlFor="consents" className="font-normal leading-snug">
+        <Label htmlFor="consents" className="cursor-pointer font-normal leading-snug">
           {t("consents")}
         </Label>
       </div>
