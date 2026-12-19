@@ -9,7 +9,15 @@ const apiUrl = (process.env.API_URL ?? "http://localhost:8000").replace(
   "",
 );
 
+// Extra hostnames allowed to open the dev server (e.g. a phone on the LAN).
+// Dev only; without this Next blocks /_next/* for them and the page never hydrates.
+const devOrigins = (process.env.DEV_ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((host) => host.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: devOrigins,
   // The browser talks to /api/graphql on its own origin, Next proxies it to the
   // backend. That makes the session cookie first-party (no third-party cookie
   // blocking in Safari etc.) and removes the need for CORS in production.
