@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ACCOUNT_QUERY, STRUCTURE_QUERY } from "@/lib/graphql/operations";
@@ -13,14 +14,24 @@ import {
 } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { AccountActions } from "./account-actions";
+import { RecommenderValue } from "./recommender-value";
+import { AccountDataCard } from "./account-data-card";
+import { AccountStructureCard } from "./account-structure-card";
+import { AccountStatusCard } from "./account-status-card";
+import { ContactValue } from "./contact-value";
 
-const STATE_VARIANT: Record<AccountState, "default" | "destructive" | "outline"> = {
-  ACTIVE: "default",
+const STATE_VARIANT: Record<
+  AccountState,
+  "success" | "destructive" | "outline"
+> = {
+  ACTIVE: "success",
   PENDING_ACTIVATION: "outline",
   DEACTIVATED: "destructive",
 };
 
-export default async function AccountPage({ params }: PageProps<"/accounts/[id]">) {
+export default async function AccountPage({
+  params,
+}: PageProps<"/accounts/[id]">) {
   const { id } = await params;
   await requireActiveViewer();
   const [t, tr, ts, tst, { account }, { structure }] = await Promise.all([
@@ -37,50 +48,114 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[id]"
   if (!account) notFound();
 
   // The sponsor's name, when the caller can see them (people above stay hidden).
-  const recommender = structure.find((e) => e.account.id === account.recommenderId)?.account;
-  const rows: [string, string][] = [
-    [t("email"), account.email],
-    [t("phone"), account.phone ?? "–"],
+  const recommender = structure.find(
+    (e) => e.account.id === account.recommenderId,
+  )?.account;
+  const partnerNumber = account.partnerNumber
+    ? `${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()
+    : null;
+  const contactRows: [string, ReactNode][] = [
     [
-      t("partnerNumber"),
-      account.partnerNumber
-        ? `${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()
-        : "–",
+      t("email"),
+      <ContactValue key="email" kind="email" value={account.email} />,
+    ],
+    [
+      t("phone"),
+      account.phone ? (
+        <ContactValue key="phone" kind="phone" value={account.phone} />
+      ) : (
+        "–"
+      ),
+    ],
+  ];
+  const rows: [string, ReactNode][] = [
+    [
+      t("accessSection"),
+      <span key="state">
+        <Badge variant={STATE_VARIANT[account.state]}>
+          {tst(account.state)}
+        </Badge>
+      </span>,
     ],
     [t("role"), tr(account.role)],
     [t("status"), ts(account.status)],
-    [t("recommender"), recommender ? displayName(recommender) : "–"],
-    [t("profile"), account.profileCompleted ? t("profileDone") : t("profileMissing")],
+    [
+      t("recommender"),
+      recommender ? (
+        <RecommenderValue
+          key="recommender"
+          id={recommender.id}
+          name={displayName(recommender)}
+          partnerNumber={
+            recommender.partnerNumber
+              ? `${recommender.partnerCountry ?? ""} ${recommender.partnerNumber}`.trim()
+              : ""
+          }
+        />
+      ) : (
+        "–"
+      ),
+    ],
+    [
+      t("profile"),
+      account.profileCompleted ? t("profileDone") : t("profileMissing"),
+    ],
   ];
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <Link href="/accounts" className="text-sm text-muted-foreground hover:underline">
+        <Link
+          href="/accounts"
+          className="text-sm text-muted-foreground hover:underline"
+        >
           ← {t("back")}
         </Link>
         <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
           {displayName(account)}
-          <Badge variant={STATE_VARIANT[account.state]}>{tst(account.state)}</Badge>
+          <Badge variant={STATE_VARIANT[account.state]}>
+            {tst(account.state)}
+          </Badge>
         </h1>
+        {partnerNumber && (
+          <p className="text-muted-foreground">{partnerNumber}</p>
+        )}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("details")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
-              {rows.map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </CardContent>
-        </Card>
-        <AccountActions account={account} />
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <div className="flex flex-col gap-6">
+          <AccountStatusCard account={account} />
+          <Card>
+            <section className="mx-(--card-spacing) flex flex-col gap-3 border-b pb-(--card-spacing)">
+              <CardTitle>{t("contactSection")}</CardTitle>
+              <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
+                {contactRows.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="break-words">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <CardHeader>
+              <CardTitle>{t("details")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
+                {rows.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="break-words">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="flex flex-col gap-6 xl:col-start-2">
+          <AccountActions account={account} />
+          <AccountDataCard account={account} />
+        </div>
+        <AccountStructureCard account={account} className="xl:col-start-3" />
       </div>
     </div>
   );

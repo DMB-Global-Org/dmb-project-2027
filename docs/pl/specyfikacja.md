@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 17.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 17.12.2026.
+Stan na 19.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 17.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -56,7 +56,7 @@ Te nazwy obowiązują w dokumencie, na tablicy Event Storming i później w kodz
 
 Rola opisuje poziom dostępu do zasobów informacyjnych i edukacyjnych. Role są predefiniowane, a każda wyższa rola obejmuje uprawnienia niższych (stan po opisie z 30.10.2026).
 
-1. **Ogólne**: nadawana automatycznie w chwili tworzenia konta.
+1. **Ogólne** (w interfejsie „brak”, decyzja 113): nadawana automatycznie w chwili tworzenia konta.
 2. **Foundation**
 3. **Builder**
 4. **Silver**

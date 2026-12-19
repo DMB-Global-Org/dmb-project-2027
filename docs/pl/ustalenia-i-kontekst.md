@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – dziennik decyzji i kontekst
 
-Stan na 17.12.2026 · Marek Kustosz
+Stan na 19.12.2026 · Marek Kustosz
 
 Historia ustaleń z rozmów o specyfikacji (20.10–01.11.2026). Aktualny opis funkcjonalności jest w `docs/pl/specyfikacja.md`; ten plik wyjaśnia, skąd wzięły się decyzje i które zostały zastąpione.
 
@@ -169,6 +169,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 110. (import i przepinanie pod konto oczekujące, 17.12.2026; decyzja Marka; wyjątek od 73, 86 i 96) 1) SuperAdministrator może zaimportować strukturę pod konto w stanie „Oczekuje na aktywację” i zmienić rekomendującego na takie konto; obsługuje też poczekalnię takiego importu. Stan konta się przy tym nie zmienia. 2) Pozostałe role: bez zmian, odbiorca musi być aktywny. 3) Pod konto zablokowane lub usunięte ze struktury nie może nikt. 4) Zaproszenia bez zmian: rekomendujący w linku rejestracyjnym musi być aktywny. (Punkt 4 zastąpiony przez 112.)
 111. (odbiorcy powiadomienia o zmianie rekomendującego, 17.12.2026; decyzja Marka; zmienia 71 i 86 w części o odbiorcach) 1) Po zmianie rekomendującego e-mail dostają: przeniesiona osoba, nowy rekomendujący i poprzedni rekomendujący (także gdy jest nim Platyna). 2) Każda z tych osób dostaje go tylko wtedy, gdy jej konto jest aktywne; do kont oczekujących na aktywację i zablokowanych nic nie wychodzi. 3) Wiadomość do poprzedniego rekomendującego nie podaje nowego rekomendującego (nie powinien wiedzieć, dokąd trafia odpięta struktura) i odsyła w razie wątpliwości do Platyny.
 112. (zaproszenie pod konto oczekujące, 17.12.2026; decyzja Marka; zastępuje 110 pkt 4) 1) SuperAdministrator może wygenerować link rejestracyjny, w którym rekomendującym jest konto w stanie „Oczekuje na aktywację”. Stan konta się przy tym nie zmienia. 2) Pozostałe role: bez zmian, rekomendujący musi być aktywny. 3) Konta zablokowanego ani usuniętego ze struktury nie może wskazać nikt.
+113. (nazwa roli podstawowej w interfejsie, 19.12.2026; decyzja Marka; uzupełnia 38) Rola nadawana automatycznie nowemu kontu (kod `GENERAL`) nazywa się w interfejsie „brak” (PL), „keine” (DE), „none” (EN), a nie „Ogólne”; zmiana dotyczy tylko etykiety, nie kodu ani danych. Lista w strukturze nadal nie pokazuje znacznika dla tej roli.
 
 ## Sprawy otwarte
 

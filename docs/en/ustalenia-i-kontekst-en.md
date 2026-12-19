@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – decision log and context
 
-Status as of 17.12.2026 · Marek Kustosz
+Status as of 19.12.2026 · Marek Kustosz
 
 History of the arrangements from the conversations about the specification (20.10–01.11.2026). The current description of the features is in `docs/en/specyfikacja-en.md`; this file explains where the decisions came from and which ones were superseded.
 
@@ -171,6 +171,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 110. (import and moving under a pending account, 17.12.2026; Marek's decision; exception to 73, 86 and 96) 1) A SuperAdministrator may import a structure under an account in the state "Awaiting activation" and change a sponsor to such an account; they also handle the waiting room of such an import. The account state does not change. 2) Other roles: no change, the receiving account must be active. 3) Nobody may use a blocked account or one removed from the structure. 4) Invitations unchanged: the sponsor in a registration link must be active. (Point 4 superseded by 112.)
 111. (recipients of the sponsor change notification, 17.12.2026; Marek's decision; changes 71 and 86 as to the recipients) 1) After a change of sponsor an e-mail goes to the person moved, the new sponsor and the previous sponsor (also when that is the Platinum). 2) Each of them gets it only if their account is active; nothing is sent to accounts awaiting activation or blocked. 3) The message to the previous sponsor does not name the new sponsor (they should not know where the detached structure goes) and refers them to their Platinum in case of doubt.
 112. (invitation under a pending account, 17.12.2026; Marek's decision; supersedes 110 point 4) 1) A SuperAdministrator may generate a registration link whose sponsor is an account in the state "Awaiting activation". The account state does not change. 2) Other roles: no change, the sponsor must be active. 3) Nobody may name a blocked account or one removed from the structure.
+113. (name of the basic role in the interface, 19.12.2026; Marek's decision; supplements 38) The role given automatically to a new account (code `GENERAL`) is called "brak" (PL), "keine" (DE), "none" (EN) in the interface instead of "Ogólne"/"General"; only the label changes, not the code or the data. The structure list still shows no badge for this role.
 
 ## Open items
 
