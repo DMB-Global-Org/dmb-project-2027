@@ -27,10 +27,13 @@ const deny = (reason: DenyReason): Decision => ({ allowed: false, reason });
  */
 export function can(actor: Actor, request: Request): Decision {
   if (request.action === 'UPDATE_OWN_PROFILE') {
-    // The owner completes the profile while the account awaits activation.
-    return actor.state === 'PENDING_ACTIVATION' || actor.state === 'ACTIVE'
-      ? ALLOW
-      : deny('actor_not_active');
+    // The owner completes the profile while the account awaits activation;
+    // once complete it waits for the approval unchanged (decision 117) and
+    // is editable again after the activation.
+    if (actor.state === 'PENDING_ACTIVATION') {
+      return request.profileCompleted ? deny('profile_locked') : ALLOW;
+    }
+    return actor.state === 'ACTIVE' ? ALLOW : deny('actor_not_active');
   }
 
   // Every other action is operational and needs an activated account.

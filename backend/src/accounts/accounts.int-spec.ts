@@ -566,8 +566,15 @@ describe('account administration (integration)', () => {
       const agent = await agentFor(pending.email);
 
       const body = await gql(agent, PROFILE, { input: GOOD_PROFILE });
-      // Saving again must not send a second message.
-      await gql(agent, PROFILE, { input: { firstName: 'Anna Maria' } });
+      // Saving again is refused while the account waits (decision 117), and
+      // no second message goes out.
+      const again = await gql(agent, PROFILE, {
+        input: { firstName: 'Anna Maria' },
+      });
+      expect(errorOf(again)).toMatchObject({
+        code: 'FORBIDDEN',
+        reason: 'profile_locked',
+      });
 
       expect(body.errors).toBeUndefined();
       expect(body.data!.updateMyProfile).toMatchObject({
@@ -594,13 +601,47 @@ describe('account administration (integration)', () => {
       const shown = await gql(agent, MY_PROFILE);
       expect(shown.data!.myProfile).toMatchObject({
         email: pending.email,
-        firstName: 'Anna Maria',
+        firstName: 'Anna',
         partnerCountry: null,
       });
       const root_ = await gql(await agentFor(root.email), ACCOUNT, {
         id: pending.accountId,
       });
       expect(root_.data!.account.profileCompleted).toBe(true);
+    });
+
+    it('can be changed again once the account is activated (decision 117)', async () => {
+      const { org, root } = await newOrg();
+      const pending = await newcomerIn(org, root.accountId);
+      const agent = await agentFor(pending.email);
+      await gql(agent, PROFILE, { input: GOOD_PROFILE });
+      const rootAgent = await agentFor(root.email);
+      const activated = await gql(rootAgent, ACTIVATE, {
+        id: pending.accountId,
+      });
+      expect(activated.errors).toBeUndefined();
+
+      const changed = await gql(agent, PROFILE, {
+        input: { firstName: 'Anna Maria' },
+      });
+
+      expect(changed.errors).toBeUndefined();
+      expect(changed.data!.updateMyProfile.firstName).toBe('Anna Maria');
+    });
+
+    it('does not lock a profile that is not complete yet', async () => {
+      const { org, root } = await newOrg();
+      const pending = await newcomerIn(org, root.accountId);
+      const agent = await agentFor(pending.email);
+
+      const first = await gql(agent, PROFILE, {
+        input: { firstName: 'Anna', lastName: 'Nowak' },
+      });
+      const second = await gql(agent, PROFILE, { input: GOOD_PROFILE });
+
+      expect(first.errors).toBeUndefined();
+      expect(second.errors).toBeUndefined();
+      expect(second.data!.updateMyProfile.profileCompletedAt).not.toBeNull();
     });
 
     it('tells the SuperAdministrators when the Platinum completes their own profile', async () => {

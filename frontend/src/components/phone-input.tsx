@@ -52,12 +52,14 @@ export function PhoneInput({
   name,
   defaultValue,
   placeholder,
+  disabled,
   "aria-invalid": invalid,
 }: {
   id: string;
   name: string;
   defaultValue?: string | null;
   placeholder?: string;
+  disabled?: boolean;
   "aria-invalid"?: true;
 }) {
   const locale = useLocale();
@@ -97,6 +99,7 @@ export function PhoneInput({
       <Select
         value={country}
         onValueChange={(next) => next && setCountry(next as CountryCode)}
+        disabled={disabled}
       >
         <SelectTrigger aria-label={dial} className="shrink-0" aria-invalid={invalid}>
           <SelectValue>
@@ -126,6 +129,7 @@ export function PhoneInput({
         placeholder={placeholder}
         value={national}
         onChange={type}
+        disabled={disabled}
         aria-invalid={invalid}
       />
       <input type="hidden" name={name} value={value} />

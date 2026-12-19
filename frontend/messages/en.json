@@ -88,7 +88,8 @@
     "save": "Save",
     "phoneHint": "The number you use in WhatsApp",
     "lockedHint": "Only a SuperAdministrator can change the number",
-    "consents": "I accept the terms and consents."
+    "consents": "I accept the terms and consents.",
+    "lockedNotice": "Your data and consents are saved. They cannot be changed until the account is activated. After the activation you can edit them."
   },
   "accounts": {
     "title": "Structure",
@@ -242,7 +243,8 @@
     "cycle": "The new sponsor cannot be this person or in their downline.",
     "recommender_not_active": "The sponsor must have an active account.",
     "recommender_removed": "This sponsor was removed from the structure.",
-    "profile_incomplete": "The account can be activated only after the holder completes the profile."
+    "profile_incomplete": "The account can be activated only after the holder completes the profile.",
+    "profile_locked": "The profile is waiting for the activation and cannot be changed now."
   },
   "mailing": {
     "title": "Organizational mailing",

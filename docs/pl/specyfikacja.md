@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 19.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 17.12.2026.
+Stan na 20.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 17.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -105,7 +105,7 @@ Konto ma trzy stany: **oczekuje na aktywację** → **aktywne** ↔ **zablokowan
 | 3. Uzupełnienie profilu | właściciel podaje lub sprawdza imię, nazwisko i telefon oraz akceptuje zgody | tak samo | Oczekuje na aktywację | uzupełniony; uprawniona osoba dostaje e-mail (tylko raz) |
 | 4. Aktywacja | uprawniona osoba aktywuje konto | tak samo | Aktywne | uzupełniony |
 
-Samo ustawienie hasła nie zmienia ani stanu konta, ani stanu profilu. Profil staje się uzupełniony w kroku 3, a aktywacja jest możliwa dopiero po nim (decyzje 73, 85, 95, 96). Raz uzupełniony profil pozostaje uzupełniony.
+Samo ustawienie hasła nie zmienia ani stanu konta, ani stanu profilu. Profil staje się uzupełniony w kroku 3, a aktywacja jest możliwa dopiero po nim (decyzje 73, 85, 95, 96). Raz uzupełniony profil pozostaje uzupełniony. Do aktywacji jest tylko do odczytu (decyzja 117); po aktywacji właściciel zmienia go swobodnie.
 
 **Metody zakładania kont**
 
