@@ -14,7 +14,7 @@ export const getViewer = cache(async (): Promise<Viewer | null | "API_DOWN"> => 
     const { viewer } = await serverGql<{ viewer: Viewer | null }>(VIEWER_QUERY);
     return viewer;
   } catch (error) {
-    if (error instanceof ApiError && error.code === "NETWORK") return "API_DOWN";
+    if (error instanceof ApiError && error.code === "SERVER_ERROR") return "API_DOWN";
     throw error;
   }
 });
@@ -22,7 +22,7 @@ export const getViewer = cache(async (): Promise<Viewer | null | "API_DOWN"> => 
 /** For pages behind the login: a visitor is sent to /login. */
 export async function requireViewer(): Promise<Viewer> {
   const viewer = await getViewer();
-  if (viewer === "API_DOWN") throw new ApiError("NETWORK");
+  if (viewer === "API_DOWN") throw new ApiError("SERVER_ERROR");
   if (!viewer) redirect("/login");
   return viewer;
 }

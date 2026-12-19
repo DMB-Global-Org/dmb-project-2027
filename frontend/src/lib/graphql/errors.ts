@@ -1,4 +1,4 @@
-/** Codes returned by the API (backend `ErrorCode`) plus two client-side ones. */
+/** Codes returned by the API (backend `ErrorCode`) plus three client-side ones. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "INVALID_CREDENTIALS",
@@ -23,7 +23,9 @@ export const API_ERROR_CODES = [
   "EMAIL_NOT_VERIFIED",
 ] as const;
 
-export type ApiErrorCode = (typeof API_ERROR_CODES)[number] | "NETWORK" | "UNKNOWN";
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number] | "NETWORK" // the browser could not reach the app at all (no connection)
+  | "SERVER_ERROR" // the server answered with an error or could not be reached
+  | "UNKNOWN";
 
 /** An error from the GraphQL API. `code` is translated via `errors.<code>`. */
 export class ApiError extends Error {
@@ -38,5 +40,9 @@ export class ApiError extends Error {
 }
 
 export function toApiErrorCode(value: unknown): ApiErrorCode {
+  // The backend's own failures (a bug, a rejected query) are the server's fault.
+  if (value === "INTERNAL_SERVER_ERROR" || value === "GRAPHQL_VALIDATION_FAILED") {
+    return "SERVER_ERROR";
+  }
   return API_ERROR_CODES.find((code) => code === value) ?? "UNKNOWN";
 }

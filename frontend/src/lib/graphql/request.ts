@@ -24,14 +24,17 @@ export async function postGraphQL<T>(
       body: JSON.stringify({ query, variables }),
     });
   } catch {
-    throw new ApiError("NETWORK");
+    // In the browser the request never left the device or never got an answer:
+    // no connection. On the server, the backend could not be reached.
+    throw new ApiError(typeof window === "undefined" ? "SERVER_ERROR" : "NETWORK");
   }
 
   let body: GraphQLResponse<T>;
   try {
     body = (await response.json()) as GraphQLResponse<T>;
   } catch {
-    throw new ApiError("UNKNOWN");
+    // Not JSON: a proxy or the server failed (502, 500, ...).
+    throw new ApiError(response.status >= 500 ? "SERVER_ERROR" : "UNKNOWN");
   }
 
   const error = body.errors?.[0];
