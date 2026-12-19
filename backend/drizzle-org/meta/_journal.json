@@ -29,6 +29,20 @@
       "when": 1797342561128,
       "tag": "0003_handy_echo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797716492835,
+      "tag": "0004_foamy_tusk",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797716506535,
+      "tag": "0005_backfill_activated_at",
+      "breakpoints": true
     }
   ]
 }
