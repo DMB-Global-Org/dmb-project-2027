@@ -364,5 +364,14 @@
     "invalidText": "This link has expired, was already used or was replaced by a new one. Ask the person who sent it for a new one.",
     "mismatch": "The passwords do not match.",
     "submit": "Set password and continue"
+  },
+  "passwordRules": {
+    "open": "Password requirements",
+    "title": "What the password should be",
+    "min": "At least {min} characters.",
+    "max": "At most {max} characters.",
+    "chars": "Any characters: letters (including accented ones), digits, spaces and special characters. Digits or special characters are not required.",
+    "tip": "Best is a long password, such as a phrase of several words that you use nowhere else.",
+    "same": "Type it twice, the same."
   }
 }

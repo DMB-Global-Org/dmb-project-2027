@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/form-field";
+import { PasswordRulesHint } from "@/components/password-rules-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { gql } from "@/lib/graphql/client";
@@ -47,7 +48,12 @@ export function SetupForm({ token, email }: { token: string; email: string }) {
       <FormField id="email" label={tf("email")}>
         <Input id="email" name="email" type="email" autoComplete="username" value={email} readOnly />
       </FormField>
-      <FormField id="password" label={tf("password")} error={errors.password}>
+      <FormField
+        id="password"
+        label={tf("password")}
+        error={errors.password}
+        labelAddon={<PasswordRulesHint />}
+      >
         <Input
           id="password"
           name="password"
