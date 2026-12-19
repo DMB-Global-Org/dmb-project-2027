@@ -364,5 +364,14 @@
     "invalidText": "Dieser Link ist abgelaufen, wurde bereits verwendet oder durch einen neuen ersetzt. Bitten Sie die Person, die ihn gesendet hat, um einen neuen.",
     "mismatch": "Die Passwörter stimmen nicht überein.",
     "submit": "Passwort festlegen und weiter"
+  },
+  "passwordRules": {
+    "open": "Anforderungen an das Passwort",
+    "title": "Wie das Passwort sein soll",
+    "min": "Mindestens {min} Zeichen.",
+    "max": "Höchstens {max} Zeichen.",
+    "chars": "Beliebige Zeichen: Buchstaben (auch Umlaute), Ziffern, Leerzeichen und Sonderzeichen. Ziffern oder Sonderzeichen sind nicht vorgeschrieben.",
+    "tip": "Am besten ein langes Passwort, z. B. eine Wortfolge, die Sie nirgendwo sonst verwenden.",
+    "same": "Geben Sie es zweimal gleich ein."
   }
 }

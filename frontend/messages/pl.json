@@ -364,5 +364,14 @@
     "invalidText": "Ten link wygasł, został już użyty albo zastąpiony nowym. Poproś osobę, która go wysłała, o nowy.",
     "mismatch": "Hasła się różnią.",
     "submit": "Ustaw hasło i przejdź dalej"
+  },
+  "passwordRules": {
+    "open": "Wymagania dotyczące hasła",
+    "title": "Jakie ma być hasło",
+    "min": "Co najmniej {min} znaków.",
+    "max": "Najwyżej {max} znaków.",
+    "chars": "Dowolne znaki: litery (także polskie), cyfry, spacje i znaki specjalne. Nie wymagamy cyfr ani znaków specjalnych.",
+    "tip": "Najlepiej długie hasło, np. fraza z kilku słów, której nie używasz nigdzie indziej.",
+    "same": "Wpisz je dwa razy tak samo."
   }
 }

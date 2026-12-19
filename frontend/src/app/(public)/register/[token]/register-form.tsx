@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CountrySelect } from "@/components/country-select";
 import { FormField } from "@/components/form-field";
+import { PasswordRulesHint } from "@/components/password-rules-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { gql } from "@/lib/graphql/client";
@@ -80,7 +81,12 @@ export function RegisterForm({
           aria-invalid={invalid("email")}
         />
       </FormField>
-      <FormField id="password" label={tf("password")} error={errors.password}>
+      <FormField
+        id="password"
+        label={tf("password")}
+        error={errors.password}
+        labelAddon={<PasswordRulesHint />}
+      >
         <Input
           id="password"
           name="password"

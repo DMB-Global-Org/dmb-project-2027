@@ -59,6 +59,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
             id="firstName"
             name="firstName"
             autoComplete="given-name"
+            autoCapitalize="words"
             defaultValue={profile.firstName ?? ""}
             aria-invalid={invalid("firstName")}
           />
@@ -68,6 +69,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
             id="lastName"
             name="lastName"
             autoComplete="family-name"
+            autoCapitalize="words"
             defaultValue={profile.lastName ?? ""}
             aria-invalid={invalid("lastName")}
           />
