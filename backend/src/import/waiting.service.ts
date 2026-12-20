@@ -61,19 +61,27 @@ export class WaitingService {
       .orderBy(desc(importWaiting.createdAt))
       .limit(1000);
     if (superAdmin) return rows;
-    const visible: ImportWaitingRow[] = [];
+    // One tree walk per organization, not one per entry.
+    const anchorsByOrg = new Map<string, string[]>();
     for (const row of rows) {
-      if (
-        await this.relations.isSelfOrAncestor(
-          row.orgSchema,
-          auth.accountId,
-          row.anchorAccountId,
-        )
-      ) {
-        visible.push(row);
-      }
+      const anchors = anchorsByOrg.get(row.orgSchema) ?? [];
+      anchors.push(row.anchorAccountId);
+      anchorsByOrg.set(row.orgSchema, anchors);
     }
-    return visible;
+    const visibleAnchors = new Map<string, Set<string>>();
+    for (const [orgSchema, anchors] of anchorsByOrg) {
+      visibleAnchors.set(
+        orgSchema,
+        await this.relations.selfOrDescendantsAmong(
+          orgSchema,
+          auth.accountId,
+          anchors,
+        ),
+      );
+    }
+    return rows.filter((row) =>
+      visibleAnchors.get(row.orgSchema)?.has(row.anchorAccountId),
+    );
   }
 
   /** Creates the registration link of a waiting person; an earlier open link of theirs stops working. */

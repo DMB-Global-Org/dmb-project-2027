@@ -65,6 +65,41 @@ export class RelationLoader {
   }
 
   /**
+   * Which of `descendantIds` are `ancestorId` itself or somewhere below it in
+   * the sponsor tree of `orgSchema`? One query for the whole list, instead of
+   * one `isSelfOrAncestor` per account. Same meaning as `isSelfOrAncestor`
+   * (removed accounts count); UNION keeps a cyclic chain from looping.
+   */
+  async selfOrDescendantsAmong(
+    orgSchema: string,
+    ancestorId: string,
+    descendantIds: string[],
+    executor: Database | Tx = this.db,
+  ): Promise<Set<string>> {
+    const found = new Set<string>();
+    const wanted = [...new Set(descendantIds)];
+    if (wanted.includes(ancestorId)) found.add(ancestorId);
+    const others = wanted.filter((id) => id !== ancestorId);
+    if (others.length === 0) return found;
+    assertOrgSchemaName(orgSchema);
+    const partners = sql`${sql.identifier(orgSchema)}.${sql.identifier('partners')}`;
+    const rows = await executor.execute<{ account_id: string }>(sql`
+      with recursive tree(account_id) as (
+        select account_id from ${partners} where account_id = ${ancestorId}
+        union
+        select p.account_id from ${partners} p
+          join tree t on p.recommender_id = t.account_id
+      )
+      select account_id from tree where account_id in (${sql.join(
+        others.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )})
+    `);
+    for (const row of rows) found.add(row.account_id);
+    return found;
+  }
+
+  /**
    * Facts about the sponsor named in an invitation, plus the organization they
    * belong to. Null when the account is unknown, a SuperAdministrator or has no
    * Partner row: such an account cannot be a sponsor.
