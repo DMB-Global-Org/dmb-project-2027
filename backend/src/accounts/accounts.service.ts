@@ -48,6 +48,7 @@ import {
   type AccountAction,
   type AccountNode,
   type MyProfile,
+  type UplinePerson,
   type RecommenderCandidate,
   type StructureEntry,
 } from './account.models.js';
@@ -183,7 +184,99 @@ export class AccountsService {
     if (node.allowedActions.includes('CHANGE_PARTNER_NUMBER')) {
       node.partnerCountries = await this.orgs.countryGroup(loaded.orgSchema);
     }
+    node.recommender = await this.uplinePerson(
+      auth,
+      row.partner.recommenderId,
+      loaded.facts.isSelf,
+    );
+    node.platinum = await this.uplinePerson(
+      auth,
+      await this.directPlatinumId(loaded.orgSchema, accountId),
+      loaded.facts.isSelf,
+    );
     return node;
+  }
+
+  /**
+   * The direct Platinum of an account (decision 121): the head of its
+   * organization, or, for the head itself, the head of the organization it was
+   * detached from. Null when there is none (an organization founded by a link).
+   */
+  private async directPlatinumId(
+    orgSchema: string,
+    accountId: string,
+  ): Promise<string | null> {
+    const root = await this.orgRootId(orgSchema);
+    if (root && root !== accountId) return root;
+    const [org] = await this.db
+      .select({ source: orgSchemas.sourceSchema })
+      .from(orgSchemas)
+      .where(eq(orgSchemas.name, orgSchema));
+    return org?.source ? await this.orgRootId(org.source) : null;
+  }
+
+  /**
+   * A person above an account: its sponsor (decision 120) or direct Platinum
+   * (decision 121). The owner always sees theirs, even when they stand above
+   * the structure the owner sees; anybody else only when the person is within
+   * their reach (themselves or in their downline). `canOpen` says whether the
+   * person's own page is open to the caller.
+   */
+  private async uplinePerson(
+    auth: AuthContext,
+    recommenderId: string | null,
+    isOwner: boolean,
+  ): Promise<UplinePerson | null> {
+    if (!recommenderId) return null;
+    const [sponsor] = await this.db
+      .select({
+        orgSchema: accounts.orgSchema,
+        email: accounts.email,
+        partnerNumber: accounts.partnerNumber,
+        partnerCountry: accounts.partnerCountry,
+      })
+      .from(accounts)
+      .where(eq(accounts.id, recommenderId));
+    if (!sponsor) return null;
+
+    const canOpen =
+      auth.actor.role === 'SUPER_ADMINISTRATOR' ||
+      (sponsor.orgSchema !== null &&
+        sponsor.orgSchema === auth.orgSchema &&
+        (await this.relations.isSelfOrAncestor(
+          sponsor.orgSchema,
+          auth.accountId,
+          recommenderId,
+        )));
+    if (!isOwner && !canOpen) return null;
+
+    let firstName: string | null = null;
+    let lastName: string | null = null;
+    let phone: string | null = null;
+    if (sponsor.orgSchema) {
+      const { partners } = orgTables(sponsor.orgSchema);
+      const [partner] = await this.db
+        .select({
+          firstName: partners.firstName,
+          lastName: partners.lastName,
+          phone: partners.phone,
+        })
+        .from(partners)
+        .where(eq(partners.accountId, recommenderId));
+      firstName = partner?.firstName ?? null;
+      lastName = partner?.lastName ?? null;
+      phone = partner?.phone ?? null;
+    }
+    return {
+      id: recommenderId,
+      firstName,
+      lastName,
+      partnerNumber: sponsor.partnerNumber,
+      partnerCountry: sponsor.partnerCountry,
+      email: sponsor.email,
+      phone,
+      canOpen,
+    };
   }
 
   async myProfile(auth: AuthContext): Promise<MyProfile | null> {
@@ -202,6 +295,16 @@ export class AccountsService {
       state: row.partner.state,
       profileCompletedAt: row.partner.profileCompletedAt,
       consentsAcceptedAt: row.partner.consentsAcceptedAt,
+      recommender: await this.uplinePerson(
+        auth,
+        row.partner.recommenderId,
+        true,
+      ),
+      platinum: await this.uplinePerson(
+        auth,
+        await this.directPlatinumId(auth.orgSchema, auth.accountId),
+        true,
+      ),
     };
   }
 

@@ -34,6 +34,11 @@ const STRUCTURE = `{ structure { depth account { ${NODE} } } }`;
 const ACCOUNT = `query ($id: ID!) { account(id: $id) { ${NODE} } }`;
 const MY_PROFILE = `{ myProfile { id email firstName lastName phone partnerNumber
   partnerCountry state profileCompletedAt consentsAcceptedAt } }`;
+const SPONSOR =
+  'recommender { id firstName lastName partnerNumber partnerCountry email phone canOpen }';
+const PLATINUM = SPONSOR.replace('recommender', 'platinum');
+const ACCOUNT_SPONSOR = `query ($id: ID!) { account(id: $id) { id ${SPONSOR} ${PLATINUM} } }`;
+const PROFILE_SPONSOR = `{ myProfile { id ${SPONSOR} ${PLATINUM} } }`;
 const ACTIVATE = `mutation ($id: ID!) { activateAccount(id: $id) { ${NODE} } }`;
 const DEACTIVATE = `mutation ($id: ID!) { deactivateAccount(id: $id) { ${NODE} } }`;
 const ROLE = `mutation ($id: ID!, $role: Role!) {
@@ -705,6 +710,102 @@ describe('account administration (integration)', () => {
 
       expect(errorOf(update)?.code).toBe('FORBIDDEN');
       expect(mine.data!.myProfile).toBeNull();
+    });
+  });
+
+  describe('the sponsor (decision 120)', () => {
+    const numberOf = async (id: string) => {
+      const [row] = await testDb.db
+        .select({ number: accounts.partnerNumber })
+        .from(accounts)
+        .where(eq(accounts.id, id));
+      return row!.number;
+    };
+
+    it('shows the owner their own sponsor even above the structure they see', async () => {
+      const { root, a } = await newOrg();
+      const agent = await agentFor(a.email);
+
+      const card = await gql(agent, ACCOUNT_SPONSOR, { id: a.accountId });
+      const profile = await gql(agent, PROFILE_SPONSOR);
+
+      for (const sponsor of [
+        card.data!.account.recommender,
+        profile.data!.myProfile.recommender,
+      ]) {
+        expect(sponsor).toMatchObject({
+          id: root.accountId,
+          partnerNumber: await numberOf(root.accountId),
+          email: root.email,
+          // Above the owner: shown, but its page is not theirs to open.
+          canOpen: false,
+        });
+      }
+    });
+
+    it('shows others the sponsor only when they can reach them', async () => {
+      const { root, a, a1 } = await newOrg();
+
+      const fromA = await gql(await agentFor(a.email), ACCOUNT_SPONSOR, {
+        id: a1.accountId,
+      });
+      const fromRoot = await gql(await agentFor(root.email), ACCOUNT_SPONSOR, {
+        id: a1.accountId,
+      });
+      const fromRootAboutA = await gql(
+        await agentFor(root.email),
+        ACCOUNT_SPONSOR,
+        { id: a.accountId },
+      );
+
+      expect(fromA.data!.account.recommender).toMatchObject({
+        id: a.accountId,
+        canOpen: true,
+      });
+      expect(fromRoot.data!.account.recommender).toMatchObject({
+        id: a.accountId,
+        canOpen: true,
+      });
+      expect(fromRootAboutA.data!.account.recommender).toMatchObject({
+        id: root.accountId,
+        canOpen: true,
+      });
+    });
+
+    it('has no sponsor to show for the head of an organization', async () => {
+      const { root } = await newOrg();
+
+      const profile = await gql(await agentFor(root.email), PROFILE_SPONSOR);
+
+      expect(profile.data!.myProfile.recommender).toBeNull();
+    });
+
+    it('shows the direct Platinum: the head of the organization (decision 121)', async () => {
+      const { root, a, a1 } = await newOrg();
+
+      const own = await gql(await agentFor(a.email), PROFILE_SPONSOR);
+      const fromA = await gql(await agentFor(a.email), ACCOUNT_SPONSOR, {
+        id: a1.accountId,
+      });
+      const fromRoot = await gql(await agentFor(root.email), ACCOUNT_SPONSOR, {
+        id: a1.accountId,
+      });
+      const head = await gql(await agentFor(root.email), PROFILE_SPONSOR);
+
+      // The owner sees theirs above them, without a link to open.
+      expect(own.data!.myProfile.platinum).toMatchObject({
+        id: root.accountId,
+        email: root.email,
+        canOpen: false,
+      });
+      // Somebody else's card: only when the Platinum is within the caller's reach.
+      expect(fromA.data!.account.platinum).toBeNull();
+      expect(fromRoot.data!.account.platinum).toMatchObject({
+        id: root.accountId,
+        canOpen: true,
+      });
+      // The head of a founded organization has nobody above.
+      expect(head.data!.myProfile.platinum).toBeNull();
     });
   });
 

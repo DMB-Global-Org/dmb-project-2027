@@ -60,6 +60,9 @@ export interface Account {
   state: AccountState;
   profileCompleted: boolean;
   recommenderId: string | null;
+  /** Only on the single-account view (decision 120). */
+  recommender?: UplinePerson | null;
+  platinum?: UplinePerson | null;
   isOrgRoot: boolean;
   detachedOrg: boolean;
   promotedAt: string | null;
@@ -93,6 +96,18 @@ export interface StructureEntry {
   account: Account;
 }
 
+/** A person above an account (sponsor, direct Platinum); `canOpen` says whether their page is open to the caller. */
+export interface UplinePerson {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  partnerNumber: string | null;
+  partnerCountry: string | null;
+  email: string | null;
+  phone: string | null;
+  canOpen: boolean;
+}
+
 export interface MyProfile {
   id: string;
   email: string;
@@ -105,6 +120,8 @@ export interface MyProfile {
   state: AccountState;
   profileCompletedAt: string | null;
   consentsAcceptedAt: string | null;
+  recommender: UplinePerson | null;
+  platinum: UplinePerson | null;
 }
 
 export type InvitationKind = "PARTNER" | "PLATINUM";
