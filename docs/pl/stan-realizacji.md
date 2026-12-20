@@ -19,6 +19,7 @@ Stan na 20.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Wdrożenie | gałąź `production`, domena `project2027.dmbglobal.pl`, wersje w nagłówku | 89 |
 | Kopia zapasowa | ręczny `db:backup` (zip w `backend/_backup/`) i `db:restore` z potwierdzeniem hosta | 90 |
 | Test dymny | kroki 1–2 na produkcji (02.12), kroki 3–4 z awansem do Platinum na lokalnej kopii produkcji (08.12); adres IP w logu poprawiony (`TRUST_PROXY_HOPS=4`), ciasteczko `__Host-sid` z `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
+| Szmaragd i Diament | kwalifikacje powyżej Platinum tylko dla korzeni organizacji, uprawnienia Platyny, zmiana bez nowej organizacji, znaczki Platinum, Szmaragd i Diament w strukturze | 123 |
 | Flaga „Jest Administratorem” | kwalifikacja Amway to tylko Ogólne…Platinum; flagę nadaje SuperAdministrator (wszędzie) i Platyna (w swojej organizacji), uprawnienia Administratora w dolnej linii konta z flagą, wpis w logu; dotychczasowi Administratorzy dostali flagę przez migrację | 122 |
 | Kraj numeru Partnera | wybór z listy krajów grupy SLOS/CLOS organizacji (grupa Polski: 13 krajów), sprawdzany przy rejestracji i przy poprawianiu numeru przez SuperAdministratora | 92 |
 | Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI; przegląd DE i EN interfejsu i e-maili, nazewnictwo i nazwa aplikacji | 93 |

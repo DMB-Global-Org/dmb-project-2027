@@ -24,6 +24,7 @@ import {
 import { searchMatcher } from "@/lib/search";
 import {
   displayName,
+  isPlatinumLevel,
   type AccountState,
   type PartnerStatus,
   type StructureEntry,
@@ -314,9 +315,9 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                             )}
                             {displayName(account)}
                           </Link>
-                          {/* "General" is the default and Platinum has its image badge. */}
+                          {/* "General" is the default and the Platinum levels have an image badge. */}
                           {account.role !== "GENERAL" &&
-                            account.role !== "PLATINUM" && (
+                            !isPlatinumLevel(account.role) && (
                               <Badge variant="outline" className="shrink-0">
                                 {tr(account.role)}
                               </Badge>
@@ -364,7 +365,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                         )}
                       </div>
                       {/* The badge stands beside all the lines of the person. */}
-                      {account.role === "PLATINUM" && (
+                      {isPlatinumLevel(account.role) && (
                         <Tooltip>
                           <TooltipTrigger
                             render={
@@ -372,14 +373,14 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                             }
                           >
                             <Image
-                              src="/badges/platinum.png"
-                              alt={tr("PLATINUM")}
+                              src={`/badges/${account.role.toLowerCase()}.png`}
+                              alt={tr(account.role)}
                               width={48}
                               height={48}
                               className="size-12 object-contain"
                             />
                           </TooltipTrigger>
-                          <TooltipContent>{tr("PLATINUM")}</TooltipContent>
+                          <TooltipContent>{tr(account.role)}</TooltipContent>
                         </Tooltip>
                       )}
                     </div>

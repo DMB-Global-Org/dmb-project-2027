@@ -4,6 +4,8 @@ export const ROLES = [
   "BUILDER",
   "SILVER",
   "PLATINUM",
+  "EMERALD",
+  "DIAMOND",
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -17,9 +19,15 @@ export const PARTNER_STATUSES = [
 ] as const;
 export type PartnerStatus = (typeof PARTNER_STATUSES)[number];
 
+/** Platinum and the levels above it (Emerald, Diamond): heads of organizations. */
+export const PLATINUM_LEVELS: readonly Role[] = ["PLATINUM", "EMERALD", "DIAMOND"];
+export function isPlatinumLevel(role: Role | null): boolean {
+  return role !== null && PLATINUM_LEVELS.includes(role);
+}
+
 /** Who may send organizational mailings (the permission engine decides on the server). */
 export function canSendMailing(viewer: Viewer): boolean {
-  return viewer.role === "PLATINUM" || viewer.isAdministrator || viewer.isSuperAdmin;
+  return isPlatinumLevel(viewer.role) || viewer.isAdministrator || viewer.isSuperAdmin;
 }
 
 export interface Mailing {

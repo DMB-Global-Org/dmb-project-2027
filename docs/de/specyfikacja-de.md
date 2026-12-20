@@ -43,7 +43,7 @@ Diese Bezeichnungen gelten in diesem Dokument, auf dem Event-Storming-Board und 
 | Partnernummer | ABO# / Numer PA / Geschäftspartnernummer, dem ausstellenden Land zugeordnet. Früher „ID in der Struktur“. |
 | Ländergruppe (SLOS/CLOS) | Länder, die Amway zu einem Markt zusammengefasst hat (Single / Consolidated Line of Sponsorship); ein Partner kann Personen aus den Ländern seiner Gruppe sponsern. Gruppe Polens: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (Entscheidung 92). |
 | Sponsor (Rekomendujący) | Der Partner, der eine Person direkt in die Struktur eingeführt hat (meist derjenige, der sie zum BOM eingeladen hat). |
-| Rolle | Amway-Qualifikation, Zugriffsebene auf Informations- und Bildungsressourcen: Allgemein, Foundation, Builder, Silver, Platinum. Administrator ist ein eigenes Flag „Ist Administrator“, der SuperAdministrator ein Systemkonto (Entscheidung 122). |
+| Rolle | Amway-Qualifikation, Zugriffsebene auf Informations- und Bildungsressourcen: Allgemein, Foundation, Builder, Silver, Platinum, Smaragd, Diamant. Administrator ist ein eigenes Flag „Ist Administrator“, der SuperAdministrator ein Systemkonto (Entscheidung 122). |
 | Platin (Platyna) | Person mit der Rolle Platinum. Administrator ihrer Organisation: aktiviert Konten, ändert Rollen und Status, befördert zu Platinum. Die Beförderung zu Platinum trennt ihre Organisation in ein eigenes Datenbankschema ab. |
 | Direktes Platin | Die erste Person mit der Rolle Platinum in der oberen Sponsorenlinie eines Benutzers. |
 | Status | Zusätzliche Information über den Kontoinhaber: Tätig, Nicht tätig, LeaderClub, GoMagic, DiamondSchool. Wird vom direkten Platin aktualisiert. |
@@ -63,8 +63,9 @@ Eine Rolle beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen
 3. **Builder**
 4. **Silver**
 5. **Platinum**: Im Moment der Beförderung wird die gesamte Organisation des Benutzers in einen eigenen Bereich abgetrennt und vom Einblick der Benutzer in der oberen Sponsorenlinie abgeschirmt. Gibt praktisch vollen Zugriff auf das Archiv.
-6. **Administrator** (das Flag „Ist Administrator“, Entscheidung 122): keine Rolle der Liste, sondern ein eigenes Flag, das ein Konto beliebiger Qualifikation an beliebiger Stelle der Struktur haben kann. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner. Das Flag setzen und entziehen der SuperAdministrator (bei jedem Konto) und ein Platin (bei jedem Konto seiner Organisation, außer bei sich selbst und einem anderen Platin); ein Administrator gibt es nicht weiter. Ein Administrator-Konto kann auch ohne Partnernummer angelegt werden (Entscheidung 97): es hat die Qualifikation „Allgemein“ und das Flag, einen Empfehler und einen Platz im Baum, wirkt nur in seiner Downline, unterliegt nicht der SLOS/CLOS-Länderregel und importiert keine Struktur; ein solches Konto legt ein Platin in seiner Organisation oder der SuperAdministrator an.
-7. **SuperAdministrator**: ein Systemkonto, keine Qualifikation; vorerst gibt es eines, es wird beim Start der Anwendung erstellt, und mit ihm beginnt die gesamte Struktur. Legt die ersten Konten an, ernennt Administratoren unabhängig von der Stelle in der Struktur und lädt Platin ein und befördert sie.
+6. **Smaragd** und 7. **Diamant** (Entscheidung 123): Stufen oberhalb von Platinum, nur für Platin (Köpfe von Organisationen), mit den Rechten und Wirkungen eines Platins. Ein Wechsel zwischen Platinum, Smaragd und Diamant erzeugt keine neue Organisation und trennt nichts ab. Ihn setzt, wer den Status eines Platins ändert (der SuperAdministrator, ein Platin oder ein Administrator weiter oben in der Linie).
+8. **Administrator** (das Flag „Ist Administrator“, Entscheidung 122): keine Rolle der Liste, sondern ein eigenes Flag, das ein Konto beliebiger Qualifikation an beliebiger Stelle der Struktur haben kann. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner. Das Flag setzen und entziehen der SuperAdministrator (bei jedem Konto) und ein Platin (bei jedem Konto seiner Organisation, außer bei sich selbst und einem anderen Platin); ein Administrator gibt es nicht weiter. Ein Administrator-Konto kann auch ohne Partnernummer angelegt werden (Entscheidung 97): es hat die Qualifikation „Allgemein“ und das Flag, einen Empfehler und einen Platz im Baum, wirkt nur in seiner Downline, unterliegt nicht der SLOS/CLOS-Länderregel und importiert keine Struktur; ein solches Konto legt ein Platin in seiner Organisation oder der SuperAdministrator an.
+9. **SuperAdministrator**: ein Systemkonto, keine Qualifikation; vorerst gibt es eines, es wird beim Start der Anwendung erstellt, und mit ihm beginnt die gesamte Struktur. Legt die ersten Konten an, ernennt Administratoren unabhängig von der Stelle in der Struktur und lädt Platin ein und befördert sie.
 
 Die Rolle Gold wurde bewusst entfernt, und die Namen Foundation und Builder haben Bronze Foundation und Bronze Builder ersetzt.
 
@@ -72,14 +73,14 @@ Die Rollen Allgemein, Foundation, Builder und Silver sind Zugriffsmerkmale für 
 
 **Status** ist eine zusätzliche Information über den Kontoinhaber, unabhängig von der Rolle: Tätig, Nicht tätig, LeaderClub, GoMagic, DiamondSchool. Er wird vom direkten Platin aktualisiert, also der ersten Person mit der Rolle Platinum in der oberen Sponsorenlinie. „Tätig“ und „Nicht tätig“ beschreiben die Art der Aktivität des Partners und eine gewisse Zugriffsebene innerhalb der Organisation (vorerst nur informativ); nicht zu verwechseln mit dem Kontozustand (die Kontoaktivierung ist ein eigenes Feld). Ein neues Konto erhält den Status Tätig.
 
-Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Smaragd, Rubin, sind keine Rollen und geben keine zusätzlichen Berechtigungen. Der Pin bleibt ein eigenes Feld neben dem Status. Das Platin trägt ihn manuell in seinem Konto ein.
+Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Rubin (Smaragd und Diamant sind Qualifikationen, Entscheidung 123), sind keine Rollen und geben keine zusätzlichen Berechtigungen. Der Pin bleibt ein eigenes Feld neben dem Status. Das Platin trägt ihn manuell in seinem Konto ein.
 
 **Berechtigungen nach Rollen**
 
 | Rolle | Legt Konten an | Aktiviert, sperrt und entsperrt | Ändert Rollen | Setzt das Administrator-Flag | Ändert Status | Befördert zu Platinum | Ändert den Sponsor |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | nein | ja, in seiner Downline |
-| Platinum | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation, außer bei sich selbst und einem anderen Platin | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
+| Platinum, Smaragd, Diamant | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation, außer bei sich selbst und einem anderen Platin | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
 | Administrator (Flag) | ja, in seiner Downline | ja | ja | nein | ja | ja | ja, in seiner Downline |
 | SuperAdministrator | ja | ja | ja | ja | ja | ja | ja |
 

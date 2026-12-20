@@ -366,6 +366,50 @@ describe('promotion to Platinum (integration)', () => {
       expect(errorOf(beside)?.code).toBe('NOT_FOUND');
     });
 
+    it('raises a Platinum to Emerald and Diamond without detaching anything new (decision 123)', async () => {
+      const { org, root } = await newOrg();
+      const m = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+      });
+      const x = await createPartner(testDb, org, {
+        recommenderId: m.accountId,
+      });
+      await gql(await agentFor(root.email), PROMOTE, { id: x.accountId });
+      const registryBefore = await testDb.db.select().from(orgSchemas);
+      const superAdmin = await createSuperAdmin(testDb);
+
+      const ordinary = await gql(await agentFor(m.email), ROLE, {
+        id: x.accountId,
+        role: 'EMERALD',
+      });
+      const emerald = await gql(await agentFor(root.email), ROLE, {
+        id: x.accountId,
+        role: 'EMERALD',
+      });
+      const diamond = await gql(await agentFor(superAdmin.email), ROLE, {
+        id: x.accountId,
+        role: 'DIAMOND',
+      });
+      const tooLow = await gql(await agentFor(superAdmin.email), ROLE, {
+        id: x.accountId,
+        role: 'SILVER',
+      });
+      // Emerald is only for the head of an organization.
+      const beside = await gql(await agentFor(root.email), ROLE, {
+        id: m.accountId,
+        role: 'EMERALD',
+      });
+
+      expect(errorOf(ordinary)?.reason).toBe('insufficient_role');
+      expect(emerald.data!.changeAccountRole.role).toBe('EMERALD');
+      expect(diamond.data!.changeAccountRole.role).toBe('DIAMOND');
+      expect(errorOf(tooLow)?.reason).toBe('root_locked');
+      expect(errorOf(beside)?.reason).toBe('role_not_assignable');
+      expect(await testDb.db.select().from(orgSchemas)).toHaveLength(
+        registryBefore.length,
+      );
+    });
+
     it('lets an Administrator above deactivate the Platinum, but not a Platinum above', async () => {
       const { org, root } = await newOrg();
       const boss = await createPartner(testDb, org, {

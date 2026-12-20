@@ -43,7 +43,7 @@ These names apply in this document, on the Event Storming board and later in the
 | Partner number | ABO# / Numer PA / Geschäftspartnernummer, tied to the country that issued it. Formerly "ID in the structure". |
 | Country group (SLOS/CLOS) | Countries that Amway joined into one market (Single / Consolidated Line of Sponsorship); a Partner may sponsor people from the countries of their group. Poland's group: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decision 92). |
 | Sponsor (Rekomendujący) | The Partner who directly brought a person into the structure (usually the one who invited them to a BOM). |
-| Role | Amway qualification, level of access to information and educational resources: General, Foundation, Builder, Silver, Platinum. Administrator is a separate flag “Is an Administrator”, and the SuperAdministrator is a system account (decision 122). |
+| Role | Amway qualification, level of access to information and educational resources: General, Foundation, Builder, Silver, Platinum, Emerald, Diamond. Administrator is a separate flag “Is an Administrator”, and the SuperAdministrator is a system account (decision 122). |
 | Platinum (Platyna) | A person with the Platinum role. Administrator of their organization: activates accounts, changes roles and statuses, promotes to Platinum. Promotion to Platinum separates their organization into its own database schema. |
 | Direct Platinum | The first person with the Platinum role in a given user's upline of sponsorship. |
 | Status | Additional information about the account holder: Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool. Updated by the direct Platinum. |
@@ -63,8 +63,9 @@ A role describes the level of access to information and educational resources. R
 3. **Builder**
 4. **Silver**
 5. **Platinum**: at the moment of promotion the user's whole organization is separated into its own area and shielded from viewing by users in the upline of sponsorship. Gives practically full access to the repository.
-6. **Administrator** (the flag “Is an Administrator”, decision 122): not a role on the list but a separate flag that an account of any qualification can have, anywhere in the structure. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner. The flag is set and removed by the SuperAdministrator (on any account) and by a Platinum (on any account of their organization, except themselves and another Platinum); an Administrator does not pass it on. An Administrator account can also be created without a Partner number (decision 97): it has the qualification “General” and the flag, a recommender and a place in the tree, acts only in its own downline, is not subject to the SLOS/CLOS country rule and does not import a structure; such an account is created by a Platinum in their organization or by the SuperAdministrator.
-7. **SuperAdministrator**: a system account, not a qualification; for now there is one, created when the application is launched, and the whole structure starts with it. Creates the first accounts, appoints Administrators wherever they are in the structure, and invites and promotes Platinums.
+6. **Emerald** and 7. **Diamond** (decision 123): levels above Platinum, only for Platinums (heads of organizations), with the permissions and effects of a Platinum. A change between Platinum, Emerald and Diamond does not create a new organization and detaches nothing. It is set by whoever changes the status of a Platinum (the SuperAdministrator, a Platinum or an Administrator higher in the line).
+8. **Administrator** (the flag “Is an Administrator”, decision 122): not a role on the list but a separate flag that an account of any qualification can have, anywhere in the structure. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner. The flag is set and removed by the SuperAdministrator (on any account) and by a Platinum (on any account of their organization, except themselves and another Platinum); an Administrator does not pass it on. An Administrator account can also be created without a Partner number (decision 97): it has the qualification “General” and the flag, a recommender and a place in the tree, acts only in its own downline, is not subject to the SLOS/CLOS country rule and does not import a structure; such an account is created by a Platinum in their organization or by the SuperAdministrator.
+9. **SuperAdministrator**: a system account, not a qualification; for now there is one, created when the application is launched, and the whole structure starts with it. Creates the first accounts, appoints Administrators wherever they are in the structure, and invites and promotes Platinums.
 
 The Gold role was deliberately removed, and the names Foundation and Builder replaced Bronze Foundation and Bronze Builder.
 
@@ -72,14 +73,14 @@ The General, Foundation, Builder and Silver roles are flags for access to resour
 
 **Status** is additional information about the account holder, independent of the role: Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool. It is updated by the direct Platinum, i.e. the first person with the Platinum role in the upline of sponsorship. “Operative” and “Non-operative” describe the kind of activity of the Partner and a certain level of access within the organization (for now informational only); not to be confused with the account state (account activation is a separate field). A new account gets the status Operative.
 
-Titles (pins) above Platinum, e.g. Sapphire, Pearl, Emerald, Ruby, are not roles and give no additional permissions. The pin stays a separate field next to the Status. The Platinum enters it manually on their own account.
+Titles (pins) above Platinum, e.g. Sapphire, Pearl, Ruby (Emerald and Diamond are qualifications, decision 123), are not roles and give no additional permissions. The pin stays a separate field next to the Status. The Platinum enters it manually on their own account.
 
 **Permissions by role**
 
 | Role | Creates accounts | Activates, blocks and unblocks | Changes roles | Sets the Administrator flag | Changes statuses | Promotes to Platinum | Changes the sponsor |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | General, Foundation, Builder, Silver | yes, in their own organization | no | no | no | no | no | yes, in their downline |
-| Platinum | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization, except themselves and another Platinum | yes, in their own organization | yes, in their own organization | yes, in their organization |
+| Platinum, Emerald, Diamond | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization, except themselves and another Platinum | yes, in their own organization | yes, in their own organization | yes, in their organization |
 | Administrator (flag) | yes, in their downline | yes | yes | no | yes | yes | yes, in their downline |
 | SuperAdministrator | yes | yes | yes | yes | yes | yes | yes |
 

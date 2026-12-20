@@ -29,16 +29,16 @@
     "FOUNDATION": "Foundation",
     "BUILDER": "Builder",
     "SILVER": "Silver",
-    "PLATINUM": "Platinum"
+    "PLATINUM": "Platinum",
+    "EMERALD": "Emerald",
+    "DIAMOND": "Diamond"
   },
   "administrator": {
       "flag": "Is an Administrator",
       "flagSection": "Administrator",
       "flagHint": "An Administrator has additional permissions over all accounts in their downline of recommendation.",
       "badge": "Administrator",
-      "superAdministrator": "SuperAdministrator",
-      "yes": "yes",
-      "no": "no"
+      "superAdministrator": "SuperAdministrator"
   },
   "statuses": {
     "INACTIVE": "Non-operative",

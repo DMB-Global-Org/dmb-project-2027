@@ -250,6 +250,8 @@ input RegisterInput {
 
 enum Role {
   BUILDER
+  DIAMOND
+  EMERALD
   FOUNDATION
   GENERAL
   PLATINUM

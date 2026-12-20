@@ -33,12 +33,9 @@ export default async function AccountPage({
 }: PageProps<"/accounts/[id]">) {
   const { id } = await params;
   await requireActiveViewer();
-  const [t, tev, tr, ta, ts, tst, { account }] = await Promise.all([
+  const [t, tev, tst, { account }] = await Promise.all([
     getTranslations("account"),
     getTranslations("emailVerification"),
-    getTranslations("roles"),
-    getTranslations("administrator"),
-    getTranslations("statuses"),
     getTranslations("states"),
     // A malformed id is "not found" for the API as well.
     serverGql<{ account: Account | null }>(ACCOUNT_QUERY, { id }).catch(() => ({
@@ -81,9 +78,6 @@ export default async function AccountPage({
         </Badge>
       </span>,
     ],
-    [t("role"), tr(account.role)],
-    [ta("flag"), account.isAdministrator ? ta("yes") : ta("no")],
-    [t("status"), ts(account.status)],
     [
       t("recommender"),
       recommender ? (
