@@ -9,7 +9,7 @@ Właściciel produktu: Marek Kustosz. Rozmawiamy po polsku.
 ## Gdzie są wymagania
 
 - `docs/pl/specyfikacja.md`: obowiązująca specyfikacja (role, uprawnienia, konta, Kontakty, mailing, model danych, RODO). Czytaj ją przed każdą większą zmianą.
-- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–96 (które są zastąpione i dlaczego).
+- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–123 (które są zastąpione i dlaczego).
 - `docs/pl/funkcjonalnosci-2026-10-30.md`: zakres na termin **30.11.2026** (wersja DE Marka: `docs/de/funkcjonalnosci-2026-10-30-de.md`).
 - `docs/pl/stan-realizacji.md`: co jest zrobione, wycięte i zostało do 30.11. `docs/pl/wdrozenie.md`: środowiska, adresy, zmienne, procedura wdrożenia, test dymny, znane pułapki.
 - Nie zgaduj reguł biznesowych. Gdy specyfikacja milczy albo jest niejasna, zapytaj i zaproponuj dopisanie decyzji do `docs/pl/`.
@@ -51,7 +51,7 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 | Kontakt | `Contact` | osoba po BOM lub POM, jeszcze nie Klient ani Partner |
 | Rekomendujący | `sponsor` | przy zaproszeniu = osoba zapraszająca |
 | Platyna, bezpośrednia Platyna | `Platinum`, `directPlatinum` | |
-| Rola | `Role` | `GENERAL`, `FOUNDATION`, `BUILDER`, `SILVER`, `PLATINUM`, `ADMINISTRATOR`, `SUPER_ADMINISTRATOR` |
+| Rola (Kwalifikacja Amway) | `Role` | `GENERAL`, `FOUNDATION`, `BUILDER`, `SILVER`, `PLATINUM`, `EMERALD`, `DIAMOND`; Szmaragd i Diament tylko dla korzeni organizacji (decyzja 123). Administrator to flaga `isAdministrator`, nie rola (decyzja 122); SuperAdministrator to konto systemowe (`isSuperAdmin`). Wartości `ADMINISTRATOR`/`SUPER_ADMINISTRATOR` zostają tylko w enumie bazy |
 | Status | `PartnerStatus` | `ACTIVE` (Czynny, domyślny dla nowego konta), `INACTIVE` (Nieczynny), `LEADER_CLUB`, `GO_MAGIC`, `DIAMOND_SCHOOL` |
 | Stan konta | `AccountState` | `PENDING_ACTIVATION`, `ACTIVE`, `DEACTIVATED`; osobny od statusu (stąd „Czynny”/„Nieczynny” zamiast „Aktywny”, decyzja 103) |
 | Pin (tytuł) | `pinTitle` | tylko informacyjnie, wolny tekst wpisywany przez Platynę |
