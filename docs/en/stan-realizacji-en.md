@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 16.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 20.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -21,6 +21,7 @@ Status as of 16.12.2026. Implementation plan: accounts (3 methods), account admi
 | Deployment | `production` branch, domain `project2027.dmbglobal.pl`, versions in the header | 89 |
 | Backup | manual `db:backup` (zip in `backend/_backup/`) and `db:restore` with host confirmation | 90 |
 | Smoke test | steps 1–2 in production (02.12), steps 3–4 with promotion to Platinum on a local copy of production (08.12); IP address in the log fixed (`TRUST_PROXY_HOPS=4`), `__Host-sid` cookie with `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
+| Flag “Is an Administrator” | Amway qualification is only General…Platinum; the flag is set by the SuperAdministrator (anywhere) and a Platinum (in their organization), Administrator permissions in the downline of the account with the flag, log entry; former Administrators got the flag through a migration | 122 |
 | Country of the Partner number | chosen from the countries of the organization's SLOS/CLOS group (Poland's group: 13 countries), checked at registration and when a SuperAdministrator corrects the number | 92 |
 | Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI; review of the DE and EN interface and e-mails, naming and the application name | 93 |
 | Documentation | `docs/pl/` (binding) with translations in `docs/en/` and `docs/de/` | – |
@@ -45,7 +46,7 @@ Status as of 16.12.2026. Implementation plan: accounts (3 methods), account admi
 
 ## Left until 30.11
 
-- Administrator without a Partner number (decision 97): the decision is written down, there is no code yet; how the account is created and the effect of the missing number on mailing, log and views are open.
+- Administrator without a Partner number (decision 97; after decision 122 this is an account with the Administrator flag and the qualification “General”): the decision is written down, there is no code yet; how the account is created and the effect of the missing number on mailing, log and views are open.
 - Decisions and items from the "Open items" section in `docs/en/ustalenia-i-kontekst-en.md`, including approval of the working assumptions of decisions 82–89.
 - Outside the code: database backups in Supabase (own manual backup: `db:backup`, decision 90), protection of the `production` branch.
 

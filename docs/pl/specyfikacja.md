@@ -41,7 +41,7 @@ Te nazwy obowiązują w dokumencie, na tablicy Event Storming i później w kodz
 | Numer Partnera | ABO# / Numer PA / Geschäftspartnernummer, przypisany do kraju nadania. Dawniej „ID w strukturze”. |
 | Grupa krajów (SLOS/CLOS) | Kraje, które Amway połączył w jeden rynek (Single / Consolidated Line of Sponsorship); Partner może rekomendować osoby z krajów swojej grupy. Grupa Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decyzja 92). |
 | Rekomendujący | Partner, który bezpośrednio wprowadził osobę do struktury (zwykle ten, który zaprosił ją na BOM). |
-| Rola | Poziom dostępu do zasobów informacyjnych i edukacyjnych: Ogólne, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
+| Rola | Kwalifikacja Amway, poziom dostępu do zasobów informacyjnych i edukacyjnych: Ogólne, Foundation, Builder, Silver, Platinum. Administrator to osobna flaga „Jest Administratorem”, a SuperAdministrator to konto systemowe (decyzja 122). |
 | Platyna | Osoba z rolą Platinum. Administrator swojej organizacji: aktywuje konta, zmienia role i statusy, promuje do Platinum. Promocja do Platinum wydziela jej organizację do osobnego schematu bazy. |
 | Bezpośrednia Platyna | Pierwsza osoba z rolą Platinum w górnej linii sponsorowania danego użytkownika. |
 | Status | Dodatkowa informacja o właścicielu konta: Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool. Aktualizuje go bezpośrednia Platyna. |
@@ -61,8 +61,8 @@ Rola opisuje poziom dostępu do zasobów informacyjnych i edukacyjnych. Role są
 3. **Builder**
 4. **Silver**
 5. **Platinum**: w chwili promocji cała organizacja użytkownika zostaje oddzielona do osobnego obszaru i odseparowana od wglądu użytkowników w górnej linii sponsorowania. Daje praktycznie pełny dostęp do repozytorium.
-6. **Administrator**: rola nadawana użytkownikowi w dowolnym miejscu struktury; nadaje ją tylko SuperAdministrator. Daje uprawnienia do wszystkich kont poniżej niego, w całej dolnej linii rekomendacji. Dolna linia kończy się na granicy odpiętej organizacji platynowej, tak jak u zwykłego Partnera. Konto Administratora może być też założone bez numeru Partnera (decyzja 97): ma rekomendującego i miejsce w drzewie, działa tylko w swojej dolnej linii, nie podlega regule krajów SLOS/CLOS i nie importuje struktury; takie konto zakłada Platyna w swojej organizacji albo SuperAdministrator.
-7. **SuperAdministrator**: konto tworzone z chwilą uruchomienia aplikacji, zakłada pierwsze konta użytkowników.
+6. **Administrator** (flaga „Jest Administratorem”, decyzja 122): nie jest rolą na liście, tylko osobną flagą, którą może mieć konto o dowolnej kwalifikacji i w dowolnym miejscu struktury. Daje uprawnienia do wszystkich kont poniżej niego, w całej dolnej linii rekomendacji. Dolna linia kończy się na granicy odpiętej organizacji platynowej, tak jak u zwykłego Partnera. Flagę nadaje i odbiera SuperAdministrator (na dowolnym koncie) oraz Platyna (na dowolnym koncie swojej organizacji, poza sobą i poza inną Platyną); Administrator sam jej nie przekazuje. Konto Administratora może być też założone bez numeru Partnera (decyzja 97): ma kwalifikację „Ogólne” i flagę, rekomendującego i miejsce w drzewie, działa tylko w swojej dolnej linii, nie podlega regule krajów SLOS/CLOS i nie importuje struktury; takie konto zakłada Platyna w swojej organizacji albo SuperAdministrator.
+7. **SuperAdministrator**: konto systemowe, nie kwalifikacja; na razie jedno, tworzone z chwilą uruchomienia aplikacji, od niego zaczyna się cała struktura. Zakłada pierwsze konta, wyznacza Administratorów bez względu na miejsce w strukturze oraz zaprasza i promuje Platyny.
 
 Rola Gold została celowo usunięta, a nazwy Brąz Foundation i Brąz Builder zastąpiły Foundation i Builder.
 
@@ -74,12 +74,12 @@ Tytuły (piny) powyżej Platyny, np. Szafir, Perła, Szmaragd, Rubin, nie są ro
 
 **Uprawnienia według ról**
 
-| Rola | Zakłada konta | Aktywuje, blokuje i odblokowuje | Zmienia role | Zmienia statusy | Promuje do Platinum | Zmienia rekomendującego |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ogólne, Foundation, Builder, Silver | tak, we własnej organizacji | nie | nie | nie | nie | tak, w swojej dolnej linii |
-| Platinum | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji | tak, w swojej organizacji |
-| Administrator | tak, w swojej dolnej linii | tak | tak, poza Administrator i SuperAdministrator | tak | tak | tak, w swojej dolnej linii |
-| SuperAdministrator | tak | tak | tak, poza SuperAdministrator | tak | tak | tak |
+| Rola | Zakłada konta | Aktywuje, blokuje i odblokowuje | Zmienia role | Nadaje flagę Administratora | Zmienia statusy | Promuje do Platinum | Zmienia rekomendującego |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ogólne, Foundation, Builder, Silver | tak, we własnej organizacji | nie | nie | nie | nie | nie | tak, w swojej dolnej linii |
+| Platinum | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji, poza sobą i inną Platyną | tak, we własnej organizacji | tak, we własnej organizacji | tak, w swojej organizacji |
+| Administrator (flaga) | tak, w swojej dolnej linii | tak | tak | nie | tak | tak | tak, w swojej dolnej linii |
+| SuperAdministrator | tak | tak | tak | tak | tak | tak | tak |
 
 Nikt nie może zmienić własnej roli, a Platyna nie zmienia też własnego statusu. Rolę i status Platyny zmienia Platyna w jej górnej linii rekomendacji (najbliższa albo wyższa, np. Platyna Platyny), każdy Administrator w górnej linii albo SuperAdministrator. Widzą przy tym konto samej Platyny, ale nie jej odpiętą organizację. Każda struktura platynowa jest całkowicie odrębna. Dotychczasowa Platyna widzi tylko znacznik w miejscu, w którym odpięła się nowa organizacja platynowa.
 
@@ -147,8 +147,8 @@ Przy manualnym założeniu konta właściciel dostaje powiadomienie z prośbą o
 **Awanse i wydzielenie struktury**
 
 - Platyna jest administratorem swojej organizacji: nadaje w niej role, zmienia statusy i promuje do Platinum, wyłącznie ręcznie i bez logiki podpowiadania w aplikacji. Nie zmienia własnej roli ani statusu. Osoby z wyższymi pinami nie działają w cudzych strukturach.
-- Administrator może to samo wobec wszystkich kont w swojej dolnej linii rekomendacji, niezależnie od miejsca w strukturze, ale nie nadaje ról Administrator ani SuperAdministrator.
-- SuperAdministrator powstaje z chwilą uruchomienia aplikacji, zakłada pierwsze konta i nadaje dowolne role poza SuperAdministrator.
+- Administrator (flaga) może to samo wobec wszystkich kont w swojej dolnej linii rekomendacji, niezależnie od miejsca w strukturze, ale nie nadaje flagi Administratora. Flagę nadaje SuperAdministrator (wszędzie) i Platyna (we własnej organizacji, poza sobą i inną Platyną).
+- SuperAdministrator powstaje z chwilą uruchomienia aplikacji, zakłada pierwsze konta, nadaje kwalifikacje i flagę Administratora oraz promuje Platyny.
 - Promocja do Platinum, niezależnie od tego, kto ją nada, przenosi całą organizację tej osoby do osobnego schematu w PostgreSQL (bezpośrednia Platyna wynika ze schematu, nie jest osobnym polem konta). Nowa Platyna od tej chwili sama zarządza swoją organizacją. Dotychczasowa Platyna widzi tylko wpis: kto i kiedy został wypromowany (znacznik przy koncie, decyzja 87). Awansowana osoba dostaje wiadomość e-mail, a nieużyte linki rejestracyjne zapraszających spoza jej gałęzi wygasają. Nie ma żadnych danych ani podsumowań odpiętej organizacji.
 - Degradacji Platyny nie przewidujemy: rola Platinum nie może zostać obniżona (konto można tylko zablokować).
 

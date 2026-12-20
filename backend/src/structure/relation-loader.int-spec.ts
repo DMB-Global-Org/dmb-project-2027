@@ -26,7 +26,13 @@ describe('RelationLoader (integration)', () => {
     email: 'x@example.com',
     locale: 'pl',
     orgSchema,
-    actor: { accountId, role: 'GENERAL', state: 'ACTIVE' },
+    actor: {
+      accountId,
+      role: 'GENERAL',
+      isAdministrator: false,
+      isSuperAdmin: false,
+      state: 'ACTIVE',
+    },
   });
 
   beforeAll(async () => {
@@ -195,6 +201,7 @@ describe('RelationLoader (integration)', () => {
       expect(result?.orgSchema).toBe(tOrg);
       expect(result?.facts).toEqual({
         role: 'GENERAL',
+        isAdministrator: false,
         state: 'ACTIVE',
         removed: false,
         isSelf: false,

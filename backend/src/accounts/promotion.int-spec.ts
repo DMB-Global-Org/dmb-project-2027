@@ -37,6 +37,8 @@ const STATUS = `mutation ($id: ID!, $status: PartnerStatus!) {
   changeAccountStatus(id: $id, status: $status) { id status } }`;
 const ROLE = `mutation ($id: ID!, $role: Role!) {
   changeAccountRole(id: $id, role: $role) { id role } }`;
+const SET_ADMIN = `mutation ($id: ID!, $value: Boolean!) {
+  setAccountAdministrator(id: $id, value: $value) { id isAdministrator } }`;
 const DEACTIVATE = 'mutation ($id: ID!) { deactivateAccount(id: $id) { id } }';
 const REMOVE = 'mutation ($id: ID!) { removeAccountFromStructure(id: $id) }';
 const MOVE = `mutation ($id: ID!, $recommenderId: ID!) {
@@ -136,9 +138,9 @@ describe('promotion to Platinum (integration)', () => {
 
   const makeAdmin = async (email: string, id: string) => {
     const superAdmin = await createSuperAdmin(testDb);
-    const body = await gql(await agentFor(superAdmin.email), ROLE, {
+    const body = await gql(await agentFor(superAdmin.email), SET_ADMIN, {
       id,
-      role: 'ADMINISTRATOR',
+      value: true,
     });
     expect(body.errors).toBeUndefined();
     return agentFor(email);

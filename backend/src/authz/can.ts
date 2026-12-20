@@ -1,5 +1,5 @@
 import type { AccountState, Role } from '../db/schema/enums.js';
-import { isAccessRole, isAtLeast, roleLevel } from './roles.js';
+import { isAccessRole } from './roles.js';
 import type {
   Actor,
   Decision,
@@ -19,11 +19,13 @@ const deny = (reason: DenyReason): Decision => ({ allowed: false, reason });
  * each cell of that table has a test in can.spec.ts.
  *
  * Scope by role (the table's "in own organization" / "in own downline"):
- * - ordinary roles (GENERAL to SILVER): no administrative actions; they only
- *   invite and change sponsors inside their own downline;
+ * - ordinary qualifications (GENERAL to SILVER): no administrative actions;
+ *   they only invite and change sponsors inside their own downline;
  * - PLATINUM: everything inside their own organization;
- * - ADMINISTRATOR: everything inside their own downline;
- * - SUPER_ADMINISTRATOR: everywhere.
+ * - the Administrator flag (any qualification): everything inside their own
+ *   downline (decision 122);
+ * - SuperAdministrator: everywhere.
+ * Scopes add up: a Platinum with the flag has both.
  */
 export function can(actor: Actor, request: Request): Decision {
   if (request.action === 'UPDATE_OWN_PROFILE') {
@@ -66,6 +68,8 @@ export function can(actor: Actor, request: Request): Decision {
       return canChangeStatus(actor, request.target);
     case 'CHANGE_ROLE':
       return canChangeRole(actor, request.target, request.newRole);
+    case 'SET_ADMINISTRATOR':
+      return canSetAdministrator(actor, request.target, request.value);
     case 'PROMOTE':
       return canPromote(actor, request.target);
     case 'CHANGE_RECOMMENDER':
@@ -73,7 +77,7 @@ export function can(actor: Actor, request: Request): Decision {
     case 'REMOVE_FROM_STRUCTURE':
       return canRemove(actor, request.target);
     case 'SEND_ORG_MAILING':
-      return isAtLeast(actor.role, 'PLATINUM')
+      return isPlatinum(actor) || actor.isAdministrator || actor.isSuperAdmin
         ? ALLOW
         : deny('insufficient_role');
     case 'VIEW_AUDIT':
@@ -94,27 +98,36 @@ export function can(actor: Actor, request: Request): Decision {
 }
 
 function isSuperAdmin(actor: Actor): boolean {
-  return actor.role === 'SUPER_ADMINISTRATOR';
+  return actor.isSuperAdmin;
+}
+
+function isPlatinum(actor: Actor): boolean {
+  return actor.role === 'PLATINUM';
+}
+
+/** Administrator, Platinum or SuperAdministrator: someone with administrative scope. */
+function hasAdminScope(actor: Actor): boolean {
+  return actor.isSuperAdmin || actor.isAdministrator || isPlatinum(actor);
+}
+
+/**
+ * May the actor manage the root of an organization from above it? Not a
+ * Platinum as such: only the Administrator flag (or SuperAdministrator) gives
+ * that, and only for activation and account data (decisions 55 and 95).
+ */
+function aboveOrgAsAdministrator(actor: Actor, target: TargetFacts): boolean {
+  return actor.isSuperAdmin || (actor.isAdministrator && target.actorIsAboveOrg);
 }
 
 /** Is the target inside the actor's administrative scope? (Self is handled by callers.) */
 function inAdminScope(actor: Actor, target: TargetFacts): boolean {
-  switch (actor.role) {
-    case 'SUPER_ADMINISTRATOR':
-      return true;
-    case 'ADMINISTRATOR':
-      return target.actorIsAncestor;
-    case 'PLATINUM':
-      return target.sameOrg;
-    default:
-      return false;
-  }
+  if (actor.isSuperAdmin) return true;
+  if (isPlatinum(actor) && target.sameOrg) return true;
+  return actor.isAdministrator && target.actorIsAncestor;
 }
 
 function scopeDenial(actor: Actor): Decision {
-  return deny(
-    isAtLeast(actor.role, 'PLATINUM') ? 'not_in_scope' : 'insufficient_role',
-  );
+  return deny(hasAdminScope(actor) ? 'not_in_scope' : 'insufficient_role');
 }
 
 /** Checks shared by every administrative action on one account. */
@@ -157,10 +170,7 @@ function canSetActivation(
   if (target.isOrgRoot) {
     // The root of an organization cannot be managed from inside it: only
     // SuperAdministrators and Administrators above the organization.
-    const allowed =
-      isSuperAdmin(actor) ||
-      (actor.role === 'ADMINISTRATOR' && target.actorIsAboveOrg);
-    if (!allowed) return scopeDenial(actor);
+    if (!aboveOrgAsAdministrator(actor, target)) return scopeDenial(actor);
   } else if (!inAdminScope(actor, target)) {
     return scopeDenial(actor);
   }
@@ -215,10 +225,9 @@ function canUpdateAccount(actor: Actor, target: TargetFacts): Decision {
   if (common) return common;
   if (target.isOrgRoot) {
     // Like activation: the root is managed from above the organization.
-    const allowed =
-      isSuperAdmin(actor) ||
-      (actor.role === 'ADMINISTRATOR' && target.actorIsAboveOrg);
-    return allowed ? ALLOW : scopeDenial(actor);
+    return aboveOrgAsAdministrator(actor, target)
+      ? ALLOW
+      : scopeDenial(actor);
   }
   return inAdminScope(actor, target) ? ALLOW : scopeDenial(actor);
 }
@@ -239,7 +248,7 @@ function canChangeStatus(actor: Actor, target: TargetFacts): Decision {
     // or SuperAdministrator (they see the account, not the organization).
     const allowed =
       isSuperAdmin(actor) ||
-      (isAtLeast(actor.role, 'PLATINUM') && target.actorIsAboveOrg);
+      ((isPlatinum(actor) || actor.isAdministrator) && target.actorIsAboveOrg);
     return allowed ? ALLOW : scopeDenial(actor);
   }
   return inAdminScope(actor, target) ? ALLOW : scopeDenial(actor);
@@ -253,27 +262,38 @@ function canChangeRole(
   const common = commonTargetChecks(target);
   if (common) return common;
 
-  if (newRole === 'SUPER_ADMINISTRATOR') return deny('role_not_assignable');
   // Becoming Platinum detaches an organization: only through PROMOTE.
   if (newRole === 'PLATINUM' && !target.isOrgRoot) return deny('use_promote');
 
+  // Platinums are never demoted (decision 64) and have nothing above it to
+  // be raised to: the qualification of an organization root is locked.
   if (target.isOrgRoot || target.role === 'PLATINUM') {
-    // Platinums are never demoted (decision 64); only a SuperAdministrator
-    // may raise one to Administrator.
-    if (!isSuperAdmin(actor)) return scopeDenial(actor);
-    const raising =
-      (newRole === 'PLATINUM' || newRole === 'ADMINISTRATOR') &&
-      roleLevel(newRole) >= roleLevel(target.role);
-    return raising ? ALLOW : deny('root_locked');
-  }
-
-  // Only a SuperAdministrator grants or revokes Administrator (decision 81).
-  if (newRole === 'ADMINISTRATOR' || target.role === 'ADMINISTRATOR') {
-    return isSuperAdmin(actor) ? ALLOW : deny('role_not_assignable');
+    return isSuperAdmin(actor) ? deny('root_locked') : scopeDenial(actor);
   }
 
   if (!isAccessRole(newRole)) return deny('role_not_assignable');
   return inAdminScope(actor, target) ? ALLOW : scopeDenial(actor);
+}
+
+/**
+ * The "Jest Administratorem" flag (decision 122): the SuperAdministrator sets
+ * it anywhere, a Platinum on any other account of their own organization.
+ * The flag of a Platinum (the organization root) is set only by the
+ * SuperAdministrator; nobody sets their own; an Administrator does not pass
+ * it on (decision 81).
+ */
+function canSetAdministrator(
+  actor: Actor,
+  target: TargetFacts,
+  value: boolean,
+): Decision {
+  const common = commonTargetChecks(target);
+  if (common) return common;
+  if (target.isAdministrator === value) return deny('invalid_state');
+  if (isSuperAdmin(actor)) return ALLOW;
+  if (!isPlatinum(actor)) return deny('role_not_assignable');
+  if (!target.sameOrg) return deny('not_in_scope');
+  return target.isOrgRoot ? deny('root_locked') : ALLOW;
 }
 
 function canPromote(actor: Actor, target: TargetFacts): Decision {
@@ -326,14 +346,6 @@ function canChangeRecommender(
 }
 
 function canViewAudit(actor: Actor, target: TargetFacts): Decision {
-  switch (actor.role) {
-    case 'SUPER_ADMINISTRATOR':
-      return ALLOW;
-    case 'ADMINISTRATOR':
-      return target.actorIsAncestor ? ALLOW : deny('not_in_scope');
-    case 'PLATINUM':
-      return target.sameOrg ? ALLOW : deny('not_in_scope');
-    default:
-      return deny('insufficient_role');
-  }
+  if (!hasAdminScope(actor)) return deny('insufficient_role');
+  return inAdminScope(actor, target) ? ALLOW : deny('not_in_scope');
 }

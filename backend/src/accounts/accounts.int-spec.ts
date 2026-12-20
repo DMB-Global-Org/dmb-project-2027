@@ -29,7 +29,7 @@ const LOGIN = `mutation ($email: String!, $password: String!) {
   login(email: $email, password: $password) { id }
 }`;
 const NODE = `id email firstName lastName phone partnerNumber partnerCountry role status state
-  profileCompleted recommenderId isOrgRoot allowedActions assignableRoles`;
+  profileCompleted isAdministrator recommenderId isOrgRoot allowedActions assignableRoles`;
 const STRUCTURE = `{ structure { depth account { ${NODE} } } }`;
 const ACCOUNT = `query ($id: ID!) { account(id: $id) { ${NODE} } }`;
 const MY_PROFILE = `{ myProfile { id email firstName lastName phone partnerNumber
@@ -41,6 +41,8 @@ const ACCOUNT_SPONSOR = `query ($id: ID!) { account(id: $id) { id ${SPONSOR} ${P
 const PROFILE_SPONSOR = `{ myProfile { id ${SPONSOR} ${PLATINUM} } }`;
 const ACTIVATE = `mutation ($id: ID!) { activateAccount(id: $id) { ${NODE} } }`;
 const DEACTIVATE = `mutation ($id: ID!) { deactivateAccount(id: $id) { ${NODE} } }`;
+const SET_ADMIN = `mutation ($id: ID!, $value: Boolean!) {
+  setAccountAdministrator(id: $id, value: $value) { id isAdministrator } }`;
 const ROLE = `mutation ($id: ID!, $role: Role!) {
   changeAccountRole(id: $id, role: $role) { ${NODE} } }`;
 const STATUS = `mutation ($id: ID!, $status: PartnerStatus!) {
@@ -342,11 +344,11 @@ describe('account administration (integration)', () => {
         id: a.accountId,
         role: 'SILVER',
       });
-      // Only a SuperAdministrator makes Administrators.
+      // A SuperAdministrator makes an Administrator (decision 122).
       const superAdmin = await createSuperAdmin(testDb);
-      await gql(await agentFor(superAdmin.email), ROLE, {
+      await gql(await agentFor(superAdmin.email), SET_ADMIN, {
         id: a.accountId,
-        role: 'ADMINISTRATOR',
+        value: true,
       });
       const admin = await agentFor(a.email);
 
@@ -428,38 +430,74 @@ describe('account administration (integration)', () => {
       );
     });
 
-    it('keeps the special roles out of reach of a Platinum', async () => {
+    it('keeps Platinum and the retired special roles out of the role change', async () => {
       const { root, a } = await newOrg();
       const agent = await agentFor(root.email);
 
-      const admin = await gql(agent, ROLE, {
-        id: a.accountId,
-        role: 'ADMINISTRATOR',
-      });
       const platinum = await gql(agent, ROLE, {
         id: a.accountId,
         role: 'PLATINUM',
+      });
+      const admin = await gql(agent, ROLE, {
+        id: a.accountId,
+        role: 'ADMINISTRATOR',
       });
       const superAdmin = await gql(agent, ROLE, {
         id: a.accountId,
         role: 'SUPER_ADMINISTRATOR',
       });
 
-      expect(errorOf(admin)?.reason).toBe('role_not_assignable');
       expect(errorOf(platinum)?.reason).toBe('use_promote');
-      expect(errorOf(superAdmin)?.reason).toBe('role_not_assignable');
+      // Administrator and SuperAdministrator are no longer roles (decision 122).
+      expect(admin.errors).toBeDefined();
+      expect(superAdmin.errors).toBeDefined();
     });
 
-    it('lets only a SuperAdministrator grant Administrator', async () => {
+    it('lets a SuperAdministrator set the Administrator flag anywhere and logs it', async () => {
       const { a } = await newOrg();
       const superAdmin = await createSuperAdmin(testDb);
 
-      const body = await gql(await agentFor(superAdmin.email), ROLE, {
+      const body = await gql(await agentFor(superAdmin.email), SET_ADMIN, {
         id: a.accountId,
-        role: 'ADMINISTRATOR',
+        value: true,
       });
 
-      expect(body.data!.changeAccountRole.role).toBe('ADMINISTRATOR');
+      expect(body.data!.setAccountAdministrator.isAdministrator).toBe(true);
+      expect(
+        await auditFor(a.accountId, 'account.administrator.change'),
+      ).toHaveLength(1);
+    });
+
+    it('lets a Platinum set the flag in their organization, but not on themselves or another Platinum', async () => {
+      const { root, a } = await newOrg();
+      const other = await newOrg();
+      const agent = await agentFor(root.email);
+
+      const own = await gql(agent, SET_ADMIN, { id: a.accountId, value: true });
+      const self = await gql(agent, SET_ADMIN, { id: root.accountId, value: true });
+      const foreign = await gql(agent, SET_ADMIN, {
+        id: other.a.accountId,
+        value: true,
+      });
+
+      expect(own.data!.setAccountAdministrator.isAdministrator).toBe(true);
+      expect(errorOf(self)?.reason).toBe('self');
+      expect(errorOf(foreign)?.code).toBe('NOT_FOUND');
+    });
+
+    it('does not let an Administrator pass the flag on', async () => {
+      const { root, a, a1 } = await newOrg();
+      await gql(await agentFor(root.email), SET_ADMIN, {
+        id: a.accountId,
+        value: true,
+      });
+
+      const body = await gql(await agentFor(a.email), SET_ADMIN, {
+        id: a1.accountId,
+        value: true,
+      });
+
+      expect(errorOf(body)?.reason).toBe('role_not_assignable');
     });
 
     it('does not let an ordinary partner or an outsider change roles', async () => {
@@ -1067,6 +1105,7 @@ describe('account administration (integration)', () => {
       expect(active.allowedActions).toEqual([
         'DEACTIVATE',
         'CHANGE_ROLE',
+        'SET_ADMINISTRATOR',
         'CHANGE_STATUS',
         'UPDATE_ACCOUNT',
         'CHANGE_RECOMMENDER',
@@ -1092,7 +1131,7 @@ describe('account administration (integration)', () => {
       expect(body.data!.account.allowedActions).toContain(
         'CHANGE_PARTNER_NUMBER',
       );
-      expect(body.data!.account.assignableRoles).toContain('ADMINISTRATOR');
+      expect(body.data!.account.allowedActions).toContain('SET_ADMINISTRATOR');
     });
 
     it('returns an account only to somebody who may see it', async () => {

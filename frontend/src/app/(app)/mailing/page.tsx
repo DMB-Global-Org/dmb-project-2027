@@ -9,7 +9,7 @@ import { MailingView } from "./mailing-view";
 export default async function MailingPage() {
   const viewer = await requireActiveViewer();
   // Ordinary partners do not send mailings; the server refuses them as well.
-  if (!canSendMailing(viewer.role)) redirect("/accounts");
+  if (!canSendMailing(viewer)) redirect("/accounts");
   const t = await getTranslations("mailing");
   const { myMailings } = await serverGql<{ myMailings: Mailing[] }>(MY_MAILINGS_QUERY);
 

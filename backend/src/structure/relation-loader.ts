@@ -194,6 +194,7 @@ export class RelationLoader {
       partner,
       facts: {
         role: partner.role,
+        isAdministrator: partner.isAdministrator,
         state: partner.state,
         removed: partner.removedAt !== null,
         isSelf,

@@ -29,13 +29,10 @@ export class AudienceService {
   ) {}
 
   async recipients(auth: AuthContext, minRole: Role): Promise<Recipient[]> {
-    const roles = ROLES.filter(
-      (role) =>
-        role !== 'SUPER_ADMINISTRATOR' && roleLevel(role) >= roleLevel(minRole),
-    );
+    const roles = ROLES.filter((role) => roleLevel(role) >= roleLevel(minRole));
 
     const roots: { orgSchema: string; rootId: string }[] = [];
-    if (auth.actor.role === 'SUPER_ADMINISTRATOR') {
+    if (auth.actor.isSuperAdmin) {
       const registry = await this.db
         .select({ name: orgSchemas.name, root: orgSchemas.rootAccountId })
         .from(orgSchemas)

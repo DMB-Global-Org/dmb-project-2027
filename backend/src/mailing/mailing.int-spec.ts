@@ -29,8 +29,8 @@ const AUDIENCE =
   'query ($minRole: Role) { mailingAudience(minRole: $minRole) }';
 const HISTORY =
   '{ myMailings { id subject minRole recipientCount pending sent failed } }';
-const ROLE = `mutation ($id: ID!, $role: Role!) {
-  changeAccountRole(id: $id, role: $role) { id } }`;
+const SET_ADMIN = `mutation ($id: ID!, $value: Boolean!) {
+  setAccountAdministrator(id: $id, value: $value) { id isAdministrator } }`;
 const PROMOTE = 'mutation ($id: ID!) { promoteAccount(id: $id) { id } }';
 
 const MAIL = {
@@ -174,9 +174,9 @@ describe('organizational mailing (integration)', () => {
     it('reaches only the downline of an Administrator', async () => {
       const o = await newOrg();
       const superAdmin = await createSuperAdmin(testDb);
-      await gql(await agentFor(superAdmin.email), ROLE, {
+      await gql(await agentFor(superAdmin.email), SET_ADMIN, {
         id: o.a.accountId,
-        role: 'ADMINISTRATOR',
+        value: true,
       });
       const admin = await agentFor(o.a.email);
 
@@ -306,15 +306,13 @@ describe('organizational mailing (integration)', () => {
       expect(errorOf(await send({ ...MAIL, bodyEn: 'Text' }))).toMatchObject({
         field: 'bodyEn',
       });
-      // Nobody holds the SuperAdministrator role inside an organization.
+      // Administrator and SuperAdministrator are not qualifications (decision 122).
       expect(
         errorOf(await send({ ...MAIL, minRole: 'SUPER_ADMINISTRATOR' })),
-      ).toMatchObject({ field: 'minRole' });
+      ).toMatchObject({ code: 'BAD_USER_INPUT' });
       expect(
-        errorOf(
-          await gql(platinum, AUDIENCE, { minRole: 'SUPER_ADMINISTRATOR' }),
-        ),
-      ).toMatchObject({ field: 'minRole' });
+        errorOf(await gql(platinum, AUDIENCE, { minRole: 'ADMINISTRATOR' })),
+      ).toMatchObject({ code: 'BAD_USER_INPUT' });
     });
 
     it('delivers each person the version in their language, Polish when there is none', async () => {

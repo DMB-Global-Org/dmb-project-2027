@@ -32,7 +32,6 @@ import { ROLES, type Mailing, type Role } from "@/lib/graphql/types";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
 
 /** Roles that can be the lowest one: nobody holds SuperAdministrator in an organization. */
-const MIN_ROLES = ROLES.filter((role) => role !== "SUPER_ADMINISTRATOR");
 
 export function MailingView({ mailings }: { mailings: Mailing[] }) {
   const t = useTranslations("mailing");
@@ -115,7 +114,7 @@ export function MailingView({ mailings }: { mailings: Mailing[] }) {
                 value={minRole}
                 onChange={(e) => setMinRole(e.target.value as Role)}
               >
-                {MIN_ROLES.map((role) => (
+                {ROLES.map((role) => (
                   <option key={role} value={role}>
                     {tr(role)}
                   </option>

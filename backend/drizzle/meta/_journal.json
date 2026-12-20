@@ -99,6 +99,13 @@
       "when": 1797719583630,
       "tag": "0013_backfill_email_verified_at",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797800462680,
+      "tag": "0014_mailing_min_role_qualification",
+      "breakpoints": true
     }
   ]
 }

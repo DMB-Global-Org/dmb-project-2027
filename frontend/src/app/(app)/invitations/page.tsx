@@ -24,7 +24,7 @@ export default async function InvitationsPage() {
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <InvitationsView
         viewerId={viewer.id}
-        isSuperAdmin={viewer.role === "SUPER_ADMINISTRATOR"}
+        isSuperAdmin={viewer.isSuperAdmin}
         recommenders={recommenders}
         invitations={myInvitations}
       />

@@ -15,11 +15,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { gql } from "@/lib/graphql/client";
 import {
   CANDIDATES_QUERY,
   CHANGE_RECOMMENDER_MUTATION,
   REMOVE_ACCOUNT_MUTATION,
+  SET_ADMINISTRATOR_MUTATION,
 } from "@/lib/graphql/operations";
 import {
   displayName,
@@ -35,6 +38,7 @@ import { Section } from "./section";
 export const STRUCTURE_CARD_ACTIONS = [
   "ACTIVATE",
   "DEACTIVATE",
+  "SET_ADMINISTRATOR",
   "CHANGE_RECOMMENDER",
   "REMOVE_FROM_STRUCTURE",
 ] as const;
@@ -47,7 +51,7 @@ function Alert({ text }: { text?: string }) {
   ) : null;
 }
 
-/** Access to the account (activate / block) and the place in the structure (move / remove). */
+/** Access to the account (activate / block), the Administrator flag and the place in the structure (move / remove). */
 export function AccountStructureCard({
   account,
   className,
@@ -56,6 +60,7 @@ export function AccountStructureCard({
   className?: string;
 }) {
   const t = useTranslations("account");
+  const ta = useTranslations("administrator");
   const errorText = useApiErrorText();
   const router = useRouter();
   const allowed = new Set(account.allowedActions);
@@ -117,6 +122,25 @@ export function AccountStructureCard({
     <Card className={className}>
       <CardContent className="flex flex-col gap-4">
         <AccountStateSection account={account} />
+
+        {allowed.has("SET_ADMINISTRATOR") && (
+          <Section title={ta("flagSection")}>
+            <Label className="flex items-center gap-3 font-normal">
+              <Switch
+                checked={account.isAdministrator}
+                disabled={busy}
+                onCheckedChange={(checked) =>
+                  run("administrator", () =>
+                    gql(SET_ADMINISTRATOR_MUTATION, { id, value: checked === true }),
+                  )
+                }
+              />
+              {ta("flag")}
+            </Label>
+            <p className="text-xs text-muted-foreground">{ta("flagHint")}</p>
+            <Alert text={errors.administrator} />
+          </Section>
+        )}
 
         {(allowed.has("CHANGE_RECOMMENDER") || allowed.has("REMOVE_FROM_STRUCTURE")) && (
           <Section title={t("structureSection")}>

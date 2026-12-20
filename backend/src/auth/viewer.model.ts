@@ -10,8 +10,15 @@ export class Viewer {
   @Field()
   email!: string;
 
+  /** Amway qualification; null for the SuperAdministrator (decision 122). */
+  @Field(() => String, { nullable: true })
+  role!: string | null;
+
   @Field()
-  role!: string;
+  isAdministrator!: boolean;
+
+  @Field()
+  isSuperAdmin!: boolean;
 
   @Field()
   state!: string;
@@ -24,6 +31,8 @@ export class Viewer {
     viewer.id = auth.accountId;
     viewer.email = auth.email;
     viewer.role = auth.actor.role;
+    viewer.isAdministrator = auth.actor.isAdministrator;
+    viewer.isSuperAdmin = auth.actor.isSuperAdmin;
     viewer.state = auth.actor.state;
     viewer.locale = auth.locale;
     return viewer;

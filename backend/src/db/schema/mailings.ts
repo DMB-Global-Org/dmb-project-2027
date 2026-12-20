@@ -8,7 +8,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { accounts } from './accounts.js';
 import { appSchema } from './app.schema.js';
-import { roleEnum } from './enums.js';
+import { roleEnum, type Role } from './enums.js';
 
 /** Subject and text of one language version of a mailing. */
 export interface MailingContent {
@@ -27,7 +27,7 @@ export const mailings = appSchema.table(
       .notNull()
       .references(() => accounts.id),
     // Lowest role that received it (roles are linear).
-    minRole: roleEnum('min_role').notNull(),
+    minRole: roleEnum('min_role').$type<Role>().notNull(),
     // Polish version: required.
     subject: text('subject').notNull(),
     body: text('body').notNull(),
