@@ -6,8 +6,7 @@ const subject = z.string().trim().min(1).max(200);
 const body = z.string().trim().min(1).max(20_000);
 
 /** Roles a mailing can start from; nobody holds SuperAdministrator in an organization. */
-const MIN_ROLES = ROLES.filter((role) => role !== 'SUPER_ADMINISTRATOR');
-export const minRoleSchema = z.enum(MIN_ROLES as [string, ...string[]]);
+export const minRoleSchema = z.enum(ROLES);
 
 export const sendOrgMailingSchema = z.preprocess(
   stripNulls,

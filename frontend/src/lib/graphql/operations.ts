@@ -1,11 +1,11 @@
 export const ACCOUNT_FIELDS = `id email emailVerified firstName lastName phone partnerNumber partnerCountry
-  role status state profileCompleted recommenderId isOrgRoot detachedOrg promotedAt promotedBy removed allowedActions assignableRoles
+  role isAdministrator status state profileCompleted recommenderId isOrgRoot detachedOrg promotedAt promotedBy removed allowedActions assignableRoles
   canReceiveImport partnerCountries awaitingSetup setupLinkSentAt setupLinkExpiresAt`;
 
 const PERSON = "id firstName lastName partnerNumber partnerCountry email phone canOpen";
 export const RECOMMENDER_FIELDS = `recommender { ${PERSON} } platinum { ${PERSON} }`;
 
-export const VIEWER_QUERY = "query { viewer { id email role state locale } }";
+export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale } }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
 export const MY_PROFILE_QUERY = `query { myProfile { id email emailVerified firstName lastName phone
   partnerNumber partnerCountry state profileCompletedAt consentsAcceptedAt ${RECOMMENDER_FIELDS} } }`;
@@ -32,6 +32,8 @@ export const CANDIDATES_QUERY = `query ($id: ID!) {
   recommenderCandidates(id: $id) { id email firstName lastName partnerNumber partnerCountry depth } }`;
 export const ACTIVATE_MUTATION = "mutation ($id: ID!) { activateAccount(id: $id) { id } }";
 export const DEACTIVATE_MUTATION = "mutation ($id: ID!) { deactivateAccount(id: $id) { id } }";
+export const SET_ADMINISTRATOR_MUTATION = `mutation ($id: ID!, $value: Boolean!) {
+  setAccountAdministrator(id: $id, value: $value) { id } }`;
 export const CHANGE_ROLE_MUTATION = `mutation ($id: ID!, $role: Role!) {
   changeAccountRole(id: $id, role: $role) { id } }`;
 export const CHANGE_STATUS_MUTATION = `mutation ($id: ID!, $status: PartnerStatus!) {

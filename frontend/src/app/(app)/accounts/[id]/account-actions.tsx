@@ -57,10 +57,11 @@ export function AccountActions({
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pickedRole, setRole] = useState(account.role);
-  // The list changes after a role change; never keep a role that is not in it.
-  const role = account.assignableRoles.includes(pickedRole)
-    ? pickedRole
-    : (account.assignableRoles[0] ?? account.role);
+  // The select shows the current role too (the server lists only the ones it
+  // may be changed to); the list changes after a change, so never keep a role
+  // that is not in it.
+  const roleOptions = [account.role, ...account.assignableRoles];
+  const role = roleOptions.includes(pickedRole) ? pickedRole : account.role;
   const [status, setStatus] = useState(account.status);
   const [promoteOpen, setPromoteOpen] = useState(false);
 
@@ -117,14 +118,14 @@ export function AccountActions({
                     value={role}
                     onChange={(e) => setRole(e.target.value as typeof role)}
                   >
-                    {account.assignableRoles.map((r) => (
+                    {roleOptions.map((r) => (
                       <option key={r} value={r}>
                         {tr(r)}
                       </option>
                     ))}
                   </NativeSelect>
                   <Button
-                    disabled={busy}
+                    disabled={busy || role === account.role}
                     onClick={() => run("role", () => gql(CHANGE_ROLE_MUTATION, { id, role }))}
                   >
                     {t("change")}

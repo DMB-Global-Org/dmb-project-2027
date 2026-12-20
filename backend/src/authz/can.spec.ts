@@ -13,15 +13,33 @@ import type {
 
 // ---------------------------------------------------------------- fixtures
 
-const actorOf = (role: Role, state: Actor['state'] = 'ACTIVE'): Actor => ({
+// Test personas (decision 122): the five qualifications, an Administrator (the
+// flag on an account with the lowest qualification) and the SuperAdministrator
+// (a system account without a qualification).
+type Persona = Role | 'ADMINISTRATOR' | 'SUPER_ADMINISTRATOR';
+const PERSONAS: readonly Persona[] = [
+  ...ROLES,
+  'ADMINISTRATOR',
+  'SUPER_ADMINISTRATOR',
+];
+
+const actorOf = (persona: Persona, state: Actor['state'] = 'ACTIVE'): Actor => ({
   accountId: 'actor',
-  role,
+  role:
+    persona === 'ADMINISTRATOR'
+      ? 'GENERAL'
+      : persona === 'SUPER_ADMINISTRATOR'
+        ? null
+        : persona,
+  isAdministrator: persona === 'ADMINISTRATOR',
+  isSuperAdmin: persona === 'SUPER_ADMINISTRATOR',
   state,
 });
 
 /** An ordinary, active, non-root member that is NOT in the actor's scope. */
 const outsideTarget = (over: Partial<TargetFacts> = {}): TargetFacts => ({
   role: 'GENERAL',
+  isAdministrator: false,
   state: 'ACTIVE',
   removed: false,
   isSelf: false,
@@ -84,6 +102,7 @@ type Column =
   | 'creates'
   | 'activates'
   | 'changesRoles'
+  | 'setsAdministrator'
   | 'changesStatuses'
   | 'promotes'
   | 'changesRecommender';
@@ -99,6 +118,7 @@ const MATRIX: Record<
     creates: 'downline',
     activates: 'none',
     changesRoles: 'none',
+    setsAdministrator: 'none',
     changesStatuses: 'none',
     promotes: 'none',
     changesRecommender: 'downline',
@@ -107,6 +127,7 @@ const MATRIX: Record<
     creates: 'org',
     activates: 'org',
     changesRoles: 'org',
+    setsAdministrator: 'org',
     changesStatuses: 'org',
     promotes: 'org',
     changesRecommender: 'org',
@@ -115,6 +136,8 @@ const MATRIX: Record<
     creates: 'downline',
     activates: 'downline',
     changesRoles: 'downline',
+    // The flag holder does not pass the flag on (decisions 81 and 122).
+    setsAdministrator: 'none',
     changesStatuses: 'downline',
     promotes: 'downline',
     changesRecommender: 'downline',
@@ -123,6 +146,7 @@ const MATRIX: Record<
     creates: 'any',
     activates: 'any',
     changesRoles: 'any',
+    setsAdministrator: 'any',
     changesStatuses: 'any',
     promotes: 'any',
     changesRecommender: 'any',
@@ -170,6 +194,9 @@ const CASES: Record<Column, Case[]> = {
   ],
   changesRoles: [
     (p) => ({ action: 'CHANGE_ROLE', target: target(p), newRole: 'SILVER' }),
+  ],
+  setsAdministrator: [
+    (p) => ({ action: 'SET_ADMINISTRATOR', target: target(p), value: true }),
   ],
   changesStatuses: [(p) => ({ action: 'CHANGE_STATUS', target: target(p) })],
   promotes: [(p) => ({ action: 'PROMOTE', target: target(p) })],
@@ -416,7 +443,7 @@ describe('removed accounts', () => {
   });
 });
 
-describe('roles (decisions 64, 70 and 81)', () => {
+describe('roles (decisions 64, 70 and 122)', () => {
   const change = (
     actor: Actor,
     newRole: Role,
@@ -432,47 +459,6 @@ describe('roles (decisions 64, 70 and 81)', () => {
     },
   );
 
-  it.each(['PLATINUM', 'ADMINISTRATOR'] as const)(
-    '%s cannot grant Administrator or SuperAdministrator',
-    (role) => {
-      expect(reasonOf(change(actorOf(role), 'ADMINISTRATOR'))).toBe(
-        'role_not_assignable',
-      );
-      expect(reasonOf(change(actorOf(role), 'SUPER_ADMINISTRATOR'))).toBe(
-        'role_not_assignable',
-      );
-    },
-  );
-
-  it('only a SuperAdministrator grants Administrator', () => {
-    expect(ok(change(actorOf('SUPER_ADMINISTRATOR'), 'ADMINISTRATOR'))).toBe(
-      true,
-    );
-  });
-
-  it('nobody, not even a SuperAdministrator, assigns SuperAdministrator', () => {
-    expect(
-      reasonOf(change(actorOf('SUPER_ADMINISTRATOR'), 'SUPER_ADMINISTRATOR')),
-    ).toBe('role_not_assignable');
-  });
-
-  it.each(['PLATINUM', 'ADMINISTRATOR'] as const)(
-    '%s cannot change the role of an Administrator',
-    (role) => {
-      const administrator = downlineTarget({ role: 'ADMINISTRATOR' });
-      expect(reasonOf(change(actorOf(role), 'SILVER', administrator))).toBe(
-        'role_not_assignable',
-      );
-    },
-  );
-
-  it('a SuperAdministrator may revoke Administrator', () => {
-    const administrator = downlineTarget({ role: 'ADMINISTRATOR' });
-    expect(
-      ok(change(actorOf('SUPER_ADMINISTRATOR'), 'SILVER', administrator)),
-    ).toBe(true);
-  });
-
   it('Platinum is reached only through PROMOTE', () => {
     for (const role of [
       'PLATINUM',
@@ -481,6 +467,11 @@ describe('roles (decisions 64, 70 and 81)', () => {
     ] as const) {
       expect(reasonOf(change(actorOf(role), 'PLATINUM'))).toBe('use_promote');
     }
+  });
+
+  it('an Administrator qualification does not stop a change of the qualification', () => {
+    const administrator = downlineTarget({ isAdministrator: true });
+    expect(ok(change(actorOf('PLATINUM'), 'SILVER', administrator))).toBe(true);
   });
 
   describe('the role of a Platinum (the root of an organization)', () => {
@@ -493,23 +484,76 @@ describe('roles (decisions 64, 70 and 81)', () => {
       },
     );
 
-    it('is never lowered, even by a SuperAdministrator', () => {
+    it('is never changed, even by a SuperAdministrator', () => {
       const actor = actorOf('SUPER_ADMINISTRATOR');
-      for (const newRole of [...LOW_ROLES, 'SUPER_ADMINISTRATOR'] as const) {
+      for (const newRole of LOW_ROLES) {
         expect(ok(change(actor, newRole, rootBelow()))).toBe(false);
       }
       expect(reasonOf(change(actor, 'SILVER', rootBelow()))).toBe(
         'root_locked',
       );
     });
+  });
+});
 
-    it('may be raised to Administrator by a SuperAdministrator only', () => {
-      expect(
-        ok(
-          change(actorOf('SUPER_ADMINISTRATOR'), 'ADMINISTRATOR', rootBelow()),
-        ),
-      ).toBe(true);
-    });
+describe('the Administrator flag (decision 122)', () => {
+  const set = (actor: Actor, t: TargetFacts, value = true) =>
+    can(actor, { action: 'SET_ADMINISTRATOR', target: t, value });
+
+  it('a SuperAdministrator sets and clears it anywhere, also on a Platinum', () => {
+    const actor = actorOf('SUPER_ADMINISTRATOR');
+    expect(ok(set(actor, outsideTarget()))).toBe(true);
+    expect(ok(set(actor, rootBelow()))).toBe(true);
+    expect(ok(set(actor, outsideTarget({ isAdministrator: true }), false))).toBe(
+      true,
+    );
+  });
+
+  it('a Platinum sets and clears it for any other account of their organization', () => {
+    const actor = actorOf('PLATINUM');
+    expect(ok(set(actor, downlineTarget()))).toBe(true);
+    expect(
+      ok(set(actor, downlineTarget({ isAdministrator: true }), false)),
+    ).toBe(true);
+    expect(reasonOf(set(actor, outsideTarget()))).toBe('not_in_scope');
+  });
+
+  it('a Platinum cannot set it on another Platinum (the root of an organization)', () => {
+    expect(reasonOf(set(actorOf('PLATINUM'), rootBelow()))).toBe('not_in_scope');
+    expect(
+      reasonOf(
+        set(actorOf('PLATINUM'), downlineTarget({ isOrgRoot: true })),
+      ),
+    ).toBe('root_locked');
+  });
+
+  it('an Administrator and the ordinary roles cannot pass the flag on', () => {
+    for (const role of ['ADMINISTRATOR', ...LOW_ROLES] as const) {
+      expect(reasonOf(set(actorOf(role), downlineTarget()))).toBe(
+        'role_not_assignable',
+      );
+    }
+  });
+
+  it('nobody sets it on themselves, and a no-op is refused', () => {
+    expect(
+      reasonOf(set(actorOf('SUPER_ADMINISTRATOR'), downlineTarget({ isSelf: true }))),
+    ).toBe('self');
+    expect(
+      reasonOf(set(actorOf('PLATINUM'), downlineTarget({ isAdministrator: true }))),
+    ).toBe('invalid_state');
+  });
+
+  it('scopes add up: a Platinum with the flag also manages the root of an organization below its line', () => {
+    const both: Actor = { ...actorOf('PLATINUM'), isAdministrator: true };
+    const plain = actorOf('PLATINUM');
+    const activation = (a: Actor) =>
+      can(a, {
+        action: 'ACTIVATE',
+        target: rootBelow({ state: 'PENDING_ACTIVATION' }),
+      });
+    expect(ok(activation(both))).toBe(true);
+    expect(ok(activation(plain))).toBe(false);
   });
 });
 
@@ -533,15 +577,15 @@ describe('promotion to Platinum', () => {
     }
   });
 
-  it('is refused for an Administrator target (it would lower the role)', () => {
+  it('is allowed for an account that has the Administrator flag', () => {
     expect(
-      reasonOf(
+      ok(
         promote(
           actorOf('SUPER_ADMINISTRATOR'),
-          downlineTarget({ role: 'ADMINISTRATOR' }),
+          downlineTarget({ isAdministrator: true }),
         ),
       ),
-    ).toBe('invalid_state');
+    ).toBe(true);
   });
 
   it('is refused for someone who already is a Platinum', () => {
@@ -798,7 +842,7 @@ describe('removal from the structure (decisions 72 and 79)', () => {
 
 describe('invitations', () => {
   it('only a SuperAdministrator invites a Platinum', () => {
-    for (const role of ROLES) {
+    for (const role of PERSONAS) {
       expect(ok(can(actorOf(role), { action: 'INVITE_PLATINUM' }))).toBe(
         role === 'SUPER_ADMINISTRATOR',
       );
@@ -821,7 +865,7 @@ describe('invitations', () => {
 
 describe('mailing and audit log', () => {
   it('organizational mailing is for Platinum and above', () => {
-    for (const role of ROLES) {
+    for (const role of PERSONAS) {
       expect(ok(can(actorOf(role), { action: 'SEND_ORG_MAILING' }))).toBe(
         role === 'PLATINUM' ||
           role === 'ADMINISTRATOR' ||
@@ -831,7 +875,7 @@ describe('mailing and audit log', () => {
   });
 
   it('the log is seen without limits by a SuperAdministrator, in their downline by an Administrator and in their structure by a Platinum', () => {
-    const view = (role: Role, t: TargetFacts) =>
+    const view = (role: Persona, t: TargetFacts) =>
       ok(can(actorOf(role), { action: 'VIEW_AUDIT', target: t }));
 
     expect(view('SUPER_ADMINISTRATOR', outsideTarget())).toBe(true);
@@ -846,7 +890,7 @@ describe('mailing and audit log', () => {
 });
 
 describe('account data and structure view (decision 85)', () => {
-  const update = (role: Role, t: TargetFacts) =>
+  const update = (role: Persona, t: TargetFacts) =>
     can(actorOf(role), { action: 'UPDATE_ACCOUNT', target: t });
 
   it('name and phone of another account: Platinum in the organization, Administrator in the downline, SuperAdministrator everywhere', () => {
@@ -879,7 +923,7 @@ describe('account data and structure view (decision 85)', () => {
   });
 
   it('the Partner number is edited only by a SuperAdministrator', () => {
-    for (const role of ROLES) {
+    for (const role of PERSONAS) {
       expect(
         ok(
           can(actorOf(role), {
@@ -892,15 +936,15 @@ describe('account data and structure view (decision 85)', () => {
   });
 
   it('every active account may view the structure below it', () => {
-    for (const role of ROLES) {
+    for (const role of PERSONAS) {
       expect(ok(can(actorOf(role), { action: 'VIEW_STRUCTURE' }))).toBe(true);
     }
   });
 
   it('an invitation is revoked by its author or a SuperAdministrator', () => {
-    const revoke = (role: Role, isInviter: boolean) =>
+    const revoke = (role: Persona, isInviter: boolean) =>
       can(actorOf(role), { action: 'REVOKE_INVITATION', isInviter });
-    for (const role of ROLES) {
+    for (const role of PERSONAS) {
       expect(ok(revoke(role, true))).toBe(true);
       expect(ok(revoke(role, false))).toBe(role === 'SUPER_ADMINISTRATOR');
     }
@@ -914,6 +958,11 @@ describe('completeness', () => {
     const everything: Record<Action, Request> = {
       INVITE: { action: 'INVITE', recommender: inviteRecommender() },
       INVITE_PLATINUM: { action: 'INVITE_PLATINUM' },
+      SET_ADMINISTRATOR: {
+        action: 'SET_ADMINISTRATOR',
+        target: downlineTarget(),
+        value: true,
+      },
       ACTIVATE: {
         action: 'ACTIVATE',
         target: downlineTarget({ state: 'PENDING_ACTIVATION' }),
@@ -967,7 +1016,7 @@ describe('completeness', () => {
     };
 
     for (const request of Object.values(everything)) {
-      for (const role of ROLES) {
+      for (const role of PERSONAS) {
         expect(typeof can(actorOf(role), request).allowed).toBe('boolean');
       }
     }
@@ -1058,7 +1107,7 @@ describe('import from an Amway export (decision 96)', () => {
   it.each(['INVITE', 'IMPORT_STRUCTURE', 'MANAGE_IMPORT_WAITING'] as const)(
     '%s: a pending sponsor or anchor only for a SuperAdministrator, a blocked or removed one for nobody (decisions 110 and 112)',
     (action) => {
-      const under = (role: Role, over: Partial<InviteRecommenderFacts>) =>
+      const under = (role: Persona, over: Partial<InviteRecommenderFacts>) =>
         can(
           actorOf(role),
           action === 'INVITE'
@@ -1068,7 +1117,7 @@ describe('import from an Amway export (decision 96)', () => {
       const pending = { state: 'PENDING_ACTIVATION' } as const;
 
       expect(ok(under('SUPER_ADMINISTRATOR', pending))).toBe(true);
-      for (const role of ROLES.filter((r) => r !== 'SUPER_ADMINISTRATOR')) {
+      for (const role of PERSONAS.filter((r) => r !== 'SUPER_ADMINISTRATOR')) {
         expect(reasonOf(under(role, pending))).toBe('recommender_not_active');
       }
       expect(
@@ -1138,7 +1187,7 @@ describe('the link to set a password (decision 96)', () => {
     });
 
   it('goes only to an account that has no password yet', () => {
-    for (const role of ROLES) {
+    for (const role of PERSONAS) {
       expect(
         reasonOf(send(actorOf(role), imported({ awaitingSetup: false }))),
       ).toBe('invalid_state');

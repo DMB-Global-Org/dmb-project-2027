@@ -35,8 +35,8 @@ const CREATE_INVITATION = `mutation ($input: CreateInvitationInput!) {
   createInvitation(input: $input) { url invitation { id } } }`;
 const PREVIEW =
   'query ($token: String!) { invitation(token: $token) { kind } }';
-const ROLE = `mutation ($id: ID!, $role: Role!) {
-  changeAccountRole(id: $id, role: $role) { id } }`;
+const SET_ADMIN = `mutation ($id: ID!, $value: Boolean!) {
+  setAccountAdministrator(id: $id, value: $value) { id isAdministrator } }`;
 
 describe('moving and removing people in the structure (integration)', () => {
   let app: INestApplication;
@@ -233,9 +233,9 @@ describe('moving and removing people in the structure (integration)', () => {
     it('lets an Administrator move people in their downline', async () => {
       const { org, a, a1, a2 } = await newOrg();
       const superAdmin = await createSuperAdmin(testDb);
-      await gql(await agentFor(superAdmin.email), ROLE, {
+      await gql(await agentFor(superAdmin.email), SET_ADMIN, {
         id: a.accountId,
-        role: 'ADMINISTRATOR',
+        value: true,
       });
 
       const body = await gql(await agentFor(a.email), MOVE, {
@@ -594,9 +594,9 @@ describe('moving and removing people in the structure (integration)', () => {
     it('lets an Administrator remove in their downline and a SuperAdministrator anywhere', async () => {
       const { org, a, a1, a2, b } = await newOrg();
       const superAdmin = await createSuperAdmin(testDb);
-      await gql(await agentFor(superAdmin.email), ROLE, {
+      await gql(await agentFor(superAdmin.email), SET_ADMIN, {
         id: a.accountId,
-        role: 'ADMINISTRATOR',
+        value: true,
       });
 
       const below = await gql(await agentFor(a.email), REMOVE, {

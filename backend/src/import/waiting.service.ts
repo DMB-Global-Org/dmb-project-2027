@@ -46,7 +46,7 @@ export class WaitingService {
   /** Open entries of the caller's scope (a SuperAdministrator: of every organization). */
   async list(auth: AuthContext): Promise<ImportWaitingRow[]> {
     assertAllowed(can(auth.actor, { action: 'VIEW_STRUCTURE' }));
-    const superAdmin = auth.actor.role === 'SUPER_ADMINISTRATOR';
+    const superAdmin = auth.actor.isSuperAdmin;
     if (!superAdmin && !auth.orgSchema) return [];
     const rows = await this.db
       .select()
@@ -283,7 +283,7 @@ export class WaitingService {
       entry.anchorAccountId,
       tx,
     );
-    const superAdmin = auth.actor.role === 'SUPER_ADMINISTRATOR';
+    const superAdmin = auth.actor.isSuperAdmin;
     if (!anchor || (!superAdmin && !anchor.facts.actorIsAncestorOrSelf)) {
       throw appError('NOT_FOUND');
     }

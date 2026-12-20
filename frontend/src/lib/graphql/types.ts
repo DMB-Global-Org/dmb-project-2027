@@ -4,8 +4,6 @@ export const ROLES = [
   "BUILDER",
   "SILVER",
   "PLATINUM",
-  "ADMINISTRATOR",
-  "SUPER_ADMINISTRATOR",
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -19,9 +17,9 @@ export const PARTNER_STATUSES = [
 ] as const;
 export type PartnerStatus = (typeof PARTNER_STATUSES)[number];
 
-/** Roles that may send organizational mailings (the permission engine decides on the server). */
-export function canSendMailing(role: Role): boolean {
-  return role === "PLATINUM" || role === "ADMINISTRATOR" || role === "SUPER_ADMINISTRATOR";
+/** Who may send organizational mailings (the permission engine decides on the server). */
+export function canSendMailing(viewer: Viewer): boolean {
+  return viewer.role === "PLATINUM" || viewer.isAdministrator || viewer.isSuperAdmin;
 }
 
 export interface Mailing {
@@ -40,7 +38,10 @@ export type AccountState = "PENDING_ACTIVATION" | "ACTIVE" | "DEACTIVATED";
 export interface Viewer {
   id: string;
   email: string;
-  role: Role;
+  /** Amway qualification; null for the SuperAdministrator (decision 122). */
+  role: Role | null;
+  isAdministrator: boolean;
+  isSuperAdmin: boolean;
   state: AccountState;
   locale: string;
 }
@@ -56,6 +57,8 @@ export interface Account {
   partnerNumber: string | null;
   partnerCountry: string | null;
   role: Role;
+  /** "Jest Administratorem" (decision 122). */
+  isAdministrator: boolean;
   status: PartnerStatus;
   state: AccountState;
   profileCompleted: boolean;

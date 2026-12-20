@@ -22,9 +22,9 @@ describe('authentication over GraphQL (integration)', () => {
   let org: string;
 
   const LOGIN = `mutation ($email: String!, $password: String!) {
-    login(email: $email, password: $password) { id email role state locale }
+    login(email: $email, password: $password) { id email role isAdministrator isSuperAdmin state locale }
   }`;
-  const VIEWER = '{ viewer { id email role state locale } }';
+  const VIEWER = '{ viewer { id email role isAdministrator isSuperAdmin state locale } }';
   const LOGOUT = 'mutation { logout }';
 
   type Agent = ReturnType<typeof request.agent>;
@@ -97,6 +97,8 @@ describe('authentication over GraphQL (integration)', () => {
         id: partner.accountId,
         email: partner.email,
         role: 'SILVER',
+        isAdministrator: false,
+        isSuperAdmin: false,
         state: 'ACTIVE',
         locale: 'pl',
       });
@@ -206,7 +208,9 @@ describe('authentication over GraphQL (integration)', () => {
       const res = await login(newAgent(), admin.email);
 
       expect(res.body.data.login).toMatchObject({
-        role: 'SUPER_ADMINISTRATOR',
+        role: null,
+        isSuperAdmin: true,
+        isAdministrator: false,
         state: 'ACTIVE',
       });
     });

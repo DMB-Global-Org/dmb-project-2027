@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 16.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 20.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -19,6 +19,7 @@ Stan na 16.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Wdrożenie | gałąź `production`, domena `project2027.dmbglobal.pl`, wersje w nagłówku | 89 |
 | Kopia zapasowa | ręczny `db:backup` (zip w `backend/_backup/`) i `db:restore` z potwierdzeniem hosta | 90 |
 | Test dymny | kroki 1–2 na produkcji (02.12), kroki 3–4 z awansem do Platinum na lokalnej kopii produkcji (08.12); adres IP w logu poprawiony (`TRUST_PROXY_HOPS=4`), ciasteczko `__Host-sid` z `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
+| Flaga „Jest Administratorem” | kwalifikacja Amway to tylko Ogólne…Platinum; flagę nadaje SuperAdministrator (wszędzie) i Platyna (w swojej organizacji), uprawnienia Administratora w dolnej linii konta z flagą, wpis w logu; dotychczasowi Administratorzy dostali flagę przez migrację | 122 |
 | Kraj numeru Partnera | wybór z listy krajów grupy SLOS/CLOS organizacji (grupa Polski: 13 krajów), sprawdzany przy rejestracji i przy poprawianiu numeru przez SuperAdministratora | 92 |
 | Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI; przegląd DE i EN interfejsu i e-maili, nazewnictwo i nazwa aplikacji | 93 |
 | Dokumentacja | `docs/pl/` (wiążąca) z tłumaczeniami w `docs/en/` i `docs/de/` | – |
@@ -43,7 +44,7 @@ Stan na 16.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 
 ## Zostało do 30.11
 
-- Administrator bez numeru Partnera (decyzja 97): decyzja zapisana, kodu jeszcze nie ma; otwarty sposób założenia konta i wpływ braku numeru na mailing, log i widoki.
+- Administrator bez numeru Partnera (decyzja 97; po decyzji 122 to konto z flagą Administratora i kwalifikacją „Ogólne”): decyzja zapisana, kodu jeszcze nie ma; otwarty sposób założenia konta i wpływ braku numeru na mailing, log i widoki.
 - Decyzje i sprawy z sekcji „Sprawy otwarte” w `docs/pl/ustalenia-i-kontekst.md`, w tym zatwierdzenie założeń roboczych z decyzji 82–89.
 - Poza kodem: kopie bazy w Supabase (własna ręczna kopia: `db:backup`, decyzja 90), ochrona gałęzi `production`.
 

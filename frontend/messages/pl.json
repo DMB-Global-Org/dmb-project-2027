@@ -29,9 +29,16 @@
     "FOUNDATION": "Foundation",
     "BUILDER": "Builder",
     "SILVER": "Silver",
-    "PLATINUM": "Platinum",
-    "ADMINISTRATOR": "Administrator",
-    "SUPER_ADMINISTRATOR": "SuperAdministrator"
+    "PLATINUM": "Platinum"
+  },
+  "administrator": {
+      "flag": "Jest Administratorem",
+      "flagSection": "Administrator",
+      "flagHint": "Administrator ma dodatkowe uprawnienia dotyczące wszystkich kont w swojej dolnej linii rekomendacji.",
+      "badge": "Administrator",
+      "superAdministrator": "SuperAdministrator",
+      "yes": "tak",
+      "no": "nie"
   },
   "statuses": {
     "INACTIVE": "Nieczynny",

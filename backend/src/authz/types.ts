@@ -1,12 +1,15 @@
 import type { AccountState, Role } from '../db/schema/enums.js';
 
 /**
- * Who is acting. SuperAdministrators have no row in an organization schema;
- * they are represented by `role: 'SUPER_ADMINISTRATOR'`.
+ * Who is acting. SuperAdministrators have no row in an organization schema
+ * and no qualification (`role: null`, `isSuperAdmin: true`). "Jest
+ * Administratorem" is a flag independent of the qualification (decision 122).
  */
 export interface Actor {
   accountId: string;
-  role: Role;
+  role: Role | null;
+  isAdministrator: boolean;
+  isSuperAdmin: boolean;
   state: AccountState;
 }
 
@@ -17,6 +20,8 @@ export interface Actor {
  */
 export interface TargetFacts {
   role: Role;
+  /** The target has the Administrator flag (decision 122). */
+  isAdministrator: boolean;
   state: AccountState;
   /** Removed from the structure (decision 72); nothing may act on it. */
   removed: boolean;
@@ -57,6 +62,7 @@ export type Action =
   | 'ACTIVATE'
   | 'DEACTIVATE'
   | 'CHANGE_ROLE'
+  | 'SET_ADMINISTRATOR'
   | 'CHANGE_STATUS'
   | 'PROMOTE'
   | 'CHANGE_RECOMMENDER'
@@ -91,6 +97,7 @@ export type Request =
       target: TargetFacts;
     }
   | { action: 'CHANGE_ROLE'; target: TargetFacts; newRole: Role }
+  | { action: 'SET_ADMINISTRATOR'; target: TargetFacts; value: boolean }
   | {
       action: 'CHANGE_RECOMMENDER';
       target: TargetFacts;

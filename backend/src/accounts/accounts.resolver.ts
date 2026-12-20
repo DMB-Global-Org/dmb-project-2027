@@ -135,6 +135,21 @@ export class AccountsResolver {
   }
 
   @Mutation(() => AccountNode)
+  setAccountAdministrator(
+    @Args('id', { type: () => ID }) id: string,
+    @Args('value') value: boolean,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<AccountNode> {
+    return this.accounts.setAdministrator(
+      auth,
+      parseId(id),
+      value,
+      requestMeta(ctx.req),
+    );
+  }
+
+  @Mutation(() => AccountNode)
   changeAccountStatus(
     @Args('id', { type: () => ID }) id: string,
     @Args('status', { type: () => PartnerStatusEnum }) status: PartnerStatus,

@@ -1,17 +1,23 @@
 import { appSchema } from './app.schema.js';
 
-// Roles are linear: a higher role includes the permissions of the lower ones.
+// Amway qualifications (the account's "role"), linear: a higher one includes
+// the access of the lower ones (decision 122). Being an Administrator is a
+// separate flag on the account; the SuperAdministrator is a system account
+// (`accounts.isSuperAdmin`), so neither is a qualification.
 export const ROLES = [
   'GENERAL',
   'FOUNDATION',
   'BUILDER',
   'SILVER',
   'PLATINUM',
-  'ADMINISTRATOR',
-  'SUPER_ADMINISTRATOR',
 ] as const;
 export type Role = (typeof ROLES)[number];
-export const roleEnum = appSchema.enum('role', ROLES);
+
+// Values of the PostgreSQL enum. ADMINISTRATOR and SUPER_ADMINISTRATOR stay in
+// it because values cannot be removed additively (decision 89); code no longer
+// uses them (decision 122).
+export const DB_ROLES = [...ROLES, 'ADMINISTRATOR', 'SUPER_ADMINISTRATOR'] as const;
+export const roleEnum = appSchema.enum('role', DB_ROLES);
 
 // Informational status maintained by the direct Platinum (independent of role).
 export const PARTNER_STATUSES = [

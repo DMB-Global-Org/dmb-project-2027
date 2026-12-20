@@ -141,6 +141,7 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const format = useFormatter();
   const t = useTranslations("accounts");
   const tr = useTranslations("roles");
+  const ta = useTranslations("administrator");
   const ts = useTranslations("statuses");
   const tst = useTranslations("states");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -320,6 +321,11 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                                 {tr(account.role)}
                               </Badge>
                             )}
+                          {account.isAdministrator && (
+                            <Badge variant="outline" className="shrink-0">
+                              {ta("badge")}
+                            </Badge>
+                          )}
                           {HIGHLIGHTED_STATUSES.has(account.status) ? (
                             <Badge variant="secondary" className="shrink-0">
                               {ts(account.status)}

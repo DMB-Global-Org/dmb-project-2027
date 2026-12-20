@@ -1,0 +1,1 @@
+ALTER TABLE "org_template"."partners" ADD COLUMN "is_administrator" boolean DEFAULT false NOT NULL;

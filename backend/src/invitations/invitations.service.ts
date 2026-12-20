@@ -261,11 +261,11 @@ export class InvitationsService {
     if (!existing) return;
 
     const loaded =
-      auth.actor.role === 'SUPER_ADMINISTRATOR'
+      auth.actor.isSuperAdmin
         ? null
         : await this.relations.targetFacts(auth, existing.id, tx);
     const inReach =
-      auth.actor.role === 'SUPER_ADMINISTRATOR' ||
+      auth.actor.isSuperAdmin ||
       (loaded !== null &&
         (loaded.facts.isSelf ||
           loaded.facts.actorIsAncestor ||

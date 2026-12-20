@@ -43,7 +43,7 @@ These names apply in this document, on the Event Storming board and later in the
 | Partner number | ABO# / Numer PA / Geschäftspartnernummer, tied to the country that issued it. Formerly "ID in the structure". |
 | Country group (SLOS/CLOS) | Countries that Amway joined into one market (Single / Consolidated Line of Sponsorship); a Partner may sponsor people from the countries of their group. Poland's group: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decision 92). |
 | Sponsor (Rekomendujący) | The Partner who directly brought a person into the structure (usually the one who invited them to a BOM). |
-| Role | Level of access to information and educational resources: General, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
+| Role | Amway qualification, level of access to information and educational resources: General, Foundation, Builder, Silver, Platinum. Administrator is a separate flag “Is an Administrator”, and the SuperAdministrator is a system account (decision 122). |
 | Platinum (Platyna) | A person with the Platinum role. Administrator of their organization: activates accounts, changes roles and statuses, promotes to Platinum. Promotion to Platinum separates their organization into its own database schema. |
 | Direct Platinum | The first person with the Platinum role in a given user's upline of sponsorship. |
 | Status | Additional information about the account holder: Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool. Updated by the direct Platinum. |
@@ -63,8 +63,8 @@ A role describes the level of access to information and educational resources. R
 3. **Builder**
 4. **Silver**
 5. **Platinum**: at the moment of promotion the user's whole organization is separated into its own area and shielded from viewing by users in the upline of sponsorship. Gives practically full access to the repository.
-6. **Administrator**: a role given to a user anywhere in the structure; only the SuperAdministrator assigns it. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner. An Administrator account can also be created without a Partner number (decision 97): it has a recommender and a place in the tree, acts only in its own downline, is not subject to the SLOS/CLOS country rule and does not import a structure; such an account is created by a Platinum in their organization or by the SuperAdministrator.
-7. **SuperAdministrator**: an account created when the application is launched; creates the first user accounts.
+6. **Administrator** (the flag “Is an Administrator”, decision 122): not a role on the list but a separate flag that an account of any qualification can have, anywhere in the structure. Gives permissions over all accounts below them, in the whole downline of recommendation. The downline ends at the boundary of a detached Platinum organization, just as for an ordinary Partner. The flag is set and removed by the SuperAdministrator (on any account) and by a Platinum (on any account of their organization, except themselves and another Platinum); an Administrator does not pass it on. An Administrator account can also be created without a Partner number (decision 97): it has the qualification “General” and the flag, a recommender and a place in the tree, acts only in its own downline, is not subject to the SLOS/CLOS country rule and does not import a structure; such an account is created by a Platinum in their organization or by the SuperAdministrator.
+7. **SuperAdministrator**: a system account, not a qualification; for now there is one, created when the application is launched, and the whole structure starts with it. Creates the first accounts, appoints Administrators wherever they are in the structure, and invites and promotes Platinums.
 
 The Gold role was deliberately removed, and the names Foundation and Builder replaced Bronze Foundation and Bronze Builder.
 
@@ -76,12 +76,12 @@ Titles (pins) above Platinum, e.g. Sapphire, Pearl, Emerald, Ruby, are not roles
 
 **Permissions by role**
 
-| Role | Creates accounts | Activates, blocks and unblocks | Changes roles | Changes statuses | Promotes to Platinum | Changes the sponsor |
-| --- | --- | --- | --- | --- | --- | --- |
-| General, Foundation, Builder, Silver | yes, in their own organization | no | no | no | no | yes, in their downline |
-| Platinum | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their organization |
-| Administrator | yes, in their downline | yes | yes, except Administrator and SuperAdministrator | yes | yes | yes, in their downline |
-| SuperAdministrator | yes | yes | yes, except SuperAdministrator | yes | yes | yes |
+| Role | Creates accounts | Activates, blocks and unblocks | Changes roles | Sets the Administrator flag | Changes statuses | Promotes to Platinum | Changes the sponsor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| General, Foundation, Builder, Silver | yes, in their own organization | no | no | no | no | no | yes, in their downline |
+| Platinum | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization, except themselves and another Platinum | yes, in their own organization | yes, in their own organization | yes, in their organization |
+| Administrator (flag) | yes, in their downline | yes | yes | no | yes | yes | yes, in their downline |
+| SuperAdministrator | yes | yes | yes | yes | yes | yes | yes |
 
 Nobody can change their own role, and a Platinum also does not change their own status. The role and status of a Platinum are changed by a Platinum in their upline of recommendation (the nearest or a higher one, e.g. the Platinum of a Platinum), any Administrator in the upline, or the SuperAdministrator. They see the account of the Platinum itself, but not their detached organization. Every Platinum structure is completely separate. The previous Platinum sees only a marker at the place where the new Platinum organization was detached.
 
@@ -149,8 +149,8 @@ With manual account creation the holder gets a notification asking them to set a
 **Promotions and separating the structure**
 
 - A Platinum is the administrator of their organization: in it they assign roles, change statuses and promote to Platinum, only manually and without any suggestion logic in the application. They do not change their own role or status. People with higher pins do not act in other people's structures.
-- An Administrator may do the same for all accounts in their downline of recommendation, wherever they are in the structure, but does not assign the Administrator or SuperAdministrator roles.
-- The SuperAdministrator is created when the application is launched, creates the first accounts and assigns any role except SuperAdministrator.
+- An Administrator (flag) may do the same for all accounts in their downline of recommendation, wherever they are in the structure, but does not set the Administrator flag. The flag is set by the SuperAdministrator (anywhere) and by a Platinum (in their own organization, except themselves and another Platinum).
+- The SuperAdministrator is created when the application is launched, creates the first accounts, assigns qualifications and the Administrator flag, and promotes Platinums.
 - Promotion to Platinum, whoever grants it, moves that person's whole organization into its own schema in PostgreSQL (the direct Platinum follows from the schema and is not a separate account field). From that moment the new Platinum manages their organization themselves. The previous Platinum sees only an entry: who was promoted and when (a marker on the account, decision 87). The promoted person gets an e-mail, and unused registration links of inviters outside their branch expire. There is no data or summary of the detached organization.
 - We do not foresee demoting a Platinum: the Platinum role cannot be lowered (the account can only be blocked).
 

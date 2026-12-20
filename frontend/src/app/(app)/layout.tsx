@@ -9,9 +9,10 @@ import { requireViewer } from "@/lib/graphql/viewer";
 import { SIDEBAR_COOKIE, SIDEBAR_HIDDEN } from "@/lib/sidebar";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const [viewer, tr, cookieStore] = await Promise.all([
+  const [viewer, tr, ta, cookieStore] = await Promise.all([
     requireViewer(),
     getTranslations("roles"),
+    getTranslations("administrator"),
     cookies(),
   ]);
   const items: NavKey[] =
@@ -20,15 +21,22 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           "accounts",
           "invitations",
           "import",
-          ...(canSendMailing(viewer.role) ? (["mailing"] as const) : []),
+          ...(canSendMailing(viewer) ? (["mailing"] as const) : []),
           "profile",
         ]
       : ["profile"];
 
+  // SuperAdministrator is a system account without a qualification (decision 122).
+  const viewerLabel = viewer.isSuperAdmin
+    ? ta("superAdministrator")
+    : [viewer.role ? tr(viewer.role) : null, viewer.isAdministrator ? ta("badge") : null]
+        .filter(Boolean)
+        .join(", ");
+
   return (
     <AppShell
       items={items}
-      user={`${viewer.email} · ${tr(viewer.role)}`}
+      user={`${viewer.email} · ${viewerLabel}`}
       version={<VersionLabel />}
       initiallyHidden={cookieStore.get(SIDEBAR_COOKIE)?.value === SIDEBAR_HIDDEN}
     >

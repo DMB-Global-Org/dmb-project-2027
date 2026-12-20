@@ -43,7 +43,7 @@ Diese Bezeichnungen gelten in diesem Dokument, auf dem Event-Storming-Board und 
 | Partnernummer | ABO# / Numer PA / Geschäftspartnernummer, dem ausstellenden Land zugeordnet. Früher „ID in der Struktur“. |
 | Ländergruppe (SLOS/CLOS) | Länder, die Amway zu einem Markt zusammengefasst hat (Single / Consolidated Line of Sponsorship); ein Partner kann Personen aus den Ländern seiner Gruppe sponsern. Gruppe Polens: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (Entscheidung 92). |
 | Sponsor (Rekomendujący) | Der Partner, der eine Person direkt in die Struktur eingeführt hat (meist derjenige, der sie zum BOM eingeladen hat). |
-| Rolle | Zugriffsebene auf Informations- und Bildungsressourcen: Allgemein, Foundation, Builder, Silver, Platinum, Administrator, SuperAdministrator. |
+| Rolle | Amway-Qualifikation, Zugriffsebene auf Informations- und Bildungsressourcen: Allgemein, Foundation, Builder, Silver, Platinum. Administrator ist ein eigenes Flag „Ist Administrator“, der SuperAdministrator ein Systemkonto (Entscheidung 122). |
 | Platin (Platyna) | Person mit der Rolle Platinum. Administrator ihrer Organisation: aktiviert Konten, ändert Rollen und Status, befördert zu Platinum. Die Beförderung zu Platinum trennt ihre Organisation in ein eigenes Datenbankschema ab. |
 | Direktes Platin | Die erste Person mit der Rolle Platinum in der oberen Sponsorenlinie eines Benutzers. |
 | Status | Zusätzliche Information über den Kontoinhaber: Tätig, Nicht tätig, LeaderClub, GoMagic, DiamondSchool. Wird vom direkten Platin aktualisiert. |
@@ -63,8 +63,8 @@ Eine Rolle beschreibt die Zugriffsebene auf Informations- und Bildungsressourcen
 3. **Builder**
 4. **Silver**
 5. **Platinum**: Im Moment der Beförderung wird die gesamte Organisation des Benutzers in einen eigenen Bereich abgetrennt und vom Einblick der Benutzer in der oberen Sponsorenlinie abgeschirmt. Gibt praktisch vollen Zugriff auf das Archiv.
-6. **Administrator**: eine Rolle, die einem Benutzer an beliebiger Stelle der Struktur gegeben wird; nur der SuperAdministrator vergibt sie. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner. Ein Administrator-Konto kann auch ohne Partnernummer angelegt werden (Entscheidung 97): es hat einen Empfehler und einen Platz im Baum, wirkt nur in seiner Downline, unterliegt nicht der SLOS/CLOS-Länderregel und importiert keine Struktur; ein solches Konto legt eine Platin in ihrer Organisation oder der SuperAdministrator an.
-7. **SuperAdministrator**: ein Konto, das beim Start der Anwendung erstellt wird; legt die ersten Benutzerkonten an.
+6. **Administrator** (das Flag „Ist Administrator“, Entscheidung 122): keine Rolle der Liste, sondern ein eigenes Flag, das ein Konto beliebiger Qualifikation an beliebiger Stelle der Struktur haben kann. Gibt Rechte über alle Konten unter ihm, in der gesamten Downline. Die Downline endet an der Grenze einer abgetrennten Platinum-Organisation, genau wie bei einem gewöhnlichen Partner. Das Flag setzen und entziehen der SuperAdministrator (bei jedem Konto) und ein Platin (bei jedem Konto seiner Organisation, außer bei sich selbst und einem anderen Platin); ein Administrator gibt es nicht weiter. Ein Administrator-Konto kann auch ohne Partnernummer angelegt werden (Entscheidung 97): es hat die Qualifikation „Allgemein“ und das Flag, einen Empfehler und einen Platz im Baum, wirkt nur in seiner Downline, unterliegt nicht der SLOS/CLOS-Länderregel und importiert keine Struktur; ein solches Konto legt ein Platin in seiner Organisation oder der SuperAdministrator an.
+7. **SuperAdministrator**: ein Systemkonto, keine Qualifikation; vorerst gibt es eines, es wird beim Start der Anwendung erstellt, und mit ihm beginnt die gesamte Struktur. Legt die ersten Konten an, ernennt Administratoren unabhängig von der Stelle in der Struktur und lädt Platin ein und befördert sie.
 
 Die Rolle Gold wurde bewusst entfernt, und die Namen Foundation und Builder haben Bronze Foundation und Bronze Builder ersetzt.
 
@@ -76,12 +76,12 @@ Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Smaragd, Rubin, sind kein
 
 **Berechtigungen nach Rollen**
 
-| Rolle | Legt Konten an | Aktiviert, sperrt und entsperrt | Ändert Rollen | Ändert Status | Befördert zu Platinum | Ändert den Sponsor |
-| --- | --- | --- | --- | --- | --- | --- |
-| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | ja, in seiner Downline |
-| Platinum | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
-| Administrator | ja, in seiner Downline | ja | ja, außer Administrator und SuperAdministrator | ja | ja | ja, in seiner Downline |
-| SuperAdministrator | ja | ja | ja, außer SuperAdministrator | ja | ja | ja |
+| Rolle | Legt Konten an | Aktiviert, sperrt und entsperrt | Ändert Rollen | Setzt das Administrator-Flag | Ändert Status | Befördert zu Platinum | Ändert den Sponsor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | nein | ja, in seiner Downline |
+| Platinum | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation, außer bei sich selbst und einem anderen Platin | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
+| Administrator (Flag) | ja, in seiner Downline | ja | ja | nein | ja | ja | ja, in seiner Downline |
+| SuperAdministrator | ja | ja | ja | ja | ja | ja | ja |
 
 Niemand kann seine eigene Rolle ändern, und ein Platin ändert auch seinen eigenen Status nicht. Rolle und Status eines Platins ändert ein Platin in seiner oberen Empfehlungslinie (das nächste oder ein höheres, z. B. das Platin eines Platins), jeder Administrator in der oberen Linie oder der SuperAdministrator. Sie sehen dabei das Konto des Platins selbst, aber nicht seine abgetrennte Organisation. Jede Platin-Struktur ist vollständig getrennt. Das bisherige Platin sieht nur eine Markierung an der Stelle, an der sich die neue Platinum-Organisation abgetrennt hat.
 
@@ -149,8 +149,8 @@ Bei manueller Kontoerstellung erhält der Inhaber eine Benachrichtigung mit der 
 **Beförderungen und Abtrennung der Struktur**
 
 - Ein Platin ist der Administrator seiner Organisation: Darin vergibt es Rollen, ändert Status und befördert zu Platinum, ausschließlich manuell und ohne Vorschlagslogik in der Anwendung. Es ändert weder seine eigene Rolle noch seinen Status. Personen mit höheren Pins handeln nicht in fremden Strukturen.
-- Ein Administrator kann dasselbe gegenüber allen Konten in seiner Downline tun, unabhängig von seiner Stelle in der Struktur, vergibt aber nicht die Rollen Administrator und SuperAdministrator.
-- Der SuperAdministrator entsteht beim Start der Anwendung, legt die ersten Konten an und vergibt beliebige Rollen außer SuperAdministrator.
+- Ein Administrator (Flag) kann dasselbe gegenüber allen Konten in seiner Downline tun, unabhängig von seiner Stelle in der Struktur, setzt aber nicht das Administrator-Flag. Das Flag setzen der SuperAdministrator (überall) und ein Platin (in der eigenen Organisation, außer bei sich selbst und einem anderen Platin).
+- Der SuperAdministrator entsteht beim Start der Anwendung, legt die ersten Konten an, vergibt Qualifikationen und das Administrator-Flag und befördert Platin.
 - Die Beförderung zu Platinum, egal wer sie vergibt, verschiebt die gesamte Organisation dieser Person in ein eigenes Schema in PostgreSQL (das direkte Platin ergibt sich aus dem Schema und ist kein eigenes Kontofeld). Ab diesem Moment verwaltet das neue Platin seine Organisation selbst. Das bisherige Platin sieht nur einen Eintrag: wer wann befördert wurde (Markierung am Konto, Entscheidung 87). Die beförderte Person erhält eine E-Mail, und ungenutzte Registrierungslinks von Einladenden außerhalb ihres Zweigs verfallen. Es gibt keine Daten oder Zusammenfassungen der abgetrennten Organisation.
 - Eine Herabstufung eines Platins sehen wir nicht vor: Die Rolle Platinum kann nicht gesenkt werden (das Konto kann nur gesperrt werden).
 

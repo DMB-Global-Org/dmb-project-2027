@@ -224,7 +224,7 @@ export class ImportService {
       anchorId,
       executor,
     );
-    const superAdmin = auth.actor.role === 'SUPER_ADMINISTRATOR';
+    const superAdmin = auth.actor.isSuperAdmin;
     // An account outside the caller's reach looks like one that does not exist.
     if (!anchor || (!superAdmin && !anchor.facts.actorIsAncestorOrSelf)) {
       throw appError('NOT_FOUND');
@@ -433,7 +433,7 @@ export class ImportService {
       );
     for (const { id, number } of found) {
       const inReach =
-        auth.actor.role === 'SUPER_ADMINISTRATOR' ||
+        auth.actor.isSuperAdmin ||
         (auth.orgSchema === orgSchema &&
           (await this.relations.isSelfOrAncestor(
             orgSchema,

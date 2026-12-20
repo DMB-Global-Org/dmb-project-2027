@@ -4,7 +4,7 @@ const LEVELS: Record<Role, number> = Object.fromEntries(
   ROLES.map((role, index) => [role, index + 1]),
 ) as Record<Role, number>;
 
-/** Position in the linear role hierarchy (GENERAL = 1 ... SUPER_ADMINISTRATOR = 7). */
+/** Position in the linear qualification hierarchy (GENERAL = 1 ... PLATINUM = 5). */
 export function roleLevel(role: Role): number {
   return LEVELS[role];
 }

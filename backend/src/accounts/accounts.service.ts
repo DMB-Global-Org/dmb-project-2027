@@ -114,7 +114,7 @@ export class AccountsService {
     assertAllowed(can(auth.actor, { action: 'VIEW_STRUCTURE' }));
 
     const roots: { orgSchema: string; rootId: string }[] = [];
-    if (auth.actor.role === 'SUPER_ADMINISTRATOR') {
+    if (auth.actor.isSuperAdmin) {
       const registry = await this.db
         .select()
         .from(orgSchemas)
@@ -141,13 +141,14 @@ export class AccountsService {
         const row = rows.get(accountId);
         if (!row) continue;
         const isSelf = accountId === auth.accountId;
-        const superAdmin = auth.actor.role === 'SUPER_ADMINISTRATOR';
+        const superAdmin = auth.actor.isSuperAdmin;
         // The marker of a detached organization stands in this tree, but the
         // person is the root of another one: the caller is above that
         // organization, not its member.
         const detached = row.detached !== null;
         const facts: TargetFacts = {
           role: row.partner.role,
+          isAdministrator: row.partner.isAdministrator,
           state: row.partner.state,
           removed: row.partner.removedAt !== null,
           isSelf,
@@ -240,7 +241,7 @@ export class AccountsService {
     if (!sponsor) return null;
 
     const canOpen =
-      auth.actor.role === 'SUPER_ADMINISTRATOR' ||
+      auth.actor.isSuperAdmin ||
       (sponsor.orgSchema !== null &&
         sponsor.orgSchema === auth.orgSchema &&
         (await this.relations.isSelfOrAncestor(
@@ -553,6 +554,38 @@ export class AccountsService {
         subjectAccountId: id,
         before: { role: target.partner.role },
         after: { role: newRole },
+        meta,
+      });
+    });
+    return this.viewAfterChange(auth, id);
+  }
+
+  /** Sets or clears the "Jest Administratorem" flag (decision 122). */
+  async setAdministrator(
+    auth: AuthContext,
+    id: string,
+    value: boolean,
+    meta: RequestMeta,
+  ): Promise<AccountNode> {
+    await this.tx.run(async (tx) => {
+      const target = await this.lockTarget(auth, id, tx);
+      assertAllowed(
+        can(auth.actor, { action: 'SET_ADMINISTRATOR', target: target.facts, value }),
+      );
+
+      const { partners } = orgTables(target.orgSchema);
+      await tx
+        .update(partners)
+        .set({ isAdministrator: value })
+        .where(eq(partners.accountId, id));
+      await this.audit.record(tx, {
+        actorAccountId: auth.accountId,
+        action: 'account.administrator.change',
+        objectType: 'account',
+        objectId: id,
+        subjectAccountId: id,
+        before: { isAdministrator: target.partner.isAdministrator },
+        after: { isAdministrator: value },
         meta,
       });
     });
@@ -969,7 +1002,7 @@ export class AccountsService {
     );
 
     const scopeRoot =
-      auth.actor.role === 'SUPER_ADMINISTRATOR'
+      auth.actor.isSuperAdmin
         ? await this.orgRootId(target.orgSchema)
         : auth.accountId;
     if (!scopeRoot) return [];
@@ -1102,7 +1135,7 @@ export class AccountsService {
   /** Visible: oneself, the downline, or anybody for a SuperAdministrator. */
   private visible(auth: AuthContext, loaded: LoadedTarget): boolean {
     return (
-      auth.actor.role === 'SUPER_ADMINISTRATOR' ||
+      auth.actor.isSuperAdmin ||
       loaded.facts.isSelf ||
       loaded.facts.actorIsAncestor ||
       // The line above sees the account of a Platinum who was detached.
@@ -1278,6 +1311,12 @@ export class AccountsService {
         switch (action) {
           case 'CHANGE_ROLE':
             return assignableRoles.length > 0;
+          case 'SET_ADMINISTRATOR':
+            return can(actor, {
+              action,
+              target: facts,
+              value: !facts.isAdministrator,
+            }).allowed;
           case 'CHANGE_RECOMMENDER':
             return can(actor, {
               action,
@@ -1300,6 +1339,7 @@ export class AccountsService {
       partnerNumber: row.partnerNumber,
       partnerCountry: row.partnerCountry,
       role: partner.role,
+      isAdministrator: partner.isAdministrator,
       status: partner.status,
       state: partner.state,
       profileCompleted: partner.profileCompletedAt !== null,

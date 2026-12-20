@@ -33,6 +33,7 @@ export const ACCOUNT_ACTIONS = [
   'ACTIVATE',
   'DEACTIVATE',
   'CHANGE_ROLE',
+  'SET_ADMINISTRATOR',
   'CHANGE_STATUS',
   'UPDATE_ACCOUNT',
   'CHANGE_PARTNER_NUMBER',
@@ -75,6 +76,10 @@ export class AccountNode {
 
   @Field(() => RoleEnum)
   role!: Role;
+
+  /** "Jest Administratorem" (decision 122). */
+  @Field()
+  isAdministrator!: boolean;
 
   @Field(() => PartnerStatusEnum)
   status!: PartnerStatus;

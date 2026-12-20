@@ -13,6 +13,7 @@ enum AccountAction {
   PROMOTE
   REMOVE_FROM_STRUCTURE
   SEND_ACCOUNT_SETUP
+  SET_ADMINISTRATOR
   UPDATE_ACCOUNT
 }
 
@@ -27,6 +28,7 @@ type AccountNode {
   emailVerified: Boolean!
   firstName: String
   id: ID!
+  isAdministrator: Boolean!
   isOrgRoot: Boolean!
   lastName: String
   partnerCountries: [String!]!
@@ -174,6 +176,7 @@ type Mutation {
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
   sendRegistrationEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
+  setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
   setWaitingEmail(email: String!, id: ID!): ID!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
@@ -246,13 +249,11 @@ input RegisterInput {
 }
 
 enum Role {
-  ADMINISTRATOR
   BUILDER
   FOUNDATION
   GENERAL
   PLATINUM
   SILVER
-  SUPER_ADMINISTRATOR
 }
 
 input SendEmailCodeInput {
@@ -326,8 +327,10 @@ type UplinePerson {
 type Viewer {
   email: String!
   id: ID!
+  isAdministrator: Boolean!
+  isSuperAdmin: Boolean!
   locale: String!
-  role: String!
+  role: String
   state: String!
 }
 

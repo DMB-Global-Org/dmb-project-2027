@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 16.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 20.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -21,6 +21,7 @@ Stand: 16.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Bereitstellung | Branch `production`, Domain `project2027.dmbglobal.pl`, Versionen in der Kopfzeile | 89 |
 | Sicherung | manuelles `db:backup` (Zip in `backend/_backup/`) und `db:restore` mit Host-Bestätigung | 90 |
 | Smoke-Test | Schritte 1–2 in Produktion (02.12), Schritte 3–4 mit Beförderung zu Platinum auf einer lokalen Kopie der Produktion (08.12); IP-Adresse im Protokoll korrigiert (`TRUST_PROXY_HOPS=4`), Cookie `__Host-sid` mit `HttpOnly`, `Secure`, `SameSite=Lax` | 89 |
+| Flag „Ist Administrator“ | Amway-Qualifikation sind nur Allgemein…Platinum; das Flag setzen der SuperAdministrator (überall) und ein Platin (in seiner Organisation), Administrator-Rechte in der Downline des Kontos mit Flag, Log-Eintrag; bisherige Administratoren erhielten das Flag per Migration | 122 |
 | Land der Partnernummer | Auswahl aus den Ländern der SLOS/CLOS-Gruppe der Organisation (Gruppe Polens: 13 Länder), geprüft bei der Registrierung und bei der Korrektur der Nummer durch den SuperAdministrator | 92 |
 | Übersetzungen | Test auf übereinstimmende Schlüssel und Platzhalter in `messages/{pl,de,en}.json` in der CI; Durchsicht von Oberfläche und E-Mails auf DE und EN, Benennung und Name der Anwendung | 93 |
 | Dokumentation | `docs/pl/` (verbindlich) mit Übersetzungen in `docs/en/` und `docs/de/` | – |
@@ -45,7 +46,7 @@ Stand: 16.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 
 ## Offen bis 30.11
 
-- Administrator ohne Partnernummer (Entscheidung 97): die Entscheidung ist festgehalten, Code gibt es noch nicht; offen sind die Art der Kontoanlage und die Auswirkung der fehlenden Nummer auf Mailing, Log und Ansichten.
+- Administrator ohne Partnernummer (Entscheidung 97; nach Entscheidung 122 ist das ein Konto mit dem Administrator-Flag und der Qualifikation „Allgemein“): die Entscheidung ist festgehalten, Code gibt es noch nicht; offen sind die Art der Kontoanlage und die Auswirkung der fehlenden Nummer auf Mailing, Log und Ansichten.
 - Entscheidungen und Punkte aus dem Abschnitt „Offene Punkte“ in `docs/de/ustalenia-i-kontekst-de.md`, darunter die Bestätigung der Arbeitsannahmen der Entscheidungen 82–89.
 - Außerhalb des Codes: Datenbanksicherungen in Supabase (eigene manuelle Sicherung: `db:backup`, Entscheidung 90), Schutz des Branches `production`.
 

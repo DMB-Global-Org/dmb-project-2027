@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  boolean,
   index,
   pgSchema,
   text,
@@ -12,6 +13,7 @@ import {
   accountStateEnum,
   partnerStatusEnum,
   roleEnum,
+  type Role,
 } from '../schema/enums.js';
 
 /** Format of the server-generated name of an organization schema. */
@@ -42,7 +44,10 @@ export function defineOrgTables(schemaName: string) {
       lastName: text('last_name'),
       // Phone number used in WhatsApp.
       phone: text('phone'),
-      role: roleEnum('role').notNull().default('GENERAL'),
+      role: roleEnum('role').$type<Role>().notNull().default('GENERAL'),
+      // "Jest Administratorem" (decision 122): extra rights over the downline,
+      // independent of the Amway qualification in `role`.
+      isAdministrator: boolean('is_administrator').notNull().default(false),
       status: partnerStatusEnum('status').notNull().default('ACTIVE'),
       state: accountStateEnum('state').notNull().default('PENDING_ACTIVATION'),
       // When the account was activated for the first time (decision 114): an
@@ -93,7 +98,7 @@ export function defineOrgTables(schemaName: string) {
       accountId: uuid('account_id')
         .notNull()
         .references(() => partners.accountId),
-      role: roleEnum('role').notNull(),
+      role: roleEnum('role').$type<Role>().notNull(),
       changedBy: uuid('changed_by').references(() => accounts.id),
       changedAt: timestamp('changed_at', { withTimezone: true })
         .notNull()

@@ -33,7 +33,9 @@ export class ActorService {
         orgSchema: null,
         actor: {
           accountId: account.id,
-          role: 'SUPER_ADMINISTRATOR',
+          role: null,
+          isAdministrator: false,
+          isSuperAdmin: true,
           state: 'ACTIVE',
         },
       };
@@ -42,7 +44,11 @@ export class ActorService {
     if (!account.orgSchema) return null;
     const { partners } = orgTables(account.orgSchema);
     const [partner] = await this.db
-      .select({ role: partners.role, state: partners.state })
+      .select({
+        role: partners.role,
+        isAdministrator: partners.isAdministrator,
+        state: partners.state,
+      })
       .from(partners)
       .where(eq(partners.accountId, account.id));
     if (!partner) return null;
@@ -53,6 +59,8 @@ export class ActorService {
       actor: {
         accountId: account.id,
         role: partner.role,
+        isAdministrator: partner.isAdministrator,
+        isSuperAdmin: false,
         state: partner.state,
       },
     };
