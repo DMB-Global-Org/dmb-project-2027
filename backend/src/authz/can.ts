@@ -1,5 +1,5 @@
 import type { AccountState, Role } from '../db/schema/enums.js';
-import { isAccessRole } from './roles.js';
+import { isAccessRole, isPlatinumLevel } from './roles.js';
 import type {
   Actor,
   Decision,
@@ -102,7 +102,7 @@ function isSuperAdmin(actor: Actor): boolean {
 }
 
 function isPlatinum(actor: Actor): boolean {
-  return actor.role === 'PLATINUM';
+  return isPlatinumLevel(actor.role);
 }
 
 /** Administrator, Platinum or SuperAdministrator: someone with administrative scope. */
@@ -265,12 +265,19 @@ function canChangeRole(
   // Becoming Platinum detaches an organization: only through PROMOTE.
   if (newRole === 'PLATINUM' && !target.isOrgRoot) return deny('use_promote');
 
-  // Platinums are never demoted (decision 64) and have nothing above it to
-  // be raised to: the qualification of an organization root is locked.
-  if (target.isOrgRoot || target.role === 'PLATINUM') {
-    return isSuperAdmin(actor) ? deny('root_locked') : scopeDenial(actor);
+  // The head of an organization is Platinum, Emerald or Diamond (decision
+  // 123): changing between them keeps the same organization (nothing is
+  // detached) and is done by the same people as the status of a Platinum
+  // (decision 55). Nobody goes below Platinum (decision 64).
+  if (target.isOrgRoot || isPlatinumLevel(target.role)) {
+    const allowed =
+      isSuperAdmin(actor) ||
+      ((isPlatinum(actor) || actor.isAdministrator) && target.actorIsAboveOrg);
+    if (!allowed) return scopeDenial(actor);
+    return isPlatinumLevel(newRole) ? ALLOW : deny('root_locked');
   }
 
+  // Emerald and Diamond belong to heads of organizations only.
   if (!isAccessRole(newRole)) return deny('role_not_assignable');
   return inAdminScope(actor, target) ? ALLOW : scopeDenial(actor);
 }
@@ -299,7 +306,7 @@ function canSetAdministrator(
 function canPromote(actor: Actor, target: TargetFacts): Decision {
   const common = commonTargetChecks(target);
   if (common) return common;
-  if (target.isOrgRoot || target.role === 'PLATINUM') {
+  if (target.isOrgRoot || isPlatinumLevel(target.role)) {
     return deny('already_platinum');
   }
   if (!inAdminScope(actor, target)) return scopeDenial(actor);

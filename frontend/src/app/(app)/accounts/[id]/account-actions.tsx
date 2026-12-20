@@ -25,6 +25,7 @@ import {
 import {
   displayName,
   PARTNER_STATUSES,
+  ROLES,
   type Account,
 } from "@/lib/graphql/types";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
@@ -60,7 +61,11 @@ export function AccountActions({
   // The select shows the current role too (the server lists only the ones it
   // may be changed to); the list changes after a change, so never keep a role
   // that is not in it.
-  const roleOptions = [account.role, ...account.assignableRoles];
+  // Kept in the order of the hierarchy (brak, Foundation, ... Diamond), not
+  // with the current one first.
+  const roleOptions = ROLES.filter(
+    (r) => r === account.role || account.assignableRoles.includes(r),
+  );
   const role = roleOptions.includes(pickedRole) ? pickedRole : account.role;
   const [status, setStatus] = useState(account.status);
   const [promoteOpen, setPromoteOpen] = useState(false);

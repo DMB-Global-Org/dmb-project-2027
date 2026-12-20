@@ -222,6 +222,9 @@ const matrixRows: [string, Actor, Row][] = [
     MATRIX.ordinary,
   ]),
   ['PLATINUM', actorOf('PLATINUM'), MATRIX.PLATINUM],
+  // Emerald and Diamond are Platinum levels with the same rights (decision 123).
+  ['EMERALD', actorOf('EMERALD'), MATRIX.PLATINUM],
+  ['DIAMOND', actorOf('DIAMOND'), MATRIX.PLATINUM],
   ['ADMINISTRATOR', actorOf('ADMINISTRATOR'), MATRIX.ADMINISTRATOR],
   [
     'SUPER_ADMINISTRATOR',
@@ -260,6 +263,8 @@ describe('permission matrix (docs/pl/specyfikacja.md, "Uprawnienia według ról"
     expect(matrixRows.map(([name]) => name)).toEqual([
       ...LOW_ROLES,
       'PLATINUM',
+      'EMERALD',
+      'DIAMOND',
       'ADMINISTRATOR',
       'SUPER_ADMINISTRATOR',
     ]);
@@ -474,24 +479,77 @@ describe('roles (decisions 64, 70 and 122)', () => {
     expect(ok(change(actorOf('PLATINUM'), 'SILVER', administrator))).toBe(true);
   });
 
-  describe('the role of a Platinum (the root of an organization)', () => {
-    it.each(['PLATINUM', 'ADMINISTRATOR'] as const)(
-      'cannot be changed by %s above the organization',
+  describe('the qualification of the head of an organization (decisions 64 and 123)', () => {
+    const LEVELS = ['PLATINUM', 'EMERALD', 'DIAMOND'] as const;
+
+    it.each(['PLATINUM', 'EMERALD', 'DIAMOND', 'ADMINISTRATOR'] as const)(
+      'is changed between Platinum, Emerald and Diamond by %s above the organization',
       (role) => {
-        for (const newRole of ROLES) {
-          expect(ok(change(actorOf(role), newRole, rootBelow()))).toBe(false);
+        for (const newRole of LEVELS) {
+          expect(ok(change(actorOf(role), newRole, rootBelow()))).toBe(true);
         }
       },
     );
 
-    it('is never changed, even by a SuperAdministrator', () => {
+    it('is changed by a SuperAdministrator too', () => {
+      for (const newRole of LEVELS) {
+        expect(
+          ok(change(actorOf('SUPER_ADMINISTRATOR'), newRole, rootBelow())),
+        ).toBe(true);
+      }
+    });
+
+    it('is never lowered below Platinum, even by a SuperAdministrator', () => {
       const actor = actorOf('SUPER_ADMINISTRATOR');
       for (const newRole of LOW_ROLES) {
-        expect(ok(change(actor, newRole, rootBelow()))).toBe(false);
+        expect(reasonOf(change(actor, newRole, rootBelow()))).toBe(
+          'root_locked',
+        );
       }
-      expect(reasonOf(change(actor, 'SILVER', rootBelow()))).toBe(
-        'root_locked',
-      );
+    });
+
+    it('is not changed from outside the line above the organization', () => {
+      for (const role of ['PLATINUM', 'ADMINISTRATOR'] as const) {
+        expect(
+          reasonOf(
+            change(actorOf(role), 'EMERALD', rootBelow({ actorIsAboveOrg: false })),
+          ),
+        ).toBe('not_in_scope');
+      }
+      for (const role of LOW_ROLES) {
+        expect(reasonOf(change(actorOf(role), 'EMERALD', rootBelow()))).toBe(
+          'insufficient_role',
+        );
+      }
+    });
+
+    it('is not changed by the holder themselves', () => {
+      expect(
+        reasonOf(
+          change(actorOf('DIAMOND'), 'EMERALD', rootBelow({ isSelf: true })),
+        ),
+      ).toBe('self');
+    });
+
+    it('Emerald and Diamond are not given to anybody else', () => {
+      for (const newRole of ['EMERALD', 'DIAMOND'] as const) {
+        expect(
+          reasonOf(change(actorOf('SUPER_ADMINISTRATOR'), newRole)),
+        ).toBe('role_not_assignable');
+      }
+    });
+
+    it('a head of an organization cannot be promoted again', () => {
+      for (const role of ['EMERALD', 'DIAMOND'] as const) {
+        expect(
+          reasonOf(
+            can(actorOf('SUPER_ADMINISTRATOR'), {
+              action: 'PROMOTE',
+              target: downlineTarget({ role }),
+            }),
+          ),
+        ).toBe('already_platinum');
+      }
     });
   });
 });
@@ -868,6 +926,8 @@ describe('mailing and audit log', () => {
     for (const role of PERSONAS) {
       expect(ok(can(actorOf(role), { action: 'SEND_ORG_MAILING' }))).toBe(
         role === 'PLATINUM' ||
+          role === 'EMERALD' ||
+          role === 'DIAMOND' ||
           role === 'ADMINISTRATOR' ||
           role === 'SUPER_ADMINISTRATOR',
       );

@@ -29,16 +29,16 @@
     "FOUNDATION": "Foundation",
     "BUILDER": "Builder",
     "SILVER": "Silver",
-    "PLATINUM": "Platinum"
+    "PLATINUM": "Platinum",
+    "EMERALD": "Szmaragd",
+    "DIAMOND": "Diament"
   },
   "administrator": {
       "flag": "Jest Administratorem",
       "flagSection": "Administrator",
       "flagHint": "Administrator ma dodatkowe uprawnienia dotyczące wszystkich kont w swojej dolnej linii rekomendacji.",
       "badge": "Administrator",
-      "superAdministrator": "SuperAdministrator",
-      "yes": "tak",
-      "no": "nie"
+      "superAdministrator": "SuperAdministrator"
   },
   "statuses": {
     "INACTIVE": "Nieczynny",
