@@ -715,6 +715,39 @@ describe('structure import and the link to set a password (integration, decision
       expect(stay).toHaveLength(2);
     });
 
+    it('hides the waiting room and the accounts awaiting a password from a partner below the importing upline, in the same organization', async () => {
+      const { org, root, w, a } = await importWithWaiting();
+      const entry = (await waitingOf(w.number))!;
+      const below = await createPartner(testDb, org, {
+        recommenderId: root.accountId,
+      });
+      const agent = await agentFor(below.email);
+
+      expect((await gql(agent, WAITING)).data!.importWaiting).toEqual([]);
+      expect(
+        errorOf(await gql(agent, INVITE_WAITING, { id: entry.id }))?.code,
+      ).toBe('NOT_FOUND');
+      expect(
+        errorOf(await gql(agent, DISCARD_WAITING, { id: entry.id }))?.code,
+      ).toBe('NOT_FOUND');
+
+      const tree = await gql(
+        agent,
+        `query { structure { account { id partnerNumber awaitingSetup } } }`,
+      );
+      expect(tree.errors).toBeUndefined();
+      const numbers = tree.data!.structure.map(
+        (e: { account: { partnerNumber: string } }) => e.account.partnerNumber,
+      );
+      expect(numbers).not.toContain(a.number);
+      expect(
+        tree.data!.structure.filter(
+          (e: { account: { awaitingSetup: boolean } }) =>
+            e.account.awaitingSetup,
+        ),
+      ).toEqual([]);
+    });
+
     it('shows the waiting room only to the upline of the import', async () => {
       const { w } = await importWithWaiting();
       const entry = (await waitingOf(w.number))!;
