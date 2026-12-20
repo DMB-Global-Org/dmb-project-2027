@@ -13,6 +13,7 @@ import type { Env } from '../config/env.js';
 import { DB, type Database } from '../db/database.tokens.js';
 import { orgTables } from '../db/org/org-tables.js';
 import {
+  accounts,
   importWaiting,
   invitations,
   type ImportWaitingRow,
@@ -130,6 +131,17 @@ export class InvitationsService {
         orgSchema = loaded.orgSchema;
       }
 
+      if (input.recipientEmail) {
+        await this.assertEmailFree(tx, auth, input.recipientEmail);
+        await this.supersedeOpenLinks(
+          tx,
+          auth.accountId,
+          input.recipientEmail,
+          now,
+          meta,
+        );
+      }
+
       const token = newInvitationToken();
       const url = this.registrationUrl(token);
       const [invitation] = await tx
@@ -229,6 +241,86 @@ export class InvitationsService {
       });
       return revoked!;
     });
+  }
+
+  /**
+   * No invitation for an address that already has an account (decision 119):
+   * the person could not register anyway. The answer says where to look only
+   * when the account is in the inviter's reach (the same rule as the
+   * structure view); otherwise it only says that the address is taken.
+   */
+  private async assertEmailFree(
+    tx: Tx,
+    auth: AuthContext,
+    recipientEmail: string,
+  ): Promise<void> {
+    const [existing] = await tx
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(eq(accounts.email, recipientEmail));
+    if (!existing) return;
+
+    const loaded =
+      auth.actor.role === 'SUPER_ADMINISTRATOR'
+        ? null
+        : await this.relations.targetFacts(auth, existing.id, tx);
+    const inReach =
+      auth.actor.role === 'SUPER_ADMINISTRATOR' ||
+      (loaded !== null &&
+        (loaded.facts.isSelf ||
+          loaded.facts.actorIsAncestor ||
+          loaded.facts.actorIsAboveOrg));
+    // Only what the inviter may see anyway: the id opens the account card.
+    throw inReach
+      ? appError('INVITE_EMAIL_IN_STRUCTURE', {
+          field: 'recipientEmail',
+          accountId: existing.id,
+        })
+      : appError('INVITE_EMAIL_REGISTERED', { field: 'recipientEmail' });
+  }
+
+  /**
+   * A new link for an address replaces the inviter's own open links for that
+   * address (decision 118): they expire on the spot, so only one link per
+   * address stays usable. Links of other inviters and waiting-room links are
+   * left alone.
+   */
+  private async supersedeOpenLinks(
+    tx: Tx,
+    inviterAccountId: string,
+    recipientEmail: string,
+    now: Date,
+    meta: RequestMeta,
+  ): Promise<void> {
+    const open = await tx
+      .select()
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.inviterAccountId, inviterAccountId),
+          eq(invitations.recipientEmail, recipientEmail),
+          isNull(invitations.waitingId),
+          isNull(invitations.consumedAt),
+          gt(invitations.expiresAt, now),
+        ),
+      )
+      .for('update');
+    for (const row of open) {
+      await tx
+        .update(invitations)
+        .set({ expiresAt: now })
+        .where(eq(invitations.id, row.id));
+      await this.audit.record(tx, {
+        actorAccountId: inviterAccountId,
+        action: 'invitation.revoke',
+        objectType: 'invitation',
+        objectId: row.id,
+        subjectAccountId: row.recommenderAccountId,
+        before: { expiresAt: row.expiresAt },
+        after: { expiresAt: now, reason: 'superseded' },
+        meta,
+      });
+    }
   }
 
   /** The inviter's name for the e-mail; undefined when they have not given one. */

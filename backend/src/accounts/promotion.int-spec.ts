@@ -215,6 +215,26 @@ describe('promotion to Platinum (integration)', () => {
       expect(history.map((h) => h.role)).toContain('PLATINUM');
     });
 
+    it('gives the promoted Platinum the Platinum above as their direct Platinum (decision 121)', async () => {
+      const { root, a, a1 } = await newOrg();
+      await gql(await agentFor(root.email), PROMOTE, { id: a.accountId });
+      const query = '{ myProfile { platinum { id canOpen } } }';
+
+      const promoted = await gql(await agentFor(a.email), query);
+      const below = await gql(await agentFor(a1.email), query);
+
+      // The head of the new organization: the head it was detached from.
+      expect(promoted.data!.myProfile.platinum).toMatchObject({
+        id: root.accountId,
+        canOpen: false,
+      });
+      // Somebody in the new organization: its head.
+      expect(below.data!.myProfile.platinum).toMatchObject({
+        id: a.accountId,
+        canOpen: false,
+      });
+    });
+
     it('logs the promotion and the new organization, and tells only the promoted person', async () => {
       const { root, a, a1 } = await newOrg();
 

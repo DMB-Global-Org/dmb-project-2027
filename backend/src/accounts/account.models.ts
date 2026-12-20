@@ -134,6 +134,17 @@ export class AccountNode {
   @Field(() => [String])
   partnerCountries!: string[];
 
+  /**
+   * The sponsor, filled only on the single-account view: for the owner always,
+   * for others when the sponsor is within the caller's reach (decision 120).
+   */
+  @Field(() => UplinePerson, { nullable: true })
+  recommender?: UplinePerson | null;
+
+  /** The direct Platinum, filled only on the single-account view (decision 121). */
+  @Field(() => UplinePerson, { nullable: true })
+  platinum?: UplinePerson | null;
+
   /** Imported account whose holder has not set a password yet (decision 96). */
   @Field()
   awaitingSetup!: boolean;
@@ -183,6 +194,36 @@ export class StructureEntry {
 }
 
 /** The caller's own data for the profile form. */
+/** A person above an account (sponsor, direct Platinum), as far as the caller may know them. */
+@ObjectType()
+export class UplinePerson {
+  @Field(() => ID)
+  id!: string;
+
+  @Field(() => String, { nullable: true })
+  firstName!: string | null;
+
+  @Field(() => String, { nullable: true })
+  lastName!: string | null;
+
+  @Field(() => String, { nullable: true })
+  partnerNumber!: string | null;
+
+  @Field(() => String, { nullable: true })
+  partnerCountry!: string | null;
+
+  /** For getting in touch, when known (decision 120). */
+  @Field(() => String, { nullable: true })
+  email!: string | null;
+
+  @Field(() => String, { nullable: true })
+  phone!: string | null;
+
+  /** The caller may open the sponsor's account page (they are above or equal to them). */
+  @Field()
+  canOpen!: boolean;
+}
+
 @ObjectType()
 export class MyProfile {
   @Field(() => ID)
@@ -217,6 +258,14 @@ export class MyProfile {
 
   @Field(() => Date, { nullable: true })
   consentsAcceptedAt!: Date | null;
+
+  /** The owner always sees their own sponsor, even above the structure they see. */
+  @Field(() => UplinePerson, { nullable: true })
+  recommender!: UplinePerson | null;
+
+  /** The direct Platinum; empty for the head of an organization without one above. */
+  @Field(() => UplinePerson, { nullable: true })
+  platinum!: UplinePerson | null;
 }
 
 @InputType()

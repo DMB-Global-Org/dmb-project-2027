@@ -33,9 +33,11 @@ type AccountNode {
   partnerCountry: String
   partnerNumber: String
   phone: String
+  platinum: UplinePerson
   profileCompleted: Boolean!
   promotedAt: DateTime
   promotedBy: ID
+  recommender: UplinePerson
   recommenderId: ID
   removed: Boolean!
   role: Role!
@@ -188,7 +190,9 @@ type MyProfile {
   partnerCountry: String
   partnerNumber: String
   phone: String
+  platinum: UplinePerson
   profileCompletedAt: DateTime
+  recommender: UplinePerson
   state: AccountState!
 }
 
@@ -305,6 +309,17 @@ input UpdateProfileInput {
   acceptConsents: Boolean
   firstName: String
   lastName: String
+  phone: String
+}
+
+type UplinePerson {
+  canOpen: Boolean!
+  email: String
+  firstName: String
+  id: ID!
+  lastName: String
+  partnerCountry: String
+  partnerNumber: String
   phone: String
 }
 

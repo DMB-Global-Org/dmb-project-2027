@@ -14,7 +14,11 @@ const KINDS = {
   phone: { Icon: PhoneIcon, scheme: "tel:", open: "phoneCall", copy: "phoneCopy", copied: "phoneCopied", failed: "phoneCopyFailed" },
 } as const;
 
-/** An e-mail address or phone number with an "open" (mailto/tel) and a "copy to clipboard" icon. */
+/**
+ * An e-mail address or phone number with an "open" (mailto/tel) and a "copy to
+ * clipboard" icon. The icons are muted so they do not compete with the value;
+ * they turn normal on hover.
+ */
 export function ContactValue({ kind, value }: { kind: "email" | "phone"; value: string }) {
   const { Icon, scheme, open, copy: copyKey, copied: copiedKey, failed } = KINDS[kind];
   const href = scheme + (kind === "phone" ? value.replace(/[^\d+]/g, "") : value);
@@ -47,6 +51,7 @@ export function ContactValue({ kind, value }: { kind: "email" | "phone"; value: 
               size="icon-sm"
               nativeButton={false}
               render={<a href={href} />}
+              className="text-muted-foreground"
               aria-label={t(open)}
             />
           }
@@ -62,6 +67,7 @@ export function ContactValue({ kind, value }: { kind: "email" | "phone"; value: 
               variant="ghost"
               size="icon-sm"
               onClick={copy}
+              className="text-muted-foreground"
               aria-label={t(copyKey)}
             />
           }

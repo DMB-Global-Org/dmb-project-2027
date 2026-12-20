@@ -4,17 +4,16 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ACCOUNT_QUERY, STRUCTURE_QUERY } from "@/lib/graphql/operations";
+import { ACCOUNT_QUERY } from "@/lib/graphql/operations";
 import { serverGql } from "@/lib/graphql/server";
 import {
   displayName,
   type Account,
   type AccountState,
-  type StructureEntry,
 } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { AccountActions } from "./account-actions";
-import { RecommenderValue } from "./recommender-value";
+import { UplinePersonValue } from "./upline-person-value";
 import { AccountDataCard } from "./account-data-card";
 import { AccountStructureCard } from "./account-structure-card";
 import { AccountStatusCard } from "./account-status-card";
@@ -34,7 +33,7 @@ export default async function AccountPage({
 }: PageProps<"/accounts/[id]">) {
   const { id } = await params;
   await requireActiveViewer();
-  const [t, tev, tr, ts, tst, { account }, { structure }] = await Promise.all([
+  const [t, tev, tr, ts, tst, { account }] = await Promise.all([
     getTranslations("account"),
     getTranslations("emailVerification"),
     getTranslations("roles"),
@@ -44,14 +43,12 @@ export default async function AccountPage({
     serverGql<{ account: Account | null }>(ACCOUNT_QUERY, { id }).catch(() => ({
       account: null,
     })),
-    serverGql<{ structure: StructureEntry[] }>(STRUCTURE_QUERY),
   ]);
   if (!account) notFound();
 
-  // The sponsor's name, when the caller can see them (people above stay hidden).
-  const recommender = structure.find(
-    (e) => e.account.id === account.recommenderId,
-  )?.account;
+  // The sponsor comes from the API: the owner always sees theirs, others only
+  // when the sponsor is within their reach (decision 120).
+  const recommender = account.recommender;
   const partnerNumber = account.partnerNumber
     ? `${account.partnerCountry ?? ""} ${account.partnerNumber}`.trim()
     : null;
@@ -88,16 +85,21 @@ export default async function AccountPage({
     [
       t("recommender"),
       recommender ? (
-        <RecommenderValue
-          key="recommender"
-          id={recommender.id}
-          name={displayName(recommender)}
-          partnerNumber={
-            recommender.partnerNumber
-              ? `${recommender.partnerCountry ?? ""} ${recommender.partnerNumber}`.trim()
-              : ""
-          }
-        />
+        <UplinePersonValue key="recommender" person={recommender} />
+      ) : (
+        "–"
+      ),
+    ],
+    [
+      t("directPlatinum"),
+      account.platinum ? (
+        account.platinum.id === recommender?.id ? (
+          <span key="platinum" className="text-muted-foreground">
+            {t("sameAsRecommender")}
+          </span>
+        ) : (
+          <UplinePersonValue key="platinum" person={account.platinum} />
+        )
       ) : (
         "–"
       ),

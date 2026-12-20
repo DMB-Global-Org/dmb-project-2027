@@ -2,6 +2,7 @@
 
 import { CopyIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -10,6 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PhoneInput } from "@/components/phone-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +38,7 @@ import {
   REVOKE_INVITATION_MUTATION,
 } from "@/lib/graphql/operations";
 import type { Invitation, InvitationKind, InvitationStatus } from "@/lib/graphql/types";
+import { ApiError } from "@/lib/graphql/errors";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
 
 const LOCALES = ["pl", "de", "en"] as const;
@@ -64,8 +74,16 @@ export function InvitationsView({
   const [formKey, setFormKey] = useState(0);
   const [email, setEmail] = useState("");
   const [sendEmail, setSendEmail] = useState(false);
+  // The account that already has the typed address, when it is in reach.
+  const [existingAccountId, setExistingAccountId] = useState<string | null>(null);
+  // A new link for an address expires the open ones for it (decision 118).
+  const replacesOpenLink = invitations.some(
+    (i) => i.status === "PENDING" && i.recipientEmail === email.trim().toLowerCase(),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  // Id of the invitation waiting for the revoke confirmation.
+  const [revokeId, setRevokeId] = useState<string | null>(null);
   // The link is shown only once, right after it was created.
   const [createdUrl, setCreatedUrl] = useState<string | null>(null);
 
@@ -104,6 +122,8 @@ export function InvitationsView({
       router.refresh();
     } catch (e) {
       setErrors({ [errorField(e) ?? "form"]: errorText(e) });
+      const accountId = e instanceof ApiError ? e.details.accountId : null;
+      setExistingAccountId(typeof accountId === "string" ? accountId : null);
     } finally {
       setBusy(false);
     }
@@ -125,6 +145,8 @@ export function InvitationsView({
       router.refresh();
     } catch (e) {
       toast.error(errorText(e));
+    } finally {
+      setRevokeId(null);
     }
   }
 
@@ -168,20 +190,34 @@ export function InvitationsView({
                 />
               </FormField>
             )}
-            <FormField
-              id="recipientEmail"
-              label={tf("recipientEmail")}
-              error={errors.recipientEmail}
-            >
-              <Input
+            <div className="flex flex-col gap-1.5">
+              <FormField
                 id="recipientEmail"
-                name="recipientEmail"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                aria-invalid={invalid("recipientEmail")}
-              />
-            </FormField>
+                label={tf("recipientEmail")}
+                error={errors.recipientEmail}
+                hint={replacesOpenLink ? t("replacesHint") : undefined}
+              >
+                <Input
+                  id="recipientEmail"
+                  name="recipientEmail"
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setExistingAccountId(null);
+                  }}
+                  aria-invalid={invalid("recipientEmail")}
+                />
+              </FormField>
+              {existingAccountId && (
+                <Link
+                  href={`/accounts/${existingAccountId}`}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  {t("openAccount")}
+                </Link>
+              )}
+            </div>
             <FormField
               id="recipientPhone"
               label={tf("recipientPhone")}
@@ -222,7 +258,7 @@ export function InvitationsView({
               )}
               <div>
                 <Button type="submit" disabled={busy}>
-                  {t("create")}
+                  {t(sendEmail ? "createAndSend" : "create")}
                 </Button>
               </div>
             </div>
@@ -281,7 +317,7 @@ export function InvitationsView({
                 </TableCell>
                 <TableCell className="text-right">
                   {invitation.status === "PENDING" && (
-                    <Button variant="ghost" size="sm" onClick={() => revoke(invitation.id)}>
+                    <Button variant="destructive" size="sm" onClick={() => setRevokeId(invitation.id)}>
                       {t("revoke")}
                     </Button>
                   )}
@@ -291,6 +327,22 @@ export function InvitationsView({
           </TableBody>
         </Table>
       </div>
+      <Dialog open={revokeId !== null} onOpenChange={(open) => !open && setRevokeId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("revokeTitle")}</DialogTitle>
+            <DialogDescription>{t("revokeText")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRevokeId(null)}>
+              {t("cancel")}
+            </Button>
+            <Button variant="destructive" onClick={() => revokeId && revoke(revokeId)}>
+              {t("revoke")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
