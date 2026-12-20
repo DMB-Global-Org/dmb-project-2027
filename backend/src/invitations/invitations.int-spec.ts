@@ -386,6 +386,151 @@ describe('invitations and registration (integration)', () => {
     });
   });
 
+  describe('a new link for the same address (decision 118)', () => {
+    const statusOf = async (agent: Agent, id: string) => {
+      const body = await gql(agent, MINE);
+      const mine = body.data!.myInvitations as { id: string; status: string }[];
+      return mine.find((i) => i.id === id)?.status;
+    };
+
+    it('expires the inviter\'s open links for that address and logs why', async () => {
+      const { a } = await newOrg();
+      const agent = await agentFor(a.email);
+      const email = uniqueEmail();
+      const first = await link(agent, { recipientEmail: email });
+      const second = await link(agent, { recipientEmail: email });
+
+      expect(await statusOf(agent, first.id)).toBe('EXPIRED');
+      expect(await statusOf(agent, second.id)).toBe('PENDING');
+      const preview = await gql(anonymous(), PREVIEW, { token: first.token });
+      expect(preview.data?.invitation ?? null).toBeNull();
+      const [entry] = await testDb.db
+        .select()
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.objectId, first.id),
+            eq(auditLog.action, 'invitation.revoke'),
+          ),
+        );
+      expect(entry?.after).toMatchObject({ reason: 'superseded' });
+    });
+
+    it('leaves links for other addresses, other inviters and used links alone', async () => {
+      const { root, a } = await newOrg();
+      const agent = await agentFor(a.email);
+      const otherAgent = await agentFor(root.email);
+      const email = uniqueEmail();
+      const elsewhere = await link(agent, {});
+      const theirs = await link(otherAgent, { recipientEmail: email });
+      const phoneOnly = await link(agent, {
+        recipientEmail: undefined,
+        recipientPhone: '+48 600 100 200',
+      });
+      const used = await link(agent, { recipientEmail: email });
+      expect((await register(anonymous(), used.token)).errors).toBeUndefined();
+
+      await link(agent, { recipientEmail: email });
+
+      expect(await statusOf(agent, elsewhere.id)).toBe('PENDING');
+      expect(await statusOf(otherAgent, theirs.id)).toBe('PENDING');
+      expect(await statusOf(agent, phoneOnly.id)).toBe('PENDING');
+      expect(await statusOf(agent, used.id)).toBe('USED');
+    });
+  });
+
+  describe('an address that already has an account (decision 119)', () => {
+    const create = (
+      agent: Agent,
+      recipientEmail: string,
+      sendEmail = false,
+      recommenderId?: string,
+    ) =>
+      gql(agent, CREATE, {
+        input: { kind: 'PARTNER', recipientEmail, sendEmail, recommenderId },
+      });
+    const queuedFor = (email: string) =>
+      testDb.db
+        .select()
+        .from(notifications)
+        .where(eq(notifications.recipientEmail, email));
+
+    it('says where to look when the account is in the inviter\'s reach', async () => {
+      const { org, a } = await newOrg();
+      const below = await createPartner(testDb, org, {
+        recommenderId: a.accountId,
+      });
+      // An imported account that still awaits its password is taken too.
+      await testDb.db
+        .update(accounts)
+        .set({ passwordHash: null })
+        .where(eq(accounts.id, below.accountId));
+      const agent = await agentFor(a.email);
+
+      const body = await create(agent, below.email, true);
+
+      expect(errorOf(body)).toMatchObject({
+        code: 'INVITE_EMAIL_IN_STRUCTURE',
+        field: 'recipientEmail',
+        accountId: below.accountId,
+      });
+      expect(await queuedFor(below.email)).toHaveLength(0);
+    });
+
+    it('says only that the address is taken when the account is out of reach', async () => {
+      const { a } = await newOrg();
+      const other = await newOrg();
+      const agent = await agentFor(a.email);
+
+      for (const email of [other.a.email, other.root.email, a.email]) {
+        const body = await create(agent, email, true);
+        expect(errorOf(body)?.code).toBe(
+          email === a.email
+            ? 'INVITE_EMAIL_IN_STRUCTURE'
+            : 'INVITE_EMAIL_REGISTERED',
+        );
+        // Out of reach: no account id, so nothing to open or learn from.
+        if (email !== a.email) expect(errorOf(body)).not.toHaveProperty('accountId');
+        expect(await queuedFor(email)).toHaveLength(0);
+      }
+    });
+
+    it('keeps the inviter\'s open links when the new one is refused', async () => {
+      const { org, a } = await newOrg();
+      const agent = await agentFor(a.email);
+      const email = uniqueEmail();
+      const open = await link(agent, { recipientEmail: email });
+      // The address gets an account after the link was made.
+      await createPartner(testDb, org, {
+        email,
+        recommenderId: a.accountId,
+      });
+
+      const body = await create(agent, email);
+
+      expect(errorOf(body)?.code).toBe('INVITE_EMAIL_IN_STRUCTURE');
+      const mine = (await gql(agent, MINE)).data!.myInvitations as {
+        id: string;
+        status: string;
+      }[];
+      expect(mine.find((i) => i.id === open.id)?.status).toBe('PENDING');
+    });
+
+    it('tells a SuperAdministrator where to look: every account is in reach', async () => {
+      const { a } = await newOrg();
+      const admin = await createSuperAdmin(testDb);
+
+      const body = await create(
+        await agentFor(admin.email),
+        a.email,
+        false,
+        a.accountId,
+      );
+
+      expect(errorOf(body)?.code).toBe('INVITE_EMAIL_IN_STRUCTURE');
+    });
+  });
+
   describe('listing own links', () => {
     it('shows pending, used and expired links of the caller only', async () => {
       const { a, root } = await newOrg();

@@ -17,6 +17,11 @@ export type ErrorCode =
   // Unknown, expired, already used, or its inviter can no longer invite.
   | 'INVITATION_INVALID'
   | 'EMAIL_TAKEN'
+  // An invitation for an address that already has an account (decision 119):
+  // in the inviter's reach (it can be found in the structure) or not (nothing
+  // more is said, so the answer does not reveal who or where).
+  | 'INVITE_EMAIL_IN_STRUCTURE'
+  | 'INVITE_EMAIL_REGISTERED'
   | 'PARTNER_NUMBER_TAKEN'
   // The country is outside the organization's SLOS/CLOS group (decision 92).
   | 'PARTNER_COUNTRY_NOT_ALLOWED'
