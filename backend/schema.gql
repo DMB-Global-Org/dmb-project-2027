@@ -239,6 +239,7 @@ enum PartnerStatus {
 type Passkey {
   backedUp: Boolean!
   createdAt: DateTime!
+  credentialId: String!
   id: ID!
   lastUsedAt: DateTime
   name: String!
@@ -321,6 +322,7 @@ type SecondFactorSettings {
   emailCodeEnabled: Boolean!
   enabled: Boolean!
   enabledAt: DateTime
+  passkeyRpId: String!
   passkeys: [Passkey!]!
   recoveryCodesLeft: Int!
   thisDeviceTrusted: Boolean!

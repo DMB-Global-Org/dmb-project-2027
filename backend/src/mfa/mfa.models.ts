@@ -80,6 +80,10 @@ export class Passkey {
   /** Synchronised to other devices of the holder (e.g. iCloud Keychain). */
   @Field()
   backedUp!: boolean;
+
+  /** The WebAuthn id, to tell the holder's browser that a key was removed. */
+  @Field()
+  credentialId!: string;
 }
 
 /** Either signed in (`viewer`) or a second step to pass (`challenge`). */
@@ -151,6 +155,9 @@ export class SecondFactorSettings {
 
   @Field(() => [Passkey])
   passkeys!: Passkey[];
+
+  @Field()
+  passkeyRpId!: string;
 
   /** False when the server has no key to encrypt secrets with. */
   @Field()

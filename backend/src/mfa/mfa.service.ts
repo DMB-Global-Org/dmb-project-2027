@@ -224,6 +224,7 @@ export class MfaService {
       thisDeviceTrusted: await this.isTrusted(accountId, deviceToken, now),
       emailCodeEnabled: account?.emailDisabledAt == null,
       passkeys: await this.passkeys.list(accountId),
+      passkeyRpId: this.passkeys.relyingParty,
       totpAvailable: this.totp.available,
       totpApp: await this.totp.find(accountId),
     };
@@ -383,6 +384,10 @@ export class MfaService {
     const accountId = await this.tx.run((tx) =>
       this.passkeys.verify(tx, proof, { purpose: 'LOGIN' }, now),
     );
+    // Said apart from other failures so the browser can drop a removed key.
+    if (!accountId && (await this.passkeys.isUnknown(proof))) {
+      throw appError('PASSKEY_UNKNOWN');
+    }
     const auth = accountId ? await this.actors.load(accountId) : null;
     if (!auth?.mfaEnabled) throw appError('PASSKEY_FAILED');
     if (auth.actor.state === 'DEACTIVATED') {

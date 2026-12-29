@@ -57,6 +57,21 @@ export class PasskeyService {
       new URL(this.origin).hostname;
   }
 
+  /** The domain the keys are bound to. */
+  get relyingParty(): string {
+    return this.rpID;
+  }
+
+  /** True when the key that answered belongs to no account any more. */
+  async isUnknown(proof: PasskeyProof): Promise<boolean> {
+    const { id } = this.parse<AuthenticationResponseJSON>(proof.response);
+    const rows = await this.db
+      .select({ id: webauthnCredentials.id })
+      .from(webauthnCredentials)
+      .where(eq(webauthnCredentials.credentialId, String(id)));
+    return rows.length === 0;
+  }
+
   list(accountId: string, executor: Executor = this.db) {
     return executor
       .select()

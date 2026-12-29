@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Entscheidungsprotokoll und Kontext
 
-Stand: 29.12.2026 · Marek Kustosz
+Stand: 30.12.2026 · Marek Kustosz
 
 Historie der Festlegungen aus den Gesprächen über die Spezifikation (20.10.–01.11.2026). Die aktuelle Beschreibung der Funktionen steht in `docs/de/specyfikacja-de.md`; diese Datei erklärt, woher die Entscheidungen stammen und welche ersetzt wurden.
 
@@ -190,6 +190,7 @@ Mit „(ersetzt)“ markierte Entscheidungen wurden durch den Abschnitt „Ände
 129. (Profilmenü, 29.12.2026; Entscheidung von Marek) „Mein Profil“ im Menü hat die Unterpunkte „Meine Daten“, „Einwilligungen“, „Sponsorenlinie nach oben“ und „Sicherheit“, jeder auf einer eigenen Seite. Zum Vervollständigen des Profils gehören weiterhin Daten und Einwilligungen, also zwei Seiten; das SuperAdministrator-Konto sieht nur „Sicherheit“.
 130. (Ansicht „Sicherheit“, 29.12.2026; Entscheidung von Marek; ändert 127 Punkt 1) Es gibt keine Schaltfläche „App wechseln“. Es gibt eine App: Um sie zu wechseln, entfernt man sie und fügt die neue hinzu. Bleibt nach dem Entfernen weder Passkey noch App übrig, wird der E-Mail-Code von selbst eingeschaltet.
 131. (Liste der vertrauenswürdigen Geräte, 29.12.2026; Entscheidung von Marek; ergänzt 124) „Sicherheit“ zeigt jedes gültige vertrauenswürdige Gerät (Browser und System, Datum, Gültigkeit, Kennzeichen „Dieses Gerät“) mit „Entfernen“; bei mehr als einem auch „Alle entfernen“. Das Entfernen braucht keine erneute Bestätigung und wird protokolliert. Die IP-Adresse wird nicht gezeigt.
+132. (entfernte Passkeys, 30.12.2026; Entscheidung von Marek; ergänzt 126) 1) Die Anmeldung mit einem Passkey, den es bei keinem Konto gibt, hat eine eigene Meldung mit dem Rat, das Passwort zu nutzen. 2) Die Anwendung meldet dem Browser den veralteten Passkey (bei einer solchen Anmeldung, beim Entfernen und beim Ausschalten der 2FA), damit der Passwortmanager ihn löschen kann; nicht jeder Browser kann das. 3) Nach dem Entfernen wird empfohlen, ihn auch im Passwortmanager zu löschen. Die Schaltfläche zur Anmeldung mit Passkey bleibt.
 
 ## Offene Punkte
 

@@ -40,7 +40,7 @@ import type {
   TotpSetup,
 } from "@/lib/graphql/types";
 import { forgetPasskey, rememberPasskey } from "@/lib/passkey-memory";
-import { createPasskey } from "@/lib/passkeys";
+import { createPasskey, signalRemovedPasskeys } from "@/lib/passkeys";
 import { useApiErrorText } from "@/lib/use-api-error";
 
 type Purpose = "enable" | "disable" | "codes" | "addKey" | "removeKey" | "addApp" | "removeApp" | "emailOff" | "emailOn";
@@ -90,6 +90,13 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     }
   }
 
+  const dropPasskeys = (keys: Passkey[]) =>
+    signalRemovedPasskeys(settings.passkeyRpId, keys.map((key) => key.credentialId));
+
+  /** Where the browser cannot drop a removed key itself, its holder has to. */
+  const keyHint = (removed: boolean) =>
+    removed ? { description: t("passkeyLeftover"), duration: 10_000 } : undefined;
+
   async function confirm(answer: SecondFactorAnswer) {
     const variables = { token: challenge!.token, ...answer };
     if (purpose === "addKey") {
@@ -111,11 +118,13 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     if (purpose === "disable") {
       await gql(DISABLE_SECOND_FACTOR_MUTATION, variables);
       forgetPasskey();
-      toast.success(t("disabled"));
+      await dropPasskeys(settings.passkeys);
+      toast.success(t("disabled"), keyHint(settings.passkeys.length > 0));
     } else if (purpose === "removeKey") {
       await gql(REMOVE_PASSKEY_MUTATION, { ...variables, id: removing!.id });
       if (settings.passkeys.length === 1) forgetPasskey();
-      toast.success(t("passkeyRemoved"));
+      await dropPasskeys([removing!]);
+      toast.success(t("passkeyRemoved"), keyHint(true));
     } else if (purpose === "removeApp") {
       await gql(REMOVE_TOTP_MUTATION, variables);
       toast.success(t("appRemoved"));
