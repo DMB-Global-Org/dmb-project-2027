@@ -40,7 +40,13 @@ export type ErrorCode =
   | 'EMAIL_CODE_LIMIT'
   | 'EMAIL_CODE_INVALID' // `attemptsLeft`
   | 'EMAIL_CODE_EXPIRED' // none, too old or too many wrong tries: ask for a new one
-  | 'EMAIL_NOT_VERIFIED';
+  | 'EMAIL_NOT_VERIFIED'
+  // Two-factor authentication (decision 124).
+  | 'SECOND_FACTOR_REQUIRED'
+  | 'SECOND_FACTOR_INVALID' // `attemptsLeft` when an e-mailed code was tried
+  | 'SECOND_FACTOR_EXPIRED' // the pending step is over: start again
+  // Unknown, expired, used or replaced "forgot my password" link (decision 125).
+  | 'PASSWORD_RESET_INVALID';
 
 /** `details` (e.g. `{ field }` or `{ reason }`) ends up in `extensions` next to the code. */
 export function appError(

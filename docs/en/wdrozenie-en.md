@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – deployment and environments
 
-Status as of 17.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
+Status as of 29.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
 
 ## Environments and addresses
 
@@ -81,6 +81,7 @@ One entry point: `pnpm local <command>` (from the root directory; decision 91). 
 | `pnpm local pull` | fetches production (read-only, address from `.env.production.local`) into `_backup/prod/` and loads it locally, replacing the local data |
 | `pnpm local snap [name]` | snapshot of the local database into `_backup/local/` |
 | `pnpm local restore [name]` | back to a snapshot (without a name: the last one) |
+| `pnpm local 2fa-off` | turns 2FA off for all accounts of the local database (copy of production) |
 | `pnpm local reset` | back to the last copy of production |
 | `pnpm local migrate` | migrations of the current branch on the local database |
 | `pnpm local empty` | structure without data (wipe, migrations) and the SuperAdministrator from `.env.superadmin` |

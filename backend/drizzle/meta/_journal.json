@@ -113,6 +113,20 @@
       "when": 1797803064515,
       "tag": "0015_big_chronomancer",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798574641377,
+      "tag": "0016_complete_master_chief",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798575407859,
+      "tag": "0017_robust_iron_lad",
+      "breakpoints": true
     }
   ]
 }

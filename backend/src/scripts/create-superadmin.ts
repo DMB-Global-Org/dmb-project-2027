@@ -1,6 +1,7 @@
 // Creates the SuperAdministrator account (run once after the first deploy):
 //   SUPERADMIN_EMAIL=... SUPERADMIN_PASSWORD=... pnpm --filter backend create-superadmin
-// Add --reset-password to set a new password for an existing account.
+// Add --reset-password to set a new password for an existing account, and
+// --reset-2fa to turn its two-factor authentication off.
 // Without putting the password in the shell history (production from this machine):
 // backend/.env.superadmin holds only SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD, and
 // backend/.env.production.local holds DATABASE_URL, MAIL_FROM_EMAIL and MAILERSEND_API_KEY
@@ -32,6 +33,7 @@ try {
     email,
     password,
     resetPassword: process.argv.includes('--reset-password'),
+    resetSecondFactor: process.argv.includes('--reset-2fa'),
   });
   console.log(`SuperAdministrator ${email}: ${result}`);
 } finally {

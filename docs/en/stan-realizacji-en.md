@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 20.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 29.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -37,6 +37,8 @@ Status as of 20.12.2026. Implementation plan: accounts (3 methods), account admi
 | Import: PL and EN files, SLOS/CLOS countries, the person the import is made for | Polish and English headers, rows from the countries of the organization's group, skipping the first row with the anchor's number, hint about the file language | 98, 99 |
 | Import report, warning at promotion | card with the result and the skipped people, counts of the skipped by reason in the log, warning in the promotion dialog | 100 |
 | Import waiting room and placement automaton | people with a missing or used e-mail in the waiting room, invitation link, placement in the remembered spot at registration | 101 |
+| Two-factor authentication, stage 1 | e-mail code after the password, recovery codes, trusted devices (30 days), reset of someone else's 2FA, recommendation window, “Security” section in the profile; migration 0016 | 124 |
+| Password reset | “I forgot my password” on the login page, a link for one hour, e-mail after the change; migration 0017 | 125 |
 
 ## Cut or postponed
 

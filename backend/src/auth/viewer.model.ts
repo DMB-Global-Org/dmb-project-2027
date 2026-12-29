@@ -26,6 +26,9 @@ export class Viewer {
   @Field()
   locale!: string;
 
+  @Field()
+  mfaEnabled!: boolean;
+
   static from(auth: AuthContext): Viewer {
     const viewer = new Viewer();
     viewer.id = auth.accountId;
@@ -35,6 +38,7 @@ export class Viewer {
     viewer.isSuperAdmin = auth.actor.isSuperAdmin;
     viewer.state = auth.actor.state;
     viewer.locale = auth.locale;
+    viewer.mfaEnabled = auth.mfaEnabled;
     return viewer;
   }
 }

@@ -71,6 +71,14 @@ export class OutboxDispatcher implements OnModuleInit, OnApplicationShutdown {
     await this.running;
   }
 
+  /**
+   * Sends what is due now instead of at the next round: somebody is waiting for
+   * a code. Does nothing where the timer is off (tests run `runOnce`).
+   */
+  kick(): void {
+    if (this.timer) void this.tick();
+  }
+
   private async tick(): Promise<void> {
     if (this.running) return; // the previous round is still going
     this.running = this.runOnce().catch((error: unknown) =>

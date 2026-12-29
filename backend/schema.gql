@@ -12,6 +12,7 @@ enum AccountAction {
   DEACTIVATE
   PROMOTE
   REMOVE_FROM_STRUCTURE
+  RESET_SECOND_FACTOR
   SEND_ACCOUNT_SETUP
   SET_ADMINISTRATOR
   UPDATE_ACCOUNT
@@ -163,13 +164,21 @@ type Mutation {
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
+  disableSecondFactor(code: String!, token: String!): Boolean!
   discardWaiting(id: ID!): Boolean!
+  enableSecondFactor(code: String!, token: String!): [String!]!
+  forgetTrustedDevices: Boolean!
   inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
   promoteAccount(id: ID!): AccountNode!
+  regenerateRecoveryCodes(code: String!, token: String!): [String!]!
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
+  requestPasswordReset(email: String!): Boolean!
+  resendSecondFactorCode(token: String!): SecondFactorChallenge!
+  resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
+  resetSecondFactor(id: ID!): AccountNode!
   revokeInvitation(id: ID!): Invitation!
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
@@ -178,9 +187,13 @@ type Mutation {
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
   setWaitingEmail(email: String!, id: ID!): ID!
+  signIn(email: String!, password: String!): SignInResult!
+  startEnableSecondFactor(password: String!): SecondFactorChallenge!
+  startSecondFactorChange(password: String!): SecondFactorChallenge!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
+  verifySecondFactor(code: String!, token: String!, trustDevice: Boolean!): Viewer!
 }
 
 type MyProfile {
@@ -212,6 +225,11 @@ enum PartnerStatus {
   LEADER_CLUB
 }
 
+type PasswordResetPreview {
+  email: String!
+  expiresAt: DateTime!
+}
+
 type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
@@ -222,8 +240,10 @@ type Query {
   myInvitations: [Invitation!]!
   myMailings: [Mailing!]!
   myProfile: MyProfile
+  passwordReset(token: String!): PasswordResetPreview
   previewStructureImport(anchorId: ID!, csv: String!): StructureImport!
   recommenderCandidates(id: ID!): [RecommenderCandidate!]!
+  secondFactorSettings: SecondFactorSettings!
   structure: [StructureEntry!]!
   version: String!
   viewer: Viewer
@@ -258,6 +278,20 @@ enum Role {
   SILVER
 }
 
+type SecondFactorChallenge {
+  codeSent: Boolean!
+  resendAt: DateTime!
+  token: String!
+}
+
+type SecondFactorSettings {
+  enabled: Boolean!
+  enabledAt: DateTime
+  recoveryCodesLeft: Int!
+  thisDeviceTrusted: Boolean!
+  trustedDevices: Int!
+}
+
 input SendEmailCodeInput {
   email: String!
   token: String!
@@ -271,6 +305,11 @@ input SendOrgMailingInput {
   subject: String!
   subjectDe: String
   subjectEn: String
+}
+
+type SignInResult {
+  challenge: SecondFactorChallenge
+  viewer: Viewer
 }
 
 type StructureEntry {
@@ -332,6 +371,7 @@ type Viewer {
   isAdministrator: Boolean!
   isSuperAdmin: Boolean!
   locale: String!
+  mfaEnabled: Boolean!
   role: String
   state: String!
 }

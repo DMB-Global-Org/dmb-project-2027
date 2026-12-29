@@ -98,6 +98,7 @@ export function AccountActions({
     (a) =>
       a !== "SEND_ACCOUNT_SETUP" &&
       a !== "CHANGE_ACCOUNT_EMAIL" &&
+      a !== "RESET_SECOND_FACTOR" &&
       !(STRUCTURE_CARD_ACTIONS as readonly string[]).includes(a) &&
       !(DATA_CARD_ACTIONS as readonly string[]).includes(a),
   );

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ChangeEmailButton } from "@/components/change-email-button";
+import { ResetSecondFactorButton } from "@/components/reset-second-factor-button";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { SEND_SETUP_LINKS_MUTATION } from "@/lib/graphql/operations";
 import type { Account } from "@/lib/graphql/types";
 import { useApiErrorText } from "@/lib/use-api-error";
 
-/** The "Account state" card: the password setup link and the e-mail address (decisions 96, 108). */
+/** The "Account state" card: the password setup link, the e-mail address and the reset of 2FA (decisions 96, 108, 124). */
 export function AccountStatusCard({ account }: { account: Account }) {
   const t = useTranslations("account");
   const format = useFormatter();
@@ -27,7 +28,9 @@ export function AccountStatusCard({ account }: { account: Account }) {
   // Until the password is set the card says what is missing, also for a blocked
   // account: it gets no link, but its address can still be corrected.
   const waiting = account.awaitingSetup;
-  if (!canSend && !waiting && !allowed.has("CHANGE_ACCOUNT_EMAIL")) return null;
+  const canReset = allowed.has("RESET_SECOND_FACTOR");
+  const hasButtons = canSend || canReset || allowed.has("CHANGE_ACCOUNT_EMAIL");
+  if (!hasButtons && !waiting) return null;
 
   async function send() {
     setBusy(true);
@@ -62,7 +65,7 @@ export function AccountStatusCard({ account }: { account: Account }) {
             {t("activateNeedsSetup")}
           </Callout>
         )}
-        {(canSend || allowed.has("CHANGE_ACCOUNT_EMAIL")) && (
+        {hasButtons && (
         <div className="flex flex-wrap items-center gap-2">
           {canSend && (
             <Button variant="outline" disabled={busy} onClick={send}>
@@ -70,6 +73,7 @@ export function AccountStatusCard({ account }: { account: Account }) {
             </Button>
           )}
           {allowed.has("CHANGE_ACCOUNT_EMAIL") && <ChangeEmailButton account={account} />}
+          {canReset && <ResetSecondFactorButton account={account} />}
         </div>
         )}
         {error && (

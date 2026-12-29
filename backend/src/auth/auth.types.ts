@@ -8,6 +8,8 @@ export interface AuthContext {
   locale: string;
   /** Organization schema of the account; null for SuperAdministrators. */
   orgSchema: string | null;
+  /** Two-factor authentication is on (decision 124). */
+  mfaEnabled: boolean;
   /** What the permission engine (`can`) needs to know about the account. */
   actor: Actor;
 }

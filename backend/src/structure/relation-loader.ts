@@ -158,6 +158,7 @@ export class RelationLoader {
       .select({
         orgSchema: accounts.orgSchema,
         awaitingSetup: sql<boolean>`${accounts.passwordHash} is null`,
+        secondFactorEnabled: sql<boolean>`${accounts.mfaEnabledAt} is not null`,
       })
       .from(accounts)
       .where(eq(accounts.id, targetAccountId));
@@ -206,6 +207,7 @@ export class RelationLoader {
           : false,
         profileCompleted: partner.profileCompletedAt !== null,
         awaitingSetup: account.awaitingSetup,
+        secondFactorEnabled: account.secondFactorEnabled,
       },
     };
   }

@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 20.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 17.12.2026.
+Status as of 29.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -77,12 +77,12 @@ Titles (pins) above Platinum, e.g. Sapphire, Pearl, Ruby (Emerald and Diamond ar
 
 **Permissions by role**
 
-| Role | Creates accounts | Activates, blocks and unblocks | Changes roles | Sets the Administrator flag | Changes statuses | Promotes to Platinum | Changes the sponsor |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| General, Foundation, Builder, Silver | yes, in their own organization | no | no | no | no | no | yes, in their downline |
-| Platinum, Emerald, Diamond | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization, except themselves and another Platinum | yes, in their own organization | yes, in their own organization | yes, in their organization |
-| Administrator (flag) | yes, in their downline | yes | yes | no | yes | yes | yes, in their downline |
-| SuperAdministrator | yes | yes | yes | yes | yes | yes | yes |
+| Role | Creates accounts | Activates, blocks and unblocks | Changes roles | Sets the Administrator flag | Changes statuses | Promotes to Platinum | Changes the sponsor | Resets 2FA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| General, Foundation, Builder, Silver | yes, in their own organization | no | no | no | no | no | yes, in their downline | yes, in their own downline |
+| Platinum, Emerald, Diamond | yes, in their own organization | yes, in their own organization | yes, in their own organization | yes, in their own organization, except themselves and another Platinum | yes, in their own organization | yes, in their own organization | yes, in their organization | yes, in their own organization |
+| Administrator (flag) | yes, in their downline | yes | yes | no | yes | yes | yes, in their downline | yes, in their own downline |
+| SuperAdministrator | yes | yes | yes | yes | yes | yes | yes | yes |
 
 Nobody can change their own role, and a Platinum also does not change their own status. The role and status of a Platinum are changed by a Platinum in their upline of recommendation (the nearest or a higher one, e.g. the Platinum of a Platinum), any Administrator in the upline, or the SuperAdministrator. They see the account of the Platinum itself, but not their detached organization. Every Platinum structure is completely separate. The previous Platinum sees only a marker at the place where the new Platinum organization was detached.
 
@@ -132,7 +132,20 @@ Before activation a Partner's account is completed with the data agreed earlier:
 - Country of the Partner number (decisions 92 and 94): a two-letter ISO code, chosen from the list (entry "PL - Poland": code and name in the interface language, ordered by code) of countries of the organization's SLOS/CLOS group, i.e. the group of the country of its root Platinum (for an organization from Poland: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). A link of the "Platinum" kind allows any configured country. The number is digits only, 6–12 characters; the pair country + number is unique.
 - The link carries the sponsor and the organization, so the form does not ask for the number of the sponsor or the Platinum. The direct Platinum follows from the organization schema and is not an account field. When generating a link, the inviter may name themselves or a person from their downline as the sponsor.
 - The first accounts are Platinums. The SuperAdministrator generates a link of the "Platinum" kind; after the form is filled in, the application creates a new schema and creates the account in it as the root of the organization with the Platinum role (promotion of an organization with an empty downline). The number of the Platinum's sponsor (a person outside the organization, often outside the application) is a declaration that gets linked once that person appears in the application. The account of such a Platinum is not active at once: it goes through the same two stages as any account.
-- Login: e-mail and password (the password has to be confirmed when it is set; it has 10–128 characters, with no required character classes, decision 115), an own solution in the backend. The e-mail address is verified with a six-digit code when setting the password from a link and when registering from a link (decision 116). Notifications and invitations are sent by MailerSend. There is no password reset by e-mail for 30.11: an authorized person issues a new link to set the password.
+- Login: e-mail and password (the password has to be confirmed when it is set; it has 10–128 characters, with no required character classes, decision 115), an own solution in the backend. The e-mail address is verified with a six-digit code when setting the password from a link and when registering from a link (decision 116). Notifications and invitations are sent by MailerSend. Whoever forgets the password uses “I forgot my password” on the login page (decision 125): a one-time link valid for an hour goes to the login address (at most 1 a minute and 3 an hour; a new one cancels the previous one). The answer of the application does not reveal whether an account exists. A blocked account gets no link, and an account without a password gets its link from a person in the upline. After the change all sessions and trusted devices end, the holder gets an e-mail, and 2FA stays on. Two-factor authentication (2FA): below (decision 124).
+
+**Two-factor authentication (2FA)** (decision 124; stage 1, the e-mail code, implemented on 29.12.2026, not yet deployed; passkeys, TOTP and the list of 2FA-only features: later stages)
+
+- Everyone can turn 2FA on and off in “My profile”. Turning it off has to be confirmed with the second factor.
+- Methods to choose from once it is on: a code sent by e-mail (always to the login address), passkeys (several are possible) and a TOTP app (QR code and a text key). SMS is not used because of the cost.
+- Login: password, then the second factor; the session is created only after both. A passkey also allows logging in without a password.
+- One-time recovery codes and a “trust this device for 30 days” option.
+- Anyone who logs in with a password only sees a window after login recommending 2FA: it can be closed, or it leads to the profile settings. The note about unavailable features is shown only to people who have such features.
+- Features available only with 2FA on: structure import, organizational mailing, blocking and unblocking accounts, changing roles and statuses, editing other people's data, resetting someone else's 2FA. The restriction is switched on only when all methods work in production. 2FA grants no permissions: the permission matrix still applies.
+- The link to set a password does not bypass 2FA: with 2FA on, the second factor is required after the password is set.
+- Resetting someone else's 2FA: the same people who can issue that person a link to set the password; an entry in the log and an e-mail to the account holder. The SuperAdministrator regains access with a script on the server.
+- Passkeys are bound to the domain `dmbglobal.pl`.
+- Code rules: valid for 10 minutes, re-sent after 60 s, at most 5 an hour, 5 tries per code and 10 wrong entries per account within 15 minutes. Turning 2FA on ends the other sessions; the account holder gets an e-mail when it is turned on, off or reset.
 
 **Account administration**
 
@@ -222,6 +235,8 @@ Shared data is in the main schema, and every Platinum structure has its own Post
 | Account (directory) | main | e-mail, date of e-mail verification (decision 116), password (hash), organization schema, SuperAdministrator, language, Partner number and country (unique together when a number exists; empty for an Administrator without a number, decision 97) |
 | Import waiting room | main | organization, anchor and importer, Partner number and country, first and last name, phone, reason (no e-mail / e-mail used), the sponsor from the file, stand-in sponsor, date used or discarded (decision 101) |
 | Pending placement | main | organization, account, number and country of the sponsor it is to go under after that sponsor registers (decision 101) |
+| Two-factor authentication | main | account, methods (e-mail, passkeys: identifier and public key, TOTP: encrypted secret), hashes of recovery codes, trusted devices, failed attempts (decision 124) |
+| Password reset token | main | token hash, account, validity, use, revocation (decision 125) |
 | Session | main | token hash, account, validity, revocation |
 | Outbox (notifications) | main | message type, recipient, language, template data (deleted after sending), state, attempts, mailing |
 | Organizational mailing | main | sender, lowest role of recipients, subject and content (PL and optionally DE and EN), number of recipients |

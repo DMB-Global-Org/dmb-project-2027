@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 20.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 29.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -37,6 +37,8 @@ Stand: 20.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Import: PL- und EN-Dateien, SLOS/CLOS-Länder, die Person, für die importiert wird | polnische und englische Kopfzeilen, Zeilen aus den Ländern der Gruppe der Organisation, Überspringen der ersten Zeile mit der Nummer des Ankers, Hinweis zur Dateisprache | 98, 99 |
 | Importbericht, Warnung bei der Beförderung | Karte mit Ergebnis und den übersprungenen Personen, Zahlen der Übersprungenen nach Grund im Log, Warnung im Beförderungsdialog | 100 |
 | Wartezimmer des Imports und Platzierungsautomat | Personen mit fehlender oder verwendeter E-Mail im Wartezimmer, Einladungslink, Platzierung am gemerkten Platz bei der Registrierung | 101 |
+| Zwei-Faktor-Authentifizierung, Stufe 1 | E-Mail-Code nach dem Passwort, Wiederherstellungscodes, vertrauenswürdige Geräte (30 Tage), Zurücksetzen fremder 2FA, Empfehlungsfenster, Abschnitt „Sicherheit“ im Profil; Migration 0016 | 124 |
+| Passwort zurücksetzen | „Passwort vergessen“ auf der Anmeldeseite, Link für eine Stunde, E-Mail nach der Änderung; Migration 0017 | 125 |
 
 ## Gestrichen oder verschoben
 

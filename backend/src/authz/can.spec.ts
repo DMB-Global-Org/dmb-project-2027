@@ -49,6 +49,7 @@ const outsideTarget = (over: Partial<TargetFacts> = {}): TargetFacts => ({
   actorIsAboveOrg: false,
   profileCompleted: true,
   awaitingSetup: false,
+  secondFactorEnabled: false,
   ...over,
 });
 
@@ -1073,6 +1074,10 @@ describe('completeness', () => {
         action: 'CHANGE_ACCOUNT_EMAIL',
         target: downlineTarget({ awaitingSetup: true }),
       },
+      RESET_SECOND_FACTOR: {
+        action: 'RESET_SECOND_FACTOR',
+        target: downlineTarget({ secondFactorEnabled: true }),
+      },
     };
 
     for (const request of Object.values(everything)) {
@@ -1285,5 +1290,52 @@ describe('the link to set a password (decision 96)', () => {
         ),
       ),
     ).toBe(true);
+  });
+});
+
+// Turning somebody else's 2FA off (decision 124): each row of the permission
+// table, plus the limits shared with the other account actions.
+describe('can: RESET_SECOND_FACTOR', () => {
+  const enabled = { secondFactorEnabled: true };
+  const reset = (persona: Persona, facts: TargetFacts) =>
+    can(actorOf(persona), { action: 'RESET_SECOND_FACTOR', target: facts });
+
+  it.each(PERSONAS)('lets %s reset somebody in their own downline', (persona) => {
+    expect(reset(persona, downlineTarget(enabled))).toEqual({ allowed: true });
+  });
+
+  it.each(PERSONAS)('%s outside their scope', (persona) => {
+    expect(reset(persona, outsideTarget(enabled)).allowed).toBe(
+      persona === 'SUPER_ADMINISTRATOR',
+    );
+  });
+
+  it('lets a Platinum reset anybody in their own organization', () => {
+    expect(
+      reset('PLATINUM', outsideTarget({ ...enabled, sameOrg: true })),
+    ).toEqual({ allowed: true });
+  });
+
+  it('refuses when there is nothing to turn off', () => {
+    expect(reset('SUPER_ADMINISTRATOR', downlineTarget())).toEqual({
+      allowed: false,
+      reason: 'invalid_state',
+    });
+  });
+
+  it('refuses for oneself, a removed account and an actor awaiting activation', () => {
+    expect(
+      reset('SUPER_ADMINISTRATOR', outsideTarget({ ...enabled, isSelf: true }))
+        .allowed,
+    ).toBe(false);
+    expect(
+      reset('PLATINUM', downlineTarget({ ...enabled, removed: true })).allowed,
+    ).toBe(false);
+    expect(
+      can(actorOf('PLATINUM', 'PENDING_ACTIVATION'), {
+        action: 'RESET_SECOND_FACTOR',
+        target: downlineTarget(enabled),
+      }).allowed,
+    ).toBe(false);
   });
 });

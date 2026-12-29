@@ -20,6 +20,18 @@ import {
   renderRecommenderChanged,
 } from './recommender-changed.js';
 import {
+  renderSecondFactorChanged,
+  renderSecondFactorCode,
+  type SecondFactorChangedMailPayload,
+  type SecondFactorCodeMailPayload,
+} from './second-factor.js';
+import {
+  type PasswordChangedMailPayload,
+  type PasswordResetMailPayload,
+  renderPasswordChanged,
+  renderPasswordReset,
+} from './password-reset.js';
+import {
   type ProfileCompletedMailPayload,
   renderProfileCompleted,
 } from './profile-completed.js';
@@ -33,6 +45,10 @@ export interface NotificationPayloads {
   orgMailing: OrgMailingMailPayload;
   accountSetup: AccountSetupMailPayload;
   emailVerification: EmailVerificationMailPayload;
+  secondFactorCode: SecondFactorCodeMailPayload;
+  secondFactorChanged: SecondFactorChangedMailPayload;
+  passwordReset: PasswordResetMailPayload;
+  passwordChanged: PasswordChangedMailPayload;
 }
 export type NotificationType = keyof NotificationPayloads;
 
@@ -49,6 +65,10 @@ const RENDERERS: {
   orgMailing: renderOrgMailing,
   accountSetup: renderAccountSetup,
   emailVerification: renderEmailVerification,
+  secondFactorCode: renderSecondFactorCode,
+  secondFactorChanged: renderSecondFactorChanged,
+  passwordReset: renderPasswordReset,
+  passwordChanged: renderPasswordChanged,
 };
 
 /** An unknown or unsupported language falls back to Polish (rule 10). */

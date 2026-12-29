@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Bereitstellung und Umgebungen
 
-Stand: 17.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
+Stand: 29.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
 
 ## Umgebungen und Adressen
 
@@ -81,6 +81,7 @@ Ein Einstiegspunkt: `pnpm local <befehl>` (aus dem Hauptverzeichnis; Entscheidun
 | `pnpm local pull` | holt die Produktion (nur lesend, Adresse aus `.env.production.local`) nach `_backup/prod/` und spielt sie lokal ein, wobei die lokalen Daten ersetzt werden |
 | `pnpm local snap [name]` | Snapshot der lokalen Datenbank nach `_backup/local/` |
 | `pnpm local restore [name]` | zurück zu einem Snapshot (ohne Namen: der letzte) |
+| `pnpm local 2fa-off` | schaltet 2FA für alle Konten der lokalen Datenbank (Produktionskopie) ab |
 | `pnpm local reset` | zurück zur letzten Kopie der Produktion |
 | `pnpm local migrate` | Migrationen des aktuellen Branches auf der lokalen Datenbank |
 | `pnpm local empty` | Struktur ohne Daten (Leeren, Migrationen) und SuperAdministrator aus `.env.superadmin` |

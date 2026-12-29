@@ -66,6 +66,8 @@ export const accounts = appSchema.table(
     // Null until then; accounts that had a password before the code existed
     // were marked as verified by the migration.
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
+    // Two-factor authentication is on since then (decision 124); null = off.
+    mfaEnabledAt: timestamp('mfa_enabled_at', { withTimezone: true }),
     // Partner number (ABO# / Numer PA / Geschäftspartnernummer) and the
     // country that issued it; unique together across all organizations.
     partnerNumber: text('partner_number'),

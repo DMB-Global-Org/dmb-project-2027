@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 20.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -35,6 +35,8 @@ Stan na 20.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Import: pliki PL i EN, kraje SLOS/CLOS, osoba, dla której importujemy | nagłówki polskie i angielskie, wiersze z krajów grupy organizacji, pominięcie pierwszego wiersza z numerem kotwicy, podpowiedź o języku pliku | 98, 99 |
 | Raport z importu, ostrzeżenie przy awansie | karta z wynikiem i pominiętymi osobami, liczby pominiętych według powodów w logu, ostrzeżenie w oknie awansu | 100 |
 | Poczekalnia importu i automat wpinania | osoby z brakującym lub zajętym e-mailem w poczekalni, link zaproszenia, wpinanie w zapamiętane miejsce przy rejestracji | 101 |
+| Weryfikacja dwuskładnikowa, etap 1 | kod e-mail po haśle, kody zapasowe, zaufane urządzenia (30 dni), reset cudzego 2FA, okno z rekomendacją, sekcja „Bezpieczeństwo” w profilu; migracja 0016 | 124 |
+| Reset hasła | „Nie pamiętam hasła” na stronie logowania, link na godzinę, e-mail po zmianie; migracja 0017 | 125 |
 
 ## Wycięte lub odroczone
 

@@ -1,9 +1,9 @@
 import { eq } from 'drizzle-orm';
 import type { Database } from '../db/database.tokens.js';
-import { accounts } from '../db/schema/index.js';
+import { accounts, mfaRecoveryCodes, trustedDevices } from '../db/schema/index.js';
 import { checkPasswordStrength, hashPassword } from './password.js';
 
-export type EnsureSuperAdminResult = 'created' | 'exists' | 'password_reset';
+export type EnsureSuperAdminResult = 'created' | 'exists' | 'password_reset' | 'second_factor_reset';
 
 /**
  * Creates the SuperAdministrator account (it exists from the first start of
@@ -12,7 +12,12 @@ export type EnsureSuperAdminResult = 'created' | 'exists' | 'password_reset';
  */
 export async function ensureSuperAdmin(
   db: Database,
-  input: { email: string; password: string; resetPassword?: boolean },
+  input: {
+    email: string;
+    password: string;
+    resetPassword?: boolean;
+    resetSecondFactor?: boolean;
+  },
 ): Promise<EnsureSuperAdminResult> {
   const email = input.email.trim().toLowerCase();
   if (!email.includes('@')) throw new Error('Invalid e-mail address');
@@ -34,6 +39,20 @@ export async function ensureSuperAdmin(
   }
   if (!existing.isSuperAdmin) {
     throw new Error(`${email} already belongs to a Partner account`);
+  }
+  if (input.resetSecondFactor) {
+    await db
+      .update(accounts)
+      .set({ mfaEnabledAt: null })
+      .where(eq(accounts.id, existing.id));
+    // Trusted devices and recovery codes of the old setup go with it.
+    await db
+      .delete(mfaRecoveryCodes)
+      .where(eq(mfaRecoveryCodes.accountId, existing.id));
+    await db
+      .delete(trustedDevices)
+      .where(eq(trustedDevices.accountId, existing.id));
+    if (!input.resetPassword) return 'second_factor_reset';
   }
   if (!input.resetPassword) return 'exists';
 

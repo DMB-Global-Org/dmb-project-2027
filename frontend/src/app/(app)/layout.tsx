@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import type { NavKey } from "@/components/app-nav";
 import { AppShell } from "@/components/app-shell";
+import { SecondFactorReminder } from "@/components/second-factor-reminder";
 import { VersionLabel } from "@/components/version-label";
 import { canSendMailing } from "@/lib/graphql/types";
 import { requireViewer } from "@/lib/graphql/viewer";
@@ -41,6 +42,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       initiallyHidden={cookieStore.get(SIDEBAR_COOKIE)?.value === SIDEBAR_HIDDEN}
     >
       {children}
+      {viewer.state === "ACTIVE" && !viewer.mfaEnabled && <SecondFactorReminder />}
     </AppShell>
   );
 }

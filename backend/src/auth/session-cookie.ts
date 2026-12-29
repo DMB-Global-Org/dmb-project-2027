@@ -14,6 +14,13 @@ export class SessionCookie {
     });
   }
 
+  setDevice(res: Response, token: string, expiresAt: Date): void {
+    res.cookie(this.config.deviceCookieName, token, {
+      ...this.options(),
+      expires: expiresAt,
+    });
+  }
+
   clear(res: Response): void {
     res.clearCookie(this.config.cookieName, this.options());
   }

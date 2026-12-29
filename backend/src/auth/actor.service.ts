@@ -25,6 +25,7 @@ export class ActorService {
       accountId: account.id,
       email: account.email,
       locale: account.locale,
+      mfaEnabled: account.mfaEnabledAt !== null,
     };
 
     if (account.isSuperAdmin) {

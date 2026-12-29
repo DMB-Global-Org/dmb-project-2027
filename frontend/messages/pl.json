@@ -34,11 +34,11 @@
     "DIAMOND": "Diament"
   },
   "administrator": {
-      "flag": "Jest Administratorem",
-      "flagSection": "Administrator",
-      "flagHint": "Administrator ma dodatkowe uprawnienia dotyczące wszystkich kont w swojej dolnej linii rekomendacji.",
-      "badge": "Administrator",
-      "superAdministrator": "SuperAdministrator"
+    "flag": "Jest Administratorem",
+    "flagSection": "Administrator",
+    "flagHint": "Administrator ma dodatkowe uprawnienia dotyczące wszystkich kont w swojej dolnej linii rekomendacji.",
+    "badge": "Administrator",
+    "superAdministrator": "SuperAdministrator"
   },
   "statuses": {
     "INACTIVE": "Nieczynny",
@@ -78,7 +78,8 @@
   },
   "login": {
     "title": "Logowanie",
-    "submit": "Zaloguj"
+    "submit": "Zaloguj",
+    "forgot": "Nie pamiętam hasła"
   },
   "register": {
     "title": "Załóż konto",
@@ -185,7 +186,11 @@
     "EMAIL_CODE_INVALID": "Nieprawidłowy kod. Pozostało prób: {attemptsLeft}.",
     "EMAIL_CODE_EXPIRED": "Kod wygasł albo wykorzystano wszystkie próby. Poproś o nowy kod.",
     "EMAIL_NOT_VERIFIED": "Najpierw zweryfikuj adres e-mail kodem z wiadomości.",
-    "SERVER_ERROR": "Błąd serwera. Spróbuj ponownie za chwilę."
+    "SERVER_ERROR": "Błąd serwera. Spróbuj ponownie za chwilę.",
+    "SECOND_FACTOR_REQUIRED": "To konto wymaga weryfikacji dwuskładnikowej. Odśwież stronę i zaloguj się ponownie.",
+    "SECOND_FACTOR_INVALID": "Nieprawidłowy kod.",
+    "SECOND_FACTOR_EXPIRED": "Czas na potwierdzenie minął. Zacznij od nowa.",
+    "PASSWORD_RESET_INVALID": "Ten link jest nieważny, wygasł albo został już użyty."
   },
   "account": {
     "back": "Struktura",
@@ -246,7 +251,10 @@
     "accountStateSection": "Stan konta",
     "setupLinkNone": "Właściciel nie ma jeszcze hasła. Link do jego ustawienia nie był wysłany albo wygasł.",
     "setupLinkSent": "Link do ustawienia hasła wysłany, ważny do {until}.",
-    "sendSetupLink": "Wyślij e-mail z linkiem do ustawienia hasła"
+    "sendSetupLink": "Wyślij e-mail z linkiem do ustawienia hasła",
+    "resetSecondFactor": "Zresetuj 2FA",
+    "resetSecondFactorTitle": "Zresetować 2FA: {name}?",
+    "resetSecondFactorText": "Weryfikacja dwuskładnikowa tego konta zostanie wyłączona, a kody zapasowe i zaufane urządzenia usunięte. Właściciel konta dostanie e-mail. Zrób to tylko wtedy, gdy masz pewność, że prosi o to właśnie ta osoba."
   },
   "reasons": {
     "actor_not_active": "Twoje konto nie jest aktywne.",
@@ -417,5 +425,67 @@
     "unverified": "Niezweryfikowany",
     "hint": "Wpisz adres e-mail i kliknij „Weryfikuj”, aby wysłać kod.",
     "notReceived": "Nie dotarł kod?"
+  },
+  "secondStep": {
+    "title": "Weryfikacja dwuskładnikowa",
+    "sent": "Wysłaliśmy kod na Twój adres e-mail. Jest ważny {minutes} minut.",
+    "notSent": "Wysłano już zbyt wiele kodów w ciągu godziny. Użyj kodu zapasowego albo spróbuj później.",
+    "codeLabel": "Kod z e-maila",
+    "digit": "Cyfra {n} z 6",
+    "recoveryLabel": "Kod zapasowy",
+    "useRecovery": "Użyj kodu zapasowego",
+    "useEmail": "Użyj kodu z e-maila",
+    "trust": "Ufaj temu urządzeniu przez 30 dni",
+    "confirm": "Potwierdź",
+    "resend": "Wyślij ponownie",
+    "resendIn": "Wyślij ponownie za {seconds} s",
+    "restart": "Zacznij od nowa"
+  },
+  "security": {
+    "title": "Bezpieczeństwo",
+    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kodem z e-maila.",
+    "on": "Włączona",
+    "off": "Wyłączona",
+    "enable": "Włącz 2FA",
+    "disable": "Wyłącz 2FA",
+    "password": "Twoje hasło",
+    "continue": "Dalej",
+    "cancel": "Anuluj",
+    "codesLeft": "Niewykorzystane kody zapasowe: {count}",
+    "devices": "Zaufane urządzenia: {count}",
+    "newCodes": "Nowe kody zapasowe",
+    "forgetDevices": "Usuń zaufane urządzenia",
+    "codesTitle": "Kody zapasowe",
+    "codesText": "Zapisz je teraz w bezpiecznym miejscu. Pokazujemy je tylko raz, a każdy działa jeden raz. Przydadzą się, gdy nie będziesz mieć dostępu do poczty.",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "codesDone": "Kody zapisane",
+    "enabled": "Włączono weryfikację dwuskładnikową.",
+    "disabled": "Wyłączono weryfikację dwuskładnikową.",
+    "devicesForgotten": "Usunięto zaufane urządzenia."
+  },
+  "reminder": {
+    "title": "Włącz weryfikację dwuskładnikową",
+    "text": "Logujesz się samym hasłem. Zalecamy włączenie weryfikacji dwuskładnikowej (2FA).",
+    "future": "W przyszłości część funkcji będzie dostępna tylko z włączonym 2FA.",
+    "close": "Zamknij",
+    "enable": "Włącz 2FA"
+  },
+  "forgot": {
+    "title": "Nie pamiętam hasła",
+    "intro": "Podaj adres e-mail, którym się logujesz. Wyślemy link do ustawienia nowego hasła.",
+    "submit": "Wyślij link",
+    "sent": "Jeśli dla tego adresu istnieje konto z hasłem, wysłaliśmy na niego link ważny godzinę. Sprawdź też folder ze spamem. Konto z importu, bez hasła, dostaje link od osoby z górnej linii.",
+    "back": "Wróć do logowania"
+  },
+  "reset": {
+    "title": "Ustaw nowe hasło",
+    "submit": "Zapisz hasło",
+    "mismatch": "Hasła nie są takie same.",
+    "done": "Hasło zostało zmienione, a wszystkie urządzenia wylogowane. Zaloguj się nowym hasłem.",
+    "signIn": "Przejdź do logowania",
+    "invalidTitle": "Link nie działa",
+    "invalidText": "Link jest nieważny, wygasł albo został już użyty.",
+    "again": "Poproś o nowy link"
   }
 }

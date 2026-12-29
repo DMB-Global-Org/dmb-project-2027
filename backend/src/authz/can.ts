@@ -58,6 +58,8 @@ export function can(actor: Actor, request: Request): Decision {
       return canSendAccountSetup(actor, request.target);
     case 'CHANGE_ACCOUNT_EMAIL':
       return canChangeAccountEmail(actor, request.target);
+    case 'RESET_SECOND_FACTOR':
+      return canResetSecondFactor(actor, request.target);
     case 'INVITE_PLATINUM':
       return isSuperAdmin(actor) ? ALLOW : deny('insufficient_role');
     case 'ACTIVATE':
@@ -204,6 +206,18 @@ function canSendAccountSetup(actor: Actor, target: TargetFacts): Decision {
   if (!target.awaitingSetup || target.state === 'DEACTIVATED') {
     return deny('invalid_state');
   }
+  if (isSuperAdmin(actor) || target.actorIsAncestor) return ALLOW;
+  return inAdminScope(actor, target) ? ALLOW : deny('not_in_scope');
+}
+
+/**
+ * Turning somebody else's 2FA off (decision 124): the same people who may send
+ * the link to set a password, once there is something to turn off.
+ */
+function canResetSecondFactor(actor: Actor, target: TargetFacts): Decision {
+  const common = commonTargetChecks(target);
+  if (common) return common;
+  if (!target.secondFactorEnabled) return deny('invalid_state');
   if (isSuperAdmin(actor) || target.actorIsAncestor) return ALLOW;
   return inAdminScope(actor, target) ? ALLOW : deny('not_in_scope');
 }
