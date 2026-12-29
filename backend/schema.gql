@@ -155,6 +155,7 @@ type Mailing {
 
 type Mutation {
   activateAccount(id: ID!): AccountNode!
+  addPasskey(name: String!, passkey: PasskeyProofInput!): Boolean!
   changeAccountEmail(email: String!, id: ID!): AccountNode!
   changeAccountRecommender(id: ID!, recommenderId: ID!): AccountNode!
   changeAccountRole(id: ID!, role: Role!): AccountNode!
@@ -164,36 +165,42 @@ type Mutation {
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
-  disableSecondFactor(code: String!, token: String!): Boolean!
+  disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!): Boolean!
   discardWaiting(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
+  finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
   forgetTrustedDevices: Boolean!
   inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
   promoteAccount(id: ID!): AccountNode!
-  regenerateRecoveryCodes(code: String!, token: String!): [String!]!
+  regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!): [String!]!
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
+  removePasskey(code: String, id: ID!, passkey: PasskeyProofInput, token: String!): Boolean!
   requestPasswordReset(email: String!): Boolean!
   resendSecondFactorCode(token: String!): SecondFactorChallenge!
   resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
   resetSecondFactor(id: ID!): AccountNode!
   revokeInvitation(id: ID!): Invitation!
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
+  secondFactorPasskeyOptions(token: String!): PasskeyRequest!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
   sendRegistrationEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
+  setSecondFactorEmailCode(code: String, enabled: Boolean!, passkey: PasskeyProofInput, token: String!): Boolean!
   setWaitingEmail(email: String!, id: ID!): ID!
   signIn(email: String!, password: String!): SignInResult!
   startEnableSecondFactor(password: String!): SecondFactorChallenge!
+  startPasskeyLogin: PasskeyRequest!
+  startPasskeyRegistration(code: String, passkey: PasskeyProofInput, token: String!): PasskeyRequest!
   startSecondFactorChange(password: String!): SecondFactorChallenge!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
-  verifySecondFactor(code: String!, token: String!, trustDevice: Boolean!): Viewer!
+  verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, trustDevice: Boolean!): Viewer!
 }
 
 type MyProfile {
@@ -223,6 +230,24 @@ enum PartnerStatus {
   GO_MAGIC
   INACTIVE
   LEADER_CLUB
+}
+
+type Passkey {
+  backedUp: Boolean!
+  createdAt: DateTime!
+  id: ID!
+  lastUsedAt: DateTime
+  name: String!
+}
+
+input PasskeyProofInput {
+  response: String!
+  token: String!
+}
+
+type PasskeyRequest {
+  options: String!
+  token: String!
 }
 
 type PasswordResetPreview {
@@ -280,13 +305,17 @@ enum Role {
 
 type SecondFactorChallenge {
   codeSent: Boolean!
+  emailAllowed: Boolean!
+  passkey: Boolean!
   resendAt: DateTime!
   token: String!
 }
 
 type SecondFactorSettings {
+  emailCodeEnabled: Boolean!
   enabled: Boolean!
   enabledAt: DateTime
+  passkeys: [Passkey!]!
   recoveryCodesLeft: Int!
   thisDeviceTrusted: Boolean!
   trustedDevices: Int!

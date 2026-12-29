@@ -1,6 +1,11 @@
 import { eq } from 'drizzle-orm';
 import type { Database } from '../db/database.tokens.js';
-import { accounts, mfaRecoveryCodes, trustedDevices } from '../db/schema/index.js';
+import {
+  accounts,
+  mfaRecoveryCodes,
+  trustedDevices,
+  webauthnCredentials,
+} from '../db/schema/index.js';
 import { checkPasswordStrength, hashPassword } from './password.js';
 
 export type EnsureSuperAdminResult = 'created' | 'exists' | 'password_reset' | 'second_factor_reset';
@@ -43,12 +48,15 @@ export async function ensureSuperAdmin(
   if (input.resetSecondFactor) {
     await db
       .update(accounts)
-      .set({ mfaEnabledAt: null })
+      .set({ mfaEnabledAt: null, mfaEmailDisabledAt: null })
       .where(eq(accounts.id, existing.id));
     // Trusted devices and recovery codes of the old setup go with it.
     await db
       .delete(mfaRecoveryCodes)
       .where(eq(mfaRecoveryCodes.accountId, existing.id));
+    await db
+      .delete(webauthnCredentials)
+      .where(eq(webauthnCredentials.accountId, existing.id));
     await db
       .delete(trustedDevices)
       .where(eq(trustedDevices.accountId, existing.id));

@@ -39,6 +39,9 @@ const envSchema = z
       .url()
       .default('http://localhost:3000')
       .transform((value) => value.replace(/\/+$/, '')),
+    // Domain passkeys are bound to (decision 126); the host of APP_BASE_URL
+    // when unset. Changing it later makes every passkey useless.
+    WEBAUTHN_RP_ID: z.string().min(1).optional(),
     // How long a login lasts.
     SESSION_TTL_DAYS: z.coerce.number().int().positive().default(14),
     // Number of reverse proxies in front of the app (Render, Vercel). With it
@@ -63,6 +66,15 @@ const envSchema = z
     MAIL_DISPATCH_INTERVAL_MS: z.coerce.number().int().min(0).default(10_000),
   })
   .superRefine((env, ctx) => {
+    const host = new URL(env.APP_BASE_URL).hostname;
+    const rpID = env.WEBAUTHN_RP_ID;
+    if (rpID && host !== rpID && !host.endsWith(`.${rpID}`)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['WEBAUTHN_RP_ID'],
+        message: 'WEBAUTHN_RP_ID must be the host of APP_BASE_URL or its parent',
+      });
+    }
     // A development database holds real addresses (imports, copies of
     // production), so reaching them must be a deliberate choice.
     const production = env.NODE_ENV === 'production' || env.RENDER === 'true';

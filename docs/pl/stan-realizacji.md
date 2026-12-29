@@ -37,6 +37,7 @@ Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Poczekalnia importu i automat wpinania | osoby z brakującym lub zajętym e-mailem w poczekalni, link zaproszenia, wpinanie w zapamiętane miejsce przy rejestracji | 101 |
 | Weryfikacja dwuskładnikowa, etap 1 | kod e-mail po haśle, kody zapasowe, zaufane urządzenia (30 dni), reset cudzego 2FA, okno z rekomendacją, sekcja „Bezpieczeństwo” w profilu; migracja 0016 | 124 |
 | Reset hasła | „Nie pamiętam hasła” na stronie logowania, link na godzinę, e-mail po zmianie; migracja 0017 | 125 |
+| Weryfikacja dwuskładnikowa, etap 2 | klucze dostępu (WebAuthn): logowanie bez hasła, drugi składnik, lista w profilu, wyłączanie kodu e-mail; migracja 0018; przed wdrożeniem `WEBAUTHN_RP_ID` na Renderze | 126 |
 
 ## Wycięte lub odroczone
 

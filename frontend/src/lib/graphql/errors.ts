@@ -27,6 +27,9 @@ export const API_ERROR_CODES = [
   "SECOND_FACTOR_INVALID",
   "SECOND_FACTOR_EXPIRED",
   "PASSWORD_RESET_INVALID",
+  "PASSKEY_FAILED",
+  "PASSKEY_LIMIT",
+  "EMAIL_CODE_REQUIRED",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number] | "NETWORK" // the browser could not reach the app at all (no connection)

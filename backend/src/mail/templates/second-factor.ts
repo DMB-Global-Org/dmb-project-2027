@@ -9,7 +9,15 @@ export interface SecondFactorCodeMailPayload {
 }
 
 export interface SecondFactorChangedMailPayload {
-  change: 'enabled' | 'disabled' | 'reset';
+  change:
+    | 'enabled'
+    | 'disabled'
+    | 'reset'
+    // Passkeys (decision 126).
+    | 'passkeyAdded'
+    | 'passkeyRemoved'
+    | 'emailCodeOff'
+    | 'emailCodeOn';
 }
 
 interface CodeTexts {
@@ -95,6 +103,22 @@ const CHANGED_TEXTS: Record<
         subject: 'Weryfikacja dwuskładnikowa zresetowana',
         body: 'Uprawniona osoba zresetowała weryfikację dwuskładnikową Twojego konta w aplikacji dMb Global Projekt 2027. Logujesz się teraz samym hasłem; włącz ją ponownie w profilu.',
       },
+      passkeyAdded: {
+        subject: 'Dodano klucz dostępu',
+        body: 'Do Twojego konta w aplikacji dMb Global Projekt 2027 dodano klucz dostępu.',
+      },
+      passkeyRemoved: {
+        subject: 'Usunięto klucz dostępu',
+        body: 'Z Twojego konta w aplikacji dMb Global Projekt 2027 usunięto klucz dostępu.',
+      },
+      emailCodeOff: {
+        subject: 'Kod e-mail wyłączony',
+        body: 'Na Twoim koncie w aplikacji dMb Global Projekt 2027 wyłączono kod e-mail. Drugim składnikiem jest klucz dostępu albo kod zapasowy.',
+      },
+      emailCodeOn: {
+        subject: 'Kod e-mail włączony',
+        body: 'Na Twoim koncie w aplikacji dMb Global Projekt 2027 włączono z powrotem kod e-mail.',
+      },
     },
   },
   de: {
@@ -114,6 +138,22 @@ const CHANGED_TEXTS: Record<
         subject: 'Zwei-Faktor-Authentifizierung zurückgesetzt',
         body: 'Eine berechtigte Person hat die Zwei-Faktor-Authentifizierung Ihres Kontos in der Anwendung dMb Global Projekt 2027 zurückgesetzt. Sie melden sich jetzt nur mit dem Passwort an; schalten Sie sie im Profil wieder ein.',
       },
+      passkeyAdded: {
+        subject: 'Passkey hinzugefügt',
+        body: 'Ihrem Konto in der Anwendung dMb Global Projekt 2027 wurde ein Passkey hinzugefügt.',
+      },
+      passkeyRemoved: {
+        subject: 'Passkey entfernt',
+        body: 'Von Ihrem Konto in der Anwendung dMb Global Projekt 2027 wurde ein Passkey entfernt.',
+      },
+      emailCodeOff: {
+        subject: 'E-Mail-Code ausgeschaltet',
+        body: 'Für Ihr Konto in der Anwendung dMb Global Projekt 2027 wurde der E-Mail-Code ausgeschaltet. Zweiter Faktor ist ein Passkey oder ein Wiederherstellungscode.',
+      },
+      emailCodeOn: {
+        subject: 'E-Mail-Code eingeschaltet',
+        body: 'Für Ihr Konto in der Anwendung dMb Global Projekt 2027 wurde der E-Mail-Code wieder eingeschaltet.',
+      },
     },
   },
   en: {
@@ -131,6 +171,22 @@ const CHANGED_TEXTS: Record<
       reset: {
         subject: 'Two-factor authentication reset',
         body: 'An authorized person reset the two-factor authentication of your account in the dMb Global Project 2027 application. You now sign in with the password only; turn it on again in your profile.',
+      },
+      passkeyAdded: {
+        subject: 'Passkey added',
+        body: 'A passkey was added to your account in the dMb Global Project 2027 application.',
+      },
+      passkeyRemoved: {
+        subject: 'Passkey removed',
+        body: 'A passkey was removed from your account in the dMb Global Project 2027 application.',
+      },
+      emailCodeOff: {
+        subject: 'E-mail code turned off',
+        body: 'The e-mail code was turned off for your account in the dMb Global Project 2027 application. The second factor is a passkey or a recovery code.',
+      },
+      emailCodeOn: {
+        subject: 'E-mail code turned on',
+        body: 'The e-mail code was turned on again for your account in the dMb Global Project 2027 application.',
       },
     },
   },
