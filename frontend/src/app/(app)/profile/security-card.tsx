@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { PasskeyList } from "./passkey-list";
@@ -44,7 +44,6 @@ type Purpose = "enable" | "disable" | "codes" | "addKey" | "removeKey" | "addApp
 /** Two-factor authentication of one's own account (decision 124). */
 export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
   const t = useTranslations("security");
-  const format = useFormatter();
   const errorText = useApiErrorText();
   const router = useRouter();
   const [purpose, setPurpose] = useState<Purpose | null>(null);
@@ -58,7 +57,7 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
   // The secret of a new app, waiting for its first code.
   const [appSetup, setAppSetup] = useState<TotpSetup | null>(null);
   // A key or an app can stand in for the e-mailed code.
-  const hasStrongMethod = settings.passkeys.length > 0 || settings.totpAddedAt !== null;
+  const hasStrongMethod = settings.passkeys.length > 0 || settings.totpApp !== null;
 
   function reset() {
     setPurpose(null);
@@ -272,28 +271,34 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
             ) : (
               <p className="text-sm text-muted-foreground">{t("passkeyNone")}</p>
             )}
-            {(settings.totpAvailable || settings.totpAddedAt) && (
+            {(settings.totpAvailable || settings.totpApp) && (
               <>
                 <p className="font-medium">{t("app")}</p>
-                <p className="text-sm text-muted-foreground">
-                  {settings.totpAddedAt
-                    ? t("appSince", {
-                        date: format.dateTime(new Date(settings.totpAddedAt), { dateStyle: "medium" }),
-                      })
-                    : t("appNone")}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {settings.totpAvailable && (
+                {settings.totpApp ? (
+                  <PasskeyList
+                    passkeys={[
+                      {
+                        id: "app",
+                        name: settings.totpApp.name ?? t("app"),
+                        createdAt: settings.totpApp.addedAt,
+                        lastUsedAt: settings.totpApp.lastUsedAt,
+                      },
+                    ]}
+                    onRemove={() => {
+                      setError(null);
+                      setPurpose("removeApp");
+                    }}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("appNone")}</p>
+                )}
+                {settings.totpAvailable && (
+                  <div>
                     <Button variant="outline" onClick={() => { setError(null); setPurpose("addApp"); }}>
-                      {settings.totpAddedAt ? t("appReplace") : t("appAdd")}
+                      {settings.totpApp ? t("appReplace") : t("appAdd")}
                     </Button>
-                  )}
-                  {settings.totpAddedAt && (
-                    <Button variant="outline" onClick={() => { setError(null); setPurpose("removeApp"); }}>
-                      {t("appRemove")}
-                    </Button>
-                  )}
-                </div>
+                  </div>
+                )}
               </>
             )}
             <p className="text-sm text-muted-foreground">

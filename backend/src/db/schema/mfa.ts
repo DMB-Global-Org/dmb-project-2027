@@ -165,6 +165,9 @@ export const totpSecrets = appSchema.table('totp_secrets', {
   accountId: accountId().primaryKey(),
   secret: text('secret'),
   confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+  // The holder's own description of the working app.
+  name: text('name'),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
   // The time step of the last accepted code: a code works once.
   lastUsedStep: bigint('last_used_step', { mode: 'number' }),
   pendingSecret: text('pending_secret'),

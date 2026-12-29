@@ -450,7 +450,8 @@
     "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo wybierz inną metodę.",
     "appText": "Przepisz kod z aplikacji uwierzytelniającej.",
     "appCodeLabel": "Kod z aplikacji",
-    "useApp": "Użyj aplikacji"
+    "useApp": "Użyj aplikacji",
+    "appTextNamed": "Przepisz kod z aplikacji „{name}”."
   },
   "security": {
     "title": "Bezpieczeństwo",
@@ -497,17 +498,17 @@
     "emailTurnedOn": "Włączono kod e-mail.",
     "app": "Aplikacja uwierzytelniająca",
     "appNone": "Możesz potwierdzać logowanie kodem z aplikacji, np. Microsoft Authenticator, LastPass Authenticator, Google Authenticator albo „Hasła” na MacBooku.",
-    "appSince": "Dodana {date}.",
     "appAdd": "Dodaj aplikację",
     "appReplace": "Zmień aplikację",
-    "appRemove": "Usuń aplikację",
     "appScan": "Zeskanuj kod w aplikacji uwierzytelniającej, a potem wpisz sześć cyfr, które pokaże.",
     "appQr": "Kod QR dla aplikacji uwierzytelniającej",
     "appKey": "Nie możesz skanować? Przepisz ten klucz do aplikacji:",
     "appConfirm": "Potwierdź",
     "appAdded": "Dodano aplikację uwierzytelniającą.",
     "appRemoved": "Usunięto aplikację uwierzytelniającą.",
-    "appExpired": "Czas na dodanie aplikacji minął. Zacznij od nowa."
+    "appExpired": "Czas na dodanie aplikacji minął. Zacznij od nowa.",
+    "appName": "Nazwa aplikacji",
+    "appNameHint": "Po nazwie rozpoznasz ją na liście i przy logowaniu, np. „Microsoft Authenticator na telefonie”."
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",

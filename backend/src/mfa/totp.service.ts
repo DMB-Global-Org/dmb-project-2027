@@ -20,6 +20,13 @@ export interface TotpSetup {
   qrCode: string;
 }
 
+export interface TotpApp {
+  /** Null for an app added before names were asked for. */
+  name: string | null;
+  addedAt: Date;
+  lastUsedAt: Date | null;
+}
+
 /** Authenticator apps (decision 127); who may do what is decided by the caller. */
 @Injectable()
 export class TotpService {
@@ -40,13 +47,19 @@ export class TotpService {
     return this.key !== null;
   }
 
-  /** When the working app was added, or null. */
-  async addedAt(
+  /** The working app of the account, or null. */
+  async find(
     accountId: string,
     executor: Database | Tx = this.db,
-  ): Promise<Date | null> {
+  ): Promise<TotpApp | null> {
     const row = await this.row(executor, accountId);
-    return row?.secret ? row.confirmedAt : null;
+    return row?.secret && row.confirmedAt
+      ? {
+          name: row.name,
+          addedAt: row.confirmedAt,
+          lastUsedAt: row.lastUsedAt,
+        }
+      : null;
   }
 
   async startSetup(
@@ -82,6 +95,7 @@ export class TotpService {
     tx: Tx,
     accountId: string,
     code: string,
+    name: string,
     now: Date,
   ): Promise<'ok' | 'wrong' | 'expired'> {
     const row = await this.row(tx, accountId);
@@ -100,6 +114,8 @@ export class TotpService {
       .set({
         secret: row.pendingSecret,
         confirmedAt: now,
+        name,
+        lastUsedAt: null,
         lastUsedStep: step,
         pendingSecret: null,
         pendingExpiresAt: null,
@@ -122,7 +138,7 @@ export class TotpService {
     if (step === null || step <= (row.lastUsedStep ?? -1)) return false;
     await tx
       .update(totpSecrets)
-      .set({ lastUsedStep: step })
+      .set({ lastUsedStep: step, lastUsedAt: now })
       .where(eq(totpSecrets.accountId, accountId));
     return true;
   }

@@ -38,7 +38,7 @@ Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Weryfikacja dwuskładnikowa, etap 1 | kod e-mail po haśle, kody zapasowe, zaufane urządzenia (30 dni), reset cudzego 2FA, okno z rekomendacją, sekcja „Bezpieczeństwo” w profilu; migracja 0016 | 124 |
 | Reset hasła | „Nie pamiętam hasła” na stronie logowania, link na godzinę, e-mail po zmianie; migracja 0017 | 125 |
 | Weryfikacja dwuskładnikowa, etap 2 | klucze dostępu (WebAuthn): logowanie bez hasła, drugi składnik, lista w profilu, wyłączanie kodu e-mail; migracja 0018; przed wdrożeniem `WEBAUTHN_RP_ID` na Renderze | 126 |
-| Weryfikacja dwuskładnikowa, etap 3 | aplikacja TOTP z kodem QR, sekrety zaszyfrowane; migracja 0019; przed wdrożeniem `TOTP_ENCRYPTION_KEY` na Renderze | 127 |
+| Weryfikacja dwuskładnikowa, etap 3 | aplikacja TOTP z kodem QR, sekrety zaszyfrowane; migracje 0019–0020; przed wdrożeniem `TOTP_ENCRYPTION_KEY` na Renderze | 127 |
 
 ## Wycięte lub odroczone
 

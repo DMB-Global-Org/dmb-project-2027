@@ -337,12 +337,14 @@ export class MfaResolver {
   @Mutation(() => Boolean)
   async confirmTotp(
     @Args('code') code: string,
+    @Args('name') name: string,
     @RequireAuth() auth: AuthContext,
     @Context() ctx: GqlContext,
   ): Promise<boolean> {
     await this.mfa.confirmTotp(
       auth,
       parse(appCode, code),
+      parse(passkeyName, name),
       requestMeta(ctx.req),
     );
     return true;

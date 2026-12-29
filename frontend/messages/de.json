@@ -450,7 +450,8 @@
     "passkeyCancelled": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie eine andere Methode.",
     "appText": "Geben Sie den Code aus Ihrer Authenticator-App ein.",
     "appCodeLabel": "Code aus der App",
-    "useApp": "App verwenden"
+    "useApp": "App verwenden",
+    "appTextNamed": "Geben Sie den Code aus der App „{name}“ ein."
   },
   "security": {
     "title": "Sicherheit",
@@ -497,17 +498,17 @@
     "emailTurnedOn": "E-Mail-Code eingeschaltet.",
     "app": "Authenticator-App",
     "appNone": "Sie können die Anmeldung mit einem Code aus einer App bestätigen, z. B. Microsoft Authenticator, LastPass Authenticator, Google Authenticator oder „Passwörter“ auf dem MacBook.",
-    "appSince": "Hinzugefügt am {date}.",
     "appAdd": "App hinzufügen",
     "appReplace": "App wechseln",
-    "appRemove": "App entfernen",
     "appScan": "Scannen Sie den Code in Ihrer Authenticator-App und geben Sie dann die sechs angezeigten Ziffern ein.",
     "appQr": "QR-Code für die Authenticator-App",
     "appKey": "Scannen nicht möglich? Tippen Sie diesen Schlüssel in die App:",
     "appConfirm": "Bestätigen",
     "appAdded": "Authenticator-App hinzugefügt.",
     "appRemoved": "Authenticator-App entfernt.",
-    "appExpired": "Die Zeit zum Hinzufügen der App ist abgelaufen. Beginnen Sie von vorn."
+    "appExpired": "Die Zeit zum Hinzufügen der App ist abgelaufen. Beginnen Sie von vorn.",
+    "appName": "Name der App",
+    "appNameHint": "Am Namen erkennen Sie sie in der Liste und bei der Anmeldung, z. B. „Microsoft Authenticator auf dem Telefon“."
   },
   "reminder": {
     "title": "Zwei-Faktor-Authentifizierung einschalten",

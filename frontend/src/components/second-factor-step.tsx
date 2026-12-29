@@ -140,14 +140,16 @@ export function SecondFactorStep({
         <>
           <Callout>
             {method === "totp"
-              ? t("appText")
+              ? challenge.totpName
+                ? t("appTextNamed", { name: challenge.totpName })
+                : t("appText")
               : codeSent
                 ? t("sent", { minutes: CODE_MINUTES })
                 : t("notSent")}
           </Callout>
           <div className="flex flex-col gap-1.5">
             <CodeInput
-              // A fresh field per method, so it takes the focus.
+              // A fresh field per method.
               key={method}
               value={code}
               onChange={(value) => {

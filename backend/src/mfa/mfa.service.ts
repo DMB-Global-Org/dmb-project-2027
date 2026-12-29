@@ -64,6 +64,7 @@ export interface Challenge {
   passkey: boolean;
   /** The step can be passed with a code of the authenticator app. */
   totp: boolean;
+  totpName: string | null;
   /** False when the holder turned the e-mailed code off. */
   emailAllowed: boolean;
   resendAt: Date;
@@ -214,7 +215,7 @@ export class MfaService {
       emailCodeEnabled: account?.emailDisabledAt == null,
       passkeys: await this.passkeys.list(accountId),
       totpAvailable: this.totp.available,
-      totpAddedAt: await this.totp.addedAt(accountId),
+      totpApp: await this.totp.find(accountId),
     };
   }
 
@@ -485,6 +486,7 @@ export class MfaService {
   async confirmTotp(
     auth: AuthContext,
     code: string,
+    name: string,
     meta: RequestMeta,
     now = new Date(),
   ): Promise<void> {
@@ -494,7 +496,13 @@ export class MfaService {
       if (await this.tooManyFailures(tx, auth.accountId, now)) {
         return appError('TOO_MANY_ATTEMPTS');
       }
-      const result = await this.totp.confirm(tx, auth.accountId, code, now);
+      const result = await this.totp.confirm(
+        tx,
+        auth.accountId,
+        code,
+        name,
+        now,
+      );
       if (result === 'expired') return appError('SECOND_FACTOR_EXPIRED');
       if (result === 'wrong') {
         // Returned, not thrown: the counted failure has to be committed.
@@ -687,10 +695,12 @@ export class MfaService {
       .from(accounts)
       .where(eq(accounts.id, accountId));
     const passkey = (await this.passkeys.count(accountId, tx)) > 0;
-    const totp = (await this.totp.addedAt(accountId, tx)) !== null;
+    const app = await this.totp.find(accountId, tx);
+    const totp = app !== null;
     return {
       passkey,
       totp,
+      totpName: app?.name ?? null,
       emailAllowed: !(passkey || totp) || account?.emailDisabledAt == null,
     };
   }

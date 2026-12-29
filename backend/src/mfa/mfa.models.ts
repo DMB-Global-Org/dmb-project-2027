@@ -23,6 +23,9 @@ export class SecondFactorChallenge {
   @Field()
   totp!: boolean;
 
+  @Field(() => String, { nullable: true })
+  totpName!: string | null;
+
   @Field()
   emailAllowed!: boolean;
 
@@ -90,6 +93,18 @@ export class SignInResult {
 }
 
 @ObjectType()
+export class TotpApp {
+  @Field(() => String, { nullable: true })
+  name!: string | null;
+
+  @Field(() => GraphQLISODateTime)
+  addedAt!: Date;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  lastUsedAt!: Date | null;
+}
+
+@ObjectType()
 export class SecondFactorSettings {
   @Field()
   enabled!: boolean;
@@ -116,6 +131,6 @@ export class SecondFactorSettings {
   @Field()
   totpAvailable!: boolean;
 
-  @Field(() => GraphQLISODateTime, { nullable: true })
-  totpAddedAt!: Date | null;
+  @Field(() => TotpApp, { nullable: true })
+  totpApp!: TotpApp | null;
 }

@@ -163,7 +163,7 @@ type Mutation {
   completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
   confirmRegistrationEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
-  confirmTotp(code: String!): Boolean!
+  confirmTotp(code: String!, name: String!): Boolean!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
   disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
@@ -313,6 +313,7 @@ type SecondFactorChallenge {
   resendAt: DateTime!
   token: String!
   totp: Boolean!
+  totpName: String
 }
 
 type SecondFactorSettings {
@@ -322,7 +323,7 @@ type SecondFactorSettings {
   passkeys: [Passkey!]!
   recoveryCodesLeft: Int!
   thisDeviceTrusted: Boolean!
-  totpAddedAt: DateTime
+  totpApp: TotpApp
   totpAvailable: Boolean!
   trustedDevices: Int!
 }
@@ -374,6 +375,12 @@ type StructureImportRow {
   skip: String
   sponsorNumber: String
   waiting: String
+}
+
+type TotpApp {
+  addedAt: DateTime!
+  lastUsedAt: DateTime
+  name: String
 }
 
 type TotpSetup {

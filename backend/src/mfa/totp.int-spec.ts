@@ -12,7 +12,7 @@ import { auditLog, notifications, totpSecrets } from '../db/schema/index.js';
 import { totpFor } from './totp.js';
 
 const SIGN_IN = `mutation ($email: String!, $password: String!) {
-  signIn(email: $email, password: $password) { viewer { id } challenge { token codeSent totp emailAllowed } }
+  signIn(email: $email, password: $password) { viewer { id } challenge { token codeSent totp totpName emailAllowed } }
 }`;
 const START_ENABLE = `mutation ($password: String!) { startEnableSecondFactor(password: $password) { token } }`;
 const ENABLE = `mutation ($token: String!, $code: String!) { enableSecondFactor(token: $token, code: $code) }`;
@@ -23,13 +23,13 @@ const VERIFY = `mutation ($token: String!, $code: String, $totp: String) {
 const SETUP = `mutation ($token: String!, $code: String, $totp: String) {
   startTotpSetup(token: $token, code: $code, totp: $totp) { secret qrCode }
 }`;
-const CONFIRM = `mutation ($code: String!) { confirmTotp(code: $code) }`;
+const CONFIRM = `mutation ($code: String!, $name: String!) { confirmTotp(code: $code, name: $name) }`;
 const REMOVE = `mutation ($token: String!, $totp: String) { removeTotp(token: $token, totp: $totp) }`;
 const EMAIL_CODE = `mutation ($token: String!, $totp: String) {
   setSecondFactorEmailCode(token: $token, enabled: false, totp: $totp)
 }`;
 const DISABLE = `mutation ($token: String!, $code: String) { disableSecondFactor(token: $token, code: $code) }`;
-const SETTINGS = `{ secondFactorSettings { totpAvailable totpAddedAt emailCodeEnabled } }`;
+const SETTINGS = `{ secondFactorSettings { totpAvailable totpApp { name lastUsedAt } emailCodeEnabled } }`;
 
 /** What the app on the phone shows; `steps` moves its clock by 30 s each. */
 const appCode = (secret: string, steps = 0) =>
@@ -89,6 +89,7 @@ describe('authenticator app (integration)', () => {
     });
     const secret = res.data!.startTotpSetup.secret as string;
     const confirmed = await gql(user.agent, CONFIRM, {
+      name: 'Phone',
       code: appCode(secret),
     });
     expect(confirmed.errors).toBeUndefined();
@@ -124,14 +125,17 @@ describe('authenticator app (integration)', () => {
     });
     const { secret, qrCode } = res.data!.startTotpSetup;
     expect(qrCode).toMatch(/^data:image\/png;base64,/);
-    expect((await settings(agent)).totpAddedAt).toBeNull();
+    expect((await settings(agent)).totpApp).toBeNull();
 
-    const miss = await gql(agent, CONFIRM, { code: wrong(appCode(secret)) });
+    const miss = await gql(agent, CONFIRM, { name: 'Phone', code: wrong(appCode(secret)) });
     expect(errorOf(miss)?.code).toBe('SECOND_FACTOR_INVALID');
     expect(
-      (await gql(agent, CONFIRM, { code: appCode(secret) })).errors,
+      (await gql(agent, CONFIRM, { name: 'Phone', code: appCode(secret) })).errors,
     ).toBeUndefined();
-    expect((await settings(agent)).totpAddedAt).not.toBeNull();
+    expect((await settings(agent)).totpApp).toEqual({
+      name: 'Phone',
+      lastUsedAt: null,
+    });
 
     const [row] = await testDb.db
       .select()
@@ -152,6 +156,7 @@ describe('authenticator app (integration)', () => {
     expect(first.challenge).toMatchObject({
       codeSent: false,
       totp: true,
+      totpName: 'Phone',
       emailAllowed: true,
     });
     const code = appCode(secret);
@@ -160,6 +165,9 @@ describe('authenticator app (integration)', () => {
       totp: code,
     });
     expect(res.data!.verifySecondFactor.id).toBe(who.accountId);
+    expect(
+      (await settings(first.agent)).totpApp.lastUsedAt,
+    ).not.toBeNull();
 
     const again = await passwordStep(who.email);
     const replay = await gql(again.agent, VERIFY, {
@@ -202,7 +210,7 @@ describe('authenticator app (integration)', () => {
     };
     expect((await signIn(appCode(secret))).errors).toBeUndefined();
 
-    await gql(agent, CONFIRM, { code: appCode(replacement) });
+    await gql(agent, CONFIRM, { name: 'Tablet', code: appCode(replacement) });
     await rewind(who.accountId);
     expect(errorOf(await signIn(appCode(secret)))?.code).toBe(
       'SECOND_FACTOR_INVALID',
@@ -226,7 +234,7 @@ describe('authenticator app (integration)', () => {
     });
     expect(removed.errors).toBeUndefined();
     expect(await settings(agent)).toMatchObject({
-      totpAddedAt: null,
+      totpApp: null,
       emailCodeEnabled: true,
     });
   });

@@ -65,6 +65,7 @@ export interface SecondFactorChallenge {
   passkey: boolean;
   /** The step can be passed with a code of the authenticator app. */
   totp: boolean;
+  totpName: string | null;
   /** False when the holder turned the e-mailed code off. */
   emailAllowed: boolean;
   resendAt: string;
@@ -80,7 +81,13 @@ export interface SecondFactorSettings {
   passkeys: Passkey[];
   /** False when the server offers no authenticator apps. */
   totpAvailable: boolean;
-  totpAddedAt: string | null;
+  totpApp: TotpApp | null;
+}
+
+export interface TotpApp {
+  name: string | null;
+  addedAt: string;
+  lastUsedAt: string | null;
 }
 
 export interface TotpSetup {
