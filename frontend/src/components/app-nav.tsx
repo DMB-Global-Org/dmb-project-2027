@@ -70,7 +70,7 @@ const GROUPS: readonly {
 ];
 
 const LINK_CLASS =
-  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-gold";
+  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-gold-text";
 
 /** Menu of the signed-in application; which entries appear is decided by the layout. */
 export function AppNav({

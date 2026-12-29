@@ -15,9 +15,9 @@ import { rememberSidebarHidden } from "@/lib/sidebar";
 /** From this width the panel stands beside the content; below it opens over it. */
 const DESKTOP_QUERY = "(min-width: 64rem)";
 
-/** The panel is dark in both themes, so the shared controls get its colours. */
+/** The panel has its own colours in each theme; the shared controls take them. */
 const PANEL_CLASS =
-  "flex w-60 flex-col gap-6 overflow-y-auto bg-sidebar p-3 text-sidebar-foreground [--foreground:var(--sidebar-foreground)] [--muted-foreground:color-mix(in_srgb,var(--sidebar-foreground)_70%,transparent)] [--muted:var(--sidebar-accent)] [--primary:var(--gold)] [--primary-foreground:var(--sidebar)]";
+  "flex w-60 flex-col gap-6 overflow-y-auto bg-sidebar p-3 text-sidebar-foreground [--foreground:var(--sidebar-foreground)] [--muted-foreground:color-mix(in_srgb,var(--sidebar-foreground)_70%,transparent)] [--muted:var(--sidebar-accent)] [--primary:var(--sidebar-primary)] [--primary-foreground:var(--sidebar-primary-foreground)]";
 
 /**
  * Layout of the signed-in application: the menu in a panel on the left. On a
@@ -63,7 +63,7 @@ export function AppShell({
           <Link
             href="/"
             onClick={onNavigate}
-            className="font-semibold tracking-wide text-gold"
+            className="font-semibold tracking-wide text-gold-text"
           >
             dMb Global
           </Link>
