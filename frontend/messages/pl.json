@@ -470,7 +470,7 @@
     "codesLeft": "Niewykorzystane kody zapasowe: {count}",
     "devices": "Zaufane urządzenia: {count}",
     "newCodes": "Nowe kody zapasowe",
-    "forgetDevices": "Usuń zaufane urządzenia",
+    "forgetDevices": "Usuń wszystkie",
     "codesTitle": "Kody zapasowe",
     "codesText": "Zapisz je teraz w bezpiecznym miejscu. Pokazujemy je tylko raz, a każdy działa jeden raz. Przydadzą się, gdy nie będziesz mieć dostępu do poczty.",
     "copy": "Kopiuj",
@@ -515,7 +515,13 @@
     "appText": "Kody z aplikacji, np. Microsoft Authenticator, LastPass Authenticator, Google Authenticator albo „Hasła” na MacBooku. Możesz mieć jedną.",
     "codes": "Kody zapasowe",
     "emailCode": "Potwierdzenie kodem w wiadomości e-mail",
-    "emailOnly": "Aby je wyłączyć, dodaj najpierw klucz dostępu albo aplikację uwierzytelniającą."
+    "emailOnly": "Aby je wyłączyć, dodaj najpierw klucz dostępu albo aplikację uwierzytelniającą.",
+    "devicesText": "Przez 30 dni logują się na to konto bez drugiego składnika.",
+    "devicesNone": "Nie ma zaufanych urządzeń.",
+    "deviceUnknown": "Nieznane urządzenie",
+    "deviceCurrent": "To urządzenie",
+    "deviceValidUntil": "ważne do {date}",
+    "deviceForgotten": "Usunięto zaufane urządzenie."
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",

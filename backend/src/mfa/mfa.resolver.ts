@@ -211,6 +211,16 @@ export class MfaResolver {
     return true;
   }
 
+  @Mutation(() => Boolean)
+  async forgetTrustedDevice(
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.mfa.forgetDevice(auth, parse(z.uuid(), id), requestMeta(ctx.req));
+    return true;
+  }
+
   /** Public: the token of the pending step is the proof, as for the code. */
   @Public()
   @Mutation(() => PasskeyRequest)

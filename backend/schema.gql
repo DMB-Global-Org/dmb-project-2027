@@ -170,6 +170,7 @@ type Mutation {
   discardWaiting(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
+  forgetTrustedDevice(id: ID!): Boolean!
   forgetTrustedDevices: Boolean!
   inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
@@ -325,6 +326,7 @@ type SecondFactorSettings {
   thisDeviceTrusted: Boolean!
   totpApp: TotpApp
   totpAvailable: Boolean!
+  trustedDeviceList: [TrustedDeviceInfo!]!
   trustedDevices: Int!
 }
 
@@ -386,6 +388,15 @@ type TotpApp {
 type TotpSetup {
   qrCode: String!
   secret: String!
+}
+
+type TrustedDeviceInfo {
+  addedAt: DateTime!
+  browser: String
+  current: Boolean!
+  expiresAt: DateTime!
+  id: ID!
+  system: String
 }
 
 input UpdateAccountDataInput {

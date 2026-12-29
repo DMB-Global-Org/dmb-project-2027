@@ -470,7 +470,7 @@
     "codesLeft": "Unbenutzte Wiederherstellungscodes: {count}",
     "devices": "Vertrauenswürdige Geräte: {count}",
     "newCodes": "Neue Wiederherstellungscodes",
-    "forgetDevices": "Vertrauenswürdige Geräte entfernen",
+    "forgetDevices": "Alle entfernen",
     "codesTitle": "Wiederherstellungscodes",
     "codesText": "Speichern Sie sie jetzt an einem sicheren Ort. Sie werden nur einmal angezeigt, und jeder funktioniert einmal. Sie helfen, wenn Sie keinen Zugriff auf Ihre E-Mails haben.",
     "copy": "Kopieren",
@@ -515,7 +515,13 @@
     "appText": "Codes aus einer App, z. B. Microsoft Authenticator, LastPass Authenticator, Google Authenticator oder „Passwörter“ auf dem MacBook. Sie können eine verwenden.",
     "codes": "Wiederherstellungscodes",
     "emailCode": "Bestätigung mit einem Code per E-Mail",
-    "emailOnly": "Zum Ausschalten fügen Sie zuerst einen Passkey oder eine Authenticator-App hinzu."
+    "emailOnly": "Zum Ausschalten fügen Sie zuerst einen Passkey oder eine Authenticator-App hinzu.",
+    "devicesText": "Sie melden sich 30 Tage lang ohne zweiten Faktor bei diesem Konto an.",
+    "devicesNone": "Keine vertrauenswürdigen Geräte.",
+    "deviceUnknown": "Unbekanntes Gerät",
+    "deviceCurrent": "Dieses Gerät",
+    "deviceValidUntil": "gültig bis {date}",
+    "deviceForgotten": "Vertrauenswürdiges Gerät entfernt."
   },
   "reminder": {
     "title": "Zwei-Faktor-Authentifizierung einschalten",

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { PasskeyList } from "./passkey-list";
 import { TotpSetupForm } from "./totp-setup-form";
+import { TrustedDeviceList } from "./trusted-device-list";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { SecondFactorStep } from "@/components/second-factor-step";
@@ -19,6 +20,7 @@ import {
   ADD_PASSKEY_MUTATION,
   DISABLE_SECOND_FACTOR_MUTATION,
   ENABLE_SECOND_FACTOR_MUTATION,
+  FORGET_TRUSTED_DEVICE_MUTATION,
   FORGET_TRUSTED_DEVICES_MUTATION,
   REGENERATE_RECOVERY_CODES_MUTATION,
   REMOVE_PASSKEY_MUTATION,
@@ -166,11 +168,14 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     }
   }
 
-  async function forget() {
+  /** One device, or all of them without `id`. */
+  async function forget(id?: string) {
     setError(null);
     try {
-      await gql(FORGET_TRUSTED_DEVICES_MUTATION);
-      toast.success(t("devicesForgotten"));
+      await (id
+        ? gql(FORGET_TRUSTED_DEVICE_MUTATION, { id })
+        : gql(FORGET_TRUSTED_DEVICES_MUTATION));
+      toast.success(t(id ? "deviceForgotten" : "devicesForgotten"));
       router.refresh();
     } catch (e) {
       setError(errorText(e));
@@ -361,10 +366,21 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
               />
             </div>
             <hr className="my-1" />
-            <p className="font-medium">{t("devices", { count: settings.trustedDevices })}</p>
-            {settings.trustedDevices > 0 && (
+            <div className="flex flex-col gap-1">
+              <p className="font-medium">{t("devices", { count: settings.trustedDevices })}</p>
+              <p className="text-xs text-muted-foreground">{t("devicesText")}</p>
+            </div>
+            {settings.trustedDeviceList.length > 0 ? (
+              <TrustedDeviceList
+                devices={settings.trustedDeviceList}
+                onRemove={(device) => forget(device.id)}
+              />
+            ) : (
+              <p className="rounded-lg border p-3 text-sm text-muted-foreground">{t("devicesNone")}</p>
+            )}
+            {settings.trustedDevices > 1 && (
               <div className="flex justify-end">
-                <Button variant="outline" onClick={forget}>
+                <Button variant="outline" onClick={() => forget()}>
                   {t("forgetDevices")}
                 </Button>
               </div>

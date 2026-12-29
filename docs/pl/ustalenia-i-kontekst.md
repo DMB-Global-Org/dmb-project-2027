@@ -187,6 +187,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 128. (2FA: kolejność logowania, 29.12.2026; decyzja Marka; uzupełnia 126 i 127) 1) Klucz dostępu jest domyślną drogą tam, gdzie już go użyto (ciasteczko bez danych osoby). 2) Po odrzuceniu klucza: e-mail i hasło, potem kod z aplikacji (bez aplikacji klucz), potem kod e-mail, na końcu jeden z 10 kodów zapasowych. 3) W profilu, przy potwierdzaniu zmian, nadal najpierw klucz.
 129. (menu profilu, 29.12.2026; decyzja Marka) „Mój profil” w menu ma podpozycje: „Moje dane”, „Zgody”, „Górna linia rekomendacji”, „Bezpieczeństwo”, każda na osobnej stronie. Uzupełnienie profilu obejmuje nadal dane i zgody, czyli dwie strony; konto SuperAdministratora widzi tylko „Bezpieczeństwo”.
 130. (ekran „Bezpieczeństwo”, 29.12.2026; decyzja Marka; zmienia 127 pkt 1) Nie ma przycisku „Zmień aplikację”. Aplikacja jest jedna: żeby ją zmienić, usuwa się ją i dodaje nową. Gdy po usunięciu nie zostaje ani klucz, ani aplikacja, kod e-mail włącza się sam.
+131. (lista zaufanych urządzeń, 29.12.2026; decyzja Marka; uzupełnia 124) „Bezpieczeństwo” pokazuje każde ważne zaufane urządzenie (przeglądarka i system, data dodania, termin ważności, znacznik „To urządzenie”) z przyciskiem „Usuń”; przy więcej niż jednym także „Usuń wszystkie”. Usunięcie nie wymaga ponownego potwierdzenia, jest w logu. Adresu IP nie pokazujemy.
 
 ## Sprawy otwarte
 

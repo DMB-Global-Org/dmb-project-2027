@@ -28,7 +28,9 @@ export const RESEND_SECOND_FACTOR_MUTATION = `mutation ($token: String!) {
 export const SECOND_FACTOR_SETTINGS_QUERY = `query { secondFactorSettings {
   enabled enabledAt recoveryCodesLeft trustedDevices thisDeviceTrusted emailCodeEnabled
   passkeys { id name createdAt lastUsedAt backedUp }
-  totpAvailable totpApp { name addedAt lastUsedAt } } }`;
+  totpAvailable totpApp { name addedAt lastUsedAt }
+  trustedDeviceList { id browser system addedAt expiresAt current } } }`;
+export const FORGET_TRUSTED_DEVICE_MUTATION = `mutation ($id: ID!) { forgetTrustedDevice(id: $id) }`;
 export const START_ENABLE_SECOND_FACTOR_MUTATION = `mutation ($password: String!) {
   startEnableSecondFactor(password: $password) { token codeSent passkey totp totpName emailAllowed resendAt } }`;
 export const ENABLE_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String!) {
