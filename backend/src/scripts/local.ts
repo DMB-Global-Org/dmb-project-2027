@@ -185,6 +185,7 @@ const commands: Record<string, (name?: string) => Promise<void>> = {
       await sql`update app.accounts set mfa_enabled_at = null, mfa_email_disabled_at = null`;
       await sql`delete from app.webauthn_credentials`;
       await sql`delete from app.webauthn_challenges`;
+      await sql`delete from app.totp_secrets`;
       await sql`delete from app.mfa_recovery_codes`;
       await sql`delete from app.mfa_challenges`;
       await sql`delete from app.trusted_devices`;

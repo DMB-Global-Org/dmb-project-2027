@@ -81,7 +81,8 @@
     "submit": "Zaloguj",
     "forgot": "Nie pamiętam hasła",
     "passkey": "Zaloguj kluczem dostępu",
-    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo zaloguj się hasłem."
+    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo zaloguj się hasłem.",
+    "usePassword": "Zaloguj hasłem"
   },
   "register": {
     "title": "Załóż konto",
@@ -195,7 +196,7 @@
     "PASSWORD_RESET_INVALID": "Ten link jest nieważny, wygasł albo został już użyty.",
     "PASSKEY_FAILED": "Klucz dostępu nie został przyjęty.",
     "PASSKEY_LIMIT": "Masz już najwięcej kluczy, ile można dodać. Usuń któryś, aby dodać nowy.",
-    "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu i niewykorzystane kody zapasowe."
+    "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu albo aplikację uwierzytelniającą oraz niewykorzystane kody zapasowe."
   },
   "account": {
     "back": "Struktura",
@@ -447,11 +448,15 @@
     "restart": "Zacznij od nowa",
     "passkeyText": "Potwierdź logowanie kluczem dostępu (np. Touch ID).",
     "usePasskey": "Użyj klucza dostępu",
-    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo wybierz inną metodę."
+    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo wybierz inną metodę.",
+    "appText": "Przepisz kod z aplikacji uwierzytelniającej.",
+    "appCodeLabel": "Kod z aplikacji",
+    "useApp": "Użyj aplikacji",
+    "appTextNamed": "Przepisz kod z aplikacji „{name}”."
   },
   "security": {
     "title": "Bezpieczeństwo",
-    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kluczem dostępu albo kodem z e-maila.",
+    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kluczem dostępu, kodem z aplikacji albo kodem z e-maila.",
     "on": "Włączona",
     "off": "Wyłączona",
     "enable": "Włącz 2FA",
@@ -487,11 +492,24 @@
     "passkeyRemoving": "Usuwasz klucz „{name}”.",
     "passkeyRemoved": "Usunięto klucz dostępu.",
     "emailOn": "Kod e-mail: włączony jako zapasowy sposób potwierdzenia.",
-    "emailOff": "Kod e-mail: wyłączony. Potwierdzasz kluczem albo kodem zapasowym.",
+    "emailOff": "Kod e-mail: wyłączony. Potwierdzasz kluczem, aplikacją albo kodem zapasowym.",
     "emailTurnOff": "Wyłącz kod e-mail",
     "emailTurnOn": "Włącz kod e-mail",
     "emailTurnedOff": "Wyłączono kod e-mail.",
-    "emailTurnedOn": "Włączono kod e-mail."
+    "emailTurnedOn": "Włączono kod e-mail.",
+    "app": "Aplikacja uwierzytelniająca",
+    "appNone": "Możesz potwierdzać logowanie kodem z aplikacji, np. Microsoft Authenticator, LastPass Authenticator, Google Authenticator albo „Hasła” na MacBooku.",
+    "appAdd": "Dodaj aplikację",
+    "appReplace": "Zmień aplikację",
+    "appScan": "Zeskanuj kod w aplikacji uwierzytelniającej, a potem wpisz sześć cyfr, które pokaże.",
+    "appQr": "Kod QR dla aplikacji uwierzytelniającej",
+    "appKey": "Nie możesz skanować? Przepisz ten klucz do aplikacji:",
+    "appConfirm": "Potwierdź",
+    "appAdded": "Dodano aplikację uwierzytelniającą.",
+    "appRemoved": "Usunięto aplikację uwierzytelniającą.",
+    "appExpired": "Czas na dodanie aplikacji minął. Zacznij od nowa.",
+    "appName": "Nazwa aplikacji",
+    "appNameHint": "Po nazwie rozpoznasz ją na liście i przy logowaniu, np. „Microsoft Authenticator na telefonie”."
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",

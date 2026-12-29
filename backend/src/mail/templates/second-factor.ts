@@ -16,6 +16,9 @@ export interface SecondFactorChangedMailPayload {
     // Passkeys (decision 126).
     | 'passkeyAdded'
     | 'passkeyRemoved'
+    // Authenticator apps (decision 127).
+    | 'totpAdded'
+    | 'totpRemoved'
     | 'emailCodeOff'
     | 'emailCodeOn';
 }
@@ -103,6 +106,14 @@ const CHANGED_TEXTS: Record<
         subject: 'Weryfikacja dwuskładnikowa zresetowana',
         body: 'Uprawniona osoba zresetowała weryfikację dwuskładnikową Twojego konta w aplikacji dMb Global Projekt 2027. Logujesz się teraz samym hasłem; włącz ją ponownie w profilu.',
       },
+      totpAdded: {
+        subject: 'Dodano aplikację uwierzytelniającą',
+        body: 'Do Twojego konta w aplikacji dMb Global Projekt 2027 dodano aplikację uwierzytelniającą.',
+      },
+      totpRemoved: {
+        subject: 'Usunięto aplikację uwierzytelniającą',
+        body: 'Z Twojego konta w aplikacji dMb Global Projekt 2027 usunięto aplikację uwierzytelniającą.',
+      },
       passkeyAdded: {
         subject: 'Dodano klucz dostępu',
         body: 'Do Twojego konta w aplikacji dMb Global Projekt 2027 dodano klucz dostępu.',
@@ -113,7 +124,7 @@ const CHANGED_TEXTS: Record<
       },
       emailCodeOff: {
         subject: 'Kod e-mail wyłączony',
-        body: 'Na Twoim koncie w aplikacji dMb Global Projekt 2027 wyłączono kod e-mail. Drugim składnikiem jest klucz dostępu albo kod zapasowy.',
+        body: 'Na Twoim koncie w aplikacji dMb Global Projekt 2027 wyłączono kod e-mail. Drugim składnikiem jest klucz dostępu, aplikacja uwierzytelniająca albo kod zapasowy.',
       },
       emailCodeOn: {
         subject: 'Kod e-mail włączony',
@@ -138,6 +149,14 @@ const CHANGED_TEXTS: Record<
         subject: 'Zwei-Faktor-Authentifizierung zurückgesetzt',
         body: 'Eine berechtigte Person hat die Zwei-Faktor-Authentifizierung Ihres Kontos in der Anwendung dMb Global Projekt 2027 zurückgesetzt. Sie melden sich jetzt nur mit dem Passwort an; schalten Sie sie im Profil wieder ein.',
       },
+      totpAdded: {
+        subject: 'Authenticator-App hinzugefügt',
+        body: 'Ihrem Konto in der Anwendung dMb Global Projekt 2027 wurde eine Authenticator-App hinzugefügt.',
+      },
+      totpRemoved: {
+        subject: 'Authenticator-App entfernt',
+        body: 'Von Ihrem Konto in der Anwendung dMb Global Projekt 2027 wurde eine Authenticator-App entfernt.',
+      },
       passkeyAdded: {
         subject: 'Passkey hinzugefügt',
         body: 'Ihrem Konto in der Anwendung dMb Global Projekt 2027 wurde ein Passkey hinzugefügt.',
@@ -148,7 +167,7 @@ const CHANGED_TEXTS: Record<
       },
       emailCodeOff: {
         subject: 'E-Mail-Code ausgeschaltet',
-        body: 'Für Ihr Konto in der Anwendung dMb Global Projekt 2027 wurde der E-Mail-Code ausgeschaltet. Zweiter Faktor ist ein Passkey oder ein Wiederherstellungscode.',
+        body: 'Für Ihr Konto in der Anwendung dMb Global Projekt 2027 wurde der E-Mail-Code ausgeschaltet. Zweiter Faktor ist ein Passkey, eine Authenticator-App oder ein Wiederherstellungscode.',
       },
       emailCodeOn: {
         subject: 'E-Mail-Code eingeschaltet',
@@ -172,6 +191,14 @@ const CHANGED_TEXTS: Record<
         subject: 'Two-factor authentication reset',
         body: 'An authorized person reset the two-factor authentication of your account in the dMb Global Project 2027 application. You now sign in with the password only; turn it on again in your profile.',
       },
+      totpAdded: {
+        subject: 'Authenticator app added',
+        body: 'An authenticator app was added to your account in the dMb Global Project 2027 application.',
+      },
+      totpRemoved: {
+        subject: 'Authenticator app removed',
+        body: 'An authenticator app was removed from your account in the dMb Global Project 2027 application.',
+      },
       passkeyAdded: {
         subject: 'Passkey added',
         body: 'A passkey was added to your account in the dMb Global Project 2027 application.',
@@ -182,7 +209,7 @@ const CHANGED_TEXTS: Record<
       },
       emailCodeOff: {
         subject: 'E-mail code turned off',
-        body: 'The e-mail code was turned off for your account in the dMb Global Project 2027 application. The second factor is a passkey or a recovery code.',
+        body: 'The e-mail code was turned off for your account in the dMb Global Project 2027 application. The second factor is a passkey, an authenticator app or a recovery code.',
       },
       emailCodeOn: {
         subject: 'E-mail code turned on',

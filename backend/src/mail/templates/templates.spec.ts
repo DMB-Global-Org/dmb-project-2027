@@ -306,6 +306,8 @@ describe('two-factor authentication e-mails', () => {
         'reset',
         'passkeyAdded',
         'passkeyRemoved',
+        'totpAdded',
+        'totpRemoved',
         'emailCodeOff',
         'emailCodeOn',
       ] as const
@@ -313,7 +315,7 @@ describe('two-factor authentication e-mails', () => {
       (change) =>
         renderMail('secondFactorChanged', { change }, locale, 'a@b.pl').subject,
     );
-    expect(new Set(subjects).size).toBe(7);
+    expect(new Set(subjects).size).toBe(9);
   });
 });
 

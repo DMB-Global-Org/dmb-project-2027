@@ -3,6 +3,7 @@ import type { Database } from '../db/database.tokens.js';
 import {
   accounts,
   mfaRecoveryCodes,
+  totpSecrets,
   trustedDevices,
   webauthnCredentials,
 } from '../db/schema/index.js';
@@ -57,6 +58,7 @@ export async function ensureSuperAdmin(
     await db
       .delete(webauthnCredentials)
       .where(eq(webauthnCredentials.accountId, existing.id));
+    await db.delete(totpSecrets).where(eq(totpSecrets.accountId, existing.id));
     await db
       .delete(trustedDevices)
       .where(eq(trustedDevices.accountId, existing.id));

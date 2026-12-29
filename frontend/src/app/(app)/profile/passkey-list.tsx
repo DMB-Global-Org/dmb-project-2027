@@ -4,13 +4,17 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { Passkey } from "@/lib/graphql/types";
 
-/** The keys of one's own account (decision 126). */
-export function PasskeyList({
+/** A key, or the authenticator app, which is listed the same way. */
+export type ListedMethod = Pick<Passkey, "id" | "name" | "createdAt" | "lastUsedAt"> &
+  Partial<Pick<Passkey, "backedUp">>;
+
+/** The keys or the app of one's own account (decisions 126, 127). */
+export function PasskeyList<T extends ListedMethod>({
   passkeys,
   onRemove,
 }: {
-  passkeys: Passkey[];
-  onRemove: (passkey: Passkey) => void;
+  passkeys: T[];
+  onRemove: (passkey: T) => void;
 }) {
   const t = useTranslations("security");
   const format = useFormatter();
