@@ -2,9 +2,13 @@
 
 import {
   Building2Icon,
+  FileCheckIcon,
+  IdCardIcon,
   MailIcon,
   NetworkIcon,
   SendIcon,
+  ShieldCheckIcon,
+  UsersIcon,
   UploadIcon,
   UserIcon,
   ZapIcon,
@@ -19,20 +23,34 @@ export type NavKey =
   | "invitations"
   | "import"
   | "mailing"
-  | "profile";
+  | "profileData"
+  | "consents"
+  | "upline"
+  | "security";
 
 const ICONS: Record<NavKey, LucideIcon> = {
   accounts: NetworkIcon,
   invitations: SendIcon,
   import: UploadIcon,
   mailing: MailIcon,
-  profile: UserIcon,
+  profileData: IdCardIcon,
+  consents: FileCheckIcon,
+  upline: UsersIcon,
+  security: ShieldCheckIcon,
+};
+
+/** Where an entry leads, when it is not the path of its own name. */
+const HREFS: Partial<Record<NavKey, string>> = {
+  profileData: "/profile",
+  consents: "/profile/consents",
+  upline: "/profile/upline",
+  security: "/profile/security",
 };
 
 /** Groups of the menu: a label with its entries as sub-items; empty groups are hidden. */
 const GROUPS: readonly {
   id: string;
-  label: "organization" | "actions";
+  label: "organization" | "actions" | "profile";
   icon: LucideIcon;
   keys: readonly NavKey[];
 }[] = [
@@ -43,11 +61,16 @@ const GROUPS: readonly {
     keys: ["accounts", "invitations", "import"],
   },
   { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing"] },
+  {
+    id: "profile",
+    label: "profile",
+    icon: UserIcon,
+    keys: ["profileData", "consents", "upline", "security"],
+  },
 ];
-const GROUPED_KEYS = GROUPS.flatMap((group) => group.keys);
 
 const LINK_CLASS =
-  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-gold";
+  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-gold-text";
 
 /** Menu of the signed-in application; which entries appear is decided by the layout. */
 export function AppNav({
@@ -60,8 +83,10 @@ export function AppNav({
   const t = useTranslations("nav");
   const pathname = usePathname();
   const renderLink = (key: NavKey) => {
-    const href = `/${key}`;
-    const current = pathname === href || pathname.startsWith(`${href}/`);
+    const href = HREFS[key] ?? `/${key}`;
+    // "My data" is the root of the profile pages, so only itself counts.
+    const current =
+      pathname === href || (key !== "profileData" && pathname.startsWith(`${href}/`));
     const Icon = ICONS[key];
     return (
       <Link
@@ -76,7 +101,6 @@ export function AppNav({
       </Link>
     );
   };
-  const rest = items.filter((key) => !GROUPED_KEYS.includes(key));
   return (
     <nav className="flex flex-col gap-1">
       {GROUPS.map(({ id, label, icon: GroupIcon, keys }) => {
@@ -102,7 +126,6 @@ export function AppNav({
           </div>
         );
       })}
-      {rest.map(renderLink)}
     </nav>
   );
 }

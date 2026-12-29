@@ -22,7 +22,11 @@
     "invitations": "Zaproszenia",
     "profile": "Mój profil",
     "mailing": "Mailing",
-    "import": "Import"
+    "import": "Import",
+    "profileData": "Moje dane",
+    "consents": "Zgody",
+    "upline": "Górna linia rekomendacji",
+    "security": "Bezpieczeństwo"
   },
   "roles": {
     "GENERAL": "brak",
@@ -96,7 +100,6 @@
     "lockedHint": "Numer i kraj pochodzą z importu i nie można ich zmienić."
   },
   "profile": {
-    "title": "Mój profil",
     "none": "Konto {email} nie ma profilu Partnera.",
     "fillIn": "Uzupełnij dane i zaakceptuj zgody. Konto zostanie aktywowane przez uprawnioną osobę.",
     "waitingActivation": "Profil jest uzupełniony. Konto czeka na aktywację.",
@@ -108,7 +111,11 @@
     "phoneHint": "Numer używany w WhatsApp",
     "lockedHint": "Numer zmienia SuperAdministrator",
     "consents": "Akceptuję regulamin i zgody.",
-    "lockedNotice": "Dane i zgody zostały zapisane. Do czasu aktywacji konta nie można ich zmieniać. Po aktywacji będziesz mógł je edytować."
+    "lockedNotice": "Zapisane. Do czasu aktywacji konta nie można tego zmieniać.",
+    "goToData": "Przejdź do „Moje dane”.",
+    "goToConsents": "Przejdź do „Zgody”.",
+    "acceptedAt": "Zaakceptowane {date}.",
+    "login": "E-mail (login)"
   },
   "accounts": {
     "title": "Struktura",
@@ -456,11 +463,7 @@
   },
   "security": {
     "title": "Bezpieczeństwo",
-    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kluczem dostępu, kodem z aplikacji albo kodem z e-maila.",
-    "on": "Włączona",
-    "off": "Wyłączona",
-    "enable": "Włącz 2FA",
-    "disable": "Wyłącz 2FA",
+    "description": "Po haśle potwierdzasz logowanie kluczem dostępu, kodem z aplikacji albo kodem z e-maila.",
     "password": "Twoje hasło",
     "continue": "Dalej",
     "cancel": "Anuluj",
@@ -491,16 +494,13 @@
     "passkeyRemove": "Usuń",
     "passkeyRemoving": "Usuwasz klucz „{name}”.",
     "passkeyRemoved": "Usunięto klucz dostępu.",
-    "emailOn": "Kod e-mail: włączony jako zapasowy sposób potwierdzenia.",
-    "emailOff": "Kod e-mail: wyłączony. Potwierdzasz kluczem, aplikacją albo kodem zapasowym.",
-    "emailTurnOff": "Wyłącz kod e-mail",
-    "emailTurnOn": "Włącz kod e-mail",
+    "emailOn": "Zapasowy sposób potwierdzenia. Po wyłączeniu potwierdzasz logowanie tylko kluczem, aplikacją albo kodem zapasowym.",
+    "emailOff": "Wyłączone. Potwierdzasz logowanie kluczem, aplikacją albo kodem zapasowym.",
     "emailTurnedOff": "Wyłączono kod e-mail.",
     "emailTurnedOn": "Włączono kod e-mail.",
     "app": "Aplikacja uwierzytelniająca",
-    "appNone": "Możesz potwierdzać logowanie kodem z aplikacji, np. Microsoft Authenticator, LastPass Authenticator, Google Authenticator albo „Hasła” na MacBooku.",
+    "appNone": "Nie zdefiniowano żadnej aplikacji.",
     "appAdd": "Dodaj aplikację",
-    "appReplace": "Zmień aplikację",
     "appScan": "Zeskanuj kod w aplikacji uwierzytelniającej, a potem wpisz sześć cyfr, które pokaże.",
     "appQr": "Kod QR dla aplikacji uwierzytelniającej",
     "appKey": "Nie możesz skanować? Przepisz ten klucz do aplikacji:",
@@ -509,7 +509,13 @@
     "appRemoved": "Usunięto aplikację uwierzytelniającą.",
     "appExpired": "Czas na dodanie aplikacji minął. Zacznij od nowa.",
     "appName": "Nazwa aplikacji",
-    "appNameHint": "Po nazwie rozpoznasz ją na liście i przy logowaniu, np. „Microsoft Authenticator na telefonie”."
+    "appNameHint": "Po nazwie rozpoznasz ją na liście i przy logowaniu, np. „Microsoft Authenticator na telefonie”.",
+    "twoFactor": "Weryfikacja dwuskładnikowa (2FA)",
+    "passkeysText": "Możesz dodać kilka kluczy (do 10), np. po jednym na każde urządzenie.",
+    "appText": "Kody z aplikacji, np. Microsoft Authenticator, LastPass Authenticator, Google Authenticator albo „Hasła” na MacBooku. Możesz mieć jedną.",
+    "codes": "Kody zapasowe",
+    "emailCode": "Potwierdzenie kodem w wiadomości e-mail",
+    "emailOnly": "Aby je wyłączyć, dodaj najpierw klucz dostępu albo aplikację uwierzytelniającą."
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",

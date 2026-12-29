@@ -47,7 +47,7 @@ export function SecondFactorReminder() {
           <Button
             onClick={() => {
               setOpen(false);
-              router.push("/profile#security");
+              router.push("/profile/security");
             }}
           >
             {t("enable")}

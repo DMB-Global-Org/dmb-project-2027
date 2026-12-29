@@ -22,7 +22,11 @@
     "invitations": "Invitations",
     "profile": "My profile",
     "mailing": "Mailing",
-    "import": "Import"
+    "import": "Import",
+    "profileData": "My details",
+    "consents": "Consents",
+    "upline": "Sponsorship upline",
+    "security": "Security"
   },
   "roles": {
     "GENERAL": "none",
@@ -91,7 +95,6 @@
     "lockedHint": "The number and country come from the import and cannot be changed."
   },
   "profile": {
-    "title": "My profile",
     "none": "The account {email} has no Partner profile.",
     "fillIn": "Complete your details and accept the consents. An authorized person will then activate your account.",
     "waitingActivation": "Your profile is complete. The account is waiting for activation.",
@@ -103,7 +106,11 @@
     "phoneHint": "The number you use in WhatsApp",
     "lockedHint": "Only a SuperAdministrator can change the number",
     "consents": "I accept the terms and consents.",
-    "lockedNotice": "Your data and consents are saved. They cannot be changed until the account is activated. After the activation you can edit them."
+    "lockedNotice": "Saved. It cannot be changed until the account is activated.",
+    "goToData": "Go to “My details”.",
+    "goToConsents": "Go to “Consents”.",
+    "acceptedAt": "Accepted on {date}.",
+    "login": "E-mail (login)"
   },
   "accounts": {
     "title": "Structure",
@@ -456,11 +463,7 @@
   },
   "security": {
     "title": "Security",
-    "description": "Two-factor authentication (2FA): after the password you confirm the sign-in with a passkey, a code from an app or a code from an e-mail.",
-    "on": "On",
-    "off": "Off",
-    "enable": "Turn 2FA on",
-    "disable": "Turn 2FA off",
+    "description": "After the password you confirm the sign-in with a passkey, a code from an app or a code from an e-mail.",
     "password": "Your password",
     "continue": "Continue",
     "cancel": "Cancel",
@@ -491,16 +494,13 @@
     "passkeyRemove": "Remove",
     "passkeyRemoving": "You are removing the passkey “{name}”.",
     "passkeyRemoved": "Passkey removed.",
-    "emailOn": "E-mail code: on, as a fallback.",
-    "emailOff": "E-mail code: off. You confirm with a passkey, the app or a recovery code.",
-    "emailTurnOff": "Turn the e-mail code off",
-    "emailTurnOn": "Turn the e-mail code on",
+    "emailOn": "A fallback way to confirm. With it off you confirm a sign-in only with a passkey, the app or a recovery code.",
+    "emailOff": "Off. You confirm a sign-in with a passkey, the app or a recovery code.",
     "emailTurnedOff": "E-mail code turned off.",
     "emailTurnedOn": "E-mail code turned on.",
     "app": "Authenticator app",
-    "appNone": "You can confirm a sign-in with a code from an app, e.g. Microsoft Authenticator, LastPass Authenticator, Google Authenticator or “Passwords” on a MacBook.",
+    "appNone": "No app has been set up.",
     "appAdd": "Add an app",
-    "appReplace": "Change the app",
     "appScan": "Scan the code in your authenticator app, then enter the six digits it shows.",
     "appQr": "QR code for the authenticator app",
     "appKey": "Cannot scan? Type this key into the app:",
@@ -509,7 +509,13 @@
     "appRemoved": "Authenticator app removed.",
     "appExpired": "The time to add the app ran out. Start again.",
     "appName": "App name",
-    "appNameHint": "The name tells it apart in the list and at sign-in, e.g. “Microsoft Authenticator on my phone”."
+    "appNameHint": "The name tells it apart in the list and at sign-in, e.g. “Microsoft Authenticator on my phone”.",
+    "twoFactor": "Two-factor authentication (2FA)",
+    "passkeysText": "You can add several passkeys (up to 10), for example one for each device.",
+    "appText": "Codes from an app, e.g. Microsoft Authenticator, LastPass Authenticator, Google Authenticator or “Passwords” on a MacBook. You can have one.",
+    "codes": "Recovery codes",
+    "emailCode": "Confirmation with a code sent by e-mail",
+    "emailOnly": "To turn it off, add a passkey or an authenticator app first."
   },
   "reminder": {
     "title": "Turn on two-factor authentication",

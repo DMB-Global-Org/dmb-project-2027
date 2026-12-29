@@ -22,7 +22,11 @@
     "invitations": "Einladungen",
     "profile": "Mein Profil",
     "mailing": "Mailing",
-    "import": "Import"
+    "import": "Import",
+    "profileData": "Meine Daten",
+    "consents": "Einwilligungen",
+    "upline": "Sponsorenlinie nach oben",
+    "security": "Sicherheit"
   },
   "roles": {
     "GENERAL": "keine",
@@ -91,7 +95,6 @@
     "lockedHint": "Nummer und Land stammen aus dem Import und können nicht geändert werden."
   },
   "profile": {
-    "title": "Mein Profil",
     "none": "Das Konto {email} hat kein Partnerprofil.",
     "fillIn": "Vervollständigen Sie Ihre Daten und akzeptieren Sie die Einwilligungen. Danach aktiviert eine berechtigte Person Ihr Konto.",
     "waitingActivation": "Ihr Profil ist vollständig. Das Konto wartet auf die Aktivierung.",
@@ -103,7 +106,11 @@
     "phoneHint": "Die Nummer, die Sie in WhatsApp nutzen",
     "lockedHint": "Die Nummer ändert nur ein SuperAdministrator",
     "consents": "Ich akzeptiere die Bedingungen und Einwilligungen.",
-    "lockedNotice": "Daten und Einwilligungen sind gespeichert. Bis zur Aktivierung des Kontos können sie nicht geändert werden. Nach der Aktivierung können Sie sie bearbeiten."
+    "lockedNotice": "Gespeichert. Bis zur Aktivierung des Kontos sind keine Änderungen möglich.",
+    "goToData": "Zu „Meine Daten“.",
+    "goToConsents": "Zu „Einwilligungen“.",
+    "acceptedAt": "Akzeptiert am {date}.",
+    "login": "E-Mail (Login)"
   },
   "accounts": {
     "title": "Struktur",
@@ -456,11 +463,7 @@
   },
   "security": {
     "title": "Sicherheit",
-    "description": "Zwei-Faktor-Authentifizierung (2FA): Nach dem Passwort bestätigen Sie die Anmeldung mit einem Passkey, einem Code aus der App oder einem Code aus der E-Mail.",
-    "on": "Eingeschaltet",
-    "off": "Ausgeschaltet",
-    "enable": "2FA einschalten",
-    "disable": "2FA ausschalten",
+    "description": "Nach dem Passwort bestätigen Sie die Anmeldung mit einem Passkey, einem Code aus der App oder einem Code aus der E-Mail.",
     "password": "Ihr Passwort",
     "continue": "Weiter",
     "cancel": "Abbrechen",
@@ -491,16 +494,13 @@
     "passkeyRemove": "Entfernen",
     "passkeyRemoving": "Sie entfernen den Passkey „{name}“.",
     "passkeyRemoved": "Passkey entfernt.",
-    "emailOn": "E-Mail-Code: als Ersatz eingeschaltet.",
-    "emailOff": "E-Mail-Code: ausgeschaltet. Sie bestätigen mit Passkey, App oder Wiederherstellungscode.",
-    "emailTurnOff": "E-Mail-Code ausschalten",
-    "emailTurnOn": "E-Mail-Code einschalten",
+    "emailOn": "Ersatzweg zur Bestätigung. Nach dem Ausschalten bestätigen Sie die Anmeldung nur mit Passkey, App oder Wiederherstellungscode.",
+    "emailOff": "Ausgeschaltet. Sie bestätigen die Anmeldung mit Passkey, App oder Wiederherstellungscode.",
     "emailTurnedOff": "E-Mail-Code ausgeschaltet.",
     "emailTurnedOn": "E-Mail-Code eingeschaltet.",
     "app": "Authenticator-App",
-    "appNone": "Sie können die Anmeldung mit einem Code aus einer App bestätigen, z. B. Microsoft Authenticator, LastPass Authenticator, Google Authenticator oder „Passwörter“ auf dem MacBook.",
+    "appNone": "Keine App eingerichtet.",
     "appAdd": "App hinzufügen",
-    "appReplace": "App wechseln",
     "appScan": "Scannen Sie den Code in Ihrer Authenticator-App und geben Sie dann die sechs angezeigten Ziffern ein.",
     "appQr": "QR-Code für die Authenticator-App",
     "appKey": "Scannen nicht möglich? Tippen Sie diesen Schlüssel in die App:",
@@ -509,7 +509,13 @@
     "appRemoved": "Authenticator-App entfernt.",
     "appExpired": "Die Zeit zum Hinzufügen der App ist abgelaufen. Beginnen Sie von vorn.",
     "appName": "Name der App",
-    "appNameHint": "Am Namen erkennen Sie sie in der Liste und bei der Anmeldung, z. B. „Microsoft Authenticator auf dem Telefon“."
+    "appNameHint": "Am Namen erkennen Sie sie in der Liste und bei der Anmeldung, z. B. „Microsoft Authenticator auf dem Telefon“.",
+    "twoFactor": "Zwei-Faktor-Authentifizierung (2FA)",
+    "passkeysText": "Sie können mehrere Passkeys hinzufügen (bis zu 10), z. B. einen für jedes Gerät.",
+    "appText": "Codes aus einer App, z. B. Microsoft Authenticator, LastPass Authenticator, Google Authenticator oder „Passwörter“ auf dem MacBook. Sie können eine verwenden.",
+    "codes": "Wiederherstellungscodes",
+    "emailCode": "Bestätigung mit einem Code per E-Mail",
+    "emailOnly": "Zum Ausschalten fügen Sie zuerst einen Passkey oder eine Authenticator-App hinzu."
   },
   "reminder": {
     "title": "Zwei-Faktor-Authentifizierung einschalten",

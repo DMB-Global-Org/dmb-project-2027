@@ -82,13 +82,13 @@
   --chart-4: #8f6f25;
   --chart-5: #5b6478;
   --radius: 0.625rem;
-  --sidebar: #0a1633;
-  --sidebar-foreground: #f3efe3;
+  --sidebar: #f2eee3;
+  --sidebar-foreground: #101a33;
   --sidebar-primary: #c9a24b;
   --sidebar-primary-foreground: #0a1633;
-  --sidebar-accent: #12285e;
-  --sidebar-accent-foreground: #f3efe3;
-  --sidebar-border: #2a3a6b;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #101a33;
+  --sidebar-border: #e3dccb;
   --sidebar-ring: #c9a24b;
 }
 
