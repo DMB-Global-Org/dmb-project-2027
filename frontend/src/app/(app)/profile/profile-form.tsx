@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { PhoneInput } from "@/components/phone-input";
 import { Input } from "@/components/ui/input";
 import { gql } from "@/lib/graphql/client";
@@ -16,6 +17,7 @@ import { errorField, useApiErrorText } from "@/lib/use-api-error";
 export function ProfileForm({ profile }: { profile: MyProfile }) {
   const t = useTranslations("profile");
   const tf = useTranslations("fields");
+  const tev = useTranslations("emailVerification");
   const errorText = useApiErrorText();
   const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,6 +53,17 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <FormField
+        id="email"
+        label={t("login")}
+        labelAddon={
+          <Badge variant={profile.emailVerified ? "success" : "outline"} className="ml-2">
+            {profile.emailVerified ? tev("verified") : tev("unverified")}
+          </Badge>
+        }
+      >
+        <Input id="email" type="email" readOnly disabled value={profile.email} />
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="firstName" label={tf("firstName")} error={errors.firstName}>
           <Input

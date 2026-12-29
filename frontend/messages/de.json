@@ -109,7 +109,8 @@
     "lockedNotice": "Gespeichert. Bis zur Aktivierung des Kontos sind keine Änderungen möglich.",
     "goToData": "Zu „Meine Daten“.",
     "goToConsents": "Zu „Einwilligungen“.",
-    "acceptedAt": "Akzeptiert am {date}."
+    "acceptedAt": "Akzeptiert am {date}.",
+    "login": "E-Mail (Login)"
   },
   "accounts": {
     "title": "Struktur",

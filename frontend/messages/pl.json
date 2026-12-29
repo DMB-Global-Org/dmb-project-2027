@@ -114,7 +114,8 @@
     "lockedNotice": "Zapisane. Do czasu aktywacji konta nie można tego zmieniać.",
     "goToData": "Przejdź do „Moje dane”.",
     "goToConsents": "Przejdź do „Zgody”.",
-    "acceptedAt": "Zaakceptowane {date}."
+    "acceptedAt": "Zaakceptowane {date}.",
+    "login": "E-mail (login)"
   },
   "accounts": {
     "title": "Struktura",

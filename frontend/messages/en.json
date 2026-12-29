@@ -109,7 +109,8 @@
     "lockedNotice": "Saved. It cannot be changed until the account is activated.",
     "goToData": "Go to “My details”.",
     "goToConsents": "Go to “Consents”.",
-    "acceptedAt": "Accepted on {date}."
+    "acceptedAt": "Accepted on {date}.",
+    "login": "E-mail (login)"
   },
   "accounts": {
     "title": "Structure",
