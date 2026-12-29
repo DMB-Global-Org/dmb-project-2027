@@ -4,10 +4,11 @@ import { AuthModule } from '../auth/auth.module.js';
 import { MailModule } from '../mail/mail.module.js';
 import { MfaResolver } from './mfa.resolver.js';
 import { MfaService } from './mfa.service.js';
+import { PasskeyService } from './passkey.service.js';
 
 @Module({
   imports: [AuthModule, AuditModule, MailModule],
-  providers: [MfaService, MfaResolver],
+  providers: [MfaService, PasskeyService, MfaResolver],
   exports: [MfaService],
 })
 export class MfaModule {}

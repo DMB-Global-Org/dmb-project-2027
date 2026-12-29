@@ -1,18 +1,29 @@
 "use client";
 
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import { KeyRoundIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { FormField } from "@/components/form-field";
 import { SecondFactorStep } from "@/components/second-factor-step";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { gql } from "@/lib/graphql/client";
-import { SIGN_IN_MUTATION, VERIFY_SECOND_FACTOR_MUTATION } from "@/lib/graphql/operations";
-import type { SecondFactorChallenge } from "@/lib/graphql/types";
+import { ApiError } from "@/lib/graphql/errors";
+import {
+  FINISH_PASSKEY_LOGIN_MUTATION,
+  SIGN_IN_MUTATION,
+  START_PASSKEY_LOGIN_MUTATION,
+  VERIFY_SECOND_FACTOR_MUTATION,
+} from "@/lib/graphql/operations";
+import type { PasskeyRequest, SecondFactorAnswer, SecondFactorChallenge } from "@/lib/graphql/types";
+import { signWithPasskey } from "@/lib/passkeys";
 import { REMINDER_KEY } from "@/lib/second-factor-reminder";
 import { useApiErrorText } from "@/lib/use-api-error";
+
+const noSubscription = () => () => {};
 
 export function LoginForm() {
   const t = useTranslations("login");
@@ -23,13 +34,34 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState<SecondFactorChallenge | null>(null);
 
+  // Known only in the browser; the server renders the form without the button.
+  const passkeys = useSyncExternalStore(noSubscription, browserSupportsWebAuthn, () => false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyError, setPasskeyError] = useState<string | null>(null);
+
+  async function signInWithPasskey() {
+    setPasskeyBusy(true);
+    setPasskeyError(null);
+    try {
+      const { startPasskeyLogin } = await gql<{ startPasskeyLogin: PasskeyRequest }>(
+        START_PASSKEY_LOGIN_MUTATION,
+      );
+      const passkey = await signWithPasskey(startPasskeyLogin);
+      await gql(FINISH_PASSKEY_LOGIN_MUTATION, { passkey });
+      enter();
+    } catch (e) {
+      setPasskeyError(e instanceof ApiError ? errorText(e) : t("passkeyCancelled"));
+      setPasskeyBusy(false);
+    }
+  }
+
   function enter() {
     router.replace("/");
     router.refresh();
   }
 
-  async function verify(code: string, trustDevice: boolean) {
-    await gql(VERIFY_SECOND_FACTOR_MUTATION, { token: challenge!.token, code, trustDevice });
+  async function verify(answer: SecondFactorAnswer, trustDevice: boolean) {
+    await gql(VERIFY_SECOND_FACTOR_MUTATION, { token: challenge!.token, ...answer, trustDevice });
     enter();
   }
 
@@ -91,6 +123,19 @@ export function LoginForm() {
       <Button type="submit" loading={busy}>
         {t("submit")}
       </Button>
+      {passkeys && (
+        <>
+          <Button type="button" variant="outline" onClick={signInWithPasskey} loading={passkeyBusy}>
+            <KeyRoundIcon />
+            {t("passkey")}
+          </Button>
+          {passkeyError && (
+            <p role="alert" className="text-xs text-destructive">
+              {passkeyError}
+            </p>
+          )}
+        </>
+      )}
       <Link href="/forgot" className="self-center text-sm text-muted-foreground underline underline-offset-4">
         {t("forgot")}
       </Link>

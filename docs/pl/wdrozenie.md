@@ -26,6 +26,7 @@ Stan na 29.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 | --- | --- |
 | `DATABASE_URL` | pooler Supabase (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, bez ukośnika; z niej powstają linki w e-mailach |
+| `WEBAUTHN_RP_ID` | `dmbglobal.pl`: domena kluczy dostępu; ustawić przed pierwszym wdrożeniem kluczy i nigdy nie zmieniać (zmiana unieważnia wszystkie klucze) |
 | `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare i Render przed aplikacją; sprawdzone 08.12.2026); ustawiana ręcznie w Environment, Blueprint jej nie oferuje |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | adres frontendu i wzorzec podglądów Vercela; w produkcji przeglądarka rozmawia przez rewrite, więc CORS nie jest krytyczny |
 | `MAIL_DRIVER` | `mailersend` (domyślnie `console`: wiadomość tylko w logu) |

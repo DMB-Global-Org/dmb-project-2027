@@ -299,11 +299,21 @@ describe('two-factor authentication e-mails', () => {
   });
 
   it.each(['pl', 'de', 'en'])('say what changed, in %s', (locale) => {
-    const subjects = (['enabled', 'disabled', 'reset'] as const).map(
+    const subjects = (
+      [
+        'enabled',
+        'disabled',
+        'reset',
+        'passkeyAdded',
+        'passkeyRemoved',
+        'emailCodeOff',
+        'emailCodeOn',
+      ] as const
+    ).map(
       (change) =>
         renderMail('secondFactorChanged', { change }, locale, 'a@b.pl').subject,
     );
-    expect(new Set(subjects).size).toBe(3);
+    expect(new Set(subjects).size).toBe(7);
   });
 });
 

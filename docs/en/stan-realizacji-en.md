@@ -39,6 +39,7 @@ Status as of 29.12.2026. Implementation plan: accounts (3 methods), account admi
 | Import waiting room and placement automaton | people with a missing or used e-mail in the waiting room, invitation link, placement in the remembered spot at registration | 101 |
 | Two-factor authentication, stage 1 | e-mail code after the password, recovery codes, trusted devices (30 days), reset of someone else's 2FA, recommendation window, “Security” section in the profile; migration 0016 | 124 |
 | Password reset | “I forgot my password” on the login page, a link for one hour, e-mail after the change; migration 0017 | 125 |
+| Two-factor authentication, stage 2 | passkeys (WebAuthn): sign-in without a password, second factor, list in the profile, turning the e-mail code off; migration 0018; set `WEBAUTHN_RP_ID` on Render before deployment | 126 |
 
 ## Cut or postponed
 

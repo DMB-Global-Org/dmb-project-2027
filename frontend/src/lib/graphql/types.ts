@@ -61,6 +61,10 @@ export interface SecondFactorChallenge {
   token: string;
   /** False when too many codes were sent this hour. */
   codeSent: boolean;
+  /** The step can be passed with a passkey. */
+  passkey: boolean;
+  /** False when the holder turned the e-mailed code off. */
+  emailAllowed: boolean;
   resendAt: string;
 }
 
@@ -70,7 +74,31 @@ export interface SecondFactorSettings {
   recoveryCodesLeft: number;
   trustedDevices: number;
   thisDeviceTrusted: boolean;
+  emailCodeEnabled: boolean;
+  passkeys: Passkey[];
 }
+
+export interface Passkey {
+  id: string;
+  name: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  /** Synchronised to the holder's other devices. */
+  backedUp: boolean;
+}
+
+export interface PasskeyRequest {
+  token: string;
+  options: string;
+}
+
+export interface PasskeyProof {
+  token: string;
+  response: string;
+}
+
+/** An e-mailed or recovery code, or a passkey. */
+export type SecondFactorAnswer = { code: string } | { passkey: PasskeyProof };
 
 export interface Account {
   id: string;

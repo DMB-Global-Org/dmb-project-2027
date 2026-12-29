@@ -74,7 +74,9 @@
   "login": {
     "title": "Anmelden",
     "submit": "Anmelden",
-    "forgot": "Passwort vergessen"
+    "forgot": "Passwort vergessen",
+    "passkey": "Mit Passkey anmelden",
+    "passkeyCancelled": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut oder melden Sie sich mit dem Passwort an."
   },
   "register": {
     "title": "Konto anlegen",
@@ -190,7 +192,10 @@
     "SECOND_FACTOR_REQUIRED": "Dieses Konto verlangt die Zwei-Faktor-Authentifizierung. Laden Sie die Seite neu und melden Sie sich erneut an.",
     "SECOND_FACTOR_INVALID": "Ungültiger Code.",
     "SECOND_FACTOR_EXPIRED": "Die Zeit für die Bestätigung ist abgelaufen. Beginnen Sie von vorn.",
-    "PASSWORD_RESET_INVALID": "Dieser Link ist ungültig, abgelaufen oder bereits benutzt."
+    "PASSWORD_RESET_INVALID": "Dieser Link ist ungültig, abgelaufen oder bereits benutzt.",
+    "PASSKEY_FAILED": "Der Passkey wurde nicht angenommen.",
+    "PASSKEY_LIMIT": "Sie haben bereits die höchstmögliche Zahl an Passkeys. Entfernen Sie einen, um einen neuen hinzuzufügen.",
+    "EMAIL_CODE_REQUIRED": "Den E-Mail-Code können Sie erst ausschalten, wenn Sie einen Passkey und unbenutzte Wiederherstellungscodes haben."
   },
   "account": {
     "back": "Struktur",
@@ -434,16 +439,19 @@
     "digit": "Ziffer {n} von 6",
     "recoveryLabel": "Wiederherstellungscode",
     "useRecovery": "Wiederherstellungscode verwenden",
-    "useEmail": "Code aus der E-Mail verwenden",
+    "useEmail": "Code per E-Mail senden",
     "trust": "Diesem Gerät 30 Tage vertrauen",
     "confirm": "Bestätigen",
     "resend": "Erneut senden",
     "resendIn": "Erneut senden in {seconds} s",
-    "restart": "Von vorn beginnen"
+    "restart": "Von vorn beginnen",
+    "passkeyText": "Bestätigen Sie die Anmeldung mit Ihrem Passkey (z. B. Touch ID).",
+    "usePasskey": "Passkey verwenden",
+    "passkeyCancelled": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie eine andere Methode."
   },
   "security": {
     "title": "Sicherheit",
-    "description": "Zwei-Faktor-Authentifizierung (2FA): Nach dem Passwort bestätigen Sie die Anmeldung mit einem Code aus der E-Mail.",
+    "description": "Zwei-Faktor-Authentifizierung (2FA): Nach dem Passwort bestätigen Sie die Anmeldung mit einem Passkey oder einem Code aus der E-Mail.",
     "on": "Eingeschaltet",
     "off": "Ausgeschaltet",
     "enable": "2FA einschalten",
@@ -462,7 +470,28 @@
     "codesDone": "Codes gespeichert",
     "enabled": "Zwei-Faktor-Authentifizierung eingeschaltet.",
     "disabled": "Zwei-Faktor-Authentifizierung ausgeschaltet.",
-    "devicesForgotten": "Vertrauenswürdige Geräte entfernt."
+    "devicesForgotten": "Vertrauenswürdige Geräte entfernt.",
+    "passkeys": "Passkeys",
+    "passkeyNone": "Sie haben noch keinen Passkey. Damit melden Sie sich z. B. mit Touch ID an, auch ohne Passwort.",
+    "passkeyAdd": "Passkey hinzufügen",
+    "passkeyName": "Name des Passkeys",
+    "passkeyNameHint": "Am Namen erkennen Sie den Passkey in der Liste, z. B. „MacBook“ oder „Telefon“.",
+    "passkeyCreate": "Passkey erstellen",
+    "passkeyCreated": "Passkey hinzugefügt.",
+    "passkeyCancelled": "Es wurde kein Passkey erstellt. Dieses Gerät hat möglicherweise schon einen Passkey für dieses Konto.",
+    "passkeyAdded": "Hinzugefügt am {date}",
+    "passkeyUsed": "zuletzt verwendet am {date}",
+    "passkeyUnused": "noch nicht verwendet",
+    "passkeySynced": "synchronisiert",
+    "passkeyRemove": "Entfernen",
+    "passkeyRemoving": "Sie entfernen den Passkey „{name}“.",
+    "passkeyRemoved": "Passkey entfernt.",
+    "emailOn": "E-Mail-Code: als Ersatz eingeschaltet.",
+    "emailOff": "E-Mail-Code: ausgeschaltet. Sie bestätigen mit Passkey oder Wiederherstellungscode.",
+    "emailTurnOff": "E-Mail-Code ausschalten",
+    "emailTurnOn": "E-Mail-Code einschalten",
+    "emailTurnedOff": "E-Mail-Code ausgeschaltet.",
+    "emailTurnedOn": "E-Mail-Code eingeschaltet."
   },
   "reminder": {
     "title": "Zwei-Faktor-Authentifizierung einschalten",

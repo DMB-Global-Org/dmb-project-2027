@@ -74,7 +74,9 @@
   "login": {
     "title": "Log in",
     "submit": "Log in",
-    "forgot": "I forgot my password"
+    "forgot": "I forgot my password",
+    "passkey": "Sign in with a passkey",
+    "passkeyCancelled": "The passkey could not be used. Try again or sign in with your password."
   },
   "register": {
     "title": "Create your account",
@@ -190,7 +192,10 @@
     "SECOND_FACTOR_REQUIRED": "This account requires two-factor authentication. Reload the page and sign in again.",
     "SECOND_FACTOR_INVALID": "Invalid code.",
     "SECOND_FACTOR_EXPIRED": "The time to confirm has passed. Start again.",
-    "PASSWORD_RESET_INVALID": "This link is invalid, expired or already used."
+    "PASSWORD_RESET_INVALID": "This link is invalid, expired or already used.",
+    "PASSKEY_FAILED": "The passkey was not accepted.",
+    "PASSKEY_LIMIT": "You already have the most passkeys allowed. Remove one to add another.",
+    "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey and unused recovery codes."
   },
   "account": {
     "back": "Structure",
@@ -434,16 +439,19 @@
     "digit": "Digit {n} of 6",
     "recoveryLabel": "Recovery code",
     "useRecovery": "Use a recovery code",
-    "useEmail": "Use the e-mail code",
+    "useEmail": "Send a code by e-mail",
     "trust": "Trust this device for 30 days",
     "confirm": "Confirm",
     "resend": "Send again",
     "resendIn": "Send again in {seconds} s",
-    "restart": "Start again"
+    "restart": "Start again",
+    "passkeyText": "Confirm the sign-in with your passkey (e.g. Touch ID).",
+    "usePasskey": "Use a passkey",
+    "passkeyCancelled": "The passkey could not be used. Try again or choose another method."
   },
   "security": {
     "title": "Security",
-    "description": "Two-factor authentication (2FA): after the password you confirm the login with a code from an e-mail.",
+    "description": "Two-factor authentication (2FA): after the password you confirm the sign-in with a passkey or a code from an e-mail.",
     "on": "On",
     "off": "Off",
     "enable": "Turn 2FA on",
@@ -462,7 +470,28 @@
     "codesDone": "Codes saved",
     "enabled": "Two-factor authentication is on.",
     "disabled": "Two-factor authentication is off.",
-    "devicesForgotten": "Trusted devices removed."
+    "devicesForgotten": "Trusted devices removed.",
+    "passkeys": "Passkeys",
+    "passkeyNone": "You have no passkey yet. With one you can sign in with e.g. Touch ID, without a password too.",
+    "passkeyAdd": "Add a passkey",
+    "passkeyName": "Passkey name",
+    "passkeyNameHint": "The name tells the keys apart in the list, e.g. “MacBook” or “Phone”.",
+    "passkeyCreate": "Create the passkey",
+    "passkeyCreated": "Passkey added.",
+    "passkeyCancelled": "No passkey was created. This device may already have one for this account.",
+    "passkeyAdded": "Added {date}",
+    "passkeyUsed": "last used {date}",
+    "passkeyUnused": "not used yet",
+    "passkeySynced": "synchronised",
+    "passkeyRemove": "Remove",
+    "passkeyRemoving": "You are removing the passkey “{name}”.",
+    "passkeyRemoved": "Passkey removed.",
+    "emailOn": "E-mail code: on, as a fallback.",
+    "emailOff": "E-mail code: off. You confirm with a passkey or a recovery code.",
+    "emailTurnOff": "Turn the e-mail code off",
+    "emailTurnOn": "Turn the e-mail code on",
+    "emailTurnedOff": "E-mail code turned off.",
+    "emailTurnedOn": "E-mail code turned on."
   },
   "reminder": {
     "title": "Turn on two-factor authentication",
