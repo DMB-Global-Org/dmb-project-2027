@@ -8,10 +8,11 @@ import { TotpSetupForm } from "./totp-setup-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { SecondFactorStep } from "@/components/second-factor-step";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { gql } from "@/lib/graphql/client";
 import { ApiError } from "@/lib/graphql/errors";
 import {
@@ -184,15 +185,28 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
   return (
     <Card id="security">
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
-          {t("title")}
-          <Badge variant={settings.enabled ? "success" : "outline"}>
-            {settings.enabled ? t("on") : t("off")}
-          </Badge>
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
+        {/* The switch shows what is in force; turning it asks for confirmation below. */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="twoFactor">{t("twoFactor")}</Label>
+            <p id="twoFactorHint" className="text-xs text-muted-foreground">
+              {t("description")}
+            </p>
+          </div>
+          <Switch
+            id="twoFactor"
+            aria-describedby="twoFactorHint"
+            checked={settings.enabled}
+            disabled={purpose !== null || codes !== null}
+            onCheckedChange={(checked) => {
+              setError(null);
+              setPurpose(checked ? "enable" : "disable");
+            }}
+          />
+        </div>
         {codes ? (
           <>
             <p className="font-medium">{t("codesTitle")}</p>
@@ -328,9 +342,6 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
                   {t("forgetDevices")}
                 </Button>
               )}
-              <Button variant="outline" onClick={() => setPurpose("disable")}>
-                {t("disable")}
-              </Button>
             </div>
             {error && (
               <p role="alert" className="text-xs text-destructive">
@@ -338,11 +349,7 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
               </p>
             )}
           </>
-        ) : (
-          <div>
-            <Button onClick={() => setPurpose("enable")}>{t("enable")}</Button>
-          </div>
-        )}
+        ) : null}
       </CardContent>
     </Card>
   );

@@ -463,11 +463,7 @@
   },
   "security": {
     "title": "Sicherheit",
-    "description": "Zwei-Faktor-Authentifizierung (2FA): Nach dem Passwort bestätigen Sie die Anmeldung mit einem Passkey, einem Code aus der App oder einem Code aus der E-Mail.",
-    "on": "Eingeschaltet",
-    "off": "Ausgeschaltet",
-    "enable": "2FA einschalten",
-    "disable": "2FA ausschalten",
+    "description": "Nach dem Passwort bestätigen Sie die Anmeldung mit einem Passkey, einem Code aus der App oder einem Code aus der E-Mail.",
     "password": "Ihr Passwort",
     "continue": "Weiter",
     "cancel": "Abbrechen",
@@ -516,7 +512,8 @@
     "appRemoved": "Authenticator-App entfernt.",
     "appExpired": "Die Zeit zum Hinzufügen der App ist abgelaufen. Beginnen Sie von vorn.",
     "appName": "Name der App",
-    "appNameHint": "Am Namen erkennen Sie sie in der Liste und bei der Anmeldung, z. B. „Microsoft Authenticator auf dem Telefon“."
+    "appNameHint": "Am Namen erkennen Sie sie in der Liste und bei der Anmeldung, z. B. „Microsoft Authenticator auf dem Telefon“.",
+    "twoFactor": "Zwei-Faktor-Authentifizierung (2FA)"
   },
   "reminder": {
     "title": "Zwei-Faktor-Authentifizierung einschalten",

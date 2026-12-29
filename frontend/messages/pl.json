@@ -463,11 +463,7 @@
   },
   "security": {
     "title": "Bezpieczeństwo",
-    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kluczem dostępu, kodem z aplikacji albo kodem z e-maila.",
-    "on": "Włączona",
-    "off": "Wyłączona",
-    "enable": "Włącz 2FA",
-    "disable": "Wyłącz 2FA",
+    "description": "Po haśle potwierdzasz logowanie kluczem dostępu, kodem z aplikacji albo kodem z e-maila.",
     "password": "Twoje hasło",
     "continue": "Dalej",
     "cancel": "Anuluj",
@@ -516,7 +512,8 @@
     "appRemoved": "Usunięto aplikację uwierzytelniającą.",
     "appExpired": "Czas na dodanie aplikacji minął. Zacznij od nowa.",
     "appName": "Nazwa aplikacji",
-    "appNameHint": "Po nazwie rozpoznasz ją na liście i przy logowaniu, np. „Microsoft Authenticator na telefonie”."
+    "appNameHint": "Po nazwie rozpoznasz ją na liście i przy logowaniu, np. „Microsoft Authenticator na telefonie”.",
+    "twoFactor": "Weryfikacja dwuskładnikowa (2FA)"
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",
