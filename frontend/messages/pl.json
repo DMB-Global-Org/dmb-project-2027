@@ -203,7 +203,8 @@
     "PASSWORD_RESET_INVALID": "Ten link jest nieważny, wygasł albo został już użyty.",
     "PASSKEY_FAILED": "Klucz dostępu nie został przyjęty.",
     "PASSKEY_LIMIT": "Masz już najwięcej kluczy, ile można dodać. Usuń któryś, aby dodać nowy.",
-    "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu albo aplikację uwierzytelniającą oraz niewykorzystane kody zapasowe."
+    "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu albo aplikację uwierzytelniającą oraz niewykorzystane kody zapasowe.",
+    "PASSKEY_UNKNOWN": "Tego klucza nie ma już na żadnym koncie, np. po wyłączeniu 2FA. Zaloguj się hasłem."
   },
   "account": {
     "back": "Struktura",
@@ -521,7 +522,8 @@
     "deviceUnknown": "Nieznane urządzenie",
     "deviceCurrent": "To urządzenie",
     "deviceValidUntil": "ważne do {date}",
-    "deviceForgotten": "Usunięto zaufane urządzenie."
+    "deviceForgotten": "Usunięto zaufane urządzenie.",
+    "passkeyLeftover": "Jeśli klucz nadal jest w menedżerze haseł (np. w aplikacji „Hasła”), usuń go tam."
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",

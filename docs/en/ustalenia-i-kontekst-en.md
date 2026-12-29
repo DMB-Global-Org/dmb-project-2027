@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – decision log and context
 
-Status as of 29.12.2026 · Marek Kustosz
+Status as of 30.12.2026 · Marek Kustosz
 
 History of the arrangements from the conversations about the specification (20.10–01.11.2026). The current description of the features is in `docs/en/specyfikacja-en.md`; this file explains where the decisions came from and which ones were superseded.
 
@@ -190,6 +190,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 129. (profile menu, 29.12.2026; Marek's decision) “My profile” in the menu has the sub-items “My details”, “Consents”, “Sponsorship upline” and “Security”, each on its own page. Completing the profile still takes details and consents, i.e. two pages; the SuperAdministrator account sees only “Security”.
 130. (“Security” screen, 29.12.2026; Marek's decision; changes 127 point 1) There is no “Change the app” button. There is one app: to change it, you remove it and add the new one. If neither a passkey nor an app is left after the removal, the e-mail code turns itself on.
 131. (list of trusted devices, 29.12.2026; Marek's decision; supplements 124) “Security” shows every valid trusted device (browser and system, date added, validity date, a “This device” mark) with a “Remove” button; with more than one there is also “Remove all”. Removing needs no new confirmation and is logged. The IP address is not shown.
+132. (removed passkeys, 30.12.2026; Marek's decision; supplements 126) 1) Signing in with a passkey that is on no account gives its own message, advising to use the password. 2) The app tells the browser about an outdated passkey (at such a sign-in, when a passkey is removed and when 2FA is turned off), so the password manager can delete it; not every browser can. 3) After removing a passkey we suggest deleting it in the password manager too. The “Sign in with a passkey” button stays.
 
 ## Open items
 

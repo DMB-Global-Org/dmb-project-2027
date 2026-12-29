@@ -15,6 +15,21 @@ export async function createPasskey(request: PasskeyRequest): Promise<PasskeyPro
   return { token: request.token, response: JSON.stringify(response) };
 }
 
+/**
+ * Tells the password manager that these keys no longer work, so it can drop
+ * them. Not every browser can; then nothing happens.
+ */
+export async function signalRemovedPasskeys(rpId: string, credentialIds: string[]) {
+  const api = globalThis.PublicKeyCredential as unknown as
+    | { signalUnknownCredential?: (options: { rpId: string; credentialId: string }) => Promise<void> }
+    | undefined;
+  await Promise.all(
+    credentialIds.map((credentialId) =>
+      api?.signalUnknownCredential?.({ rpId, credentialId }).catch(() => {}),
+    ),
+  );
+}
+
 /** A passkey's answer to a pending second step. */
 export async function passkeyForStep(token: string): Promise<PasskeyProof> {
   const { secondFactorPasskeyOptions } = await gql<{

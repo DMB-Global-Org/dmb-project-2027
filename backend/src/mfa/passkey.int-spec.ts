@@ -42,7 +42,7 @@ const EMAIL_CODE = `mutation ($token: String!, $enabled: Boolean!, $code: String
 const DISABLE = `mutation ($token: String!, $code: String) { disableSecondFactor(token: $token, code: $code) }`;
 const START_LOGIN = `mutation { startPasskeyLogin { token options } }`;
 const LOGIN = `mutation ($passkey: PasskeyProofInput!) { finishPasskeyLogin(passkey: $passkey) { id } }`;
-const SETTINGS = `{ secondFactorSettings { enabled emailCodeEnabled passkeys { id name lastUsedAt } } }`;
+const SETTINGS = `{ secondFactorSettings { enabled emailCodeEnabled passkeyRpId passkeys { id name lastUsedAt credentialId } } }`;
 
 describe('passkeys (integration)', () => {
   let app: INestApplication;
@@ -187,7 +187,7 @@ describe('passkeys (integration)', () => {
       'PASSKEY_FAILED',
     );
     expect(await attempt((o) => new SoftwarePasskey().sign(o))).toBe(
-      'PASSKEY_FAILED',
+      'PASSKEY_UNKNOWN',
     );
     expect(
       await attempt(
@@ -311,7 +311,7 @@ describe('passkeys (integration)', () => {
     });
     const { token, options } = await startLogin();
     expect(errorOf(await login(token, key.sign(options)))?.code).toBe(
-      'PASSKEY_FAILED',
+      'PASSKEY_UNKNOWN',
     );
   });
 

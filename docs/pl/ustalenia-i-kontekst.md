@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – dziennik decyzji i kontekst
 
-Stan na 29.12.2026 · Marek Kustosz
+Stan na 30.12.2026 · Marek Kustosz
 
 Historia ustaleń z rozmów o specyfikacji (20.10–01.11.2026). Aktualny opis funkcjonalności jest w `docs/pl/specyfikacja.md`; ten plik wyjaśnia, skąd wzięły się decyzje i które zostały zastąpione.
 
@@ -188,6 +188,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 129. (menu profilu, 29.12.2026; decyzja Marka) „Mój profil” w menu ma podpozycje: „Moje dane”, „Zgody”, „Górna linia rekomendacji”, „Bezpieczeństwo”, każda na osobnej stronie. Uzupełnienie profilu obejmuje nadal dane i zgody, czyli dwie strony; konto SuperAdministratora widzi tylko „Bezpieczeństwo”.
 130. (ekran „Bezpieczeństwo”, 29.12.2026; decyzja Marka; zmienia 127 pkt 1) Nie ma przycisku „Zmień aplikację”. Aplikacja jest jedna: żeby ją zmienić, usuwa się ją i dodaje nową. Gdy po usunięciu nie zostaje ani klucz, ani aplikacja, kod e-mail włącza się sam.
 131. (lista zaufanych urządzeń, 29.12.2026; decyzja Marka; uzupełnia 124) „Bezpieczeństwo” pokazuje każde ważne zaufane urządzenie (przeglądarka i system, data dodania, termin ważności, znacznik „To urządzenie”) z przyciskiem „Usuń”; przy więcej niż jednym także „Usuń wszystkie”. Usunięcie nie wymaga ponownego potwierdzenia, jest w logu. Adresu IP nie pokazujemy.
+132. (usunięte klucze dostępu, 30.12.2026; decyzja Marka; uzupełnia 126) 1) Logowanie kluczem, którego nie ma na żadnym koncie, daje osobny komunikat z radą, by zalogować się hasłem. 2) Aplikacja zgłasza przeglądarce nieaktualny klucz (przy takim logowaniu, przy usunięciu klucza i przy wyłączeniu 2FA), by menedżer haseł mógł go usunąć; nie każda przeglądarka to potrafi. 3) Po usunięciu klucza podpowiadamy usunięcie go także w menedżerze haseł. Przycisk „Zaloguj kluczem dostępu” zostaje.
 
 ## Sprawy otwarte
 

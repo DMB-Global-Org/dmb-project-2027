@@ -19,8 +19,8 @@ import {
   VERIFY_SECOND_FACTOR_MUTATION,
 } from "@/lib/graphql/operations";
 import type { PasskeyRequest, SecondFactorAnswer, SecondFactorChallenge } from "@/lib/graphql/types";
-import { rememberPasskey } from "@/lib/passkey-memory";
-import { signWithPasskey } from "@/lib/passkeys";
+import { forgetPasskey, rememberPasskey } from "@/lib/passkey-memory";
+import { signalRemovedPasskeys, signWithPasskey } from "@/lib/passkeys";
 import { REMINDER_KEY } from "@/lib/second-factor-reminder";
 import { useApiErrorText } from "@/lib/use-api-error";
 
@@ -54,7 +54,17 @@ export function LoginForm({ passkeyFirst }: { passkeyFirst: boolean }) {
         START_PASSKEY_LOGIN_MUTATION,
       );
       const passkey = await signWithPasskey(startPasskeyLogin);
-      await gql(FINISH_PASSKEY_LOGIN_MUTATION, { passkey });
+      try {
+        await gql(FINISH_PASSKEY_LOGIN_MUTATION, { passkey });
+      } catch (e) {
+        if (e instanceof ApiError && e.code === "PASSKEY_UNKNOWN") {
+          forgetPasskey();
+          await signalRemovedPasskeys(JSON.parse(startPasskeyLogin.options).rpId, [
+            JSON.parse(passkey.response).id,
+          ]);
+        }
+        throw e;
+      }
       rememberPasskey();
       enter();
     } catch (e) {

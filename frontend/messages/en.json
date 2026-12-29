@@ -203,7 +203,8 @@
     "PASSWORD_RESET_INVALID": "This link is invalid, expired or already used.",
     "PASSKEY_FAILED": "The passkey was not accepted.",
     "PASSKEY_LIMIT": "You already have the most passkeys allowed. Remove one to add another.",
-    "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey or an authenticator app, and unused recovery codes."
+    "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey or an authenticator app, and unused recovery codes.",
+    "PASSKEY_UNKNOWN": "This passkey is no longer on any account, e.g. after 2FA was turned off. Sign in with your password."
   },
   "account": {
     "back": "Structure",
@@ -521,7 +522,8 @@
     "deviceUnknown": "Unknown device",
     "deviceCurrent": "This device",
     "deviceValidUntil": "valid until {date}",
-    "deviceForgotten": "Trusted device removed."
+    "deviceForgotten": "Trusted device removed.",
+    "passkeyLeftover": "If the passkey is still in your password manager (e.g. the “Passwords” app), delete it there."
   },
   "reminder": {
     "title": "Turn on two-factor authentication",

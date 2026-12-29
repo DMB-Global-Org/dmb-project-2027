@@ -80,6 +80,7 @@ export interface SecondFactorSettings {
   thisDeviceTrusted: boolean;
   emailCodeEnabled: boolean;
   passkeys: Passkey[];
+  passkeyRpId: string;
   /** False when the server offers no authenticator apps. */
   totpAvailable: boolean;
   totpApp: TotpApp | null;
@@ -113,6 +114,7 @@ export interface Passkey {
   lastUsedAt: string | null;
   /** Synchronised to the holder's other devices. */
   backedUp: boolean;
+  credentialId: string;
 }
 
 export interface PasskeyRequest {

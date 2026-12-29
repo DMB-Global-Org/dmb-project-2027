@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 29.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 29.12.2026.
+Stan na 30.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 30.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -146,6 +146,7 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 - Klucze (decyzja 126): dodaje się je w profilu po włączeniu 2FA i ponownym potwierdzeniu, najwyżej 10. Klucz, który sprawdza osobę (Touch ID, PIN), loguje bez e-maila i hasła; można nim też potwierdzić logowanie po haśle. Kto ma klucz, nie dostaje kodu e-mail automatycznie, tylko na życzenie. Mając klucz i kody zapasowe, można kod e-mail wyłączyć; usunięcie ostatniego klucza włącza go z powrotem. Wyłączenie i reset 2FA usuwają klucze. O dodaniu i usunięciu klucza oraz o kodzie e-mail właściciel dostaje e-mail.
 - Aplikacja uwierzytelniająca (decyzja 127): jedna na konto, dodawana w profilu po potwierdzeniu (kod QR i klucz tekstowy), działa dopiero po wpisaniu z niej kodu; ma własną nazwę i jest pokazana jak klucz (nazwa, data dodania, ostatnie użycie), a nazwa pojawia się też przy logowaniu; żeby zmienić aplikację, usuwa się ją i dodaje nową (decyzja 130). Kod działa raz, z tolerancją 30 s w każdą stronę. Sekret jest w bazie zaszyfrowany kluczem spoza bazy. Kto ma aplikację lub klucz, nie dostaje kodu e-mail automatycznie i może go wyłączyć (mając kody zapasowe). Wyłączenie i reset 2FA usuwają aplikację.
 - Zaufane urządzenia (decyzja 131): lista w profilu (przeglądarka i system, data dodania, termin ważności, które jest bieżące); można usunąć jedno albo wszystkie, bez ponownego potwierdzenia. Usunięte urządzenie znów przechodzi drugi krok. Adresu IP nie pokazujemy.
+- Usunięte klucze (decyzja 132): logowanie nieznanym kluczem ma osobny komunikat; aplikacja zgłasza przeglądarce usunięte klucze (przy logowaniu, usunięciu klucza i wyłączeniu 2FA) i podpowiada usunięcie ich w menedżerze haseł. Przycisk logowania kluczem zostaje, bo przed logowaniem nie wiadomo, czyje to konto.
 - Kolejność logowania (decyzja 128): w przeglądarce, w której użyto klucza, strona logowania od razu o niego prosi; po anulowaniu albo wybraniu „Zaloguj hasłem” jest formularz. Po haśle: kod z aplikacji, a bez niej klucz; potem kod e-mail (wysyłany na życzenie), na końcu kod zapasowy. Przeglądarka zapamiętuje tylko, że używano klucza, bez danych osoby.
 - Zasady kodów: ważny 10 minut, ponowna wysyłka po 60 s, najwyżej 5 na godzinę, 5 prób na kod i 10 błędnych wpisów na konto w 15 minut. Włączenie 2FA kończy pozostałe sesje; o włączeniu, wyłączeniu i resecie właściciel dostaje e-mail.
 

@@ -50,6 +50,7 @@ export type ErrorCode =
   // Passkeys (decision 126).
   | 'PASSKEY_FAILED'
   | 'PASSKEY_LIMIT'
+  | 'PASSKEY_UNKNOWN'
   | 'EMAIL_CODE_REQUIRED'; // the code stays while there is no key to replace it
 
 /** `details` (e.g. `{ field }` or `{ reason }`) ends up in `extensions` next to the code. */

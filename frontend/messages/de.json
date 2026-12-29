@@ -203,7 +203,8 @@
     "PASSWORD_RESET_INVALID": "Dieser Link ist ungültig, abgelaufen oder bereits benutzt.",
     "PASSKEY_FAILED": "Der Passkey wurde nicht angenommen.",
     "PASSKEY_LIMIT": "Sie haben bereits die höchstmögliche Zahl an Passkeys. Entfernen Sie einen, um einen neuen hinzuzufügen.",
-    "EMAIL_CODE_REQUIRED": "Den E-Mail-Code können Sie erst ausschalten, wenn Sie einen Passkey oder eine Authenticator-App und unbenutzte Wiederherstellungscodes haben."
+    "EMAIL_CODE_REQUIRED": "Den E-Mail-Code können Sie erst ausschalten, wenn Sie einen Passkey oder eine Authenticator-App und unbenutzte Wiederherstellungscodes haben.",
+    "PASSKEY_UNKNOWN": "Diesen Passkey gibt es bei keinem Konto mehr, z. B. nach dem Ausschalten der 2FA. Melden Sie sich mit dem Passwort an."
   },
   "account": {
     "back": "Struktur",
@@ -521,7 +522,8 @@
     "deviceUnknown": "Unbekanntes Gerät",
     "deviceCurrent": "Dieses Gerät",
     "deviceValidUntil": "gültig bis {date}",
-    "deviceForgotten": "Vertrauenswürdiges Gerät entfernt."
+    "deviceForgotten": "Vertrauenswürdiges Gerät entfernt.",
+    "passkeyLeftover": "Steht der Passkey noch in Ihrem Passwortmanager (z. B. in „Passwörter“), löschen Sie ihn dort."
   },
   "reminder": {
     "title": "Zwei-Faktor-Authentifizierung einschalten",

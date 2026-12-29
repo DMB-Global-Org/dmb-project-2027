@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 29.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
+Status as of 30.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -148,6 +148,7 @@ Before activation a Partner's account is completed with the data agreed earlier:
 - Passkeys (decision 126): added in the profile once 2FA is on and after confirming again, at most 10. A key that checks the person (Touch ID, PIN) signs in without e-mail and password; it can also confirm a sign-in after the password. Whoever has a key gets no e-mail code automatically, only on request. With a key and recovery codes the e-mail code can be turned off; removing the last key turns it back on. Turning 2FA off and resetting it removes the keys. The holder gets an e-mail when a key is added or removed and when the e-mail code is switched.
 - Authenticator app (decision 127): one per account, added in the profile after a confirmation (QR code and text key), working only after a code from it is entered; it has a name of its own and is listed like a passkey (name, date added, last use), and the name is shown at sign-in too; to change the app, you remove it and add the new one (decision 130). A code works once, with 30 s of tolerance either way. The secret is stored encrypted with a key that is not in the database. Whoever has an app or a passkey gets no e-mail code automatically and can turn it off (with recovery codes). Turning 2FA off and resetting it removes the app.
 - Trusted devices (decision 131): a list in the profile (browser and system, date added, validity date, which one is current); one or all can be removed, without a new confirmation. A removed device goes through the second step again. The IP address is not shown.
+- Removed passkeys (decision 132): signing in with an unknown passkey has its own message; the app tells the browser about removed passkeys (at sign-in, on removal and when 2FA is turned off) and suggests deleting them in the password manager. The passkey button stays, because before signing in the account is unknown.
 - Order of signing in (decision 128): in a browser where a passkey was used, the login page asks for it at once; after cancelling or choosing “Sign in with a password” there is the form. After the password: the code of the app, or the passkey without an app; then the e-mail code (sent on request), finally a recovery code. The browser remembers only that a passkey was used, nothing about the person.
 - Code rules: valid for 10 minutes, re-sent after 60 s, at most 5 an hour, 5 tries per code and 10 wrong entries per account within 15 minutes. Turning 2FA on ends the other sessions; the account holder gets an e-mail when it is turned on, off or reset.
 
