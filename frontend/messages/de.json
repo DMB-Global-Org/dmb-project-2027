@@ -76,7 +76,8 @@
     "submit": "Anmelden",
     "forgot": "Passwort vergessen",
     "passkey": "Mit Passkey anmelden",
-    "passkeyCancelled": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut oder melden Sie sich mit dem Passwort an."
+    "passkeyCancelled": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut oder melden Sie sich mit dem Passwort an.",
+    "usePassword": "Mit Passwort anmelden"
   },
   "register": {
     "title": "Konto anlegen",

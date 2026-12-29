@@ -1,11 +1,11 @@
 "use client";
 
-import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import { browserSupportsWebAuthn, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { KeyRoundIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FormField } from "@/components/form-field";
 import { SecondFactorStep } from "@/components/second-factor-step";
 import { Button } from "@/components/ui/button";
@@ -19,13 +19,14 @@ import {
   VERIFY_SECOND_FACTOR_MUTATION,
 } from "@/lib/graphql/operations";
 import type { PasskeyRequest, SecondFactorAnswer, SecondFactorChallenge } from "@/lib/graphql/types";
+import { rememberPasskey } from "@/lib/passkey-memory";
 import { signWithPasskey } from "@/lib/passkeys";
 import { REMINDER_KEY } from "@/lib/second-factor-reminder";
 import { useApiErrorText } from "@/lib/use-api-error";
 
 const noSubscription = () => () => {};
 
-export function LoginForm() {
+export function LoginForm({ passkeyFirst }: { passkeyFirst: boolean }) {
   const t = useTranslations("login");
   const tf = useTranslations("fields");
   const errorText = useApiErrorText();
@@ -34,12 +35,18 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState<SecondFactorChallenge | null>(null);
 
-  // Known only in the browser; the server renders the form without the button.
-  const passkeys = useSyncExternalStore(noSubscription, browserSupportsWebAuthn, () => false);
+  // Known only in the browser. The server assumes so where a key was used
+  // before, so that screen does not flash the password form first.
+  const passkeys = useSyncExternalStore(noSubscription, browserSupportsWebAuthn, () => passkeyFirst);
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
 
-  async function signInWithPasskey() {
+  // The key is the default where one was used before (decision 128).
+  const [usePassword, setUsePassword] = useState(!passkeyFirst);
+  const prompted = useRef(false);
+
+  /** `asked` is false for the prompt the page opens by itself. */
+  async function signInWithPasskey(asked = true) {
     setPasskeyBusy(true);
     setPasskeyError(null);
     try {
@@ -48,12 +55,30 @@ export function LoginForm() {
       );
       const passkey = await signWithPasskey(startPasskeyLogin);
       await gql(FINISH_PASSKEY_LOGIN_MUTATION, { passkey });
+      rememberPasskey();
       enter();
     } catch (e) {
-      setPasskeyError(e instanceof ApiError ? errorText(e) : t("passkeyCancelled"));
+      // Turned down: the password is next. Say why only when it was asked for,
+      // or when the API refused: some browsers refuse to open the prompt alone.
+      if (e instanceof ApiError) setPasskeyError(errorText(e));
+      else if (asked) setPasskeyError(t("passkeyCancelled"));
+      setUsePassword(true);
       setPasskeyBusy(false);
     }
   }
+
+  function choosePassword() {
+    WebAuthnAbortService.cancelCeremony();
+    setUsePassword(true);
+  }
+
+  useEffect(() => {
+    if (!passkeyFirst || prompted.current || !browserSupportsWebAuthn()) return;
+    prompted.current = true;
+    void signInWithPasskey(false);
+    // Once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function enter() {
     router.replace("/");
@@ -62,6 +87,7 @@ export function LoginForm() {
 
   async function verify(answer: SecondFactorAnswer, trustDevice: boolean) {
     await gql(VERIFY_SECOND_FACTOR_MUTATION, { token: challenge!.token, ...answer, trustDevice });
+    if ("passkey" in answer) rememberPasskey();
     enter();
   }
 
@@ -101,7 +127,22 @@ export function LoginForm() {
         onRestart={() => setChallenge(null)}
         allowRecovery
         offerTrust
+        preferApp
       />
+    );
+  }
+
+  if (passkeys && !usePassword) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Button onClick={() => signInWithPasskey()} loading={passkeyBusy}>
+          <KeyRoundIcon />
+          {t("passkey")}
+        </Button>
+        <Button variant="outline" onClick={choosePassword}>
+          {t("usePassword")}
+        </Button>
+      </div>
     );
   }
 
@@ -125,7 +166,7 @@ export function LoginForm() {
       </Button>
       {passkeys && (
         <>
-          <Button type="button" variant="outline" onClick={signInWithPasskey} loading={passkeyBusy}>
+          <Button type="button" variant="outline" onClick={() => signInWithPasskey()} loading={passkeyBusy}>
             <KeyRoundIcon />
             {t("passkey")}
           </Button>

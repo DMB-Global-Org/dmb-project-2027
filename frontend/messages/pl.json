@@ -81,7 +81,8 @@
     "submit": "Zaloguj",
     "forgot": "Nie pamiętam hasła",
     "passkey": "Zaloguj kluczem dostępu",
-    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo zaloguj się hasłem."
+    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo zaloguj się hasłem.",
+    "usePassword": "Zaloguj hasłem"
   },
   "register": {
     "title": "Załóż konto",

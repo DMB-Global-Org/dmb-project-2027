@@ -39,6 +39,7 @@ Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Reset hasła | „Nie pamiętam hasła” na stronie logowania, link na godzinę, e-mail po zmianie; migracja 0017 | 125 |
 | Weryfikacja dwuskładnikowa, etap 2 | klucze dostępu (WebAuthn): logowanie bez hasła, drugi składnik, lista w profilu, wyłączanie kodu e-mail; migracja 0018; przed wdrożeniem `WEBAUTHN_RP_ID` na Renderze | 126 |
 | Weryfikacja dwuskładnikowa, etap 3 | aplikacja TOTP z kodem QR, sekrety zaszyfrowane; migracje 0019–0020; przed wdrożeniem `TOTP_ENCRYPTION_KEY` na Renderze | 127 |
+| Kolejność logowania | klucz domyślnie w znanej przeglądarce, po haśle kolejno aplikacja, e-mail, kod zapasowy | 128 |
 
 ## Wycięte lub odroczone
 

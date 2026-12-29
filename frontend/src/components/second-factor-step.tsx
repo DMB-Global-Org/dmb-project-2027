@@ -34,18 +34,24 @@ export function SecondFactorStep({
   onRestart,
   allowRecovery,
   offerTrust,
+  preferApp,
 }: {
   challenge: SecondFactorChallenge;
   onSubmit: (answer: SecondFactorAnswer, trustDevice: boolean) => Promise<void>;
   onRestart: () => void;
   allowRecovery?: boolean;
   offerTrust?: boolean;
+  /**
+   * After the password the app's code comes first: the key was offered on the
+   * login page already (decision 128).
+   */
+  preferApp?: boolean;
 }) {
   const t = useTranslations("secondStep");
   const errorText = useApiErrorText();
   const [method, setMethod] = useState<Method>(() => {
+    if (challenge.totp && (preferApp || !challenge.passkey)) return "totp";
     if (challenge.passkey) return "passkey";
-    if (challenge.totp) return "totp";
     return !challenge.codeSent && allowRecovery ? "recovery" : "email";
   });
   const [code, setCode] = useState("");
@@ -200,8 +206,8 @@ export function SecondFactorStep({
           ) : (
             link(t("resend"), sendEmail)
           ))}
-        {method !== "passkey" && challenge.passkey && link(t("usePasskey"), () => change("passkey"))}
         {method !== "totp" && challenge.totp && link(t("useApp"), () => change("totp"))}
+        {method !== "passkey" && challenge.passkey && link(t("usePasskey"), () => change("passkey"))}
         {method !== "email" && challenge.emailAllowed && link(t("useEmail"), useEmail)}
         {method !== "recovery" && allowRecovery && link(t("useRecovery"), () => change("recovery"))}
         {link(t("restart"), onRestart)}

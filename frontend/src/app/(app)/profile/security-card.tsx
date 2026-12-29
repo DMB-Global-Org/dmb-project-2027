@@ -36,6 +36,7 @@ import type {
   SecondFactorSettings,
   TotpSetup,
 } from "@/lib/graphql/types";
+import { forgetPasskey, rememberPasskey } from "@/lib/passkey-memory";
 import { createPasskey } from "@/lib/passkeys";
 import { useApiErrorText } from "@/lib/use-api-error";
 
@@ -106,9 +107,11 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     }
     if (purpose === "disable") {
       await gql(DISABLE_SECOND_FACTOR_MUTATION, variables);
+      forgetPasskey();
       toast.success(t("disabled"));
     } else if (purpose === "removeKey") {
       await gql(REMOVE_PASSKEY_MUTATION, { ...variables, id: removing!.id });
+      if (settings.passkeys.length === 1) forgetPasskey();
       toast.success(t("passkeyRemoved"));
     } else if (purpose === "removeApp") {
       await gql(REMOVE_TOTP_MUTATION, variables);
@@ -138,6 +141,7 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     try {
       const passkey = await createPasskey(ceremony!);
       await gql(ADD_PASSKEY_MUTATION, { passkey, name });
+      rememberPasskey();
       toast.success(t("passkeyCreated"));
       reset();
       router.refresh();

@@ -41,6 +41,7 @@ Stand: 29.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Passwort zurücksetzen | „Passwort vergessen“ auf der Anmeldeseite, Link für eine Stunde, E-Mail nach der Änderung; Migration 0017 | 125 |
 | Zwei-Faktor-Authentifizierung, Stufe 2 | Passkeys (WebAuthn): Anmeldung ohne Passwort, zweiter Faktor, Liste im Profil, E-Mail-Code ausschalten; Migration 0018; vor dem Ausrollen `WEBAUTHN_RP_ID` auf Render setzen | 126 |
 | Zwei-Faktor-Authentifizierung, Stufe 3 | TOTP-App mit QR-Code, verschlüsselte Geheimnisse; Migrationen 0019–0020; vor dem Ausrollen `TOTP_ENCRYPTION_KEY` auf Render setzen | 127 |
+| Reihenfolge der Anmeldung | Passkey als Standard im bekannten Browser; nach dem Passwort nacheinander App, E-Mail, Wiederherstellungscode | 128 |
 
 ## Gestrichen oder verschoben
 

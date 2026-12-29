@@ -41,6 +41,7 @@ Status as of 29.12.2026. Implementation plan: accounts (3 methods), account admi
 | Password reset | “I forgot my password” on the login page, a link for one hour, e-mail after the change; migration 0017 | 125 |
 | Two-factor authentication, stage 2 | passkeys (WebAuthn): sign-in without a password, second factor, list in the profile, turning the e-mail code off; migration 0018; set `WEBAUTHN_RP_ID` on Render before deployment | 126 |
 | Two-factor authentication, stage 3 | TOTP app with a QR code, encrypted secrets; migrations 0019–0020; set `TOTP_ENCRYPTION_KEY` on Render before deployment | 127 |
+| Order of signing in | passkey by default in a known browser; after the password the app, e-mail and recovery code in turn | 128 |
 
 ## Cut or postponed
 
