@@ -155,3 +155,18 @@ export const webauthnChallenges = appSchema.table(
     ),
   ],
 );
+
+/**
+ * The authenticator app of an account (decision 127). Secrets are encrypted
+ * with a key that is not in the database. `pendingSecret` waits for its first
+ * code and does not replace the working one until then.
+ */
+export const totpSecrets = appSchema.table('totp_secrets', {
+  accountId: accountId().primaryKey(),
+  secret: text('secret'),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+  // The time step of the last accepted code: a code works once.
+  lastUsedStep: bigint('last_used_step', { mode: 'number' }),
+  pendingSecret: text('pending_secret'),
+  pendingExpiresAt: timestamp('pending_expires_at', { withTimezone: true }),
+});

@@ -35,6 +35,7 @@ import {
   type PasskeyProof,
   type PasskeyRequest,
 } from './passkey.service.js';
+import { TotpService, type TotpSetup } from './totp.service.js';
 
 /** Rules of decision 124. */
 export const MFA_CODE_TTL_MS = 10 * 60 * 1000;
@@ -61,6 +62,8 @@ export interface Challenge {
   codeSent: boolean;
   /** The step can be passed with a passkey. */
   passkey: boolean;
+  /** The step can be passed with a code of the authenticator app. */
+  totp: boolean;
   /** False when the holder turned the e-mailed code off. */
   emailAllowed: boolean;
   resendAt: Date;
@@ -73,8 +76,8 @@ export interface TrustedDevice {
   expiresAt: Date;
 }
 
-/** An e-mailed or recovery code, or a passkey. */
-export type SecondFactorEntry = string | PasskeyProof;
+/** An e-mailed or recovery code, a passkey, or a code of the app. */
+export type SecondFactorEntry = string | PasskeyProof | { totp: string };
 
 /** Outcome of checking an entry; failures must be committed, so no throwing inside. */
 type Checked<T> = { ok: true; value: T } | { ok: false; error: Error };
@@ -96,6 +99,7 @@ export class MfaService {
     private readonly outbox: OutboxService,
     private readonly dispatcher: OutboxDispatcher,
     private readonly passkeys: PasskeyService,
+    private readonly totp: TotpService,
   ) {}
 
   // ------------------------------------------------------------- signing in
@@ -209,6 +213,8 @@ export class MfaService {
       thisDeviceTrusted: await this.isTrusted(accountId, deviceToken, now),
       emailCodeEnabled: account?.emailDisabledAt == null,
       passkeys: await this.passkeys.list(accountId),
+      totpAvailable: this.totp.available,
+      totpAddedAt: await this.totp.addedAt(accountId),
     };
   }
 
@@ -442,13 +448,7 @@ export class MfaService {
         if (!(await this.passkeys.remove(tx, accountId, id))) {
           throw appError('NOT_FOUND');
         }
-        // Without a key the e-mailed code is the method again.
-        if ((await this.passkeys.count(accountId, tx)) === 0) {
-          await tx
-            .update(accounts)
-            .set({ mfaEmailDisabledAt: null })
-            .where(eq(accounts.id, accountId));
-        }
+        await this.restoreEmailCode(tx, accountId);
         await this.record(tx, accountId, 'account.2fa.passkey_remove', meta);
         await this.notify(tx, accountId, 'passkeyRemoved');
       },
@@ -457,7 +457,83 @@ export class MfaService {
     this.dispatcher.kick();
   }
 
-  /** Turning the e-mailed code off needs a key and a recovery code. */
+  // ------------------------------------------------------- authenticator app
+
+  /** A confirmed change (`MANAGE`) that hands out the secret of a new app. */
+  async startTotpSetup(
+    auth: AuthContext,
+    token: string,
+    entry: SecondFactorEntry,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<TotpSetup> {
+    return this.redeem(
+      token,
+      'MANAGE',
+      entry,
+      meta,
+      now,
+      async (tx, accountId) => {
+        const { recipientEmail } = await this.recipient(tx, accountId);
+        return this.totp.startSetup(tx, accountId, recipientEmail, now);
+      },
+      auth.accountId,
+    );
+  }
+
+  /** The new app proves itself with a code; it replaces the previous one. */
+  async confirmTotp(
+    auth: AuthContext,
+    code: string,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<void> {
+    const error = await this.tx.run(async (tx) => {
+      await this.lock(tx, auth.accountId);
+      await this.requireEnabled(tx, auth.accountId);
+      if (await this.tooManyFailures(tx, auth.accountId, now)) {
+        return appError('TOO_MANY_ATTEMPTS');
+      }
+      const result = await this.totp.confirm(tx, auth.accountId, code, now);
+      if (result === 'expired') return appError('SECOND_FACTOR_EXPIRED');
+      if (result === 'wrong') {
+        // Returned, not thrown: the counted failure has to be committed.
+        await this.fail(tx, auth.accountId, now);
+        return appError('SECOND_FACTOR_INVALID');
+      }
+      await this.record(tx, auth.accountId, 'account.2fa.totp_add', meta);
+      await this.notify(tx, auth.accountId, 'totpAdded');
+      return null;
+    });
+    if (error) throw error;
+    this.dispatcher.kick();
+  }
+
+  async removeTotp(
+    auth: AuthContext,
+    token: string,
+    entry: SecondFactorEntry,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<void> {
+    await this.redeem(
+      token,
+      'MANAGE',
+      entry,
+      meta,
+      now,
+      async (tx, accountId) => {
+        await this.totp.remove(tx, accountId);
+        await this.restoreEmailCode(tx, accountId);
+        await this.record(tx, accountId, 'account.2fa.totp_remove', meta);
+        await this.notify(tx, accountId, 'totpRemoved');
+      },
+      auth.accountId,
+    );
+    this.dispatcher.kick();
+  }
+
+  /** Turning the e-mailed code off needs a key or an app, and a recovery code. */
   async setEmailCode(
     auth: AuthContext,
     token: string,
@@ -483,10 +559,8 @@ export class MfaService {
                 isNull(mfaRecoveryCodes.usedAt),
               ),
             );
-          if (
-            !codes?.n ||
-            (await this.passkeys.count(accountId, tx)) === 0
-          ) {
+          const { passkey, totp } = await this.methods(tx, accountId);
+          if (!codes?.n || !(passkey || totp)) {
             throw appError('EMAIL_CODE_REQUIRED');
           }
         }
@@ -588,7 +662,8 @@ export class MfaService {
       return {
         methods,
         // With a key the e-mail goes out only when asked for.
-        codeSent: methods.passkey
+        codeSent:
+          methods.passkey || methods.totp
           ? false
           : await this.sendCode(tx, row!.id, accountId, token, now),
       };
@@ -600,7 +675,8 @@ export class MfaService {
       codeSent,
       // Nothing sent yet and a key at hand: the code can be asked for at once.
       resendAt: new Date(
-        now.getTime() + (methods.passkey ? 0 : MFA_CODE_RESEND_MS),
+        now.getTime() +
+          (methods.passkey || methods.totp ? 0 : MFA_CODE_RESEND_MS),
       ),
     };
   }
@@ -611,10 +687,42 @@ export class MfaService {
       .from(accounts)
       .where(eq(accounts.id, accountId));
     const passkey = (await this.passkeys.count(accountId, tx)) > 0;
+    const totp = (await this.totp.addedAt(accountId, tx)) !== null;
     return {
       passkey,
-      emailAllowed: !passkey || account?.emailDisabledAt == null,
+      totp,
+      emailAllowed: !(passkey || totp) || account?.emailDisabledAt == null,
     };
+  }
+
+  /** Without a key and an app the e-mailed code is the method again. */
+  private async restoreEmailCode(tx: Tx, accountId: string): Promise<void> {
+    const { passkey, totp } = await this.methods(tx, accountId);
+    if (passkey || totp) return;
+    await tx
+      .update(accounts)
+      .set({ mfaEmailDisabledAt: null })
+      .where(eq(accounts.id, accountId));
+  }
+
+  private async tooManyFailures(
+    tx: Tx,
+    accountId: string,
+    now: Date,
+  ): Promise<boolean> {
+    const [failures] = await tx
+      .select({ n: count() })
+      .from(mfaFailures)
+      .where(
+        and(
+          eq(mfaFailures.accountId, accountId),
+          gt(
+            mfaFailures.createdAt,
+            new Date(now.getTime() - MFA_FAILURE_WINDOW_MS),
+          ),
+        ),
+      );
+    return (failures?.n ?? 0) >= MFA_ACCOUNT_MAX_FAILURES;
   }
 
   private async requireEnabled(tx: Tx, accountId: string): Promise<void> {
@@ -706,24 +814,20 @@ export class MfaService {
       if (row.purpose !== purpose || (ownerId && row.accountId !== ownerId)) {
         throw appError('SECOND_FACTOR_EXPIRED');
       }
-      const [failures] = await tx
-        .select({ n: count() })
-        .from(mfaFailures)
-        .where(
-          and(
-            eq(mfaFailures.accountId, row.accountId),
-            gt(
-              mfaFailures.createdAt,
-              new Date(now.getTime() - MFA_FAILURE_WINDOW_MS),
-            ),
-          ),
-        );
-      if ((failures?.n ?? 0) >= MFA_ACCOUNT_MAX_FAILURES) {
+      if (await this.tooManyFailures(tx, row.accountId, now)) {
         return { ok: false, error: appError('TOO_MANY_ATTEMPTS') };
       }
 
       const code = typeof entry === 'string' ? entry.trim() : null;
-      if (code === null) {
+      if (typeof entry === 'object' && 'totp' in entry) {
+        if (
+          purpose === 'ENABLE' ||
+          !(await this.totp.verify(tx, row.accountId, entry.totp, now))
+        ) {
+          await this.fail(tx, row.accountId, now);
+          return { ok: false, error: appError('SECOND_FACTOR_INVALID') };
+        }
+      } else if (code === null) {
         const signer = await this.passkeys.verify(
           tx,
           entry as PasskeyProof,
@@ -867,6 +971,7 @@ export class MfaService {
       .set({ mfaEnabledAt: null, mfaEmailDisabledAt: null })
       .where(eq(accounts.id, accountId));
     await this.passkeys.removeAll(tx, accountId);
+    await this.totp.remove(tx, accountId);
     await tx
       .delete(mfaRecoveryCodes)
       .where(eq(mfaRecoveryCodes.accountId, accountId));

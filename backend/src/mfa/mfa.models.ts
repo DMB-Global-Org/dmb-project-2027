@@ -21,6 +21,9 @@ export class SecondFactorChallenge {
   passkey!: boolean;
 
   @Field()
+  totp!: boolean;
+
+  @Field()
   emailAllowed!: boolean;
 
   @Field(() => GraphQLISODateTime)
@@ -46,6 +49,15 @@ export class PasskeyRequest {
   /** JSON options for the browser. */
   @Field()
   options!: string;
+}
+
+@ObjectType()
+export class TotpSetup {
+  @Field()
+  secret!: string;
+
+  @Field()
+  qrCode!: string;
 }
 
 @ObjectType()
@@ -99,4 +111,11 @@ export class SecondFactorSettings {
 
   @Field(() => [Passkey])
   passkeys!: Passkey[];
+
+  /** False when the server has no key to encrypt secrets with. */
+  @Field()
+  totpAvailable!: boolean;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  totpAddedAt!: Date | null;
 }

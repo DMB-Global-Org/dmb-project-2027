@@ -163,9 +163,10 @@ type Mutation {
   completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
   confirmRegistrationEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
+  confirmTotp(code: String!): Boolean!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
-  disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!): Boolean!
+  disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   discardWaiting(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
@@ -174,10 +175,11 @@ type Mutation {
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
   promoteAccount(id: ID!): AccountNode!
-  regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!): [String!]!
+  regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!, totp: String): [String!]!
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
-  removePasskey(code: String, id: ID!, passkey: PasskeyProofInput, token: String!): Boolean!
+  removePasskey(code: String, id: ID!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
+  removeTotp(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   requestPasswordReset(email: String!): Boolean!
   resendSecondFactorCode(token: String!): SecondFactorChallenge!
   resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
@@ -190,17 +192,18 @@ type Mutation {
   sendRegistrationEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
-  setSecondFactorEmailCode(code: String, enabled: Boolean!, passkey: PasskeyProofInput, token: String!): Boolean!
+  setSecondFactorEmailCode(code: String, enabled: Boolean!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   setWaitingEmail(email: String!, id: ID!): ID!
   signIn(email: String!, password: String!): SignInResult!
   startEnableSecondFactor(password: String!): SecondFactorChallenge!
   startPasskeyLogin: PasskeyRequest!
-  startPasskeyRegistration(code: String, passkey: PasskeyProofInput, token: String!): PasskeyRequest!
+  startPasskeyRegistration(code: String, passkey: PasskeyProofInput, token: String!, totp: String): PasskeyRequest!
   startSecondFactorChange(password: String!): SecondFactorChallenge!
+  startTotpSetup(code: String, passkey: PasskeyProofInput, token: String!, totp: String): TotpSetup!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
-  verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, trustDevice: Boolean!): Viewer!
+  verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String, trustDevice: Boolean!): Viewer!
 }
 
 type MyProfile {
@@ -309,6 +312,7 @@ type SecondFactorChallenge {
   passkey: Boolean!
   resendAt: DateTime!
   token: String!
+  totp: Boolean!
 }
 
 type SecondFactorSettings {
@@ -318,6 +322,8 @@ type SecondFactorSettings {
   passkeys: [Passkey!]!
   recoveryCodesLeft: Int!
   thisDeviceTrusted: Boolean!
+  totpAddedAt: DateTime
+  totpAvailable: Boolean!
   trustedDevices: Int!
 }
 
@@ -368,6 +374,11 @@ type StructureImportRow {
   skip: String
   sponsorNumber: String
   waiting: String
+}
+
+type TotpSetup {
+  qrCode: String!
+  secret: String!
 }
 
 input UpdateAccountDataInput {

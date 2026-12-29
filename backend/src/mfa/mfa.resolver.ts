@@ -15,6 +15,7 @@ import {
   SecondFactorChallenge,
   SecondFactorSettings,
   SignInResult,
+  TotpSetup,
 } from './mfa.models.js';
 import { MfaService } from './mfa.service.js';
 
@@ -32,10 +33,19 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 const passkeyName = z.string().trim().min(1).max(60);
 const passkeyProof = z.object({ token, response: z.string().max(20_000) });
 
-/** Exactly one of a code and a passkey. */
-function secondFactor(code?: string | null, passkey?: PasskeyProofInput | null) {
-  if ((code == null) === (passkey == null)) throw appError('VALIDATION_FAILED');
-  return code != null ? parse(entry, code) : parse(passkeyProof, passkey);
+const appCode = z.string().regex(/^\d{6}$/);
+
+/** Exactly one of a code, a passkey and a code of the app. */
+function secondFactor(
+  code?: string | null,
+  passkey?: PasskeyProofInput | null,
+  totp?: string | null,
+) {
+  const given = [code, passkey, totp].filter((value) => value != null);
+  if (given.length !== 1) throw appError('VALIDATION_FAILED');
+  if (code != null) return parse(entry, code);
+  if (totp != null) return { totp: parse(appCode, totp) };
+  return parse(passkeyProof, passkey);
 }
 
 @Resolver()
@@ -75,10 +85,11 @@ export class MfaResolver {
     @Context() ctx: GqlContext,
     @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
     passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
   ): Promise<Viewer> {
     const result = await this.mfa.verifySignIn(
       parse(token, tokenInput),
-      secondFactor(code, passkey),
+      secondFactor(code, passkey, totp),
       trustDevice,
       requestMeta(ctx.req),
     );
@@ -162,11 +173,12 @@ export class MfaResolver {
     @Context() ctx: GqlContext,
     @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
     passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
   ): Promise<boolean> {
     await this.mfa.disable(
       auth,
       parse(token, tokenInput),
-      secondFactor(code, passkey),
+      secondFactor(code, passkey, totp),
       requestMeta(ctx.req),
     );
     return true;
@@ -180,11 +192,12 @@ export class MfaResolver {
     @Context() ctx: GqlContext,
     @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
     passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
   ): Promise<string[]> {
     return this.mfa.regenerateRecoveryCodes(
       auth,
       parse(token, tokenInput),
-      secondFactor(code, passkey),
+      secondFactor(code, passkey, totp),
       requestMeta(ctx.req),
     );
   }
@@ -235,11 +248,12 @@ export class MfaResolver {
     @Args('code', { type: () => String, nullable: true }) code?: string | null,
     @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
     passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
   ): Promise<PasskeyRequest> {
     return this.mfa.startPasskeyRegistration(
       auth,
       parse(token, tokenInput),
-      secondFactor(code, passkey),
+      secondFactor(code, passkey, totp),
       requestMeta(ctx.req),
     );
   }
@@ -269,11 +283,12 @@ export class MfaResolver {
     @Args('code', { type: () => String, nullable: true }) code?: string | null,
     @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
     passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
   ): Promise<boolean> {
     await this.mfa.removePasskey(
       auth,
       parse(token, tokenInput),
-      secondFactor(code, passkey),
+      secondFactor(code, passkey, totp),
       parse(z.uuid(), id),
       requestMeta(ctx.req),
     );
@@ -289,12 +304,64 @@ export class MfaResolver {
     @Args('code', { type: () => String, nullable: true }) code?: string | null,
     @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
     passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
   ): Promise<boolean> {
     await this.mfa.setEmailCode(
       auth,
       parse(token, tokenInput),
-      secondFactor(code, passkey),
+      secondFactor(code, passkey, totp),
       enabled,
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
+  @Mutation(() => TotpSetup)
+  startTotpSetup(
+    @Args('token') tokenInput: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+    @Args('code', { type: () => String, nullable: true }) code?: string | null,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
+  ): Promise<TotpSetup> {
+    return this.mfa.startTotpSetup(
+      auth,
+      parse(token, tokenInput),
+      secondFactor(code, passkey, totp),
+      requestMeta(ctx.req),
+    );
+  }
+
+  @Mutation(() => Boolean)
+  async confirmTotp(
+    @Args('code') code: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.mfa.confirmTotp(
+      auth,
+      parse(appCode, code),
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async removeTotp(
+    @Args('token') tokenInput: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+    @Args('code', { type: () => String, nullable: true }) code?: string | null,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
+    @Args('totp', { type: () => String, nullable: true }) totp?: string | null,
+  ): Promise<boolean> {
+    await this.mfa.removeTotp(
+      auth,
+      parse(token, tokenInput),
+      secondFactor(code, passkey, totp),
       requestMeta(ctx.req),
     );
     return true;

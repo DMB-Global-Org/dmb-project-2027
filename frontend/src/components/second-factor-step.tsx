@@ -20,10 +20,11 @@ import { useApiErrorText } from "@/lib/use-api-error";
 /** Minutes a code works; the API's MFA_CODE_TTL_MS (decision 124). */
 const CODE_MINUTES = 10;
 
-type Method = "passkey" | "email" | "recovery";
+type Method = "passkey" | "totp" | "email" | "recovery";
 
 /**
- * The second step: a passkey, the e-mailed code, or a recovery code.
+ * The second step: a passkey, a code of the authenticator app, the e-mailed
+ * code, or a recovery code.
  * `onSubmit` sends the answer and throws when the API refuses; `onRestart`
  * leaves a step that is over.
  */
@@ -44,6 +45,7 @@ export function SecondFactorStep({
   const errorText = useApiErrorText();
   const [method, setMethod] = useState<Method>(() => {
     if (challenge.passkey) return "passkey";
+    if (challenge.totp) return "totp";
     return !challenge.codeSent && allowRecovery ? "recovery" : "email";
   });
   const [code, setCode] = useState("");
@@ -80,7 +82,8 @@ export function SecondFactorStep({
     }
   }
 
-  const submitCode = (value: string) => send(async () => ({ code: value }));
+  const submitCode = (value: string) =>
+    send(async () => (method === "totp" ? { totp: value } : { code: value }));
   const submitPasskey = () => send(async () => ({ passkey: await passkeyForStep(challenge.token) }));
 
   async function sendEmail() {
@@ -133,11 +136,19 @@ export function SecondFactorStep({
           {problem}
         </>
       )}
-      {method === "email" && (
+      {(method === "email" || method === "totp") && (
         <>
-          <Callout>{codeSent ? t("sent", { minutes: CODE_MINUTES }) : t("notSent")}</Callout>
+          <Callout>
+            {method === "totp"
+              ? t("appText")
+              : codeSent
+                ? t("sent", { minutes: CODE_MINUTES })
+                : t("notSent")}
+          </Callout>
           <div className="flex flex-col gap-1.5">
             <CodeInput
+              // A fresh field per method, so it takes the focus.
+              key={method}
               value={code}
               onChange={(value) => {
                 setCode(value);
@@ -146,7 +157,7 @@ export function SecondFactorStep({
               onComplete={submitCode}
               disabled={busy}
               invalid={Boolean(error)}
-              label={t("codeLabel")}
+              label={method === "totp" ? t("appCodeLabel") : t("codeLabel")}
               digitLabel={(n) => t("digit", { n })}
             />
             {problem}
@@ -173,7 +184,9 @@ export function SecondFactorStep({
       <Button
         type="submit"
         loading={busy}
-        disabled={method === "email" ? code.length < 6 : method === "recovery" && !code.trim()}
+        disabled={
+          method === "recovery" ? !code.trim() : method !== "passkey" && code.length < 6
+        }
       >
         {method === "passkey" && <KeyRoundIcon />}
         {method === "passkey" ? t("usePasskey") : t("confirm")}
@@ -186,6 +199,7 @@ export function SecondFactorStep({
             link(t("resend"), sendEmail)
           ))}
         {method !== "passkey" && challenge.passkey && link(t("usePasskey"), () => change("passkey"))}
+        {method !== "totp" && challenge.totp && link(t("useApp"), () => change("totp"))}
         {method !== "email" && challenge.emailAllowed && link(t("useEmail"), useEmail)}
         {method !== "recovery" && allowRecovery && link(t("useRecovery"), () => change("recovery"))}
         {link(t("restart"), onRestart)}

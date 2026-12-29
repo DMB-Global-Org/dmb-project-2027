@@ -63,6 +63,8 @@ export interface SecondFactorChallenge {
   codeSent: boolean;
   /** The step can be passed with a passkey. */
   passkey: boolean;
+  /** The step can be passed with a code of the authenticator app. */
+  totp: boolean;
   /** False when the holder turned the e-mailed code off. */
   emailAllowed: boolean;
   resendAt: string;
@@ -76,6 +78,14 @@ export interface SecondFactorSettings {
   thisDeviceTrusted: boolean;
   emailCodeEnabled: boolean;
   passkeys: Passkey[];
+  /** False when the server offers no authenticator apps. */
+  totpAvailable: boolean;
+  totpAddedAt: string | null;
+}
+
+export interface TotpSetup {
+  secret: string;
+  qrCode: string;
 }
 
 export interface Passkey {
@@ -97,8 +107,8 @@ export interface PasskeyProof {
   response: string;
 }
 
-/** An e-mailed or recovery code, or a passkey. */
-export type SecondFactorAnswer = { code: string } | { passkey: PasskeyProof };
+/** An e-mailed or recovery code, a passkey, or a code of the app. */
+export type SecondFactorAnswer = { code: string } | { passkey: PasskeyProof } | { totp: string };
 
 export interface Account {
   id: string;

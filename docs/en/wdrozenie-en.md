@@ -29,6 +29,7 @@ Status as of 29.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 | `DATABASE_URL` | Supabase pooler (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, without a trailing slash; links in e-mails are built from it |
 | `WEBAUTHN_RP_ID` | `dmbglobal.pl`: the domain of passkeys; set it before the first deployment of passkeys and never change it (a change makes every key useless) |
+| `TOTP_ENCRYPTION_KEY` | 32 random bytes in base64 (`openssl rand -base64 32`) that encrypt authenticator secrets; keep a copy in a password manager and never change it. Without it production offers no apps |
 | `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare and Render in front of the application; checked 08.12.2026); set manually in Environment, the Blueprint does not offer it |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | frontend address and the pattern of Vercel previews; in production the browser talks through the rewrite, so CORS is not critical |
 | `MAIL_DRIVER` | `mailersend` (default `console`: the message only goes to the log) |

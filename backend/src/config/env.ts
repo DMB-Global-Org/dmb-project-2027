@@ -42,6 +42,14 @@ const envSchema = z
     // Domain passkeys are bound to (decision 126); the host of APP_BASE_URL
     // when unset. Changing it later makes every passkey useless.
     WEBAUTHN_RP_ID: z.string().min(1).optional(),
+    // 32 random bytes in base64 that encrypt authenticator secrets (decision
+    // 127). Without it production offers no authenticator apps.
+    TOTP_ENCRYPTION_KEY: z
+      .string()
+      .refine((v) => Buffer.from(v, 'base64').length === 32, {
+        message: 'TOTP_ENCRYPTION_KEY must be 32 bytes in base64',
+      })
+      .optional(),
     // How long a login lasts.
     SESSION_TTL_DAYS: z.coerce.number().int().positive().default(14),
     // Number of reverse proxies in front of the app (Render, Vercel). With it

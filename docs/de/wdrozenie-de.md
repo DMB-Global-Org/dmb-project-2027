@@ -29,6 +29,7 @@ Stand: 29.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 | `DATABASE_URL` | Supabase-Pooler (6543) |
 | `APP_BASE_URL` | `https://project2027.dmbglobal.pl`, ohne Schrägstrich am Ende; daraus entstehen die Links in E-Mails |
 | `WEBAUTHN_RP_ID` | `dmbglobal.pl`: Domain der Passkeys; vor dem ersten Ausrollen setzen und nie ändern (eine Änderung macht alle Passkeys unbrauchbar) |
+| `TOTP_ENCRYPTION_KEY` | 32 zufällige Bytes in Base64 (`openssl rand -base64 32`), verschlüsseln die Geheimnisse der Authenticator-Apps; Kopie im Passwortmanager aufbewahren und nie ändern. Ohne sie bietet die Produktion keine Apps an |
 | `TRUST_PROXY_HOPS` | `4` (Vercel, Cloudflare und Render vor der Anwendung; geprüft am 08.12.2026); wird manuell unter Environment gesetzt, das Blueprint bietet sie nicht an |
 | `CORS_ORIGINS`, `CORS_ORIGIN_PATTERN` | Adresse des Frontends und Muster der Vercel-Vorschauen; in Produktion spricht der Browser über das Rewrite, daher ist CORS nicht kritisch |
 | `MAIL_DRIVER` | `mailersend` (Standard `console`: Nachricht nur im Log) |

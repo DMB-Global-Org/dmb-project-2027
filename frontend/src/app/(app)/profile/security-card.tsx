@@ -1,9 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { PasskeyList } from "./passkey-list";
+import { TotpSetupForm } from "./totp-setup-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { SecondFactorStep } from "@/components/second-factor-step";
@@ -20,10 +21,12 @@ import {
   FORGET_TRUSTED_DEVICES_MUTATION,
   REGENERATE_RECOVERY_CODES_MUTATION,
   REMOVE_PASSKEY_MUTATION,
+  REMOVE_TOTP_MUTATION,
   SET_EMAIL_CODE_MUTATION,
   START_ENABLE_SECOND_FACTOR_MUTATION,
   START_PASSKEY_REGISTRATION_MUTATION,
   START_SECOND_FACTOR_CHANGE_MUTATION,
+  START_TOTP_SETUP_MUTATION,
 } from "@/lib/graphql/operations";
 import type {
   Passkey,
@@ -31,15 +34,17 @@ import type {
   SecondFactorAnswer,
   SecondFactorChallenge,
   SecondFactorSettings,
+  TotpSetup,
 } from "@/lib/graphql/types";
 import { createPasskey } from "@/lib/passkeys";
 import { useApiErrorText } from "@/lib/use-api-error";
 
-type Purpose = "enable" | "disable" | "codes" | "addKey" | "removeKey" | "emailOff" | "emailOn";
+type Purpose = "enable" | "disable" | "codes" | "addKey" | "removeKey" | "addApp" | "removeApp" | "emailOff" | "emailOn";
 
 /** Two-factor authentication of one's own account (decision 124). */
 export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
   const t = useTranslations("security");
+  const format = useFormatter();
   const errorText = useApiErrorText();
   const router = useRouter();
   const [purpose, setPurpose] = useState<Purpose | null>(null);
@@ -50,12 +55,17 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
   const [removing, setRemoving] = useState<Passkey | null>(null);
   // A confirmed request to create a key, waiting for its name.
   const [ceremony, setCeremony] = useState<PasskeyRequest | null>(null);
+  // The secret of a new app, waiting for its first code.
+  const [appSetup, setAppSetup] = useState<TotpSetup | null>(null);
+  // A key or an app can stand in for the e-mailed code.
+  const hasStrongMethod = settings.passkeys.length > 0 || settings.totpAddedAt !== null;
 
   function reset() {
     setPurpose(null);
     setChallenge(null);
     setRemoving(null);
     setCeremony(null);
+    setAppSetup(null);
     setError(null);
   }
 
@@ -89,12 +99,21 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
       setChallenge(null);
       return;
     }
+    if (purpose === "addApp") {
+      const data = await gql<{ startTotpSetup: TotpSetup }>(START_TOTP_SETUP_MUTATION, variables);
+      setAppSetup(data.startTotpSetup);
+      setChallenge(null);
+      return;
+    }
     if (purpose === "disable") {
       await gql(DISABLE_SECOND_FACTOR_MUTATION, variables);
       toast.success(t("disabled"));
     } else if (purpose === "removeKey") {
       await gql(REMOVE_PASSKEY_MUTATION, { ...variables, id: removing!.id });
       toast.success(t("passkeyRemoved"));
+    } else if (purpose === "removeApp") {
+      await gql(REMOVE_TOTP_MUTATION, variables);
+      toast.success(t("appRemoved"));
     } else if (purpose === "emailOff" || purpose === "emailOn") {
       const enabled = purpose === "emailOn";
       await gql(SET_EMAIL_CODE_MUTATION, { ...variables, enabled });
@@ -130,6 +149,16 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
       setError(text);
     } finally {
       setBusy(false);
+    }
+  }
+
+  function appDone(added: boolean) {
+    reset();
+    if (added) {
+      toast.success(t("appAdded"));
+      router.refresh();
+    } else {
+      setError(t("appExpired"));
     }
   }
 
@@ -184,6 +213,8 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
             onRestart={reset}
             allowRecovery={purpose !== "enable"}
           />
+        ) : appSetup ? (
+          <TotpSetupForm setup={appSetup} onDone={appDone} onCancel={reset} />
         ) : ceremony ? (
           <form onSubmit={addKey} className="flex flex-col gap-3" noValidate>
             <FormField id="passkeyName" label={t("passkeyName")}>
@@ -241,6 +272,30 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
             ) : (
               <p className="text-sm text-muted-foreground">{t("passkeyNone")}</p>
             )}
+            {(settings.totpAvailable || settings.totpAddedAt) && (
+              <>
+                <p className="font-medium">{t("app")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {settings.totpAddedAt
+                    ? t("appSince", {
+                        date: format.dateTime(new Date(settings.totpAddedAt), { dateStyle: "medium" }),
+                      })
+                    : t("appNone")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {settings.totpAvailable && (
+                    <Button variant="outline" onClick={() => { setError(null); setPurpose("addApp"); }}>
+                      {settings.totpAddedAt ? t("appReplace") : t("appAdd")}
+                    </Button>
+                  )}
+                  {settings.totpAddedAt && (
+                    <Button variant="outline" onClick={() => { setError(null); setPurpose("removeApp"); }}>
+                      {t("appRemove")}
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
             <p className="text-sm text-muted-foreground">
               {settings.emailCodeEnabled ? t("emailOn") : t("emailOff")}
             </p>
@@ -248,7 +303,7 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
               <Button variant="outline" onClick={() => { setError(null); setPurpose("addKey"); }}>
                 {t("passkeyAdd")}
               </Button>
-              {settings.passkeys.length > 0 && (
+              {hasStrongMethod && (
                 <Button
                   variant="outline"
                   onClick={() => setPurpose(settings.emailCodeEnabled ? "emailOff" : "emailOn")}

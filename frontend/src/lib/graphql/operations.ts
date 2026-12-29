@@ -17,41 +17,47 @@ export const INVITATION_PREVIEW_QUERY = `query ($token: String!) {
 
 export const SIGN_IN_MUTATION = `mutation ($email: String!, $password: String!) {
   signIn(email: $email, password: $password) {
-    viewer { id mfaEnabled } challenge { token codeSent passkey emailAllowed resendAt } } }`;
+    viewer { id mfaEnabled } challenge { token codeSent passkey totp emailAllowed resendAt } } }`;
 
 // Two-factor authentication (decision 124).
 // The second factor is either `code` or `passkey` (decision 126).
-export const VERIFY_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $trustDevice: Boolean!) {
-  verifySecondFactor(token: $token, code: $code, passkey: $passkey, trustDevice: $trustDevice) { id } }`;
+export const VERIFY_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $totp: String, $trustDevice: Boolean!) {
+  verifySecondFactor(token: $token, code: $code, passkey: $passkey, totp: $totp, trustDevice: $trustDevice) { id } }`;
 export const RESEND_SECOND_FACTOR_MUTATION = `mutation ($token: String!) {
-  resendSecondFactorCode(token: $token) { token codeSent passkey emailAllowed resendAt } }`;
+  resendSecondFactorCode(token: $token) { token codeSent passkey totp emailAllowed resendAt } }`;
 export const SECOND_FACTOR_SETTINGS_QUERY = `query { secondFactorSettings {
   enabled enabledAt recoveryCodesLeft trustedDevices thisDeviceTrusted emailCodeEnabled
-  passkeys { id name createdAt lastUsedAt backedUp } } }`;
+  passkeys { id name createdAt lastUsedAt backedUp }
+  totpAvailable totpAddedAt } }`;
 export const START_ENABLE_SECOND_FACTOR_MUTATION = `mutation ($password: String!) {
-  startEnableSecondFactor(password: $password) { token codeSent passkey emailAllowed resendAt } }`;
+  startEnableSecondFactor(password: $password) { token codeSent passkey totp emailAllowed resendAt } }`;
 export const ENABLE_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String!) {
   enableSecondFactor(token: $token, code: $code) }`;
 export const START_SECOND_FACTOR_CHANGE_MUTATION = `mutation ($password: String!) {
-  startSecondFactorChange(password: $password) { token codeSent passkey emailAllowed resendAt } }`;
-export const DISABLE_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput) {
-  disableSecondFactor(token: $token, code: $code, passkey: $passkey) }`;
-export const REGENERATE_RECOVERY_CODES_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput) {
-  regenerateRecoveryCodes(token: $token, code: $code, passkey: $passkey) }`;
+  startSecondFactorChange(password: $password) { token codeSent passkey totp emailAllowed resendAt } }`;
+export const DISABLE_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  disableSecondFactor(token: $token, code: $code, passkey: $passkey, totp: $totp) }`;
+export const REGENERATE_RECOVERY_CODES_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  regenerateRecoveryCodes(token: $token, code: $code, passkey: $passkey, totp: $totp) }`;
 export const FORGET_TRUSTED_DEVICES_MUTATION = "mutation { forgetTrustedDevices }";
 export const SECOND_FACTOR_PASSKEY_OPTIONS_MUTATION = `mutation ($token: String!) {
   secondFactorPasskeyOptions(token: $token) { token options } }`;
 export const START_PASSKEY_LOGIN_MUTATION = "mutation { startPasskeyLogin { token options } }";
 export const FINISH_PASSKEY_LOGIN_MUTATION = `mutation ($passkey: PasskeyProofInput!) {
   finishPasskeyLogin(passkey: $passkey) { id } }`;
-export const START_PASSKEY_REGISTRATION_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput) {
-  startPasskeyRegistration(token: $token, code: $code, passkey: $passkey) { token options } }`;
+export const START_PASSKEY_REGISTRATION_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  startPasskeyRegistration(token: $token, code: $code, passkey: $passkey, totp: $totp) { token options } }`;
 export const ADD_PASSKEY_MUTATION = `mutation ($passkey: PasskeyProofInput!, $name: String!) {
   addPasskey(passkey: $passkey, name: $name) }`;
-export const REMOVE_PASSKEY_MUTATION = `mutation ($token: String!, $id: ID!, $code: String, $passkey: PasskeyProofInput) {
-  removePasskey(token: $token, id: $id, code: $code, passkey: $passkey) }`;
-export const SET_EMAIL_CODE_MUTATION = `mutation ($token: String!, $enabled: Boolean!, $code: String, $passkey: PasskeyProofInput) {
-  setSecondFactorEmailCode(token: $token, enabled: $enabled, code: $code, passkey: $passkey) }`;
+export const REMOVE_PASSKEY_MUTATION = `mutation ($token: String!, $id: ID!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  removePasskey(token: $token, id: $id, code: $code, passkey: $passkey, totp: $totp) }`;
+export const START_TOTP_SETUP_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  startTotpSetup(token: $token, code: $code, passkey: $passkey, totp: $totp) { secret qrCode } }`;
+export const CONFIRM_TOTP_MUTATION = `mutation ($code: String!) { confirmTotp(code: $code) }`;
+export const REMOVE_TOTP_MUTATION = `mutation ($token: String!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  removeTotp(token: $token, code: $code, passkey: $passkey, totp: $totp) }`;
+export const SET_EMAIL_CODE_MUTATION = `mutation ($token: String!, $enabled: Boolean!, $code: String, $passkey: PasskeyProofInput, $totp: String) {
+  setSecondFactorEmailCode(token: $token, enabled: $enabled, code: $code, passkey: $passkey, totp: $totp) }`;
 export const RESET_SECOND_FACTOR_MUTATION = `mutation ($id: ID!) { resetSecondFactor(id: $id) { id } }`;
 // "I forgot my password" (decision 125).
 export const REQUEST_PASSWORD_RESET_MUTATION = `mutation ($email: String!) {

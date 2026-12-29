@@ -40,6 +40,7 @@ Stand: 29.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Zwei-Faktor-Authentifizierung, Stufe 1 | E-Mail-Code nach dem Passwort, Wiederherstellungscodes, vertrauenswürdige Geräte (30 Tage), Zurücksetzen fremder 2FA, Empfehlungsfenster, Abschnitt „Sicherheit“ im Profil; Migration 0016 | 124 |
 | Passwort zurücksetzen | „Passwort vergessen“ auf der Anmeldeseite, Link für eine Stunde, E-Mail nach der Änderung; Migration 0017 | 125 |
 | Zwei-Faktor-Authentifizierung, Stufe 2 | Passkeys (WebAuthn): Anmeldung ohne Passwort, zweiter Faktor, Liste im Profil, E-Mail-Code ausschalten; Migration 0018; vor dem Ausrollen `WEBAUTHN_RP_ID` auf Render setzen | 126 |
+| Zwei-Faktor-Authentifizierung, Stufe 3 | TOTP-App mit QR-Code, verschlüsselte Geheimnisse; Migration 0019; vor dem Ausrollen `TOTP_ENCRYPTION_KEY` auf Render setzen | 127 |
 
 ## Gestrichen oder verschoben
 

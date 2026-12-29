@@ -195,7 +195,7 @@
     "PASSWORD_RESET_INVALID": "This link is invalid, expired or already used.",
     "PASSKEY_FAILED": "The passkey was not accepted.",
     "PASSKEY_LIMIT": "You already have the most passkeys allowed. Remove one to add another.",
-    "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey and unused recovery codes."
+    "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey or an authenticator app, and unused recovery codes."
   },
   "account": {
     "back": "Structure",
@@ -447,11 +447,14 @@
     "restart": "Start again",
     "passkeyText": "Confirm the sign-in with your passkey (e.g. Touch ID).",
     "usePasskey": "Use a passkey",
-    "passkeyCancelled": "The passkey could not be used. Try again or choose another method."
+    "passkeyCancelled": "The passkey could not be used. Try again or choose another method.",
+    "appText": "Enter the code from your authenticator app.",
+    "appCodeLabel": "Code from the app",
+    "useApp": "Use the app"
   },
   "security": {
     "title": "Security",
-    "description": "Two-factor authentication (2FA): after the password you confirm the sign-in with a passkey or a code from an e-mail.",
+    "description": "Two-factor authentication (2FA): after the password you confirm the sign-in with a passkey, a code from an app or a code from an e-mail.",
     "on": "On",
     "off": "Off",
     "enable": "Turn 2FA on",
@@ -487,11 +490,24 @@
     "passkeyRemoving": "You are removing the passkey “{name}”.",
     "passkeyRemoved": "Passkey removed.",
     "emailOn": "E-mail code: on, as a fallback.",
-    "emailOff": "E-mail code: off. You confirm with a passkey or a recovery code.",
+    "emailOff": "E-mail code: off. You confirm with a passkey, the app or a recovery code.",
     "emailTurnOff": "Turn the e-mail code off",
     "emailTurnOn": "Turn the e-mail code on",
     "emailTurnedOff": "E-mail code turned off.",
-    "emailTurnedOn": "E-mail code turned on."
+    "emailTurnedOn": "E-mail code turned on.",
+    "app": "Authenticator app",
+    "appNone": "You can confirm a sign-in with a code from an app, e.g. Microsoft Authenticator, LastPass Authenticator, Google Authenticator or “Passwords” on a MacBook.",
+    "appSince": "Added {date}.",
+    "appAdd": "Add an app",
+    "appReplace": "Change the app",
+    "appRemove": "Remove the app",
+    "appScan": "Scan the code in your authenticator app, then enter the six digits it shows.",
+    "appQr": "QR code for the authenticator app",
+    "appKey": "Cannot scan? Type this key into the app:",
+    "appConfirm": "Confirm",
+    "appAdded": "Authenticator app added.",
+    "appRemoved": "Authenticator app removed.",
+    "appExpired": "The time to add the app ran out. Start again."
   },
   "reminder": {
     "title": "Turn on two-factor authentication",
