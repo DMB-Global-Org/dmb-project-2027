@@ -19,6 +19,7 @@ import {
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxDispatcher } from '../mail/outbox-dispatcher.js';
 import { OutboxService } from '../mail/outbox.service.js';
+import type { SecondFactorChangedMailPayload } from '../mail/templates/second-factor.js';
 import {
   hashEmailCode,
   hashRecoveryCode,
@@ -29,6 +30,11 @@ import {
   newToken,
   RECOVERY_CODE_COUNT,
 } from './mfa-codes.js';
+import {
+  PasskeyService,
+  type PasskeyProof,
+  type PasskeyRequest,
+} from './passkey.service.js';
 
 /** Rules of decision 124. */
 export const MFA_CODE_TTL_MS = 10 * 60 * 1000;
@@ -48,8 +54,15 @@ export type ChallengePurpose = 'LOGIN' | 'ENABLE' | 'MANAGE';
 
 export interface Challenge {
   token: string;
-  /** False when the hourly limit stopped the e-mail; a recovery code still works. */
+  /**
+   * False when no e-mail went out: the account uses a passkey (the code is sent
+   * on request) or the hourly limit stopped it.
+   */
   codeSent: boolean;
+  /** The step can be passed with a passkey. */
+  passkey: boolean;
+  /** False when the holder turned the e-mailed code off. */
+  emailAllowed: boolean;
   resendAt: Date;
 }
 
@@ -59,6 +72,9 @@ export interface TrustedDevice {
   token: string;
   expiresAt: Date;
 }
+
+/** An e-mailed or recovery code, or a passkey. */
+export type SecondFactorEntry = string | PasskeyProof;
 
 /** Outcome of checking an entry; failures must be committed, so no throwing inside. */
 type Checked<T> = { ok: true; value: T } | { ok: false; error: Error };
@@ -79,6 +95,7 @@ export class MfaService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     private readonly dispatcher: OutboxDispatcher,
+    private readonly passkeys: PasskeyService,
   ) {}
 
   // ------------------------------------------------------------- signing in
@@ -103,7 +120,7 @@ export class MfaService {
   /** The second step of a sign in: only now is there a session. */
   async verifySignIn(
     token: string,
-    entry: string,
+    entry: SecondFactorEntry,
     trustDevice: boolean,
     meta: RequestMeta,
     now = new Date(),
@@ -132,6 +149,8 @@ export class MfaService {
   async resend(token: string, now = new Date()): Promise<Challenge> {
     const challenge = await this.tx.run(async (tx) => {
       const row = await this.pending(tx, token, now);
+      const methods = await this.methods(tx, row.accountId);
+      if (!methods.emailAllowed) throw appError('VALIDATION_FAILED');
       if (row.codeSentAt) {
         const wait =
           row.codeSentAt.getTime() + MFA_CODE_RESEND_MS - now.getTime();
@@ -145,6 +164,7 @@ export class MfaService {
         throw appError('EMAIL_CODE_LIMIT');
       }
       return {
+        ...methods,
         token,
         codeSent: true,
         resendAt: new Date(now.getTime() + MFA_CODE_RESEND_MS),
@@ -162,7 +182,10 @@ export class MfaService {
     now = new Date(),
   ) {
     const [account] = await this.db
-      .select({ enabledAt: accounts.mfaEnabledAt })
+      .select({
+        enabledAt: accounts.mfaEnabledAt,
+        emailDisabledAt: accounts.mfaEmailDisabledAt,
+      })
       .from(accounts)
       .where(eq(accounts.id, accountId));
     const [codes] = await this.db
@@ -184,6 +207,8 @@ export class MfaService {
       recoveryCodesLeft: codes?.n ?? 0,
       trustedDevices: devices?.n ?? 0,
       thisDeviceTrusted: await this.isTrusted(accountId, deviceToken, now),
+      emailCodeEnabled: account?.emailDisabledAt == null,
+      passkeys: await this.passkeys.list(accountId),
     };
   }
 
@@ -265,7 +290,7 @@ export class MfaService {
   async disable(
     auth: AuthContext,
     token: string,
-    entry: string,
+    entry: SecondFactorEntry,
     meta: RequestMeta,
     now = new Date(),
   ): Promise<void> {
@@ -288,7 +313,7 @@ export class MfaService {
   async regenerateRecoveryCodes(
     auth: AuthContext,
     token: string,
-    entry: string,
+    entry: SecondFactorEntry,
     meta: RequestMeta,
     now = new Date(),
   ): Promise<string[]> {
@@ -305,6 +330,182 @@ export class MfaService {
       },
       auth.accountId,
     );
+  }
+
+  // ------------------------------------------------------- passkeys
+
+  /** What a passkey has to sign to pass a pending step. Its token is the proof. */
+  async passkeyStep(token: string, now = new Date()): Promise<PasskeyRequest> {
+    return this.tx.run(async (tx) => {
+      const row = await this.pending(tx, token, now);
+      // Turning 2FA on proves the e-mail address, not a key.
+      if (row.purpose === 'ENABLE') throw appError('PASSKEY_FAILED');
+      return this.passkeys.startStep(tx, row.accountId, row.id, now);
+    });
+  }
+
+  /** A sign in without e-mail and password. */
+  async startPasskeyLogin(
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<PasskeyRequest> {
+    const key = `passkey-ip:${meta.ip ?? 'unknown'}`;
+    if (this.throttle.isBlocked(key, LOGIN_LIMITS.perIp, now.getTime())) {
+      throw appError('TOO_MANY_ATTEMPTS');
+    }
+    this.throttle.recordFailure(key, now.getTime());
+    return this.passkeys.startLogin(now);
+  }
+
+  /** The key checked the person itself: both factors at once. */
+  async finishPasskeyLogin(
+    proof: PasskeyProof,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<LoginResult> {
+    const accountId = await this.tx.run((tx) =>
+      this.passkeys.verify(tx, proof, { purpose: 'LOGIN' }, now),
+    );
+    const auth = accountId ? await this.actors.load(accountId) : null;
+    if (!auth?.mfaEnabled) throw appError('PASSKEY_FAILED');
+    if (auth.actor.state === 'DEACTIVATED') {
+      throw appError('ACCOUNT_DEACTIVATED');
+    }
+    return this.auth.startSession(auth, meta, now);
+  }
+
+  /** A confirmed change (`MANAGE`) that lets the browser create a key. */
+  async startPasskeyRegistration(
+    auth: AuthContext,
+    token: string,
+    entry: SecondFactorEntry,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<PasskeyRequest> {
+    return this.redeem(
+      token,
+      'MANAGE',
+      entry,
+      meta,
+      now,
+      async (tx, accountId) => {
+        const { recipientEmail } = await this.recipient(tx, accountId);
+        return this.passkeys.startRegistration(
+          tx,
+          accountId,
+          recipientEmail,
+          now,
+        );
+      },
+      auth.accountId,
+    );
+  }
+
+  async addPasskey(
+    auth: AuthContext,
+    proof: PasskeyProof,
+    name: string,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<void> {
+    await this.tx.run(async (tx) => {
+      await this.lock(tx, auth.accountId);
+      await this.requireEnabled(tx, auth.accountId);
+      await this.passkeys.finishRegistration(
+        tx,
+        auth.accountId,
+        proof,
+        name,
+        now,
+      );
+      await this.record(tx, auth.accountId, 'account.2fa.passkey_add', meta);
+      await this.notify(tx, auth.accountId, 'passkeyAdded');
+    });
+    this.dispatcher.kick();
+  }
+
+  async removePasskey(
+    auth: AuthContext,
+    token: string,
+    entry: SecondFactorEntry,
+    id: string,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<void> {
+    await this.redeem(
+      token,
+      'MANAGE',
+      entry,
+      meta,
+      now,
+      async (tx, accountId) => {
+        if (!(await this.passkeys.remove(tx, accountId, id))) {
+          throw appError('NOT_FOUND');
+        }
+        // Without a key the e-mailed code is the method again.
+        if ((await this.passkeys.count(accountId, tx)) === 0) {
+          await tx
+            .update(accounts)
+            .set({ mfaEmailDisabledAt: null })
+            .where(eq(accounts.id, accountId));
+        }
+        await this.record(tx, accountId, 'account.2fa.passkey_remove', meta);
+        await this.notify(tx, accountId, 'passkeyRemoved');
+      },
+      auth.accountId,
+    );
+    this.dispatcher.kick();
+  }
+
+  /** Turning the e-mailed code off needs a key and a recovery code. */
+  async setEmailCode(
+    auth: AuthContext,
+    token: string,
+    entry: SecondFactorEntry,
+    enabled: boolean,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<void> {
+    await this.redeem(
+      token,
+      'MANAGE',
+      entry,
+      meta,
+      now,
+      async (tx, accountId) => {
+        if (!enabled) {
+          const [codes] = await tx
+            .select({ n: count() })
+            .from(mfaRecoveryCodes)
+            .where(
+              and(
+                eq(mfaRecoveryCodes.accountId, accountId),
+                isNull(mfaRecoveryCodes.usedAt),
+              ),
+            );
+          if (
+            !codes?.n ||
+            (await this.passkeys.count(accountId, tx)) === 0
+          ) {
+            throw appError('EMAIL_CODE_REQUIRED');
+          }
+        }
+        await tx
+          .update(accounts)
+          .set({ mfaEmailDisabledAt: enabled ? null : now })
+          .where(eq(accounts.id, accountId));
+        const change = enabled ? 'emailCodeOn' : 'emailCodeOff';
+        await this.record(
+          tx,
+          accountId,
+          enabled ? 'account.2fa.email_code_on' : 'account.2fa.email_code_off',
+          meta,
+        );
+        await this.notify(tx, accountId, change);
+      },
+      auth.accountId,
+    );
+    this.dispatcher.kick();
   }
 
   /** Every trusted browser has to pass the second step again. */
@@ -351,7 +552,7 @@ export class MfaService {
     now: Date,
   ): Promise<Challenge> {
     const token = newToken();
-    const codeSent = await this.tx.run(async (tx) => {
+    const { codeSent, methods } = await this.tx.run(async (tx) => {
       await this.lock(tx, accountId);
       // Housekeeping: nothing here is needed after an hour.
       await tx
@@ -383,14 +584,45 @@ export class MfaService {
           expiresAt: new Date(now.getTime() + MFA_CHALLENGE_TTL_MS),
         })
         .returning({ id: mfaChallenges.id });
-      return this.sendCode(tx, row!.id, accountId, token, now);
+      const methods = await this.methods(tx, accountId);
+      return {
+        methods,
+        // With a key the e-mail goes out only when asked for.
+        codeSent: methods.passkey
+          ? false
+          : await this.sendCode(tx, row!.id, accountId, token, now),
+      };
     });
     this.dispatcher.kick();
     return {
+      ...methods,
       token,
       codeSent,
-      resendAt: new Date(now.getTime() + MFA_CODE_RESEND_MS),
+      // Nothing sent yet and a key at hand: the code can be asked for at once.
+      resendAt: new Date(
+        now.getTime() + (methods.passkey ? 0 : MFA_CODE_RESEND_MS),
+      ),
     };
+  }
+
+  private async methods(tx: Tx, accountId: string) {
+    const [account] = await tx
+      .select({ emailDisabledAt: accounts.mfaEmailDisabledAt })
+      .from(accounts)
+      .where(eq(accounts.id, accountId));
+    const passkey = (await this.passkeys.count(accountId, tx)) > 0;
+    return {
+      passkey,
+      emailAllowed: !passkey || account?.emailDisabledAt == null,
+    };
+  }
+
+  private async requireEnabled(tx: Tx, accountId: string): Promise<void> {
+    const [account] = await tx
+      .select({ enabledAt: accounts.mfaEnabledAt })
+      .from(accounts)
+      .where(eq(accounts.id, accountId));
+    if (!account?.enabledAt) throw appError('SECOND_FACTOR_EXPIRED');
   }
 
   /** False when the account already got its codes for this hour. */
@@ -456,14 +688,14 @@ export class MfaService {
   }
 
   /**
-   * Checks an e-mailed or recovery code against a pending step and, when it is
+   * Checks a code or a passkey against a pending step and, when it is
    * right, uses the step up and runs `then` in the same transaction. A wrong
    * entry is counted and that count is committed.
    */
   private async redeem<T>(
     token: string,
     purpose: ChallengePurpose,
-    entry: string,
+    entry: SecondFactorEntry,
     meta: RequestMeta,
     now: Date,
     then: (tx: Tx, accountId: string) => Promise<T>,
@@ -490,9 +722,25 @@ export class MfaService {
         return { ok: false, error: appError('TOO_MANY_ATTEMPTS') };
       }
 
-      const code = entry.trim();
-      if (isEmailCode(code)) {
+      const code = typeof entry === 'string' ? entry.trim() : null;
+      if (code === null) {
+        const signer = await this.passkeys.verify(
+          tx,
+          entry as PasskeyProof,
+          {
+            purpose: 'STEP',
+            mfaChallengeId: row.id,
+            accountId: row.accountId,
+          },
+          now,
+        );
+        if (purpose === 'ENABLE' || !signer) {
+          await this.fail(tx, row.accountId, now);
+          return { ok: false, error: appError('PASSKEY_FAILED') };
+        }
+      } else if (isEmailCode(code)) {
         if (
+          !(await this.methods(tx, row.accountId)).emailAllowed ||
           !row.codeHash ||
           !row.codeExpiresAt ||
           row.codeExpiresAt <= now ||
@@ -616,8 +864,9 @@ export class MfaService {
     await this.lock(tx, accountId);
     await tx
       .update(accounts)
-      .set({ mfaEnabledAt: null })
+      .set({ mfaEnabledAt: null, mfaEmailDisabledAt: null })
       .where(eq(accounts.id, accountId));
+    await this.passkeys.removeAll(tx, accountId);
     await tx
       .delete(mfaRecoveryCodes)
       .where(eq(mfaRecoveryCodes.accountId, accountId));
@@ -639,7 +888,7 @@ export class MfaService {
   private async notify(
     tx: Tx,
     accountId: string,
-    change: 'enabled' | 'disabled' | 'reset',
+    change: SecondFactorChangedMailPayload['change'],
   ): Promise<void> {
     await this.outbox.enqueue(tx, {
       type: 'secondFactorChanged',

@@ -1,4 +1,11 @@
-import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import {
+  Field,
+  GraphQLISODateTime,
+  ID,
+  InputType,
+  Int,
+  ObjectType,
+} from '@nestjs/graphql';
 import { Viewer } from '../auth/viewer.model.js';
 
 @ObjectType()
@@ -10,8 +17,54 @@ export class SecondFactorChallenge {
   @Field()
   codeSent!: boolean;
 
+  @Field()
+  passkey!: boolean;
+
+  @Field()
+  emailAllowed!: boolean;
+
   @Field(() => GraphQLISODateTime)
   resendAt!: Date;
+}
+
+/** The browser's answer to a `PasskeyRequest`. */
+@InputType()
+export class PasskeyProofInput {
+  @Field()
+  token!: string;
+
+  /** The JSON returned by the browser. */
+  @Field()
+  response!: string;
+}
+
+@ObjectType()
+export class PasskeyRequest {
+  @Field()
+  token!: string;
+
+  /** JSON options for the browser. */
+  @Field()
+  options!: string;
+}
+
+@ObjectType()
+export class Passkey {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  name!: string;
+
+  @Field(() => GraphQLISODateTime)
+  createdAt!: Date;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  lastUsedAt!: Date | null;
+
+  /** Synchronised to other devices of the holder (e.g. iCloud Keychain). */
+  @Field()
+  backedUp!: boolean;
 }
 
 /** Either signed in (`viewer`) or a second step to pass (`challenge`). */
@@ -40,4 +93,10 @@ export class SecondFactorSettings {
 
   @Field()
   thisDeviceTrusted!: boolean;
+
+  @Field()
+  emailCodeEnabled!: boolean;
+
+  @Field(() => [Passkey])
+  passkeys!: Passkey[];
 }

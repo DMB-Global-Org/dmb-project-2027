@@ -1,5 +1,5 @@
 import { Inject } from '@nestjs/common';
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { z } from 'zod';
 import { AUTH_CONFIG, type AuthConfig } from '../auth/auth.config.js';
 import type { AuthContext, GqlContext } from '../auth/auth.types.js';
@@ -10,6 +10,8 @@ import { SessionCookie } from '../auth/session-cookie.js';
 import { Viewer } from '../auth/viewer.model.js';
 import { appError } from '../common/graphql-error.js';
 import {
+  PasskeyProofInput,
+  PasskeyRequest,
   SecondFactorChallenge,
   SecondFactorSettings,
   SignInResult,
@@ -25,6 +27,15 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
   if (!parsed.success) throw appError('VALIDATION_FAILED');
   return parsed.data;
+}
+
+const passkeyName = z.string().trim().min(1).max(60);
+const passkeyProof = z.object({ token, response: z.string().max(20_000) });
+
+/** Exactly one of a code and a passkey. */
+function secondFactor(code?: string | null, passkey?: PasskeyProofInput | null) {
+  if ((code == null) === (passkey == null)) throw appError('VALIDATION_FAILED');
+  return code != null ? parse(entry, code) : parse(passkeyProof, passkey);
 }
 
 @Resolver()
@@ -59,13 +70,15 @@ export class MfaResolver {
   @Mutation(() => Viewer)
   async verifySecondFactor(
     @Args('token') tokenInput: string,
-    @Args('code') code: string,
+    @Args('code', { type: () => String, nullable: true }) code: string | null,
     @Args('trustDevice') trustDevice: boolean,
     @Context() ctx: GqlContext,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
   ): Promise<Viewer> {
     const result = await this.mfa.verifySignIn(
       parse(token, tokenInput),
-      parse(entry, code),
+      secondFactor(code, passkey),
       trustDevice,
       requestMeta(ctx.req),
     );
@@ -144,14 +157,16 @@ export class MfaResolver {
   @Mutation(() => Boolean)
   async disableSecondFactor(
     @Args('token') tokenInput: string,
-    @Args('code') code: string,
+    @Args('code', { type: () => String, nullable: true }) code: string | null,
     @RequireAuth() auth: AuthContext,
     @Context() ctx: GqlContext,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
   ): Promise<boolean> {
     await this.mfa.disable(
       auth,
       parse(token, tokenInput),
-      parse(entry, code),
+      secondFactor(code, passkey),
       requestMeta(ctx.req),
     );
     return true;
@@ -160,14 +175,16 @@ export class MfaResolver {
   @Mutation(() => [String])
   regenerateRecoveryCodes(
     @Args('token') tokenInput: string,
-    @Args('code') code: string,
+    @Args('code', { type: () => String, nullable: true }) code: string | null,
     @RequireAuth() auth: AuthContext,
     @Context() ctx: GqlContext,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
   ): Promise<string[]> {
     return this.mfa.regenerateRecoveryCodes(
       auth,
       parse(token, tokenInput),
-      parse(entry, code),
+      secondFactor(code, passkey),
       requestMeta(ctx.req),
     );
   }
@@ -178,6 +195,108 @@ export class MfaResolver {
     @Context() ctx: GqlContext,
   ): Promise<boolean> {
     await this.mfa.forgetDevices(auth, requestMeta(ctx.req));
+    return true;
+  }
+
+  /** Public: the token of the pending step is the proof, as for the code. */
+  @Public()
+  @Mutation(() => PasskeyRequest)
+  secondFactorPasskeyOptions(
+    @Args('token') tokenInput: string,
+  ): Promise<PasskeyRequest> {
+    return this.mfa.passkeyStep(parse(token, tokenInput));
+  }
+
+  @Public()
+  @Mutation(() => PasskeyRequest)
+  startPasskeyLogin(@Context() ctx: GqlContext): Promise<PasskeyRequest> {
+    return this.mfa.startPasskeyLogin(requestMeta(ctx.req));
+  }
+
+  @Public()
+  @Mutation(() => Viewer)
+  async finishPasskeyLogin(
+    @Args('passkey') passkey: PasskeyProofInput,
+    @Context() ctx: GqlContext,
+  ): Promise<Viewer> {
+    const result = await this.mfa.finishPasskeyLogin(
+      parse(passkeyProof, passkey),
+      requestMeta(ctx.req),
+    );
+    this.cookie.set(ctx.res, result.token, result.expiresAt);
+    return Viewer.from(result.auth);
+  }
+
+  @Mutation(() => PasskeyRequest)
+  startPasskeyRegistration(
+    @Args('token') tokenInput: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+    @Args('code', { type: () => String, nullable: true }) code?: string | null,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
+  ): Promise<PasskeyRequest> {
+    return this.mfa.startPasskeyRegistration(
+      auth,
+      parse(token, tokenInput),
+      secondFactor(code, passkey),
+      requestMeta(ctx.req),
+    );
+  }
+
+  @Mutation(() => Boolean)
+  async addPasskey(
+    @Args('passkey') passkey: PasskeyProofInput,
+    @Args('name') name: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.mfa.addPasskey(
+      auth,
+      parse(passkeyProof, passkey),
+      parse(passkeyName, name),
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async removePasskey(
+    @Args('token') tokenInput: string,
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+    @Args('code', { type: () => String, nullable: true }) code?: string | null,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
+  ): Promise<boolean> {
+    await this.mfa.removePasskey(
+      auth,
+      parse(token, tokenInput),
+      secondFactor(code, passkey),
+      parse(z.uuid(), id),
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async setSecondFactorEmailCode(
+    @Args('token') tokenInput: string,
+    @Args('enabled') enabled: boolean,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+    @Args('code', { type: () => String, nullable: true }) code?: string | null,
+    @Args('passkey', { type: () => PasskeyProofInput, nullable: true })
+    passkey?: PasskeyProofInput | null,
+  ): Promise<boolean> {
+    await this.mfa.setEmailCode(
+      auth,
+      parse(token, tokenInput),
+      secondFactor(code, passkey),
+      enabled,
+      requestMeta(ctx.req),
+    );
     return true;
   }
 

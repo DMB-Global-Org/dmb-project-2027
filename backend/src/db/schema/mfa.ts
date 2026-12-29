@@ -1,6 +1,9 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
+  boolean,
   check,
+  customType,
   index,
   integer,
   text,
@@ -92,5 +95,63 @@ export const trustedDevices = appSchema.table(
   (t) => [
     unique('trusted_devices_token_hash_key').on(t.tokenHash),
     index('trusted_devices_account_idx').on(t.accountId),
+  ],
+);
+
+const bytea = customType<{ data: Uint8Array<ArrayBuffer>; driverData: Buffer }>({
+  dataType: () => 'bytea',
+  toDriver: (value) => Buffer.from(value),
+  fromDriver: (value) => new Uint8Array(value),
+});
+
+/** Passkeys (decision 126). The private key never leaves the holder's device. */
+export const webauthnCredentials = appSchema.table(
+  'webauthn_credentials',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: accountId(),
+    credentialId: text('credential_id').notNull(),
+    publicKey: bytea('public_key').notNull(),
+    counter: bigint('counter', { mode: 'number' }).notNull(),
+    transports: text('transports').array().notNull(),
+    deviceType: text('device_type').notNull(),
+    backedUp: boolean('backed_up').notNull(),
+    name: text('name').notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (t) => [
+    unique('webauthn_credentials_credential_id_key').on(t.credentialId),
+    index('webauthn_credentials_account_idx').on(t.accountId),
+  ],
+);
+
+/** One-time challenges a passkey signs. */
+export const webauthnChallenges = appSchema.table(
+  'webauthn_challenges',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tokenHash: text('token_hash').notNull(),
+    purpose: text('purpose').notNull(),
+    challenge: text('challenge').notNull(),
+    // Null for a sign in without an e-mail: the key says who it is.
+    accountId: uuid('account_id').references(() => accounts.id, {
+      onDelete: 'cascade',
+    }),
+    // The pending second step a `STEP` challenge confirms.
+    mfaChallengeId: uuid('mfa_challenge_id').references(
+      () => mfaChallenges.id,
+      { onDelete: 'cascade' },
+    ),
+    createdAt: createdAt(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    unique('webauthn_challenges_token_hash_key').on(t.tokenHash),
+    index('webauthn_challenges_expires_idx').on(t.expiresAt),
+    check(
+      'webauthn_challenges_purpose',
+      sql`${t.purpose} in ('REGISTER', 'LOGIN', 'STEP')`,
+    ),
   ],
 );

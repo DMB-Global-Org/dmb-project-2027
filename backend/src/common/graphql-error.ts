@@ -46,7 +46,11 @@ export type ErrorCode =
   | 'SECOND_FACTOR_INVALID' // `attemptsLeft` when an e-mailed code was tried
   | 'SECOND_FACTOR_EXPIRED' // the pending step is over: start again
   // Unknown, expired, used or replaced "forgot my password" link (decision 125).
-  | 'PASSWORD_RESET_INVALID';
+  | 'PASSWORD_RESET_INVALID'
+  // Passkeys (decision 126).
+  | 'PASSKEY_FAILED'
+  | 'PASSKEY_LIMIT'
+  | 'EMAIL_CODE_REQUIRED'; // the code stays while there is no key to replace it
 
 /** `details` (e.g. `{ field }` or `{ reason }`) ends up in `extensions` next to the code. */
 export function appError(

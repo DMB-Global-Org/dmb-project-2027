@@ -79,7 +79,9 @@
   "login": {
     "title": "Logowanie",
     "submit": "Zaloguj",
-    "forgot": "Nie pamiętam hasła"
+    "forgot": "Nie pamiętam hasła",
+    "passkey": "Zaloguj kluczem dostępu",
+    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo zaloguj się hasłem."
   },
   "register": {
     "title": "Załóż konto",
@@ -190,7 +192,10 @@
     "SECOND_FACTOR_REQUIRED": "To konto wymaga weryfikacji dwuskładnikowej. Odśwież stronę i zaloguj się ponownie.",
     "SECOND_FACTOR_INVALID": "Nieprawidłowy kod.",
     "SECOND_FACTOR_EXPIRED": "Czas na potwierdzenie minął. Zacznij od nowa.",
-    "PASSWORD_RESET_INVALID": "Ten link jest nieważny, wygasł albo został już użyty."
+    "PASSWORD_RESET_INVALID": "Ten link jest nieważny, wygasł albo został już użyty.",
+    "PASSKEY_FAILED": "Klucz dostępu nie został przyjęty.",
+    "PASSKEY_LIMIT": "Masz już najwięcej kluczy, ile można dodać. Usuń któryś, aby dodać nowy.",
+    "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu i niewykorzystane kody zapasowe."
   },
   "account": {
     "back": "Struktura",
@@ -434,16 +439,19 @@
     "digit": "Cyfra {n} z 6",
     "recoveryLabel": "Kod zapasowy",
     "useRecovery": "Użyj kodu zapasowego",
-    "useEmail": "Użyj kodu z e-maila",
+    "useEmail": "Wyślij kod e-mailem",
     "trust": "Ufaj temu urządzeniu przez 30 dni",
     "confirm": "Potwierdź",
     "resend": "Wyślij ponownie",
     "resendIn": "Wyślij ponownie za {seconds} s",
-    "restart": "Zacznij od nowa"
+    "restart": "Zacznij od nowa",
+    "passkeyText": "Potwierdź logowanie kluczem dostępu (np. Touch ID).",
+    "usePasskey": "Użyj klucza dostępu",
+    "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo wybierz inną metodę."
   },
   "security": {
     "title": "Bezpieczeństwo",
-    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kodem z e-maila.",
+    "description": "Weryfikacja dwuskładnikowa (2FA): po haśle potwierdzasz logowanie kluczem dostępu albo kodem z e-maila.",
     "on": "Włączona",
     "off": "Wyłączona",
     "enable": "Włącz 2FA",
@@ -462,7 +470,28 @@
     "codesDone": "Kody zapisane",
     "enabled": "Włączono weryfikację dwuskładnikową.",
     "disabled": "Wyłączono weryfikację dwuskładnikową.",
-    "devicesForgotten": "Usunięto zaufane urządzenia."
+    "devicesForgotten": "Usunięto zaufane urządzenia.",
+    "passkeys": "Klucze dostępu",
+    "passkeyNone": "Nie masz jeszcze klucza. Z kluczem zalogujesz się np. przez Touch ID, także bez hasła.",
+    "passkeyAdd": "Dodaj klucz",
+    "passkeyName": "Nazwa klucza",
+    "passkeyNameHint": "Po nazwie rozpoznasz klucz na liście, np. „MacBook” albo „Telefon”.",
+    "passkeyCreate": "Utwórz klucz",
+    "passkeyCreated": "Dodano klucz dostępu.",
+    "passkeyCancelled": "Nie utworzono klucza. To urządzenie może już mieć klucz do tego konta.",
+    "passkeyAdded": "Dodany {date}",
+    "passkeyUsed": "ostatnio użyty {date}",
+    "passkeyUnused": "jeszcze nieużyty",
+    "passkeySynced": "synchronizowany",
+    "passkeyRemove": "Usuń",
+    "passkeyRemoving": "Usuwasz klucz „{name}”.",
+    "passkeyRemoved": "Usunięto klucz dostępu.",
+    "emailOn": "Kod e-mail: włączony jako zapasowy sposób potwierdzenia.",
+    "emailOff": "Kod e-mail: wyłączony. Potwierdzasz kluczem albo kodem zapasowym.",
+    "emailTurnOff": "Wyłącz kod e-mail",
+    "emailTurnOn": "Włącz kod e-mail",
+    "emailTurnedOff": "Wyłączono kod e-mail.",
+    "emailTurnedOn": "Włączono kod e-mail."
   },
   "reminder": {
     "title": "Włącz weryfikację dwuskładnikową",

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { PasskeyList } from "./passkey-list";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { SecondFactorStep } from "@/components/second-factor-step";
@@ -11,18 +12,30 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { gql } from "@/lib/graphql/client";
+import { ApiError } from "@/lib/graphql/errors";
 import {
+  ADD_PASSKEY_MUTATION,
   DISABLE_SECOND_FACTOR_MUTATION,
   ENABLE_SECOND_FACTOR_MUTATION,
   FORGET_TRUSTED_DEVICES_MUTATION,
   REGENERATE_RECOVERY_CODES_MUTATION,
+  REMOVE_PASSKEY_MUTATION,
+  SET_EMAIL_CODE_MUTATION,
   START_ENABLE_SECOND_FACTOR_MUTATION,
+  START_PASSKEY_REGISTRATION_MUTATION,
   START_SECOND_FACTOR_CHANGE_MUTATION,
 } from "@/lib/graphql/operations";
-import type { SecondFactorChallenge, SecondFactorSettings } from "@/lib/graphql/types";
+import type {
+  Passkey,
+  PasskeyRequest,
+  SecondFactorAnswer,
+  SecondFactorChallenge,
+  SecondFactorSettings,
+} from "@/lib/graphql/types";
+import { createPasskey } from "@/lib/passkeys";
 import { useApiErrorText } from "@/lib/use-api-error";
 
-type Purpose = "enable" | "disable" | "codes";
+type Purpose = "enable" | "disable" | "codes" | "addKey" | "removeKey" | "emailOff" | "emailOn";
 
 /** Two-factor authentication of one's own account (decision 124). */
 export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
@@ -34,10 +47,15 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
   const [codes, setCodes] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<Passkey | null>(null);
+  // A confirmed request to create a key, waiting for its name.
+  const [ceremony, setCeremony] = useState<PasskeyRequest | null>(null);
 
   function reset() {
     setPurpose(null);
     setChallenge(null);
+    setRemoving(null);
+    setCeremony(null);
     setError(null);
   }
 
@@ -59,11 +77,28 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     }
   }
 
-  async function confirm(code: string) {
-    const variables = { token: challenge!.token, code };
+  async function confirm(answer: SecondFactorAnswer) {
+    const variables = { token: challenge!.token, ...answer };
+    if (purpose === "addKey") {
+      const data = await gql<{ startPasskeyRegistration: PasskeyRequest }>(
+        START_PASSKEY_REGISTRATION_MUTATION,
+        variables,
+      );
+      // The key is created on the next click: browsers want a fresh one.
+      setCeremony(data.startPasskeyRegistration);
+      setChallenge(null);
+      return;
+    }
     if (purpose === "disable") {
       await gql(DISABLE_SECOND_FACTOR_MUTATION, variables);
       toast.success(t("disabled"));
+    } else if (purpose === "removeKey") {
+      await gql(REMOVE_PASSKEY_MUTATION, { ...variables, id: removing!.id });
+      toast.success(t("passkeyRemoved"));
+    } else if (purpose === "emailOff" || purpose === "emailOn") {
+      const enabled = purpose === "emailOn";
+      await gql(SET_EMAIL_CODE_MUTATION, { ...variables, enabled });
+      toast.success(t(enabled ? "emailTurnedOn" : "emailTurnedOff"));
     } else {
       const data = await gql<Record<string, string[]>>(
         purpose === "enable" ? ENABLE_SECOND_FACTOR_MUTATION : REGENERATE_RECOVERY_CODES_MUTATION,
@@ -74,6 +109,28 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     }
     reset();
     router.refresh();
+  }
+
+  async function addKey(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = String(new FormData(event.currentTarget).get("passkeyName") ?? "").trim();
+    if (!name) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const passkey = await createPasskey(ceremony!);
+      await gql(ADD_PASSKEY_MUTATION, { passkey, name });
+      toast.success(t("passkeyCreated"));
+      reset();
+      router.refresh();
+    } catch (e) {
+      // The request is used up either way: confirm again for another try.
+      const text = e instanceof ApiError ? errorText(e) : t("passkeyCancelled");
+      reset();
+      setError(text);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function forget() {
@@ -127,8 +184,24 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
             onRestart={reset}
             allowRecovery={purpose !== "enable"}
           />
+        ) : ceremony ? (
+          <form onSubmit={addKey} className="flex flex-col gap-3" noValidate>
+            <FormField id="passkeyName" label={t("passkeyName")}>
+              <Input id="passkeyName" name="passkeyName" maxLength={60} autoFocus required />
+            </FormField>
+            <p className="text-sm text-muted-foreground">{t("passkeyNameHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" loading={busy}>
+                {t("passkeyCreate")}
+              </Button>
+              <Button type="button" variant="outline" onClick={reset}>
+                {t("cancel")}
+              </Button>
+            </div>
+          </form>
         ) : purpose ? (
           <form onSubmit={start} className="flex flex-col gap-3" noValidate>
+            {removing && <p className="font-medium">{t("passkeyRemoving", { name: removing.name })}</p>}
             <FormField id="securityPassword" label={t("password")} error={error}>
               <Input
                 id="securityPassword"
@@ -155,7 +228,34 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
               <br />
               {t("devices", { count: settings.trustedDevices })}
             </p>
+            <p className="font-medium">{t("passkeys")}</p>
+            {settings.passkeys.length > 0 ? (
+              <PasskeyList
+                passkeys={settings.passkeys}
+                onRemove={(passkey) => {
+                  setError(null);
+                  setRemoving(passkey);
+                  setPurpose("removeKey");
+                }}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("passkeyNone")}</p>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {settings.emailCodeEnabled ? t("emailOn") : t("emailOff")}
+            </p>
             <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => { setError(null); setPurpose("addKey"); }}>
+                {t("passkeyAdd")}
+              </Button>
+              {settings.passkeys.length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={() => setPurpose(settings.emailCodeEnabled ? "emailOff" : "emailOn")}
+                >
+                  {settings.emailCodeEnabled ? t("emailTurnOff") : t("emailTurnOn")}
+                </Button>
+              )}
               <Button variant="outline" onClick={() => setPurpose("codes")}>
                 {t("newCodes")}
               </Button>
