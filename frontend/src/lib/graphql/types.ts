@@ -76,12 +76,23 @@ export interface SecondFactorSettings {
   enabledAt: string | null;
   recoveryCodesLeft: number;
   trustedDevices: number;
+  trustedDeviceList: TrustedDevice[];
   thisDeviceTrusted: boolean;
   emailCodeEnabled: boolean;
   passkeys: Passkey[];
   /** False when the server offers no authenticator apps. */
   totpAvailable: boolean;
   totpApp: TotpApp | null;
+}
+
+export interface TrustedDevice {
+  id: string;
+  browser: string | null;
+  system: string | null;
+  addedAt: string;
+  expiresAt: string;
+  /** The browser that is asking. */
+  current: boolean;
 }
 
 export interface TotpApp {

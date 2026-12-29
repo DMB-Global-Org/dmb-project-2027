@@ -93,6 +93,28 @@ export class SignInResult {
 }
 
 @ObjectType()
+export class TrustedDeviceInfo {
+  @Field(() => ID)
+  id!: string;
+
+  @Field(() => String, { nullable: true })
+  browser!: string | null;
+
+  @Field(() => String, { nullable: true })
+  system!: string | null;
+
+  @Field(() => GraphQLISODateTime)
+  addedAt!: Date;
+
+  @Field(() => GraphQLISODateTime)
+  expiresAt!: Date;
+
+  /** The browser that is asking. */
+  @Field()
+  current!: boolean;
+}
+
+@ObjectType()
 export class TotpApp {
   @Field(() => String, { nullable: true })
   name!: string | null;
@@ -117,6 +139,9 @@ export class SecondFactorSettings {
 
   @Field(() => Int)
   trustedDevices!: number;
+
+  @Field(() => [TrustedDeviceInfo])
+  trustedDeviceList!: TrustedDeviceInfo[];
 
   @Field()
   thisDeviceTrusted!: boolean;

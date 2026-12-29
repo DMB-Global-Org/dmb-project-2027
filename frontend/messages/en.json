@@ -470,7 +470,7 @@
     "codesLeft": "Unused recovery codes: {count}",
     "devices": "Trusted devices: {count}",
     "newCodes": "New recovery codes",
-    "forgetDevices": "Remove trusted devices",
+    "forgetDevices": "Remove all",
     "codesTitle": "Recovery codes",
     "codesText": "Save them now in a safe place. They are shown only once, and each works once. They help when you cannot reach your e-mail.",
     "copy": "Copy",
@@ -515,7 +515,13 @@
     "appText": "Codes from an app, e.g. Microsoft Authenticator, LastPass Authenticator, Google Authenticator or “Passwords” on a MacBook. You can have one.",
     "codes": "Recovery codes",
     "emailCode": "Confirmation with a code sent by e-mail",
-    "emailOnly": "To turn it off, add a passkey or an authenticator app first."
+    "emailOnly": "To turn it off, add a passkey or an authenticator app first.",
+    "devicesText": "For 30 days they sign in to this account without the second factor.",
+    "devicesNone": "There are no trusted devices.",
+    "deviceUnknown": "Unknown device",
+    "deviceCurrent": "This device",
+    "deviceValidUntil": "valid until {date}",
+    "deviceForgotten": "Trusted device removed."
   },
   "reminder": {
     "title": "Turn on two-factor authentication",

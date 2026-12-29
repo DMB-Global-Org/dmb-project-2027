@@ -261,6 +261,26 @@ describe('two-factor authentication (integration)', () => {
     expect((await signIn(agent, who)).data!.signIn.viewer).toBeNull();
   });
 
+  it('lists trusted devices and forgets one, only of its own account', async () => {
+    const LIST = '{ secondFactorSettings { trustedDeviceList { id current expiresAt } } }';
+    const FORGET = 'mutation ($id: ID!) { forgetTrustedDevice(id: $id) }';
+    const { who } = await enrolled();
+    const first = await challenge(who);
+    await verify(first.agent, first.token, await lastCode(who.email), true);
+
+    const list = await gql(first.agent, LIST);
+    const [device] = list.data!.secondFactorSettings.trustedDeviceList;
+    expect(device.current).toBe(true);
+
+    const { agent: stranger } = await loggedIn();
+    expect(errorOf(await gql(stranger, FORGET, { id: device.id }))?.code).toBe('NOT_FOUND');
+
+    expect((await gql(first.agent, FORGET, { id: device.id })).data!.forgetTrustedDevice).toBe(true);
+    const after = await gql(first.agent, LIST);
+    expect(after.data!.secondFactorSettings.trustedDeviceList).toEqual([]);
+    expect((await signIn(first.agent, who)).data!.signIn.viewer).toBeNull();
+  });
+
   it('makes new recovery codes only after the password and a code', async () => {
     const { who, agent, codes } = await enrolled();
     const start = await gql(agent, START_CHANGE, { password: TEST_PASSWORD });

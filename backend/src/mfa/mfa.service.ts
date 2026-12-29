@@ -30,6 +30,7 @@ import {
   newToken,
   RECOVERY_CODE_COUNT,
 } from './mfa-codes.js';
+import { deviceName } from './device-name.js';
 import {
   PasskeyService,
   type PasskeyProof,
@@ -202,15 +203,24 @@ export class MfaService {
           isNull(mfaRecoveryCodes.usedAt),
         ),
       );
-    const [devices] = await this.db
-      .select({ n: count() })
+    const devices = await this.db
+      .select()
       .from(trustedDevices)
-      .where(this.liveDevices(accountId, now));
+      .where(this.liveDevices(accountId, now))
+      .orderBy(desc(trustedDevices.createdAt));
+    const current = deviceToken ? hashToken(deviceToken) : null;
     return {
       enabled: account?.enabledAt != null,
       enabledAt: account?.enabledAt ?? null,
       recoveryCodesLeft: codes?.n ?? 0,
-      trustedDevices: devices?.n ?? 0,
+      trustedDevices: devices.length,
+      trustedDeviceList: devices.map((device) => ({
+        id: device.id,
+        ...deviceName(device.userAgent),
+        addedAt: device.createdAt,
+        expiresAt: device.expiresAt,
+        current: device.tokenHash === current,
+      })),
       thisDeviceTrusted: await this.isTrusted(accountId, deviceToken, now),
       emailCodeEnabled: account?.emailDisabledAt == null,
       passkeys: await this.passkeys.list(accountId),
@@ -607,6 +617,29 @@ export class MfaService {
         'account.2fa.forget_devices',
         meta,
       );
+    });
+  }
+
+  /** One browser of one's own; like forgetting all, it needs no confirmation. */
+  async forgetDevice(
+    auth: AuthContext,
+    id: string,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<void> {
+    await this.tx.run(async (tx) => {
+      const revoked = await tx
+        .update(trustedDevices)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(trustedDevices.id, id),
+            this.liveDevices(auth.accountId, now),
+          ),
+        )
+        .returning({ id: trustedDevices.id });
+      if (revoked.length === 0) throw appError('NOT_FOUND');
+      await this.record(tx, auth.accountId, 'account.2fa.forget_device', meta);
     });
   }
 

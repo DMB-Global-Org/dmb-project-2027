@@ -189,6 +189,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 128. (2FA: order of signing in, 29.12.2026; Marek's decision; supplements 126 and 127) 1) The passkey is the default where it has been used already (a cookie without personal data). 2) After turning the passkey down: e-mail and password, then the code of the app (the passkey without an app), then the e-mail code, finally one of the 10 recovery codes. 3) In the profile, when confirming changes, the passkey still comes first.
 129. (profile menu, 29.12.2026; Marek's decision) “My profile” in the menu has the sub-items “My details”, “Consents”, “Sponsorship upline” and “Security”, each on its own page. Completing the profile still takes details and consents, i.e. two pages; the SuperAdministrator account sees only “Security”.
 130. (“Security” screen, 29.12.2026; Marek's decision; changes 127 point 1) There is no “Change the app” button. There is one app: to change it, you remove it and add the new one. If neither a passkey nor an app is left after the removal, the e-mail code turns itself on.
+131. (list of trusted devices, 29.12.2026; Marek's decision; supplements 124) “Security” shows every valid trusted device (browser and system, date added, validity date, a “This device” mark) with a “Remove” button; with more than one there is also “Remove all”. Removing needs no new confirmation and is logged. The IP address is not shown.
 
 ## Open items
 
