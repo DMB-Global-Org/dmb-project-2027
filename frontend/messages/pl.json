@@ -22,7 +22,11 @@
     "invitations": "Zaproszenia",
     "profile": "Mój profil",
     "mailing": "Mailing",
-    "import": "Import"
+    "import": "Import",
+    "profileData": "Moje dane",
+    "consents": "Zgody",
+    "upline": "Górna linia rekomendacji",
+    "security": "Bezpieczeństwo"
   },
   "roles": {
     "GENERAL": "brak",
@@ -96,7 +100,6 @@
     "lockedHint": "Numer i kraj pochodzą z importu i nie można ich zmienić."
   },
   "profile": {
-    "title": "Mój profil",
     "none": "Konto {email} nie ma profilu Partnera.",
     "fillIn": "Uzupełnij dane i zaakceptuj zgody. Konto zostanie aktywowane przez uprawnioną osobę.",
     "waitingActivation": "Profil jest uzupełniony. Konto czeka na aktywację.",
@@ -108,7 +111,10 @@
     "phoneHint": "Numer używany w WhatsApp",
     "lockedHint": "Numer zmienia SuperAdministrator",
     "consents": "Akceptuję regulamin i zgody.",
-    "lockedNotice": "Dane i zgody zostały zapisane. Do czasu aktywacji konta nie można ich zmieniać. Po aktywacji będziesz mógł je edytować."
+    "lockedNotice": "Zapisane. Do czasu aktywacji konta nie można tego zmieniać.",
+    "goToData": "Przejdź do „Moje dane”.",
+    "goToConsents": "Przejdź do „Zgody”.",
+    "acceptedAt": "Zaakceptowane {date}."
   },
   "accounts": {
     "title": "Struktura",

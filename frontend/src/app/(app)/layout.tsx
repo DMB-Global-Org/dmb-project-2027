@@ -16,6 +16,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     getTranslations("administrator"),
     cookies(),
   ]);
+  // A SuperAdministrator has no Partner profile: only the security page.
+  const profile: NavKey[] = viewer.isSuperAdmin
+    ? ["security"]
+    : ["profileData", "consents", "upline", "security"];
   const items: NavKey[] =
     viewer.state === "ACTIVE"
       ? [
@@ -23,9 +27,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           "invitations",
           "import",
           ...(canSendMailing(viewer) ? (["mailing"] as const) : []),
-          "profile",
+          ...profile,
         ]
-      : ["profile"];
+      : profile;
 
   // SuperAdministrator is a system account without a qualification (decision 122).
   const viewerLabel = viewer.isSuperAdmin

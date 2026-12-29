@@ -22,7 +22,11 @@
     "invitations": "Invitations",
     "profile": "My profile",
     "mailing": "Mailing",
-    "import": "Import"
+    "import": "Import",
+    "profileData": "My details",
+    "consents": "Consents",
+    "upline": "Sponsorship upline",
+    "security": "Security"
   },
   "roles": {
     "GENERAL": "none",
@@ -91,7 +95,6 @@
     "lockedHint": "The number and country come from the import and cannot be changed."
   },
   "profile": {
-    "title": "My profile",
     "none": "The account {email} has no Partner profile.",
     "fillIn": "Complete your details and accept the consents. An authorized person will then activate your account.",
     "waitingActivation": "Your profile is complete. The account is waiting for activation.",
@@ -103,7 +106,10 @@
     "phoneHint": "The number you use in WhatsApp",
     "lockedHint": "Only a SuperAdministrator can change the number",
     "consents": "I accept the terms and consents.",
-    "lockedNotice": "Your data and consents are saved. They cannot be changed until the account is activated. After the activation you can edit them."
+    "lockedNotice": "Saved. It cannot be changed until the account is activated.",
+    "goToData": "Go to “My details”.",
+    "goToConsents": "Go to “Consents”.",
+    "acceptedAt": "Accepted on {date}."
   },
   "accounts": {
     "title": "Structure",
