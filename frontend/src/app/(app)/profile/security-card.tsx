@@ -271,12 +271,11 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
           </form>
         ) : settings.enabled ? (
           <>
-            <p className="text-sm text-muted-foreground">
-              {t("codesLeft", { count: settings.recoveryCodesLeft })}
-              <br />
-              {t("devices", { count: settings.trustedDevices })}
-            </p>
-            <p className="font-medium">{t("passkeys")}</p>
+            <hr className="my-1" />
+            <div className="flex flex-col gap-1">
+              <p className="font-medium">{t("passkeys")}</p>
+              <p className="text-xs text-muted-foreground">{t("passkeysText")}</p>
+            </div>
             {settings.passkeys.length > 0 ? (
               <PasskeyList
                 passkeys={settings.passkeys}
@@ -289,9 +288,19 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
             ) : (
               <p className="text-sm text-muted-foreground">{t("passkeyNone")}</p>
             )}
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={() => { setError(null); setPurpose("addKey"); }}>
+                {t("passkeyAdd")}
+              </Button>
+            </div>
             {(settings.totpAvailable || settings.totpApp) && (
               <>
-                <p className="font-medium">{t("app")}</p>
+                <hr className="my-1" />
+                <div className="flex flex-col gap-1">
+                  <p className="font-medium">{t("app")}</p>
+                  <p className="text-xs text-muted-foreground">{t("appText")}</p>
+                </div>
+                {/* One app only: to change it, remove it and add the new one. */}
                 {settings.totpApp ? (
                   <PasskeyList
                     passkeys={[
@@ -308,41 +317,58 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
                     }}
                   />
                 ) : (
-                  <p className="text-sm text-muted-foreground">{t("appNone")}</p>
-                )}
-                {settings.totpAvailable && (
-                  <div>
-                    <Button variant="outline" onClick={() => { setError(null); setPurpose("addApp"); }}>
-                      {settings.totpApp ? t("appReplace") : t("appAdd")}
+                  <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+                    <p className="text-sm text-muted-foreground">{t("appNone")}</p>
+                    <Button variant="outline" size="sm" onClick={() => { setError(null); setPurpose("addApp"); }}>
+                      {t("appAdd")}
                     </Button>
                   </div>
                 )}
               </>
             )}
-            <p className="text-sm text-muted-foreground">
-              {settings.emailCodeEnabled ? t("emailOn") : t("emailOff")}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => { setError(null); setPurpose("addKey"); }}>
-                {t("passkeyAdd")}
-              </Button>
-              {hasStrongMethod && (
-                <Button
-                  variant="outline"
-                  onClick={() => setPurpose(settings.emailCodeEnabled ? "emailOff" : "emailOn")}
-                >
-                  {settings.emailCodeEnabled ? t("emailTurnOff") : t("emailTurnOn")}
-                </Button>
-              )}
-              <Button variant="outline" onClick={() => setPurpose("codes")}>
+            <hr className="my-1" />
+            <p className="font-medium">{t("codes")}</p>
+            <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+              <p className="text-sm text-muted-foreground">
+                {t("codesLeft", { count: settings.recoveryCodesLeft })}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => setPurpose("codes")}>
                 {t("newCodes")}
               </Button>
-              {settings.trustedDevices > 0 && (
+            </div>
+            <hr className="my-1" />
+            {/* Only a key or an app can stand in for the e-mailed code. */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="emailCode">{t("emailCode")}</Label>
+                <p id="emailCodeHint" className="text-xs text-muted-foreground">
+                  {!settings.emailCodeEnabled
+                    ? t("emailOff")
+                    : hasStrongMethod
+                      ? t("emailOn")
+                      : t("emailOnly")}
+                </p>
+              </div>
+              <Switch
+                id="emailCode"
+                aria-describedby="emailCodeHint"
+                checked={settings.emailCodeEnabled}
+                disabled={settings.emailCodeEnabled && !hasStrongMethod}
+                onCheckedChange={(checked) => {
+                  setError(null);
+                  setPurpose(checked ? "emailOn" : "emailOff");
+                }}
+              />
+            </div>
+            <hr className="my-1" />
+            <p className="font-medium">{t("devices", { count: settings.trustedDevices })}</p>
+            {settings.trustedDevices > 0 && (
+              <div className="flex justify-end">
                 <Button variant="outline" onClick={forget}>
                   {t("forgetDevices")}
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
             {error && (
               <p role="alert" className="text-xs text-destructive">
                 {error}
