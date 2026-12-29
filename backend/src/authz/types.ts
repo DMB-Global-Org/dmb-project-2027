@@ -38,6 +38,8 @@ export interface TargetFacts {
   profileCompleted: boolean;
   /** Imported account whose holder has not set a password yet (decision 96). */
   awaitingSetup: boolean;
+  /** Two-factor authentication is on (decision 124). */
+  secondFactorEnabled: boolean;
 }
 
 /** The sponsor named in an invitation. */
@@ -77,7 +79,8 @@ export type Action =
   | 'IMPORT_STRUCTURE'
   | 'MANAGE_IMPORT_WAITING'
   | 'SEND_ACCOUNT_SETUP'
-  | 'CHANGE_ACCOUNT_EMAIL';
+  | 'CHANGE_ACCOUNT_EMAIL'
+  | 'RESET_SECOND_FACTOR';
 
 export type Request =
   | { action: 'INVITE'; recommender: InviteRecommenderFacts }
@@ -93,7 +96,8 @@ export type Request =
         | 'UPDATE_ACCOUNT'
         | 'CHANGE_PARTNER_NUMBER'
         | 'SEND_ACCOUNT_SETUP'
-        | 'CHANGE_ACCOUNT_EMAIL';
+        | 'CHANGE_ACCOUNT_EMAIL'
+        | 'RESET_SECOND_FACTOR';
       target: TargetFacts;
     }
   | { action: 'CHANGE_ROLE'; target: TargetFacts; newRole: Role }

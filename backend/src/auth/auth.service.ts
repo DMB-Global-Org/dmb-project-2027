@@ -28,12 +28,37 @@ export class AuthService {
     private readonly throttle: LoginThrottle,
   ) {}
 
+  /**
+   * Password-only sign in. An account with two-factor authentication has to use
+   * `signIn` (the second step lives in the mfa module).
+   */
   async login(
     emailInput: string,
     password: string,
     meta: RequestMeta,
     now = new Date(),
   ): Promise<LoginResult> {
+    const auth = await this.checkPassword(emailInput, password, meta, now);
+    if (auth.mfaEnabled) throw appError('SECOND_FACTOR_REQUIRED');
+    return this.startSession(auth, meta, now);
+  }
+
+  async startSession(
+    auth: AuthContext,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<LoginResult> {
+    const session = await this.sessions.create(auth.accountId, meta, now);
+    return { auth, token: session.token, expiresAt: session.expiresAt };
+  }
+
+  /** The first step of every sign in: e-mail and password, throttled. */
+  async checkPassword(
+    emailInput: string,
+    password: string,
+    meta: RequestMeta,
+    now = new Date(),
+  ): Promise<AuthContext> {
     const email = emailInput.trim().toLowerCase();
     const emailKey = `email:${email}`;
     const ipKey = `ip:${meta.ip ?? 'unknown'}`;
@@ -68,8 +93,7 @@ export class AuthService {
       throw appError('ACCOUNT_DEACTIVATED');
 
     this.throttle.reset(emailKey);
-    const session = await this.sessions.create(account.id, meta, now);
-    return { auth, token: session.token, expiresAt: session.expiresAt };
+    return auth;
   }
 
   /** The account behind the session cookie of a request, or null. */

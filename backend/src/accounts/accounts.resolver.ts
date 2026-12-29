@@ -78,6 +78,19 @@ export class AccountsResolver {
     );
   }
 
+  @Mutation(() => AccountNode)
+  resetSecondFactor(
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<AccountNode> {
+    return this.accounts.resetSecondFactor(
+      auth,
+      parseId(id),
+      requestMeta(ctx.req),
+    );
+  }
+
   /** Corrects the e-mail of an account that has no password yet (decision 108). */
   @Mutation(() => AccountNode)
   changeAccountEmail(

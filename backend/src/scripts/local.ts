@@ -176,6 +176,19 @@ const commands: Record<string, (name?: string) => Promise<void>> = {
     localUrl();
     await restoreFile(newestZip(PROD_DIR));
   },
+  // A copy of production carries its accounts' 2FA (decision 124): turn it off
+  // to sign in locally without the codes.
+  async '2fa-off'() {
+    guardEnvDocker();
+    localUrl();
+    await withLocalDb(async (sql) => {
+      await sql`update app.accounts set mfa_enabled_at = null`;
+      await sql`delete from app.mfa_recovery_codes`;
+      await sql`delete from app.mfa_challenges`;
+      await sql`delete from app.trusted_devices`;
+    });
+    console.log('Two-factor authentication is off for every local account.');
+  },
   async migrate() {
     guardEnvDocker();
     localUrl();
@@ -219,6 +232,7 @@ if (!handler) {
       '  restore  return to a snapshot [name; default: the latest]\n' +
       '  reset    return to the last copy of production\n' +
       '  migrate  apply migrations of this branch to the local database\n' +
+      '  2fa-off  turn two-factor authentication off for all local accounts\n' +
       '  empty    structure without data + SuperAdministrator from .env.superadmin\n' +
       '  down     stop the container (data stays)\n' +
       '  nuke     remove the volume and all copies from disk',

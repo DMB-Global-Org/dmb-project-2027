@@ -31,6 +31,13 @@ import { SessionService } from './session.service.js';
     // Every resolver needs a logged-in account unless marked @Public().
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
-  exports: [AuthService, ActorService, SessionService, SessionCookie],
+  exports: [
+    AUTH_CONFIG,
+    AuthService,
+    ActorService,
+    SessionService,
+    SessionCookie,
+    LoginThrottle,
+  ],
 })
 export class AuthModule {}

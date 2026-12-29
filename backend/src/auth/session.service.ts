@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gt, isNull, lt } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt, ne } from 'drizzle-orm';
 import { DB, type Database } from '../db/database.tokens.js';
-import { sessions } from '../db/schema/index.js';
+import { sessions, trustedDevices } from '../db/schema/index.js';
 import type { Tx } from '../db/tx-runner.js';
 import { AUTH_CONFIG, type AuthConfig } from './auth.config.js';
 import type { RequestMeta } from './auth.types.js';
@@ -75,7 +75,7 @@ export class SessionService {
   }
 
   /**
-   * Cuts an account off everywhere. Pass the caller's transaction so the
+   * Cuts an account off everywhere, trusted devices included. Pass the caller's transaction so the
    * revocation commits together with the change that caused it (deactivation).
    */
   async revokeAllFor(
@@ -88,6 +88,34 @@ export class SessionService {
       .set({ revokedAt: now })
       .where(
         and(eq(sessions.accountId, accountId), isNull(sessions.revokedAt)),
+      );
+    await executor
+      .update(trustedDevices)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(trustedDevices.accountId, accountId),
+          isNull(trustedDevices.revokedAt),
+        ),
+      );
+  }
+
+  /** Ends every other session of the account (turning 2FA on). */
+  async revokeOthers(
+    accountId: string,
+    keepToken: string,
+    executor: Database | Tx = this.db,
+    now = new Date(),
+  ): Promise<void> {
+    await executor
+      .update(sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(sessions.accountId, accountId),
+          ne(sessions.tokenHash, hashSessionToken(keepToken)),
+          isNull(sessions.revokedAt),
+        ),
       );
   }
 }

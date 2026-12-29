@@ -34,11 +34,11 @@
     "DIAMOND": "Diamond"
   },
   "administrator": {
-      "flag": "Is an Administrator",
-      "flagSection": "Administrator",
-      "flagHint": "An Administrator has additional permissions over all accounts in their downline of recommendation.",
-      "badge": "Administrator",
-      "superAdministrator": "SuperAdministrator"
+    "flag": "Is an Administrator",
+    "flagSection": "Administrator",
+    "flagHint": "An Administrator has additional permissions over all accounts in their downline of recommendation.",
+    "badge": "Administrator",
+    "superAdministrator": "SuperAdministrator"
   },
   "statuses": {
     "INACTIVE": "Non-operative",
@@ -73,7 +73,8 @@
   },
   "login": {
     "title": "Log in",
-    "submit": "Log in"
+    "submit": "Log in",
+    "forgot": "I forgot my password"
   },
   "register": {
     "title": "Create your account",
@@ -185,7 +186,11 @@
     "EMAIL_CODE_INVALID": "Wrong code. Attempts left: {attemptsLeft}.",
     "EMAIL_CODE_EXPIRED": "The code has expired or all attempts are used up. Ask for a new code.",
     "EMAIL_NOT_VERIFIED": "Verify the e-mail address with the code from the message first.",
-    "SERVER_ERROR": "Server error. Please try again in a moment."
+    "SERVER_ERROR": "Server error. Please try again in a moment.",
+    "SECOND_FACTOR_REQUIRED": "This account requires two-factor authentication. Reload the page and sign in again.",
+    "SECOND_FACTOR_INVALID": "Invalid code.",
+    "SECOND_FACTOR_EXPIRED": "The time to confirm has passed. Start again.",
+    "PASSWORD_RESET_INVALID": "This link is invalid, expired or already used."
   },
   "account": {
     "back": "Structure",
@@ -246,7 +251,10 @@
     "accountStateSection": "Account state",
     "setupLinkNone": "The holder has no password yet. A link to set one was not sent or has expired.",
     "setupLinkSent": "Link to set the password sent, valid until {until}.",
-    "sendSetupLink": "Send e-mail with a link to set the password"
+    "sendSetupLink": "Send e-mail with a link to set the password",
+    "resetSecondFactor": "Reset 2FA",
+    "resetSecondFactorTitle": "Reset 2FA: {name}?",
+    "resetSecondFactorText": "Two-factor authentication of this account will be turned off, and its recovery codes and trusted devices removed. The account holder gets an e-mail. Do this only when you are sure it is this very person who asks."
   },
   "reasons": {
     "actor_not_active": "Your account is not active.",
@@ -417,5 +425,67 @@
     "unverified": "Not verified",
     "hint": "Enter your e-mail address and click “Verify” to send the code.",
     "notReceived": "No code yet?"
+  },
+  "secondStep": {
+    "title": "Two-factor authentication",
+    "sent": "We sent a code to your e-mail address. It works for {minutes} minutes.",
+    "notSent": "Too many codes were sent within an hour. Use a recovery code or try later.",
+    "codeLabel": "Code from the e-mail",
+    "digit": "Digit {n} of 6",
+    "recoveryLabel": "Recovery code",
+    "useRecovery": "Use a recovery code",
+    "useEmail": "Use the e-mail code",
+    "trust": "Trust this device for 30 days",
+    "confirm": "Confirm",
+    "resend": "Send again",
+    "resendIn": "Send again in {seconds} s",
+    "restart": "Start again"
+  },
+  "security": {
+    "title": "Security",
+    "description": "Two-factor authentication (2FA): after the password you confirm the login with a code from an e-mail.",
+    "on": "On",
+    "off": "Off",
+    "enable": "Turn 2FA on",
+    "disable": "Turn 2FA off",
+    "password": "Your password",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "codesLeft": "Unused recovery codes: {count}",
+    "devices": "Trusted devices: {count}",
+    "newCodes": "New recovery codes",
+    "forgetDevices": "Remove trusted devices",
+    "codesTitle": "Recovery codes",
+    "codesText": "Save them now in a safe place. They are shown only once, and each works once. They help when you cannot reach your e-mail.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codesDone": "Codes saved",
+    "enabled": "Two-factor authentication is on.",
+    "disabled": "Two-factor authentication is off.",
+    "devicesForgotten": "Trusted devices removed."
+  },
+  "reminder": {
+    "title": "Turn on two-factor authentication",
+    "text": "You sign in with a password only. We recommend turning on two-factor authentication (2FA).",
+    "future": "In the future some features will be available only with 2FA on.",
+    "close": "Close",
+    "enable": "Turn 2FA on"
+  },
+  "forgot": {
+    "title": "I forgot my password",
+    "intro": "Enter the e-mail address you sign in with. We will send a link to set a new password.",
+    "submit": "Send the link",
+    "sent": "If there is an account with a password for this address, we sent it a link that works for an hour. Check the spam folder too. An imported account without a password gets its link from a person in the upline.",
+    "back": "Back to login"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "submit": "Save the password",
+    "mismatch": "The passwords do not match.",
+    "done": "The password was changed and all devices were signed out. Sign in with the new password.",
+    "signIn": "Go to login",
+    "invalidTitle": "The link does not work",
+    "invalidText": "The link is invalid, expired or already used.",
+    "again": "Ask for a new link"
   }
 }

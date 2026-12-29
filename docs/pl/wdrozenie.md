@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – wdrożenie i środowiska
 
-Stan na 17.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
+Stan na 29.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
 
 ## Środowiska i adresy
 
@@ -79,6 +79,7 @@ Jedno wejście: `pnpm local <polecenie>` (z katalogu głównego; decyzja 91). Je
 | `pnpm local pull` | pobiera produkcję (tylko odczyt, adres z `.env.production.local`) do `_backup/prod/` i wgrywa lokalnie, zastępując dane lokalne |
 | `pnpm local snap [nazwa]` | snapshot lokalnej bazy do `_backup/local/` |
 | `pnpm local restore [nazwa]` | powrót do snapshotu (bez nazwy: ostatni) |
+| `pnpm local 2fa-off` | wyłącza 2FA wszystkim kontom w lokalnej bazie (kopia produkcji) |
 | `pnpm local reset` | powrót do ostatniej kopii produkcji |
 | `pnpm local migrate` | migracje bieżącej gałęzi na lokalnej bazie |
 | `pnpm local empty` | struktura bez danych (czyszczenie, migracje) i SuperAdministrator z `.env.superadmin` |

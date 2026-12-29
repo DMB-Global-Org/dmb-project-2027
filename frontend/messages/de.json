@@ -34,11 +34,11 @@
     "DIAMOND": "Diamant"
   },
   "administrator": {
-      "flag": "Ist Administrator",
-      "flagSection": "Administrator",
-      "flagHint": "Ein Administrator hat zusätzliche Rechte für alle Konten in seiner Empfehlungs-Downline.",
-      "badge": "Administrator",
-      "superAdministrator": "SuperAdministrator"
+    "flag": "Ist Administrator",
+    "flagSection": "Administrator",
+    "flagHint": "Ein Administrator hat zusätzliche Rechte für alle Konten in seiner Empfehlungs-Downline.",
+    "badge": "Administrator",
+    "superAdministrator": "SuperAdministrator"
   },
   "statuses": {
     "INACTIVE": "Nicht tätig",
@@ -73,7 +73,8 @@
   },
   "login": {
     "title": "Anmelden",
-    "submit": "Anmelden"
+    "submit": "Anmelden",
+    "forgot": "Passwort vergessen"
   },
   "register": {
     "title": "Konto anlegen",
@@ -185,7 +186,11 @@
     "EMAIL_CODE_INVALID": "Ungültiger Code. Verbleibende Versuche: {attemptsLeft}.",
     "EMAIL_CODE_EXPIRED": "Der Code ist abgelaufen oder alle Versuche wurden verbraucht. Fordern Sie einen neuen Code an.",
     "EMAIL_NOT_VERIFIED": "Bestätigen Sie zuerst die E-Mail-Adresse mit dem Code aus der Nachricht.",
-    "SERVER_ERROR": "Serverfehler. Versuchen Sie es in Kürze erneut."
+    "SERVER_ERROR": "Serverfehler. Versuchen Sie es in Kürze erneut.",
+    "SECOND_FACTOR_REQUIRED": "Dieses Konto verlangt die Zwei-Faktor-Authentifizierung. Laden Sie die Seite neu und melden Sie sich erneut an.",
+    "SECOND_FACTOR_INVALID": "Ungültiger Code.",
+    "SECOND_FACTOR_EXPIRED": "Die Zeit für die Bestätigung ist abgelaufen. Beginnen Sie von vorn.",
+    "PASSWORD_RESET_INVALID": "Dieser Link ist ungültig, abgelaufen oder bereits benutzt."
   },
   "account": {
     "back": "Struktur",
@@ -246,7 +251,10 @@
     "accountStateSection": "Kontozustand",
     "setupLinkNone": "Der Inhaber hat noch kein Passwort. Ein Link dafür wurde nicht gesendet oder ist abgelaufen.",
     "setupLinkSent": "Link zum Festlegen des Passworts gesendet, gültig bis {until}.",
-    "sendSetupLink": "E-Mail mit Link zum Festlegen des Passworts senden"
+    "sendSetupLink": "E-Mail mit Link zum Festlegen des Passworts senden",
+    "resetSecondFactor": "2FA zurücksetzen",
+    "resetSecondFactorTitle": "2FA zurücksetzen: {name}?",
+    "resetSecondFactorText": "Die Zwei-Faktor-Authentifizierung dieses Kontos wird ausgeschaltet, Wiederherstellungscodes und vertrauenswürdige Geräte werden gelöscht. Der Kontoinhaber erhält eine E-Mail. Tun Sie das nur, wenn Sie sicher sind, dass genau diese Person darum bittet."
   },
   "reasons": {
     "actor_not_active": "Ihr Konto ist nicht aktiv.",
@@ -417,5 +425,67 @@
     "unverified": "Nicht bestätigt",
     "hint": "Geben Sie Ihre E-Mail-Adresse ein und klicken Sie auf „Bestätigen“, um den Code zu senden.",
     "notReceived": "Code nicht erhalten?"
+  },
+  "secondStep": {
+    "title": "Zwei-Faktor-Authentifizierung",
+    "sent": "Wir haben einen Code an Ihre E-Mail-Adresse gesendet. Er ist {minutes} Minuten gültig.",
+    "notSent": "In dieser Stunde wurden bereits zu viele Codes gesendet. Nutzen Sie einen Wiederherstellungscode oder versuchen Sie es später.",
+    "codeLabel": "Code aus der E-Mail",
+    "digit": "Ziffer {n} von 6",
+    "recoveryLabel": "Wiederherstellungscode",
+    "useRecovery": "Wiederherstellungscode verwenden",
+    "useEmail": "Code aus der E-Mail verwenden",
+    "trust": "Diesem Gerät 30 Tage vertrauen",
+    "confirm": "Bestätigen",
+    "resend": "Erneut senden",
+    "resendIn": "Erneut senden in {seconds} s",
+    "restart": "Von vorn beginnen"
+  },
+  "security": {
+    "title": "Sicherheit",
+    "description": "Zwei-Faktor-Authentifizierung (2FA): Nach dem Passwort bestätigen Sie die Anmeldung mit einem Code aus der E-Mail.",
+    "on": "Eingeschaltet",
+    "off": "Ausgeschaltet",
+    "enable": "2FA einschalten",
+    "disable": "2FA ausschalten",
+    "password": "Ihr Passwort",
+    "continue": "Weiter",
+    "cancel": "Abbrechen",
+    "codesLeft": "Unbenutzte Wiederherstellungscodes: {count}",
+    "devices": "Vertrauenswürdige Geräte: {count}",
+    "newCodes": "Neue Wiederherstellungscodes",
+    "forgetDevices": "Vertrauenswürdige Geräte entfernen",
+    "codesTitle": "Wiederherstellungscodes",
+    "codesText": "Speichern Sie sie jetzt an einem sicheren Ort. Sie werden nur einmal angezeigt, und jeder funktioniert einmal. Sie helfen, wenn Sie keinen Zugriff auf Ihre E-Mails haben.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "codesDone": "Codes gespeichert",
+    "enabled": "Zwei-Faktor-Authentifizierung eingeschaltet.",
+    "disabled": "Zwei-Faktor-Authentifizierung ausgeschaltet.",
+    "devicesForgotten": "Vertrauenswürdige Geräte entfernt."
+  },
+  "reminder": {
+    "title": "Zwei-Faktor-Authentifizierung einschalten",
+    "text": "Sie melden sich nur mit dem Passwort an. Wir empfehlen, die Zwei-Faktor-Authentifizierung (2FA) einzuschalten.",
+    "future": "Künftig werden einige Funktionen nur mit eingeschalteter 2FA verfügbar sein.",
+    "close": "Schließen",
+    "enable": "2FA einschalten"
+  },
+  "forgot": {
+    "title": "Passwort vergessen",
+    "intro": "Geben Sie die E-Mail-Adresse an, mit der Sie sich anmelden. Wir senden einen Link zum Festlegen eines neuen Passworts.",
+    "submit": "Link senden",
+    "sent": "Falls es zu dieser Adresse ein Konto mit Passwort gibt, haben wir einen eine Stunde gültigen Link gesendet. Prüfen Sie auch den Spam-Ordner. Ein importiertes Konto ohne Passwort erhält den Link von einer Person der oberen Linie.",
+    "back": "Zurück zur Anmeldung"
+  },
+  "reset": {
+    "title": "Neues Passwort festlegen",
+    "submit": "Passwort speichern",
+    "mismatch": "Die Passwörter stimmen nicht überein.",
+    "done": "Das Passwort wurde geändert und alle Geräte wurden abgemeldet. Melden Sie sich mit dem neuen Passwort an.",
+    "signIn": "Zur Anmeldung",
+    "invalidTitle": "Der Link funktioniert nicht",
+    "invalidText": "Der Link ist ungültig, abgelaufen oder bereits benutzt.",
+    "again": "Neuen Link anfordern"
   }
 }

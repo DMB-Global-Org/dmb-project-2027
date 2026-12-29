@@ -284,3 +284,47 @@ describe('e-mail verification e-mail', () => {
     },
   );
 });
+
+describe('two-factor authentication e-mails', () => {
+  it.each(['pl', 'de', 'en'])('show the code in %s', (locale) => {
+    const mail = renderMail(
+      'secondFactorCode',
+      { code: '048213', validMinutes: 10 },
+      locale,
+      'a@b.pl',
+    );
+    expect(mail.subject).toContain('048213');
+    expect(mail.text).toContain('048 213');
+    expect(mail.html).toContain('048 213');
+  });
+
+  it.each(['pl', 'de', 'en'])('say what changed, in %s', (locale) => {
+    const subjects = (['enabled', 'disabled', 'reset'] as const).map(
+      (change) =>
+        renderMail('secondFactorChanged', { change }, locale, 'a@b.pl').subject,
+    );
+    expect(new Set(subjects).size).toBe(3);
+  });
+});
+
+describe('password reset e-mails', () => {
+  const url = 'https://example.com/reset/abc';
+
+  it.each(['pl', 'de', 'en'])('carry the link in %s', (locale) => {
+    const mail = renderMail(
+      'passwordReset',
+      { url, validMinutes: 60 },
+      locale,
+      'a@b.pl',
+    );
+    expect(mail.text).toContain(url);
+    expect(mail.html).toContain(url);
+    expect(mail.text).toContain('60');
+  });
+
+  it.each(['pl', 'de', 'en'])('confirm the change in %s', (locale) => {
+    const mail = renderMail('passwordChanged', {}, locale, 'a@b.pl');
+    expect(mail.subject).toBeTruthy();
+    expect(mail.text).not.toContain('http');
+  });
+});

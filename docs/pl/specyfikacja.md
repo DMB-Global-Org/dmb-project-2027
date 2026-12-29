@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 20.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 17.12.2026.
+Stan na 29.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 29.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -75,12 +75,12 @@ Tytuły (piny) powyżej Platyny, np. Szafir, Perła, Rubin (Szmaragd i Diament s
 
 **Uprawnienia według ról**
 
-| Rola | Zakłada konta | Aktywuje, blokuje i odblokowuje | Zmienia role | Nadaje flagę Administratora | Zmienia statusy | Promuje do Platinum | Zmienia rekomendującego |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ogólne, Foundation, Builder, Silver | tak, we własnej organizacji | nie | nie | nie | nie | nie | tak, w swojej dolnej linii |
-| Platinum, Szmaragd, Diament | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji, poza sobą i inną Platyną | tak, we własnej organizacji | tak, we własnej organizacji | tak, w swojej organizacji |
-| Administrator (flaga) | tak, w swojej dolnej linii | tak | tak | nie | tak | tak | tak, w swojej dolnej linii |
-| SuperAdministrator | tak | tak | tak | tak | tak | tak | tak |
+| Rola | Zakłada konta | Aktywuje, blokuje i odblokowuje | Zmienia role | Nadaje flagę Administratora | Zmienia statusy | Promuje do Platinum | Zmienia rekomendującego | Resetuje 2FA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ogólne, Foundation, Builder, Silver | tak, we własnej organizacji | nie | nie | nie | nie | nie | tak, w swojej dolnej linii | tak, w swojej dolnej linii |
+| Platinum, Szmaragd, Diament | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji | tak, we własnej organizacji, poza sobą i inną Platyną | tak, we własnej organizacji | tak, we własnej organizacji | tak, w swojej organizacji | tak, we własnej organizacji |
+| Administrator (flaga) | tak, w swojej dolnej linii | tak | tak | nie | tak | tak | tak, w swojej dolnej linii | tak, w swojej dolnej linii |
+| SuperAdministrator | tak | tak | tak | tak | tak | tak | tak | tak |
 
 Nikt nie może zmienić własnej roli, a Platyna nie zmienia też własnego statusu. Rolę i status Platyny zmienia Platyna w jej górnej linii rekomendacji (najbliższa albo wyższa, np. Platyna Platyny), każdy Administrator w górnej linii albo SuperAdministrator. Widzą przy tym konto samej Platyny, ale nie jej odpiętą organizację. Każda struktura platynowa jest całkowicie odrębna. Dotychczasowa Platyna widzi tylko znacznik w miejscu, w którym odpięła się nowa organizacja platynowa.
 
@@ -130,7 +130,20 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 - Kraj numeru Partnera (decyzje 92 i 94): dwuliterowy kod ISO, wybierany z listy (pozycja „PL - Polska”: kod i nazwa w języku interfejsu, kolejność według kodu) krajów grupy SLOS/CLOS organizacji, czyli grupy kraju jej Platyny w korzeniu (dla organizacji z Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Link rodzaju „Platyna” dopuszcza dowolny skonfigurowany kraj. Numer to same cyfry, 6–12 znaków; para kraj + numer jest unikalna.
 - Link niesie rekomendującego i organizację, więc formularz nie pyta o numer rekomendującego ani Platyny. Bezpośrednia Platyna wynika ze schematu organizacji i nie jest polem konta. Zapraszający może przy generowaniu linku wskazać siebie albo osobę ze swojej dolnej linii jako rekomendującego.
 - Pierwsze konta to Platyny. SuperAdministrator generuje link rodzaju „Platyna”; po wypełnieniu formularza aplikacja tworzy nowy schemat i zakłada w nim konto jako korzeń organizacji z rolą Platinum (promocja organizacji o pustej dolnej linii). Numer rekomendującego Platyny (osoby spoza organizacji, często spoza aplikacji) jest deklaracją uzupełnianą o powiązanie, gdy ta osoba pojawi się w aplikacji. Konto takiej Platyny nie jest aktywne od razu: przechodzi te same dwa etapy co każde konto.
-- Logowanie: e-mail i hasło (przy ustalaniu hasło trzeba potwierdzić; hasło ma 10–128 znaków, bez wymogu składu, decyzja 115), własne rozwiązanie w backendzie. Adres e-mail jest weryfikowany sześciocyfrowym kodem przy ustawianiu hasła z linku i przy rejestracji z linku (decyzja 116). Powiadomienia i zaproszenia wysyła MailerSend. Resetu hasła e-mailem na 30.11 nie ma: uprawniona osoba wystawia nowy link ustawienia hasła.
+- Logowanie: e-mail i hasło (przy ustalaniu hasło trzeba potwierdzić; hasło ma 10–128 znaków, bez wymogu składu, decyzja 115), własne rozwiązanie w backendzie. Adres e-mail jest weryfikowany sześciocyfrowym kodem przy ustawianiu hasła z linku i przy rejestracji z linku (decyzja 116). Powiadomienia i zaproszenia wysyła MailerSend. Kto zapomni hasła, używa „Nie pamiętam hasła” na stronie logowania (decyzja 125): na adres logowania przychodzi jednorazowy link ważny godzinę (najwyżej 1 na minutę i 3 na godzinę; nowy unieważnia poprzedni). Odpowiedź aplikacji nie zdradza, czy konto istnieje. Zablokowane konto linku nie dostaje, a konto bez hasła dostaje link od osoby z górnej linii. Po zmianie hasła kończą się wszystkie sesje i zaufane urządzenia, właściciel dostaje e-mail, a 2FA zostaje włączone. Weryfikacja dwuskładnikowa (2FA): niżej (decyzja 124).
+
+**Weryfikacja dwuskładnikowa (2FA)** (decyzja 124; etap 1, kod e-mail, zaimplementowany 29.12.2026, jeszcze niewdrożony; klucze dostępu, TOTP, lista funkcji tylko z 2FA: dalsze etapy)
+
+- Każdy może włączyć i wyłączyć 2FA w „Moim profilu”. Wyłączenie wymaga potwierdzenia drugim składnikiem.
+- Metody do wyboru po włączeniu: kod wysyłany e-mailem (zawsze na adres logowania), klucze dostępu (passkey, można mieć kilka) i aplikacja TOTP (kod QR oraz klucz tekstowy). SMS nie jest używany ze względu na koszty.
+- Logowanie: hasło, potem drugi składnik; sesja powstaje dopiero po obu. Klucz dostępu pozwala też zalogować się bez hasła.
+- Jednorazowe kody zapasowe oraz opcja „ufaj temu urządzeniu przez 30 dni”.
+- Kto loguje się samym hasłem, po zalogowaniu widzi okno z rekomendacją włączenia 2FA: można je zamknąć albo przejść do ustawień w profilu. Informacja o niedostępnych funkcjach pojawia się tylko u osób, które takie funkcje mają.
+- Funkcje tylko z włączonym 2FA: import struktury, mailing organizacyjny, blokowanie i odblokowanie kont, zmiana ról i statusów, edycja cudzych danych, reset cudzego 2FA. Ograniczenie włączamy dopiero, gdy wszystkie metody działają na produkcji. 2FA nie nadaje uprawnień: nadal obowiązuje macierz uprawnień.
+- Link ustawienia hasła nie omija 2FA: przy włączonym 2FA po ustawieniu hasła potrzebny jest drugi składnik.
+- Reset cudzego 2FA: te same osoby, które mogą tej osobie wystawić link ustawienia hasła; wpis w logu i e-mail do właściciela konta. SuperAdministrator odzyskuje dostęp skryptem na serwerze.
+- Klucze dostępu są przypisane do domeny `dmbglobal.pl`.
+- Zasady kodów: ważny 10 minut, ponowna wysyłka po 60 s, najwyżej 5 na godzinę, 5 prób na kod i 10 błędnych wpisów na konto w 15 minut. Włączenie 2FA kończy pozostałe sesje; o włączeniu, wyłączeniu i resecie właściciel dostaje e-mail.
 
 **Administrowanie kontem**
 
@@ -220,6 +233,8 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | Konto (katalog) | główny | e-mail, data weryfikacji e-maila (decyzja 116), hasło (skrót), schemat organizacji, SuperAdministrator, język, numer Partnera i kraj (unikalne razem, gdy numer jest; puste u Administratora bez numeru, decyzja 97) |
 | Poczekalnia importu | główny | organizacja, kotwica i wgrywający, numer Partnera i kraj, imię, nazwisko, telefon, powód (brak e-maila / e-mail zajęty), rekomendujący z pliku, zastępczy rekomendujący, data użycia lub usunięcia (decyzja 101) |
 | Oczekujące wpięcie | główny | organizacja, konto, numer i kraj rekomendującego, pod którego ma trafić po jego rejestracji (decyzja 101) |
+| Weryfikacja dwuskładnikowa | główny | konto, metody (e-mail, klucze dostępu: identyfikator i klucz publiczny, TOTP: sekret zaszyfrowany), skróty kodów zapasowych, zaufane urządzenia, nieudane próby (decyzja 124) |
+| Token resetu hasła | główny | skrót tokenu, konto, ważność, użycie, unieważnienie (decyzja 125) |
 | Sesja | główny | skrót tokenu, konto, ważność, unieważnienie |
 | Skrzynka nadawcza (powiadomienia) | główny | typ wiadomości, adresat, język, dane do szablonu (kasowane po wysłaniu), stan, próby, mailing |
 | Mailing organizacyjny | główny | nadawca, najniższa rola adresatów, temat i treść (PL oraz opcjonalnie DE i EN), liczba adresatów |

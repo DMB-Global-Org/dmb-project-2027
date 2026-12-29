@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 20.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 17.12.2026 ergänzt.
+Stand: 29.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 29.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -77,12 +77,12 @@ Titel (Pins) oberhalb von Platin, z. B. Saphir, Perle, Rubin (Smaragd und Diaman
 
 **Berechtigungen nach Rollen**
 
-| Rolle | Legt Konten an | Aktiviert, sperrt und entsperrt | Ändert Rollen | Setzt das Administrator-Flag | Ändert Status | Befördert zu Platinum | Ändert den Sponsor |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | nein | ja, in seiner Downline |
-| Platinum, Smaragd, Diamant | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation, außer bei sich selbst und einem anderen Platin | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation |
-| Administrator (Flag) | ja, in seiner Downline | ja | ja | nein | ja | ja | ja, in seiner Downline |
-| SuperAdministrator | ja | ja | ja | ja | ja | ja | ja |
+| Rolle | Legt Konten an | Aktiviert, sperrt und entsperrt | Ändert Rollen | Setzt das Administrator-Flag | Ändert Status | Befördert zu Platinum | Ändert den Sponsor | Setzt 2FA zurück |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Allgemein, Foundation, Builder, Silver | ja, in der eigenen Organisation | nein | nein | nein | nein | nein | ja, in seiner Downline | ja, in der eigenen Downline |
+| Platinum, Smaragd, Diamant | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in der eigenen Organisation, außer bei sich selbst und einem anderen Platin | ja, in der eigenen Organisation | ja, in der eigenen Organisation | ja, in seiner Organisation | ja, in der eigenen Organisation |
+| Administrator (Flag) | ja, in seiner Downline | ja | ja | nein | ja | ja | ja, in seiner Downline | ja, in der eigenen Downline |
+| SuperAdministrator | ja | ja | ja | ja | ja | ja | ja | ja |
 
 Niemand kann seine eigene Rolle ändern, und ein Platin ändert auch seinen eigenen Status nicht. Rolle und Status eines Platins ändert ein Platin in seiner oberen Empfehlungslinie (das nächste oder ein höheres, z. B. das Platin eines Platins), jeder Administrator in der oberen Linie oder der SuperAdministrator. Sie sehen dabei das Konto des Platins selbst, aber nicht seine abgetrennte Organisation. Jede Platin-Struktur ist vollständig getrennt. Das bisherige Platin sieht nur eine Markierung an der Stelle, an der sich die neue Platinum-Organisation abgetrennt hat.
 
@@ -132,7 +132,20 @@ Vor der Aktivierung wird das Konto des Partners um die zuvor festgelegten Daten 
 - Land der Partnernummer (Entscheidungen 92 und 94): zweistelliger ISO-Code, ausgewählt aus der Liste (Eintrag „PL - Polen“: Code und Name in der Sprache der Oberfläche, nach Code sortiert) der Länder der SLOS/CLOS-Gruppe der Organisation, also der Gruppe des Landes ihres Platins an der Wurzel (für eine Organisation aus Polen: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR). Ein Link der Art „Platinum“ lässt jedes konfigurierte Land zu. Die Nummer besteht nur aus Ziffern, 6–12 Zeichen; das Paar Land + Nummer ist eindeutig.
 - Der Link trägt den Sponsor und die Organisation, daher fragt das Formular nicht nach der Nummer des Sponsors oder des Platins. Das direkte Platin ergibt sich aus dem Organisationsschema und ist kein Kontofeld. Der Einladende kann beim Erzeugen des Links sich selbst oder eine Person aus seiner Downline als Sponsor angeben.
 - Die ersten Konten sind Platins. Der SuperAdministrator erzeugt einen Link der Art „Platin“; nach dem Ausfüllen des Formulars legt die Anwendung ein neues Schema an und erstellt darin das Konto als Wurzel der Organisation mit der Rolle Platinum (Beförderung einer Organisation mit leerer Downline). Die Nummer des Sponsors des Platins (einer Person außerhalb der Organisation, oft außerhalb der Anwendung) ist eine Angabe, die um die Verknüpfung ergänzt wird, sobald diese Person in der Anwendung erscheint. Das Konto eines solchen Platins ist nicht sofort aktiv: Es durchläuft dieselben zwei Stufen wie jedes Konto.
-- Anmeldung: E-Mail und Passwort (beim Festlegen muss das Passwort bestätigt werden; es hat 10–128 Zeichen, ohne vorgeschriebene Zeichenklassen, Entscheidung 115), eine eigene Lösung im Backend. Die E-Mail-Adresse wird beim Festlegen des Passworts über einen Link und bei der Registrierung über einen Link mit einem sechsstelligen Code bestätigt (Entscheidung 116). Benachrichtigungen und Einladungen versendet MailerSend. Einen Passwort-Reset per E-Mail gibt es zum 30.11 nicht: Eine berechtigte Person stellt einen neuen Link zum Setzen des Passworts aus.
+- Anmeldung: E-Mail und Passwort (beim Festlegen muss das Passwort bestätigt werden; es hat 10–128 Zeichen, ohne vorgeschriebene Zeichenklassen, Entscheidung 115), eine eigene Lösung im Backend. Die E-Mail-Adresse wird beim Festlegen des Passworts über einen Link und bei der Registrierung über einen Link mit einem sechsstelligen Code bestätigt (Entscheidung 116). Benachrichtigungen und Einladungen versendet MailerSend. Wer das Passwort vergisst, nutzt „Passwort vergessen“ auf der Anmeldeseite (Entscheidung 125): An die Anmeldeadresse geht ein einmaliger, eine Stunde gültiger Link (höchstens 1 pro Minute und 3 pro Stunde; ein neuer hebt den vorherigen auf). Die Antwort der Anwendung verrät nicht, ob ein Konto existiert. Ein gesperrtes Konto erhält keinen Link, ein Konto ohne Passwort erhält ihn von einer Person der oberen Linie. Nach der Änderung enden alle Sitzungen und vertrauenswürdigen Geräte, der Inhaber erhält eine E-Mail, und 2FA bleibt eingeschaltet. Zwei-Faktor-Authentifizierung (2FA): siehe unten (Entscheidung 124).
+
+**Zwei-Faktor-Authentifizierung (2FA)** (Entscheidung 124; Stufe 1, der E-Mail-Code, am 29.12.2026 umgesetzt, noch nicht ausgerollt; Passkeys, TOTP und die Liste der Funktionen nur mit 2FA: spätere Stufen)
+
+- Jeder kann 2FA unter „Mein Profil“ ein- und ausschalten. Das Ausschalten muss mit dem zweiten Faktor bestätigt werden.
+- Verfahren zur Wahl nach dem Einschalten: Code per E-Mail (immer an die Anmeldeadresse), Passkeys (mehrere möglich) und eine TOTP-App (QR-Code und Textschlüssel). SMS wird wegen der Kosten nicht verwendet.
+- Anmeldung: Passwort, dann der zweite Faktor; die Sitzung entsteht erst nach beidem. Ein Passkey erlaubt auch die Anmeldung ohne Passwort.
+- Einmalige Wiederherstellungscodes und die Option „diesem Gerät 30 Tage vertrauen“.
+- Wer sich nur mit Passwort anmeldet, sieht danach ein Fenster mit der Empfehlung, 2FA einzuschalten: Es lässt sich schließen oder führt zu den Einstellungen im Profil. Der Hinweis auf nicht verfügbare Funktionen erscheint nur bei Personen, die solche Funktionen haben.
+- Funktionen nur mit eingeschalteter 2FA: Strukturimport, Organisations-Mailing, Sperren und Entsperren von Konten, Ändern von Rollen und Status, Bearbeiten fremder Daten, Zurücksetzen fremder 2FA. Die Einschränkung wird erst aktiviert, wenn alle Verfahren in der Produktion funktionieren. 2FA verleiht keine Berechtigungen: Die Berechtigungsmatrix gilt weiterhin.
+- Der Link zum Setzen des Passworts umgeht 2FA nicht: Bei eingeschalteter 2FA ist nach dem Setzen des Passworts der zweite Faktor nötig.
+- Zurücksetzen fremder 2FA: dieselben Personen, die dieser Person einen Link zum Setzen des Passworts ausstellen können; Eintrag im Protokoll und E-Mail an den Kontoinhaber. Der SuperAdministrator erhält den Zugang über ein Skript auf dem Server zurück.
+- Passkeys sind an die Domain `dmbglobal.pl` gebunden.
+- Regeln für Codes: 10 Minuten gültig, erneuter Versand nach 60 s, höchstens 5 pro Stunde, 5 Versuche je Code und 10 Fehleingaben je Konto in 15 Minuten. Das Einschalten der 2FA beendet die übrigen Sitzungen; beim Ein-, Ausschalten und Zurücksetzen erhält der Inhaber eine E-Mail.
 
 **Kontoverwaltung**
 
@@ -222,6 +235,8 @@ Gemeinsame Daten liegen im Hauptschema, und jede Platin-Struktur hat ein eigenes
 | Konto (Verzeichnis) | Haupt | E-Mail, Datum der E-Mail-Bestätigung (Entscheidung 116), Passwort (Hash), Organisationsschema, SuperAdministrator, Sprache, Partnernummer und Land (gemeinsam eindeutig, wenn eine Nummer existiert; leer bei einem Administrator ohne Nummer, Entscheidung 97) |
 | Wartezimmer des Imports | Haupt | Organisation, Anker und Importierender, Partnernummer und Land, Vor- und Nachname, Telefon, Grund (keine E-Mail / E-Mail verwendet), Empfehler aus der Datei, Ersatz-Empfehler, Datum der Verwendung oder Entfernung (Entscheidung 101) |
 | Ausstehende Platzierung | Haupt | Organisation, Konto, Nummer und Land des Empfehlers, unter den es nach dessen Registrierung kommen soll (Entscheidung 101) |
+| Zwei-Faktor-Authentifizierung | Haupt | Konto, Verfahren (E-Mail, Passkeys: Kennung und öffentlicher Schlüssel, TOTP: verschlüsseltes Geheimnis), Hashes der Wiederherstellungscodes, vertrauenswürdige Geräte, Fehlversuche (Entscheidung 124) |
+| Token zum Zurücksetzen des Passworts | Haupt | Token-Hash, Konto, Gültigkeit, Nutzung, Widerruf (Entscheidung 125) |
 | Sitzung | Haupt | Token-Hash, Konto, Gültigkeit, Widerruf |
 | Postausgang (Benachrichtigungen) | Haupt | Nachrichtentyp, Empfänger, Sprache, Vorlagendaten (nach dem Versand gelöscht), Zustand, Versuche, Mailing |
 | Organisations-Mailing | Haupt | Absender, niedrigste Rolle der Empfänger, Betreff und Inhalt (PL sowie optional DE und EN), Anzahl der Empfänger |

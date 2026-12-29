@@ -16,6 +16,8 @@ import { HealthModule } from './health/health.module.js';
 import { ImportModule } from './import/import.module.js';
 import { InvitationsModule } from './invitations/invitations.module.js';
 import { MailingModule } from './mailing/mailing.module.js';
+import { MfaModule } from './mfa/mfa.module.js';
+import { PasswordResetModule } from './password-reset/password-reset.module.js';
 
 @Module({
   imports: [
@@ -29,6 +31,8 @@ import { MailingModule } from './mailing/mailing.module.js';
     }),
     DatabaseModule,
     AuthModule,
+    MfaModule,
+    PasswordResetModule,
     InvitationsModule,
     ImportModule,
     AccountsModule,

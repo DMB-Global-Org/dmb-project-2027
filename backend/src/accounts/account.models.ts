@@ -42,6 +42,7 @@ export const ACCOUNT_ACTIONS = [
   'PROMOTE',
   'SEND_ACCOUNT_SETUP',
   'CHANGE_ACCOUNT_EMAIL',
+  'RESET_SECOND_FACTOR',
 ] as const;
 export type AccountAction = (typeof ACCOUNT_ACTIONS)[number];
 export const AccountActionEnum = enumObject(ACCOUNT_ACTIONS);

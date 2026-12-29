@@ -5,7 +5,7 @@ export const ACCOUNT_FIELDS = `id email emailVerified firstName lastName phone p
 const PERSON = "id firstName lastName partnerNumber partnerCountry email phone canOpen";
 export const RECOMMENDER_FIELDS = `recommender { ${PERSON} } platinum { ${PERSON} }`;
 
-export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale } }";
+export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale mfaEnabled } }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
 export const MY_PROFILE_QUERY = `query { myProfile { id email emailVerified firstName lastName phone
   partnerNumber partnerCountry state profileCompletedAt consentsAcceptedAt ${RECOMMENDER_FIELDS} } }`;
@@ -15,8 +15,36 @@ export const INVITATION_PREVIEW_QUERY = `query ($token: String!) {
   invitation(token: $token) { kind recipientEmail recipientPhone locale expiresAt
     partnerCountries lockedPartnerNumber lockedPartnerCountry } }`;
 
-export const LOGIN_MUTATION = `mutation ($email: String!, $password: String!) {
-  login(email: $email, password: $password) { id } }`;
+export const SIGN_IN_MUTATION = `mutation ($email: String!, $password: String!) {
+  signIn(email: $email, password: $password) {
+    viewer { id mfaEnabled } challenge { token codeSent resendAt } } }`;
+
+// Two-factor authentication (decision 124).
+export const VERIFY_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String!, $trustDevice: Boolean!) {
+  verifySecondFactor(token: $token, code: $code, trustDevice: $trustDevice) { id } }`;
+export const RESEND_SECOND_FACTOR_MUTATION = `mutation ($token: String!) {
+  resendSecondFactorCode(token: $token) { token codeSent resendAt } }`;
+export const SECOND_FACTOR_SETTINGS_QUERY = `query { secondFactorSettings {
+  enabled enabledAt recoveryCodesLeft trustedDevices thisDeviceTrusted } }`;
+export const START_ENABLE_SECOND_FACTOR_MUTATION = `mutation ($password: String!) {
+  startEnableSecondFactor(password: $password) { token codeSent resendAt } }`;
+export const ENABLE_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String!) {
+  enableSecondFactor(token: $token, code: $code) }`;
+export const START_SECOND_FACTOR_CHANGE_MUTATION = `mutation ($password: String!) {
+  startSecondFactorChange(password: $password) { token codeSent resendAt } }`;
+export const DISABLE_SECOND_FACTOR_MUTATION = `mutation ($token: String!, $code: String!) {
+  disableSecondFactor(token: $token, code: $code) }`;
+export const REGENERATE_RECOVERY_CODES_MUTATION = `mutation ($token: String!, $code: String!) {
+  regenerateRecoveryCodes(token: $token, code: $code) }`;
+export const FORGET_TRUSTED_DEVICES_MUTATION = "mutation { forgetTrustedDevices }";
+export const RESET_SECOND_FACTOR_MUTATION = `mutation ($id: ID!) { resetSecondFactor(id: $id) { id } }`;
+// "I forgot my password" (decision 125).
+export const REQUEST_PASSWORD_RESET_MUTATION = `mutation ($email: String!) {
+  requestPasswordReset(email: $email) }`;
+export const PASSWORD_RESET_QUERY = `query ($token: String!) {
+  passwordReset(token: $token) { email } }`;
+export const RESET_PASSWORD_MUTATION = `mutation ($token: String!, $password: String!, $passwordConfirmation: String!) {
+  resetPassword(token: $token, password: $password, passwordConfirmation: $passwordConfirmation) }`;
 export const LOGOUT_MUTATION = "mutation { logout }";
 export const REGISTER_MUTATION = `mutation ($input: RegisterInput!) {
   register(input: $input) { id } }`;

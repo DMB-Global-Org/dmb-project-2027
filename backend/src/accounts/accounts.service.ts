@@ -31,6 +31,7 @@ import {
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxService } from '../mail/outbox.service.js';
+import { MfaService } from '../mfa/mfa.service.js';
 import {
   ACCOUNT_SETUP_TTL_MS,
   hashInvitationToken,
@@ -74,6 +75,7 @@ interface AccountRow {
   detached: { promotedAt: Date; promotedBy: string } | null;
   /** Imported, no password yet (decision 96). */
   awaitingSetup: boolean;
+  secondFactorEnabled: boolean;
   /** The last usable link to set the password. */
   setupLink: { sentAt: Date; expiresAt: Date } | null;
 }
@@ -102,6 +104,7 @@ export class AccountsService {
     private readonly promotion: PromotionService,
     private readonly config: ConfigService<Env, true>,
     private readonly orgs: OrgSchemaService,
+    private readonly mfa: MfaService,
   ) {}
 
   // ------------------------------------------------------------- queries
@@ -159,6 +162,7 @@ export class AccountsService {
           actorIsAboveOrg: detached,
           profileCompleted: row.partner.profileCompletedAt !== null,
           awaitingSetup: row.awaitingSetup,
+          secondFactorEnabled: row.secondFactorEnabled,
         };
         entries.push({ depth, account: this.describe(auth.actor, facts, row) });
       }
@@ -447,6 +451,33 @@ export class AccountsService {
       }
     });
     return Promise.all(unique.map((id) => this.viewAfterChange(auth, id)));
+  }
+
+  /** Turns somebody else's two-factor authentication off (decision 124). */
+  async resetSecondFactor(
+    auth: AuthContext,
+    id: string,
+    meta: RequestMeta,
+  ): Promise<AccountNode> {
+    await this.tx.run(async (tx) => {
+      const target = await this.lockTarget(auth, id, tx);
+      assertAllowed(
+        can(auth.actor, {
+          action: 'RESET_SECOND_FACTOR',
+          target: target.facts,
+        }),
+      );
+      await this.mfa.reset(tx, id);
+      await this.audit.record(tx, {
+        actorAccountId: auth.accountId,
+        action: 'account.2fa.reset',
+        objectType: 'account',
+        objectId: id,
+        subjectAccountId: id,
+        meta,
+      });
+    });
+    return this.viewAfterChange(auth, id);
   }
 
   /**
@@ -1222,6 +1253,7 @@ export class AccountsService {
         partnerCountry: accounts.partnerCountry,
         accountOrg: accounts.orgSchema,
         awaitingSetup: sql<boolean>`${accounts.passwordHash} is null`,
+        secondFactorEnabled: sql<boolean>`${accounts.mfaEnabledAt} is not null`,
       })
       .from(partners)
       .innerJoin(accounts, eq(accounts.id, partners.accountId))

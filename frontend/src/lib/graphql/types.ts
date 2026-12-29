@@ -52,6 +52,24 @@ export interface Viewer {
   isSuperAdmin: boolean;
   state: AccountState;
   locale: string;
+  /** Two-factor authentication is on (decision 124). */
+  mfaEnabled: boolean;
+}
+
+/** A pending second step; `token` goes back with the code. */
+export interface SecondFactorChallenge {
+  token: string;
+  /** False when too many codes were sent this hour. */
+  codeSent: boolean;
+  resendAt: string;
+}
+
+export interface SecondFactorSettings {
+  enabled: boolean;
+  enabledAt: string | null;
+  recoveryCodesLeft: number;
+  trustedDevices: number;
+  thisDeviceTrusted: boolean;
 }
 
 export interface Account {

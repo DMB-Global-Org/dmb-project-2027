@@ -26,6 +26,7 @@ describe('RelationLoader (integration)', () => {
     email: 'x@example.com',
     locale: 'pl',
     orgSchema,
+    mfaEnabled: false,
     actor: {
       accountId,
       role: 'GENERAL',
@@ -211,6 +212,7 @@ describe('RelationLoader (integration)', () => {
         actorIsAboveOrg: false,
         profileCompleted: true,
         awaitingSetup: false,
+        secondFactorEnabled: false,
       });
     });
 
