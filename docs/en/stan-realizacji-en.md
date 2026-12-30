@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 29.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 30.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -26,11 +26,6 @@ Status as of 29.12.2026. Implementation plan: accounts (3 methods), account admi
 | Country of the Partner number | chosen from the countries of the organization's SLOS/CLOS group (Poland's group: 13 countries), checked at registration and when a SuperAdministrator corrects the number | 92 |
 | Translations | test of matching keys and placeholders in `messages/{pl,de,en}.json` in CI; review of the DE and EN interface and e-mails, naming and the application name | 93 |
 | Documentation | `docs/pl/` (binding) with translations in `docs/en/` and `docs/de/` | – |
-
-## Ready, awaiting deployment
-
-| Area | Contents | Decisions |
-| --- | --- | --- |
 | Country list | entries "PL - Poland" in the interface language, ordered by code | 94 |
 | Activation | only after the profile is completed (also reactivation and activating a Platinum), hint on the account screen | 95 |
 | Structure import from Amway | import screen with preview, accounts without password, sending the link to set a password (7 days), password page | 96 |
@@ -39,14 +34,15 @@ Status as of 29.12.2026. Implementation plan: accounts (3 methods), account admi
 | Import waiting room and placement automaton | people with a missing or used e-mail in the waiting room, invitation link, placement in the remembered spot at registration | 101 |
 | Two-factor authentication, stage 1 | e-mail code after the password, recovery codes, trusted devices (30 days), reset of someone else's 2FA, recommendation window, “Security” section in the profile; migration 0016 | 124 |
 | Password reset | “I forgot my password” on the login page, a link for one hour, e-mail after the change; migration 0017 | 125 |
-| Two-factor authentication, stage 2 | passkeys (WebAuthn): sign-in without a password, second factor, list in the profile, turning the e-mail code off; migration 0018; set `WEBAUTHN_RP_ID` on Render before deployment | 126 |
-| Two-factor authentication, stage 3 | TOTP app with a QR code, encrypted secrets; migrations 0019–0020; set `TOTP_ENCRYPTION_KEY` on Render before deployment | 127 |
+| Two-factor authentication, stage 2 | passkeys (WebAuthn): sign-in without a password, second factor, list in the profile, turning the e-mail code off; migration 0018 | 126 |
+| Two-factor authentication, stage 3 | TOTP app with a QR code, encrypted secrets; migrations 0019–0020 | 127 |
 | Order of signing in | passkey by default in a known browser; after the password the app, e-mail and recovery code in turn | 128 |
+| E-mail verification | 6-digit code when setting a password from a link and at registration | 116 |
 
 ## Cut or postponed
 
 - Method 3 of creating accounts (manual creation by an authorized person), QR code (only the link exists), interactive tree (an indented list exists).
-- Password reset by e-mail (decision 80), phone verification, e-mail verification.
+- Phone verification.
 - Marketing mailing, Contacts, Consents (texts and versions), materials repository (decision 78).
 - Ideas analysed for the future (e.g. deleting a person with their whole substructure): `docs/en/pomysly-na-przyszlosc-en.md`.
 

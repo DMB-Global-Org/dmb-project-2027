@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 30.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -24,11 +24,6 @@ Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Kraj numeru Partnera | wybór z listy krajów grupy SLOS/CLOS organizacji (grupa Polski: 13 krajów), sprawdzany przy rejestracji i przy poprawianiu numeru przez SuperAdministratora | 92 |
 | Tłumaczenia | test zgodności kluczy i zmiennych w `messages/{pl,de,en}.json` w CI; przegląd DE i EN interfejsu i e-maili, nazewnictwo i nazwa aplikacji | 93 |
 | Dokumentacja | `docs/pl/` (wiążąca) z tłumaczeniami w `docs/en/` i `docs/de/` | – |
-
-## Gotowe, czeka na wdrożenie
-
-| Obszar | Zawartość | Decyzje |
-| --- | --- | --- |
 | Lista krajów | pozycje „PL - Polska” w języku interfejsu, kolejność według kodu | 94 |
 | Aktywacja | tylko po uzupełnieniu profilu (także ponowna i aktywacja Platyny), podpowiedź na ekranie konta | 95 |
 | Import struktury z Amway | ekran importu z podglądem, konta bez hasła, wysyłka linku do ustawienia hasła (7 dni), strona ustawienia hasła | 96 |
@@ -37,14 +32,15 @@ Stan na 29.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Poczekalnia importu i automat wpinania | osoby z brakującym lub zajętym e-mailem w poczekalni, link zaproszenia, wpinanie w zapamiętane miejsce przy rejestracji | 101 |
 | Weryfikacja dwuskładnikowa, etap 1 | kod e-mail po haśle, kody zapasowe, zaufane urządzenia (30 dni), reset cudzego 2FA, okno z rekomendacją, sekcja „Bezpieczeństwo” w profilu; migracja 0016 | 124 |
 | Reset hasła | „Nie pamiętam hasła” na stronie logowania, link na godzinę, e-mail po zmianie; migracja 0017 | 125 |
-| Weryfikacja dwuskładnikowa, etap 2 | klucze dostępu (WebAuthn): logowanie bez hasła, drugi składnik, lista w profilu, wyłączanie kodu e-mail; migracja 0018; przed wdrożeniem `WEBAUTHN_RP_ID` na Renderze | 126 |
-| Weryfikacja dwuskładnikowa, etap 3 | aplikacja TOTP z kodem QR, sekrety zaszyfrowane; migracje 0019–0020; przed wdrożeniem `TOTP_ENCRYPTION_KEY` na Renderze | 127 |
+| Weryfikacja dwuskładnikowa, etap 2 | klucze dostępu (WebAuthn): logowanie bez hasła, drugi składnik, lista w profilu, wyłączanie kodu e-mail; migracja 0018 | 126 |
+| Weryfikacja dwuskładnikowa, etap 3 | aplikacja TOTP z kodem QR, sekrety zaszyfrowane; migracje 0019–0020 | 127 |
 | Kolejność logowania | klucz domyślnie w znanej przeglądarce, po haśle kolejno aplikacja, e-mail, kod zapasowy | 128 |
+| Weryfikacja e-maila | kod 6 cyfr przy ustawianiu hasła z linku i przy rejestracji | 116 |
 
 ## Wycięte lub odroczone
 
 - Metoda 3 zakładania kont (manualne założenie przez uprawnioną osobę), kod QR (jest sam link), interaktywne drzewo (jest lista z wcięciem).
-- Reset hasła e-mailem (decyzja 80), weryfikacja telefonu, weryfikacja e-maila.
+- Weryfikacja telefonu.
 - Mailing marketingowy, Kontakty, Zgody (treści i wersje), repozytorium materiałów (decyzja 78).
 - Pomysły przeanalizowane na przyszłość (m.in. usunięcie osoby z całą podstrukturą): `docs/pl/pomysly-na-przyszlosc.md`.
 
