@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 30.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
+Status as of 31.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -19,7 +19,7 @@ dMb Projekt 2027 is an application for the DMB Global (Dynamic Modern Business G
 
 1. **Document repository**: video, voice recordings, texts and presentations. Access to them depends on the user's role.
 2. **Structure management**: registration and verification of Partners, account activation by a Platinum, an Administrator or a SuperAdministrator, roles, statuses and promotions, separate storage of Platinum structures.
-3. **Contacts**: the history of people invited to cooperate through BOM and POM meetings (e.g. the wellbeing solutions MRA and MyBODY.ID), with the outcome of every interaction and the marketing consents.
+3. **Contacts**: records of the people Partners talk to about cooperation or products (BOM, POM, QMRA test), with registration on a smartphone, consents and an event history.
 
 At the start the most important things are registration, verification and activation of accounts and the Platinum role, because the way data is stored depends on it.
 
@@ -38,8 +38,10 @@ These names apply in this document, on the Event Storming board and later in the
 | Term | Meaning |
 | --- | --- |
 | Partner | A person with the status of Amway Business Owner or Amway Member Plus (Stały Klient Plus), holding a number: ABO# (EN), Numer PA (PL), Geschäftspartnernummer (DE/AT). Formerly "associate" (współpracownik). |
-| Customer | A person with the status of Amway Customer, holding a Customer Number (EN) / Numer Klienta (PL). Has an account in the application linked to the inviting Partner. May become a Partner at any time. |
-| Contact | A person informed about the business opportunities (BOM) or product opportunities (POM) of dMb/Amway, who is neither a Customer nor a Partner. |
+| Customer | A person in the records who is interested in products (after a BOM, POM or QMRA). May have an Amway customer number (with country of issue) but need not; the application treats both alike (decision 134). |
+| Contact | Every person who has left contact data with a Partner, even just "let me know". Contact, Customer and Partner are stages of one record (decision 134). |
+| Care Partner | The Partner a Contact or Customer works with; only they see the full data (decisions 140 and 142). |
+| Event | A BOM, POM or QMRA test recorded on the person: kind, date, Partner (decision 143). |
 | Partner number | ABO# / Numer PA / Geschäftspartnernummer, tied to the country that issued it. Formerly "ID in the structure". |
 | Country group (SLOS/CLOS) | Countries that Amway joined into one market (Single / Consolidated Line of Sponsorship); a Partner may sponsor people from the countries of their group. Poland's group: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decision 92). |
 | Sponsor (Rekomendujący) | The Partner who directly brought a person into the structure (usually the one who invited them to a BOM). |
@@ -49,8 +51,8 @@ These names apply in this document, on the Event Storming board and later in the
 | Status | Additional information about the account holder: Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool. Updated by the direct Platinum. |
 | Platinum structure | Everyone under a given Platinum (down to the next Platinum below). |
 | BOM | Business Opportunity Meeting: a meeting about business opportunities, online or in person. Formerly "BP" (business plan presentation). |
-| POM | Product Opportunity Meeting: a meeting about dMb/Amway products and solutions, e.g. from the wellbeing area (MRA, MyBODY.ID). The list of solutions is open. |
-| MRA | A wellbeing solution presented at a POM: a quick health test after consent and a declaration of no contraindications, ending with a report with suggestions. We do not use the name "bioresonance". |
+| POM | Product Opportunity Meeting: a meeting about dMb/Amway products and solutions, e.g. from the wellbeing area (QMRA, MyBODY.ID). The list of solutions is open. |
+| QMRA | A body composition examination (from "Quantum Magnetic Resonance Analyser"), presented at a POM or as a separate event. Formerly "MRA". We do not use the name "bioresonance". |
 | MyBODY.ID test | A wellbeing solution presented at a POM: a paid genetic test carried out anonymously by an external laboratory, preceded by a group conversation and an individual meeting. |
 | Marketing consents | Consent to e-mail or SMS notifications about events, products and services. |
 
@@ -162,7 +164,7 @@ Before activation a Partner's account is completed with the data agreed earlier:
 - Activating, blocking and unblocking an account, changing the role, changing the status and promoting to Platinum: only a Platinum in their own organization, an Administrator and the SuperAdministrator.
 - A new account gets the General role; access to the materials of this role and the operational capabilities are turned on only by activation.
 
-**Validation rule**: the sponsor must belong to the same Platinum structure as the direct Platinum. The application checks this when data is completed and rejects inconsistent numbers. A Customer is assigned to the Platinum structure of their inviting Partner. When a Customer becomes a Partner, they may name another sponsor, also from another Platinum structure. They then go where the new sponsor indicates, and the inviting Partner stays in their history. The inviting Partner and their Platinum are notified that the Customer moved to another structure.
+**Validation rule**: the sponsor must belong to the same Platinum structure as the direct Platinum. The application checks this when data is completed and rejects inconsistent numbers. A Customer has a care Partner, not a place in the structure (decisions 134 and 140). When a Customer becomes a Partner, they may name another sponsor, also from another Platinum structure. They then go where the new sponsor indicates, and the inviting Partner stays in their history. E-mails on the move follow the setting of decision 149; the Platinum is not notified.
 
 With manual account creation the holder gets a notification asking them to set a password and give their WhatsApp number. Until then the account is marked "verification skipped", and the mark disappears once the data is confirmed.
 
@@ -182,40 +184,57 @@ With manual account creation the holder gets a notification asking them to set a
 
 ## Area 3: Contacts
 
-The application records every interaction with a Contact: when it took place, on whose initiative and how it ended. Thanks to this the next Partner knows that the person has already been to a BOM.
+Agreed on 30–31.12.2026 (decisions 134–147). Built in two stages, with no fixed deadline.
 
-Diagram of contact paths: BOM and POM (e.g. MRA, MyBODY.ID) lead through recording the interaction to three outcomes: Partner, Customer, not interested. All paths end with the same interaction record. A Customer may later change their status to Partner.
+**One record per person**
 
-**Paths**
+- Stage: **Contact** (left their data) → **Customer** (interested in products) or **Partner** (Partner number and a place in the structure).
+- The Amway customer number is optional, with the country of issue. The Amway structure is only a model: moves within dMb Global need not be reflected there.
+- Interests: any number of items from a list edited by the SuperAdministrator. At the start: myBodyID, Body Cleansing Program, Derma Architect, eSpring, Energy Program, Artistry, Nutrilite, Home. The Partner assigns them; the guest does not tick them in the form.
+- Events: BOM, POM and QMRA with date and Partner, without notes.
 
-1. **BOM meeting** (Business Opportunity Meeting): contact, invitation, setting a date (online or in person), presentation of the business opportunity, outcome.
-2. **POM meeting** (Product Opportunity Meeting): presentation of products and solutions. Every solution may have its own course, e.g. two solutions from the wellbeing area:
-    1. **MRA**: invitation, creation of a Customer account with consents, signing on paper a declaration of no contraindications (the document stays with the Partner, in the application only a marker), test, report with suggestions (e.g. changing habits, consulting a doctor), outcome.
-    2. **MyBODY.ID**: a conversation about health in a group of about 5 people, an individual meeting with a short MRA test, a decision about the MyBODY.ID test at one's own cost, handing over the sample to the laboratory, the report goes directly to the person, outcome.
+**Adding a person** (every Partner with an active account, whatever their status). Before their first Contact a Partner accepts rules in the application: confidentiality and use of the data only for the cooperation (date and version are recorded). Items of the interest list are not deleted, only switched off.
 
-The list of products and solutions is open. A new solution is added as another catalog item, without code changes.
+- **Registration form**: first name, last name, e-mail, phone, "I am at least 18", information on data processing, consents. Works only online.
+- Two ways on one screen: a **QR code** (guest's phone; a permanent code of the Partner that can be printed, revoked and regenerated) and **"Fill in on my phone"** in **guest mode**: the Partner's session is locked on the server, only the form is visible, and returning requires a passkey (Face ID, fingerprint, PIN) or the password.
+- The record is created at once as **unconfirmed**. The e-mail is confirmed by clicking the link in the thank-you message; the phone is not verified. No marketing before confirmation.
+- A **quick entry** is made by the Partner: first name and e-mail or phone, e.g. to send a meeting link. The data then serves only that meeting. The application sends an e-mail saying who holds the data, why, and how to delete it or complete the consents; with a phone only, the Partner gets a "Copy message" button for WhatsApp. The Partner sends the meeting link themselves, outside the application.
 
-**Outcomes of every path**
+**Login of a Contact or Customer**: without a password, through a link sent by e-mail. They can change their data and consents, see the history and delete the account. No access to the repository or the structure.
 
-- **Partner**: the person gets an Amway Partner number and an account in the application (area 2), and their sponsor is the Partner who led the interaction.
-- **Customer**: gets an account in the application linked to the inviting Partner, buys without a discount and may later become a Partner.
-- **Not interested**: the person may leave marketing consents, and the contact continues through mailing lists and SMS.
+**Recognition and change of the care Partner** ("whoever the person talks to is whom they work with")
 
-**Customer account**
+- The same person is recognized by e-mail. A matching phone alone only gives a warning; entries are merged once an e-mail is given.
+- An e-mail belonging to a Partner: the message "this person is already a Partner in dMb" and nothing changes. The mechanism applies only to Contacts and Customers.
+- Before the transfer the new Partner sees only what they entered themselves.
+- The new Partner learns that the person is already in dMb (without the name of the current care Partner) and may send them a proposal to change. They may work together at once.
+- An explicit "I stay" wins. With no answer after 3 days the new Partner may force the transfer, confirming that they are talking to the person and that the person wants to work with them. The person gets an e-mail and can undo the transfer with one click. Everything is logged.
+- **E-mails on a change of care Partner** (decision 149): in the setting "Who receives an e-mail when a Contact or Customer changes care Partner?" the SuperAdministrator ticks any of: Previous Partner (no by default), New Partner (yes by default), Contact / Customer (no by default). Whatever is ticked, the person gets the proposal to change and the information on a forced transfer with undo. Information inside the application (new and inherited Contacts, the trace at the previous Partner) is always there. Changes of the setting are logged. The setting also covers a Customer moving into the structure as a Partner.
+- The care Partner may hand a Contact over to another Partner; the new care Partner is notified, not the person.
+- The care Partner may delete only an unconfirmed entry. A confirmed record is deleted by the person or the SuperAdministrator.
+- When a care Partner's account is removed, their Contacts pass to their sponsor; the people are not notified, and the new care Partner is told that they inherited them. When the account is blocked they stay, and the Platinum may reassign them.
 
-- A Customer only registers: fills in a simple form with contact data, names the inviting Partner and ticks the consents.
-- E-mail and phone are verified, so that the consents were certainly given by the right person.
-- An Administrator may create a Customer account without verification. The account is then marked "verification skipped".
-- A Customer has no access to the repository or to the structure.
+**Who sees the data**
 
-A Contact may go through a path many times, also with another Partner. For a quick view, the Contact records the last Partner who invited them to a BOM and the last one who performed an MRA test. The full history is reconstructed from the system log, without a separate function. The log can be browsed without restriction by the SuperAdministrator, by an Administrator in their downline, and by a Platinum within their structure and the Contacts, Customers and Partners linked to it. We do not delete log entries. We monitor its size and react when it grows a lot, so as not to lose information and to use resources sensibly.
+| Who | What they see |
+| --- | --- |
+| Care Partner | full data, interests and all events (without the names of earlier Partners) |
+| Previous care Partner | first and last name and only their own events, without current contact data |
+| The person | their data and the whole history |
+| SuperAdministrator | everything; every opening of a record is logged |
+| Platinum | only when the care Partner is blocked: names of their Contacts, to reassign them |
+| Everyone else (higher roles too) | nothing; they learn that a person is already in dMb when registering them |
 
-**Visibility of Contacts**
+Data of Contacts and Customers in the system log is visible only to the SuperAdministrator (decision 148). We do not delete log entries. We monitor the log's size and react when it grows a lot.
 
-- Contacts are shared across the whole of DMB, above Platinum structures.
-- A Platinum has unrestricted access to Contacts, also from other Platinum organizations.
-- A Partner with a role below Silver may look up a Contact by phone or e-mail before registering them. They only get information about a trace in DMB, e.g. "took an MRA test", "was at a BOM", "has an account".
-- Details (who, when, with whom) are seen by the Silver and Platinum roles and by the Administrator and SuperAdministrator. The threshold is configurable. Lower roles ask their nearest Platinum for the details.
+**QMRA**: a QMRA event has only the field "consent for the test – present" (with date and Partner). The application reminds the Partner of it. The test does not require marketing consents. We record nothing more about documents or health.
+
+**A Customer becomes a Partner**: they get an Amway Partner number and a place in the structure (area 2).
+
+**Stages**
+
+1. Records, form with guest mode and QR code, quick entry, consents, confirmation and GDPR information, editable texts of the new messages.
+2. Change of the care Partner, event history, editing of the remaining messages.
 
 ## Mailing
 
@@ -229,6 +248,8 @@ The contact data collected serves two kinds of mailings.
 Marketing mailing serves the third main goal of the application, e-marketing. For the 30.11 deadline the organizational mailing and the common foundation of mailings (notification queue and mail adapter) are included; marketing mailing (Contacts, Consents, sending) is moved to the next stage.
 
 Mailings are handled by MailerSend. Mailings are sent by: a Platinum to their organization, and an Administrator and the SuperAdministrator to their reach. Blocked accounts do not receive organizational mailing, and neither do accounts pending activation (decision 88). The sender chooses the lowest role of the recipients (people with that role and higher receive it); the content is in Polish, with optional DE and EN versions. The mailing goes to the Partners within the sender's reach, without the Platinums of detached organizations.
+
+**Message texts** (decision 146): the SuperAdministrator edits subject and paragraphs in PL, DE and EN in the application, without a new deployment; links and codes are protected against removal. A preview and a test send to oneself are available.
 
 ## Data model (draft)
 
@@ -250,21 +271,29 @@ Shared data is in the main schema, and every Platinum structure has its own Post
 | Partner | Platinum | first name, last name, e-mail, phone (WhatsApp), Partner number, country of the number, sponsor, invited by (permanent), role, status (Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool), account state (pending activation / active / blocked), profile completed (date), consents accepted (date), removed from the structure (date, by whom, sponsor at the moment of removal), title (pin, only for a Platinum), verification (done / skipped by an Administrator) |
 | Role history | Platinum | Partner, role, date, assigned by |
 | Material | main | type, minimum role; language versions: language, title, file |
-| Contact | main | first name, contact data, status (Contact, Customer, Partner), inviting Partner, last BOM Partner, last POM Partner for each solution (e.g. MRA), Amway Customer number (for a Customer), verification (done / skipped by an Administrator), MRA declaration submitted (marker, date, Partner) |
+| Contact (person record) | main | first name, last name, e-mail, phone, stage (Contact, Customer, Partner), care Partner, e-mail confirmation (date), Amway customer number and country (optional), interests |
+| Event | main | Contact, kind (BOM, POM, QMRA), date, Partner; for QMRA "consent for the test – present" |
+| Interest (catalog) | main | name, active |
+| Change of care Partner | main | Contact, previous and new Partner, way (consent, forced, hand-over, inheritance), dates of proposal, answer and undo |
+| Message and regulation text | main | kind, language, version, subject and content, who changed it and when |
 | System log | main | every operation in the application: who, when, what they did, on which object, value before and after, IP address, browser and system (User-Agent header) |
-| Consent | main | Contact, consent type, text, date, channel, withdrawal |
-| Product / solution | main | name, area (e.g. wellbeing), whether it requires a declaration or consents, active; open catalog, e.g. MRA, MyBODY.ID |
+| Consent | main | Contact, consent type, text version, date, channel, withdrawal |
+| Product / solution | main | name, area (e.g. wellbeing), whether it requires a declaration or consents, active; open catalog, e.g. QMRA, MyBODY.ID |
 
-Contacts must be visible across structures, so that a Partner knows the person has already been to a BOM with someone else. That is why Contacts are shared across the whole of DMB and live in the main schema.
+Contacts are shared across the whole of DMB and live in the main schema, so that the application recognizes a person also between organizations. Who sees the data is decided by care, not by structure.
 
 ## Consents, GDPR and health data
 
-The application does not store health data. Before an MRA test the person signs on paper a declaration of no contraindications (stents, pacemaker, pregnancy), and the application keeps only a marker.
+The application does not store health data. For a QMRA test only the field "consent for the test – present" remains, with date and Partner (decision 144). The results of the MyBODY.ID test go directly to the person.
 
-- **Declaration of no contraindications**: the signed document is kept by the Partner conducting the test. The application stores only the marker "declaration submitted and signed", with the date, the form version and the Partner, without the answers and without a scan.
-- **To be confirmed with a lawyer**: whether the marker itself is not already considered health data.
-- The results of the MyBODY.ID test go directly to the person, so the application does not store them.
-- Every marketing consent must have a date, a channel and a text, and the person must be able to withdraw it.
+- **Data controller**: the company that owns the application, not the individual Partners. Its name, address and data protection e-mail are filled in by the SuperAdministrator in the application; without them we do not start registering real people.
+- **Information on data processing** is already in the form and then in the e-mail: who the controller is, what the data is for, how to correct and delete it, and that the care Partner within dMb Global may change.
+- **Marketing consents** are separate and voluntary: (1) e-mail messages from the company (dMb Global), (2) contact from the care Partner by phone and WhatsApp. Each has a date, a channel and a text version and can be withdrawn.
+- **Regulations and consent texts** are edited by the SuperAdministrator in the application; every change creates a new version, and with a consent we record the accepted one.
+- **Age**: 18 and over only.
+- **Retention**: unconfirmed entries are deleted after 30 days (the Partner gets a reminder a week earlier). After 3 years without events or logins we ask the person whether they want to stay; without an answer we anonymize.
+
+**Personal data in the log** (decision 150): data of Contacts and Customers (the guest's IP address too) is written to the log encrypted, with a separate key for each person. Anonymization destroys the key: the entries stay but cannot be read.
 
 **Request to delete data**: the person's data is irreversibly anonymized everywhere (account, Contacts, "before and after" values and IP addresses in the log), and the log records stay. The history of events remains, but it is no longer possible to tell whom it concerned.
 
@@ -281,7 +310,7 @@ Before deployment these arrangements should be confirmed with a lawyer.
 - [ ] Should the number of the Platinum's sponsor have its own country field (by default the account holder's country)?
 - [ ] Phone verification channel (SMS or WhatsApp): chosen during development, according to the availability and price of the services.
 - [ ] Retention and deletion of database backups after a request to delete data (decision 90).
-- [ ] With a lawyer: the MRA declaration marker, anonymization on a request to delete data, keeping the log without deletion.
+- [ ] With a lawyer: anonymization on a request to delete data, keeping the log without deletion, the texts of the data information and consents.
 - [ ] With a lawyer: may an account be created from the data of an Amway export (e-mail, phone) before the person's consent, and may they be sent an e-mail with a link (decision 96); the export carries an Amway confidentiality clause.
 
 All earlier questions are resolved; the history of decisions is in `docs/en/ustalenia-i-kontekst-en.md`.

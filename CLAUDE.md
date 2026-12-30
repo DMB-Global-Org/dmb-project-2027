@@ -47,8 +47,8 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 | Domena (PL) | Kod (EN) | Uwagi |
 | --- | --- | --- |
 | Partner | `Partner` | numer Amway: ABO# / Numer PA / Geschäftspartnernummer + kraj nadania |
-| Klient | `Customer` | numer Klienta Amway, Partner zapraszający |
-| Kontakt | `Contact` | osoba po BOM lub POM, jeszcze nie Klient ani Partner |
+| Klient | `Customer` | zainteresowany produktami; numer klienta Amway opcjonalny (decyzja 134) |
+| Kontakt | `Contact` | każda osoba, która zostawiła dane; Kontakt, Klient i Partner to etapy jednej kartoteki. Pełne dane widzi tylko Partner-opiekun (decyzja 142) |
 | Rekomendujący | `sponsor` | przy zaproszeniu = osoba zapraszająca |
 | Platyna, bezpośrednia Platyna | `Platinum`, `directPlatinum` | |
 | Rola (Kwalifikacja Amway) | `Role` | `GENERAL`, `FOUNDATION`, `BUILDER`, `SILVER`, `PLATINUM`, `EMERALD`, `DIAMOND`; Szmaragd i Diament tylko dla korzeni organizacji (decyzja 123). Administrator to flaga `isAdministrator`, nie rola (decyzja 122); SuperAdministrator to konto systemowe (`isSuperAdmin`). Wartości `ADMINISTRATOR`/`SUPER_ADMINISTRATOR` zostają tylko w enumie bazy |
@@ -56,7 +56,7 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 | Stan konta | `AccountState` | `PENDING_ACTIVATION`, `ACTIVE`, `DEACTIVATED`; osobny od statusu (stąd „Czynny”/„Nieczynny” zamiast „Aktywny”, decyzja 103) |
 | Pin (tytuł) | `pinTitle` | tylko informacyjnie, wolny tekst wpisywany przez Platynę |
 | BOM / POM | `BOM` / `POM` | Business / Product Opportunity Meeting |
-| Produkt / rozwiązanie | `Solution` | otwarty katalog, np. MRA, MyBODY.ID |
+| Produkt / rozwiązanie | `Solution` | otwarty katalog, np. QMRA, MyBODY.ID |
 | Zgoda | `Consent` | typ, treść, data, kanał, wycofanie |
 
 ## Reguły domenowe, których nie wolno złamać
@@ -68,8 +68,8 @@ Dokumentacja i interfejs używają nazw polskich, kod nazw angielskich:
 5. **Dolna linia** (Partnera i Administratora) kończy się na granicy odpiętej organizacji platynowej. Administrator działa tylko w swojej dolnej linii.
 6. **Rekomendujący** musi być w tej samej strukturze platynowej co bezpośrednia Platyna.
 7. **Kontakty, zgody, katalog rozwiązań, materiały i log** są wspólne (schemat główny), a nie w schematach platynowych.
-8. **Brak danych o zdrowiu**: przy MRA zapisujemy tylko znacznik „oświadczenie złożone” (data, wersja formularza, Partner). Żadnych odpowiedzi, skanów ani wyników badań.
-9. **Log systemowy** zapisuje każdą operację (kto, kiedy, co, obiekt, wartość przed i po, IP, User-Agent) i nie jest kasowany. Usunięcie danych osoby = nieodwracalna anonimizacja wszędzie, także w logu.
+8. **Brak danych o zdrowiu**: przy QMRA zapisujemy tylko pole „zgoda na test – jest” (data, Partner). Żadnych odpowiedzi, skanów ani wyników badań.
+9. **Log systemowy** zapisuje każdą operację (kto, kiedy, co, obiekt, wartość przed i po, IP, User-Agent) i nie jest kasowany. Usunięcie danych osoby = nieodwracalna anonimizacja wszędzie, także w logu. Dane Kontaktów i Klientów trafiają do logu zaszyfrowane kluczem osoby; anonimizacja niszczy klucz (decyzja 150).
 10. **Wielojęzyczność od początku**: PL (domyślny), DE, EN; żadnych tekstów UI na sztywno w kodzie, nowy język bez zmian w kodzie.
 
 ## Schematy organizacji platynowych (decyzja 77)

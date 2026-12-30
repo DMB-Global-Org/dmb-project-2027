@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – możliwe funkcje na przyszłość
 
-Stan na 16.12.2026. Funkcje przeanalizowane, ale niezatwierdzone do realizacji. Nic z tego pliku nie jest decyzją ani częścią specyfikacji; propozycje wymagają potwierdzenia przed implementacją.
+Stan na 31.12.2026. Funkcje przeanalizowane, ale niezatwierdzone do realizacji. Nic z tego pliku nie jest decyzją ani częścią specyfikacji; propozycje wymagają potwierdzenia przed implementacją.
 
 ## Usunięcie osoby razem z całą podstrukturą
 
@@ -38,3 +38,7 @@ Funkcja musi więc **zwolnić numery PA i e-maile**. Obecne „Usuń ze struktur
 
 1. **Platyna w podstrukturze.** Propozycja: usuwanie zatrzymuje się na granicy odpiętej organizacji platynowej, tak jak dolna linia.
 2. **Konta, które mają już hasło.** Propozycja: domyślnie blokada; SuperAdministrator musi jawnie zaznaczyć „usuń także aktywowane konta”.
+
+## Wysyłanie linku do spotkania z aplikacji
+
+Zapisane 31.12.2026. Status: **nie implementujemy teraz**. Dziś Partner wysyła link do stałego pokoju Zoom ręcznie, e-mailem lub przez WhatsApp. W przyszłości aplikacja mogłaby wysyłać go Kontaktowi z gotową treścią.
