@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 30.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 30.12.2026.
+Stan na 31.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 30.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -17,7 +17,7 @@ dMb Projekt 2027 to aplikacja dla struktury DMB Global (Dynamic Modern Business 
 
 1. **Repozytorium dokumentów**: wideo, nagrania głosowe, teksty i prezentacje. Dostęp do nich zależy od roli użytkownika.
 2. **Zarządzanie strukturą**: rejestracja i weryfikacja Partnerów, aktywacja kont przez Platynę, Administratora lub SuperAdministratora, role, statusy i awanse, osobne przechowywanie struktur platynowych.
-3. **Kontakty**: historia osób zapraszanych do współpracy przez spotkania BOM i POM (np. rozwiązania wellbeing MRA i MyBODY.ID), wraz z wynikiem każdej interakcji i zgodami marketingowymi.
+3. **Kontakty**: kartoteka osób, z którymi Partnerzy rozmawiają o współpracy lub produktach (BOM, POM, test QMRA), z rejestracją na smartfonie, zgodami i historią zdarzeń.
 
 Na start najważniejsze są rejestracja, weryfikacja i aktywacja kont oraz rola Platyny, bo od niej zależy sposób przechowywania danych.
 
@@ -36,8 +36,10 @@ Te nazwy obowiązują w dokumencie, na tablicy Event Storming i później w kodz
 | Pojęcie | Znaczenie |
 | --- | --- |
 | Partner | Osoba ze statusem Przedsiębiorcy lub Stałego Klienta Plus Amway, posiadająca numer: ABO# (EN), Numer PA (PL), Geschäftspartnernummer (DE/AT). Dawniej „współpracownik”. |
-| Klient | Osoba ze statusem Klienta Amway, posiadająca Numer Klienta (PL) / Customer Number (EN). Ma konto w aplikacji ze wskazaniem Partnera zapraszającego. W każdej chwili może zostać Partnerem. |
-| Kontakt | Osoba poinformowana o możliwościach biznesowych (BOM) lub produktowych (POM) dMb/Amway, niebędąca ani Klientem, ani Partnerem. |
+| Klient | Osoba z kartoteki zainteresowana produktami (po BOM, POM lub QMRA). Może mieć numer klienta Amway (z krajem nadania), ale nie musi; w aplikacji działa to tak samo (decyzja 134). |
+| Kontakt | Każda osoba, która zostawiła Partnerowi dane kontaktowe, nawet tylko „daj mi znać”. Kontakt, Klient i Partner to etapy jednej kartoteki (decyzja 134). |
+| Partner-opiekun | Partner, z którym Kontakt lub Klient współpracuje; tylko on widzi jego pełne dane (decyzje 140 i 142). |
+| Zdarzenie | BOM, POM albo test QMRA zapisany w kartotece: rodzaj, data, Partner (decyzja 143). |
 | Numer Partnera | ABO# / Numer PA / Geschäftspartnernummer, przypisany do kraju nadania. Dawniej „ID w strukturze”. |
 | Grupa krajów (SLOS/CLOS) | Kraje, które Amway połączył w jeden rynek (Single / Consolidated Line of Sponsorship); Partner może rekomendować osoby z krajów swojej grupy. Grupa Polski: PL, SI, SK, HU, RO, HR, BG, CZ, LV, EE, LT, UA, TR (decyzja 92). |
 | Rekomendujący | Partner, który bezpośrednio wprowadził osobę do struktury (zwykle ten, który zaprosił ją na BOM). |
@@ -47,8 +49,8 @@ Te nazwy obowiązują w dokumencie, na tablicy Event Storming i później w kodz
 | Status | Dodatkowa informacja o właścicielu konta: Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool. Aktualizuje go bezpośrednia Platyna. |
 | Struktura platynowa | Wszystkie osoby pod daną Platyną (do kolejnej Platyny w dole). |
 | BOM | Business Opportunity Meeting: spotkanie o możliwościach biznesowych, online lub na żywo. Dawniej „BP” (prezentacja biznesplanu). |
-| POM | Product Opportunity Meeting: spotkanie o produktach i rozwiązaniach dMb/Amway, np. z obszaru wellbeing (MRA, MyBODY.ID). Lista rozwiązań jest otwarta. |
-| MRA | Rozwiązanie wellbeing prezentowane na POM: szybki test zdrowotny po zgodzie i oświadczeniu o braku przeciwwskazań, kończy się raportem z sugestiami. Nazwy „biorezonans” nie używamy. |
+| POM | Product Opportunity Meeting: spotkanie o produktach i rozwiązaniach dMb/Amway, np. z obszaru wellbeing (QMRA, MyBODY.ID). Lista rozwiązań jest otwarta. |
+| QMRA | Badanie składu organizmu (od „Quantum Magnetic Resonance Analyser”), prezentowane na POM lub jako osobne zdarzenie. Dawniej „MRA”. Nazwy „biorezonans” nie używamy. |
 | Test MyBODY.ID | Rozwiązanie wellbeing prezentowane na POM: płatne badanie genetyczne wykonywane anonimowo przez zewnętrzne laboratorium, poprzedzone rozmową w grupie i spotkaniem indywidualnym. |
 | Zgody marketingowe | Zgoda na powiadomienia e-mail lub SMS o wydarzeniach, produktach i usługach. |
 
@@ -160,7 +162,7 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 - Aktywowanie, blokowanie i odblokowywanie konta, zmiana roli, zmiana statusu i promowanie do Platinum: tylko Platyna we własnej organizacji, Administrator i SuperAdministrator.
 - Nowe konto dostaje rolę Ogólne; dostęp do materiałów tej roli i możliwości operacyjne włącza dopiero aktywacja.
 
-**Reguła walidacji**: rekomendujący musi należeć do tej samej struktury platynowej co bezpośrednia Platyna. Aplikacja sprawdza to przy uzupełnianiu danych, a niezgodne numery odrzuca. Klient jest przypisany do struktury platynowej swojego Partnera zapraszającego. Gdy Klient zostaje Partnerem, może wskazać innego rekomendującego, także z innej struktury platynowej. Wtedy trafia tam, gdzie wskazuje nowy rekomendujący, a Partner zapraszający zostaje w jego historii. Partner zapraszający i jego Platyna dostają powiadomienie o przejściu Klienta do innej struktury.
+**Reguła walidacji**: rekomendujący musi należeć do tej samej struktury platynowej co bezpośrednia Platyna. Aplikacja sprawdza to przy uzupełnianiu danych, a niezgodne numery odrzuca. Klient ma Partnera-opiekuna, a nie miejsce w strukturze (decyzje 134 i 140). Gdy Klient zostaje Partnerem, może wskazać innego rekomendującego, także z innej struktury platynowej. Wtedy trafia tam, gdzie wskazuje nowy rekomendujący, a Partner zapraszający zostaje w jego historii. O e-mailach przy przejściu decyduje ustawienie z decyzji 149; Platyny nie powiadamiamy.
 
 Przy manualnym założeniu konta właściciel dostaje powiadomienie z prośbą o ustalenie hasła i podanie numeru WhatsApp. Do tego czasu konto ma oznaczenie „weryfikacja pominięta”, które znika po potwierdzeniu danych.
 
@@ -180,40 +182,57 @@ Przy manualnym założeniu konta właściciel dostaje powiadomienie z prośbą o
 
 ## Obszar 3: Kontakty
 
-Aplikacja zapamiętuje każdą interakcję z Kontaktem: kiedy się odbyła, z czyjej inicjatywy i jak się skończyła. Dzięki temu kolejny Partner wie, że dana osoba już była na BOM.
+Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, bez sztywnego terminu.
 
-Schemat ścieżek kontaktu: BOM i POM (np. MRA, MyBODY.ID) prowadzą przez zapis interakcji do trzech wyników: Partner, Klient, brak zainteresowania. Wszystkie ścieżki kończą się tym samym zapisem interakcji. Klient może później zmienić status na Partnera.
+**Jedna kartoteka osoby**
 
-**Ścieżki**
+- Etap: **Kontakt** (zostawił dane) → **Klient** (interesują go produkty) albo **Partner** (numer Partnera i miejsce w strukturze).
+- Numer klienta Amway jest opcjonalny, z krajem nadania. Struktura w Amway jest tylko wzorcem: przesunięcia w dMb Global nie muszą się w niej odbijać.
+- Zainteresowania: dowolnie wiele pozycji z listy edytowanej przez SuperAdministratora. Na start: myBodyID, Body Cleansing Program, Derma Architect, eSpring, Energy Program, Artistry, Nutrilite, Home. Przypisuje je Partner; gość nie zaznacza ich w formularzu.
+- Zdarzenia: BOM, POM i QMRA z datą i Partnerem, bez notatek.
 
-1. **Spotkanie BOM** (Business Opportunity Meeting): kontakt, zaproszenie, umówienie terminu (online lub na żywo), prezentacja możliwości biznesowych, wynik.
-2. **Spotkanie POM** (Product Opportunity Meeting): prezentacja produktów i rozwiązań. Każde rozwiązanie może mieć własny przebieg, np. dwa rozwiązania z obszaru wellbeing:
-    1. **MRA**: zaproszenie, założenie konta Klienta ze zgodami, podpisanie na papierze oświadczenia o braku przeciwwskazań (dokument zostaje u Partnera, w aplikacji tylko znacznik), test, raport z sugestiami (np. zmiana nawyków, konsultacja z lekarzem), wynik.
-    2. **MyBODY.ID**: rozmowa o zdrowiu w grupie około 5 osób, spotkanie indywidualne z krótkim testem MRA, decyzja o teście MyBODY.ID na własny koszt, przekazanie materiału do laboratorium, raport trafia bezpośrednio do osoby, wynik.
+**Dodawanie osoby** (każdy Partner z aktywnym kontem, niezależnie od statusu). Przed pierwszym Kontaktem Partner akceptuje w aplikacji zasady: poufność i użycie danych tylko do współpracy (zapisujemy datę i wersję). Pozycji listy zainteresowań nie usuwamy, tylko wyłączamy.
 
-Lista produktów i rozwiązań jest otwarta. Nowe rozwiązanie dodaje się jako kolejną pozycję katalogu, bez zmian w kodzie.
+- **Formularz rejestracyjny**: imię, nazwisko, e-mail, telefon, „mam ukończone 18 lat”, informacja o przetwarzaniu danych, zgody. Działa tylko z internetem.
+- Dwie drogi na jednym ekranie: **kod QR** (telefon gościa; stały kod Partnera, który można wydrukować, unieważnić i wygenerować na nowo) oraz **„Wypełnij na moim telefonie”** w **trybie gościa**: sesja Partnera jest zablokowana po stronie serwera, widać tylko formularz, a powrót wymaga klucza dostępu (Face ID, odcisk, PIN) albo hasła.
+- Kartoteka powstaje od razu jako **niepotwierdzona**. E-maila potwierdza kliknięcie linku w wiadomości z podziękowaniem; telefonu nie weryfikujemy. Do potwierdzenia nie ma marketingu.
+- **Szybki wpis** robi Partner: imię oraz e-mail albo telefon, np. żeby wysłać link do spotkania. Dane służą wtedy tylko temu spotkaniu. Aplikacja wysyła e-mail z informacją, kto ma dane, po co i jak je usunąć albo uzupełnić zgody; przy samym telefonie Partner dostaje przycisk „Kopiuj wiadomość” do WhatsAppa. Link do spotkania Partner wysyła sam, poza aplikacją.
 
-**Wyniki każdej ścieżki**
+**Logowanie Kontaktu i Klienta**: bez hasła, przez link wysłany e-mailem. Można zmienić swoje dane i zgody, zobaczyć historię i usunąć konto. Nie ma dostępu do repozytorium ani do struktury.
 
-- **Partner**: osoba dostaje numer Partnera Amway i konto w aplikacji (obszar 2), a jej rekomendującym jest Partner, który poprowadził interakcję.
-- **Klient**: dostaje konto w aplikacji ze wskazaniem Partnera zapraszającego, kupuje bez rabatu i może później zostać Partnerem.
-- **Brak zainteresowania**: osoba może zostawić zgody marketingowe, a kontakt trwa przez listy mailingowe i SMS.
+**Rozpoznanie i zmiana Partnera-opiekuna** („z kim osoba rozmawia, z tym współpracuje”)
 
-**Konto Klienta**
+- Tę samą osobę rozpoznaje e-mail. Sam zgodny telefon daje tylko ostrzeżenie; wpisy łączymy po podaniu e-maila.
+- E-mail należący do Partnera: komunikat „ta osoba jest już Partnerem w dMb” i nic się nie zmienia. Mechanizm dotyczy tylko Kontaktów i Klientów.
+- Przed przepięciem nowy Partner widzi tylko to, co sam wpisał.
+- Nowy Partner dowiaduje się, że osoba jest już w dMb (bez nazwiska dotychczasowego opiekuna), i może wysłać jej propozycję zmiany. Współpracować może od razu.
+- Wyraźna odpowiedź „zostaję” wygrywa. Przy braku odpowiedzi po 3 dniach nowy Partner może wymusić przepięcie, potwierdzając, że rozmawia z tą osobą i że chce ona z nim współpracować. Osoba dostaje e-mail i może cofnąć przepięcie jednym kliknięciem. Wszystko jest w logu.
+- **E-maile o zmianie opiekuna** (decyzja 149): SuperAdministrator zaznacza w ustawieniu „Kto otrzymuje e-mail, gdy Kontakt lub Klient zmienia opiekuna?” dowolne z: Poprzedni Partner (domyślnie nie), Nowy Partner (domyślnie tak), Kontakt / Klient (domyślnie nie). Niezależnie od zaznaczeń osoba dostaje propozycję zmiany oraz informację o wymuszonym przepięciu z cofnięciem. Informacje w aplikacji (nowe i odziedziczone Kontakty, ślad u poprzedniego Partnera) są zawsze. Zmiany ustawienia trafiają do logu. Ustawienie obejmuje też przejście Klienta do struktury jako Partnera.
+- Opiekun może sam przekazać Kontakt innemu Partnerowi; powiadomienie dostaje nowy opiekun, nie osoba.
+- Opiekun może usunąć tylko wpis niepotwierdzony. Potwierdzoną kartotekę usuwa sama osoba albo SuperAdministrator.
+- Gdy konto opiekuna jest usuwane, jego Kontakty przechodzą do jego Rekomendującego; osób nie powiadamiamy, a nowy opiekun dostaje informację, że je odziedziczył. Przy blokadzie konta zostają, a Platyna może je przepiąć.
 
-- Klient tylko się rejestruje: wypełnia prosty formularz z danymi kontaktowymi, wskazuje Partnera zapraszającego i zaznacza zgody.
-- E-mail i telefon są weryfikowane, żeby zgody na pewno wyraziła właściwa osoba.
-- Administrator może założyć konto Klienta bez weryfikacji. Konto ma wtedy oznaczenie „weryfikacja pominięta”.
-- Klient nie ma dostępu do repozytorium ani do struktury.
+**Kto widzi dane**
 
-Kontakt może przejść ścieżkę wielokrotnie, także z innym Partnerem. Do szybkiego podglądu przy Kontakcie zapisany jest ostatni Partner, który zaprosił na BOM, i ostatni, który wykonał test MRA. Pełną historię odtwarza się z logu systemowego, bez osobnej funkcji. Log przegląda bez ograniczeń SuperAdministrator, Administrator w swojej dolnej linii, a Platyna w zakresie swojej struktury oraz powiązanych z nią Kontaktów, Klientów i Partnerów. Wpisów logu nie usuwamy. Monitorujemy jego rozmiar i reagujemy, gdy mocno urośnie, tak żeby nie tracić informacji i rozsądnie korzystać z zasobów.
+| Kto | Co widzi |
+| --- | --- |
+| Partner-opiekun | pełne dane, zainteresowania i wszystkie zdarzenia (bez nazwisk poprzednich Partnerów) |
+| Poprzedni opiekun | imię, nazwisko i tylko własne zdarzenia, bez aktualnych danych kontaktowych |
+| Sama osoba | swoje dane i całą historię |
+| SuperAdministrator | wszystko; każde otwarcie kartoteki trafia do logu |
+| Platyna | tylko przy zablokowanym opiekunie: imiona i nazwiska jego Kontaktów, żeby je przepiąć |
+| Pozostali (także wyższe role) | nic; o tym, że osoba jest już w dMb, dowiadują się przy jej rejestracji |
 
-**Widoczność Kontaktów**
+Dane Kontaktów i Klientów w logu systemowym widzi tylko SuperAdministrator (decyzja 148). Wpisów logu nie usuwamy. Monitorujemy jego rozmiar i reagujemy, gdy mocno urośnie.
 
-- Kontakty są wspólne dla całej DMB, ponad strukturami platynowymi.
-- Platyna ma nieograniczony dostęp do Kontaktów, także z innych organizacji platynowych.
-- Partner z rolą poniżej Silver może wyszukać Kontakt po telefonie lub e-mailu, zanim go zarejestruje. Dostaje tylko informację o śladzie w DMB, np. „odbył test MRA”, „był na BOM”, „ma konto”.
-- Szczegóły (kto, kiedy, u kogo) widzą role Silver i Platinum oraz Administrator i SuperAdministrator. Próg jest konfigurowalny. Niższe role po szczegóły zwracają się do swojej najbliższej Platyny.
+**QMRA**: przy zdarzeniu QMRA jest tylko pole „zgoda na test – jest” (z datą i Partnerem). Aplikacja przypomina o nim Partnerowi. Test nie wymaga zgód marketingowych. Niczego więcej o dokumentach ani o zdrowiu nie zapisujemy.
+
+**Klient zostaje Partnerem**: dostaje numer Partnera Amway i miejsce w strukturze (obszar 2).
+
+**Etapy**
+
+1. Kartoteka, formularz z trybem gościa i kodem QR, szybki wpis, zgody, potwierdzenie i informacja RODO, edytowalne treści nowych wiadomości.
+2. Zmiana Partnera-opiekuna, historia zdarzeń, edycja pozostałych wiadomości.
 
 ## Mailing
 
@@ -227,6 +246,8 @@ Zebrane dane kontaktowe służą dwóm rodzajom wysyłek.
 Mailing marketingowy realizuje trzeci nadrzędny cel aplikacji, czyli e-marketing. Na termin 30.11 wchodzi mailing organizacyjny i wspólny fundament wysyłek (kolejka powiadomień i adapter poczty); mailing marketingowy (Kontakty, Zgody, wysyłka) jest przesunięty na kolejny etap.
 
 Wysyłki obsługuje MailerSend. Mailingi wysyłają: Platyna do swojej organizacji oraz Administrator i SuperAdministrator do swojego zasięgu. Zablokowane konta nie dostają mailingu organizacyjnego, a oczekujące na aktywację też nie (decyzja 88). Wysyłający wybiera najniższą rolę adresatów (dostają ją osoby z tą rolą i wyższymi); treść jest po polsku, z opcjonalnymi wersjami DE i EN. Mailing idzie do Partnerów z zasięgu wysyłającego, bez Platyn z odpiętych organizacji.
+
+**Treści wiadomości** (decyzja 146): SuperAdministrator edytuje w aplikacji temat i akapity w PL, DE i EN, bez nowego wdrożenia; linki i kody są chronione przed usunięciem. Ma podgląd i wysyłkę testową do siebie.
 
 ## Model danych (szkic)
 
@@ -248,21 +269,29 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | Partner | platynowy | imię, nazwisko, e-mail, telefon (WhatsApp), numer Partnera, kraj numeru, rekomendujący, kto zaprosił (stałe), rola, status (Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool), stan konta (oczekuje na aktywację / aktywne / zablokowane), profil uzupełniony (data), zgody zaakceptowane (data), usunięte ze struktury (data, kto, rekomendujący w chwili usunięcia), tytuł (pin, tylko u Platyny), weryfikacja (wykonana / pominięta przez Administratora) |
 | Historia ról | platynowy | Partner, rola, data, kto nadał |
 | Materiał | główny | typ, minimalna rola; wersje językowe: język, tytuł, plik |
-| Kontakt | główny | imię, dane kontaktowe, status (Kontakt, Klient, Partner), Partner zapraszający, ostatni Partner BOM, ostatni Partner POM dla każdego rozwiązania (np. MRA), numer Klienta Amway (u Klienta), weryfikacja (wykonana / pominięta przez Administratora), oświadczenie MRA złożone (znacznik, data, Partner) |
+| Kontakt (kartoteka osoby) | główny | imię, nazwisko, e-mail, telefon, etap (Kontakt, Klient, Partner), Partner-opiekun, potwierdzenie e-maila (data), numer klienta Amway i kraj (opcjonalne), zainteresowania |
+| Zdarzenie | główny | Kontakt, rodzaj (BOM, POM, QMRA), data, Partner; przy QMRA „zgoda na test – jest” |
+| Zainteresowanie (katalog) | główny | nazwa, aktywność |
+| Zmiana opiekuna | główny | Kontakt, dotychczasowy i nowy Partner, sposób (zgoda, wymuszenie, przekazanie, dziedziczenie), daty propozycji, odpowiedzi i cofnięcia |
+| Treść wiadomości i regulaminu | główny | rodzaj, język, wersja, temat i treść, kto i kiedy zmienił |
 | Log systemowy | główny | każda operacja w aplikacji: kto, kiedy, co zrobił, na jakim obiekcie, wartość przed i po, adres IP, przeglądarka i system (nagłówek User-Agent) |
-| Zgoda | główny | Kontakt, typ zgody, treść, data, kanał, wycofanie |
-| Produkt / rozwiązanie | główny | nazwa, obszar (np. wellbeing), czy wymaga oświadczenia lub zgód, aktywność; katalog otwarty, np. MRA, MyBODY.ID |
+| Zgoda | główny | Kontakt, typ zgody, wersja treści, data, kanał, wycofanie |
+| Produkt / rozwiązanie | główny | nazwa, obszar (np. wellbeing), czy wymaga oświadczenia lub zgód, aktywność; katalog otwarty, np. QMRA, MyBODY.ID |
 
-Kontakty muszą być widoczne między strukturami, żeby Partner wiedział, że osoba była już na BOM u kogoś innego. Dlatego Kontakty są wspólne dla całej DMB i leżą w schemacie głównym.
+Kontakty są wspólne dla całej DMB i leżą w schemacie głównym, żeby aplikacja rozpoznała osobę także między organizacjami. O tym, kto widzi dane, decyduje opieka, nie struktura.
 
 ## Zgody, RODO i dane zdrowotne
 
-Aplikacja nie przechowuje danych o zdrowiu. Przed testem MRA osoba podpisuje na papierze oświadczenie o braku przeciwwskazań (stenty, rozrusznik serca, ciąża), a w aplikacji zostaje tylko znacznik.
+Aplikacja nie przechowuje danych o zdrowiu. Przy teście QMRA zostaje tylko pole „zgoda na test – jest” z datą i Partnerem (decyzja 144). Wyniki testu MyBODY.ID trafiają bezpośrednio do osoby.
 
-- **Oświadczenie o braku przeciwwskazań**: podpisany dokument zachowuje Partner prowadzący test. Aplikacja zapisuje tylko znacznik „oświadczenie złożone i podpisane”, z datą, wersją formularza i Partnerem, bez odpowiedzi i bez skanu.
-- **Do potwierdzenia z prawnikiem**: czy sam znacznik nie jest już traktowany jako dana o zdrowiu.
-- Wyniki testu MyBODY.ID trafiają bezpośrednio do osoby, więc aplikacja ich nie przechowuje.
-- Każda zgoda marketingowa musi mieć datę, kanał i treść, a osoba musi móc ją wycofać.
+- **Administrator danych**: spółka będąca właścicielem aplikacji, a nie poszczególni Partnerzy. Nazwę, adres i e-mail do spraw danych uzupełnia SuperAdministrator w aplikacji; bez nich nie uruchamiamy rejestracji prawdziwych osób.
+- **Informacja o przetwarzaniu danych** jest już w formularzu, a potem w e-mailu: kto jest administratorem, po co są dane, jak je poprawić i usunąć, oraz że opiekun w ramach dMb Global może się zmienić.
+- **Zgody marketingowe** są osobne i dobrowolne: (1) wiadomości e-mail od spółki (dMb Global), (2) kontakt Partnera-opiekuna telefonicznie i przez WhatsApp. Każda ma datę, kanał i wersję treści i można ją wycofać.
+- **Regulamin i treści zgód** SuperAdministrator edytuje w aplikacji; każda zmiana tworzy nową wersję, a przy zgodzie zapisujemy zaakceptowaną.
+- **Wiek**: tylko od 18 lat.
+- **Przechowywanie**: wpisy niepotwierdzone usuwamy po 30 dniach (Partner dostaje przypomnienie tydzień wcześniej). Po 3 latach bez zdarzeń i logowania pytamy osobę, czy chce zostać; bez odpowiedzi anonimizujemy.
+
+**Dane osobowe w logu** (decyzja 150): dane Kontaktów i Klientów (także adres IP gościa) zapisujemy w logu zaszyfrowane, osobnym kluczem dla każdej osoby. Anonimizacja niszczy klucz: wpisy zostają, ale nie da się ich odczytać.
 
 **Żądanie usunięcia danych**: dane osoby są nieodwracalnie anonimizowane we wszystkich miejscach (konto, Kontakty, wartości „przed i po” oraz adresy IP w logu), a zapisy logu zostają. Historia zdarzeń pozostaje, ale nie da się już ustalić, kogo dotyczyła.
 
@@ -279,7 +308,7 @@ Przed wdrożeniem te ustalenia warto potwierdzić z prawnikiem.
 - [ ] Czy numer rekomendującego Platyny ma własne pole kraju (domyślnie kraj właściciela konta)?
 - [ ] Kanał weryfikacji telefonu (SMS lub WhatsApp): wybór przy budowie, według dostępności i ceny usług.
 - [ ] Retencja i usuwanie kopii zapasowych bazy po żądaniu usunięcia danych (decyzja 90).
-- [ ] Z prawnikiem: znacznik oświadczenia MRA, anonimizacja przy żądaniu usunięcia danych, przechowywanie logu bez usuwania.
+- [ ] Z prawnikiem: anonimizacja przy żądaniu usunięcia danych, przechowywanie logu bez usuwania, treść informacji o danych i zgód.
 - [ ] Z prawnikiem: czy wolno założyć konto z danych eksportu Amway (e-mail, telefon) przed zgodą osoby i wysłać jej e-mail z linkiem (decyzja 96); eksport ma klauzulę poufności Amway.
 
 Wszystkie wcześniejsze pytania są rozstrzygnięte; historia decyzji jest w `docs/pl/ustalenia-i-kontekst.md`.

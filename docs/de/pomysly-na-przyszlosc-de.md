@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – mögliche zukünftige Funktionen
 
-Stand: 16.12.2026. Funktionen, die analysiert, aber nicht zur Umsetzung freigegeben wurden. Nichts in dieser Datei ist eine Entscheidung oder Teil der Spezifikation; die Vorschläge müssen vor der Umsetzung bestätigt werden.
+Stand: 31.12.2026. Funktionen, die analysiert, aber nicht zur Umsetzung freigegeben wurden. Nichts in dieser Datei ist eine Entscheidung oder Teil der Spezifikation; die Vorschläge müssen vor der Umsetzung bestätigt werden.
 
 ## Löschen einer Person mit ihrer gesamten Unterstruktur
 
@@ -38,3 +38,7 @@ Die Funktion muss also **Nummern und E-Mails freigeben**. Das heutige „Aus der
 
 1. **Ein Platin in der Unterstruktur.** Vorschlag: Das Löschen endet an der Grenze einer abgetrennten Platin-Organisation, so wie die Downline.
 2. **Konten, die schon ein Passwort haben.** Vorschlag: standardmäßig gesperrt; der SuperAdministrator muss „auch aktivierte Konten löschen“ ausdrücklich ankreuzen.
+
+## Versand des Meeting-Links aus der Anwendung
+
+Notiert am 31.12.2026. Status: **derzeit nicht umgesetzt**. Heute sendet der Partner den Link zu einem dauerhaften Zoom-Raum von Hand, per E-Mail oder WhatsApp. Künftig könnte die Anwendung ihn mit fertigem Text an einen Kontakt senden.

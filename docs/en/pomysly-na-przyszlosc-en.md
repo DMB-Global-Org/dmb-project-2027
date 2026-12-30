@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – possible future features
 
-Status as of 16.12.2026. Features that have been analysed but not approved for implementation. Nothing in this file is a decision or part of the specification; the proposals need confirmation before implementation.
+Status as of 31.12.2026. Features that have been analysed but not approved for implementation. Nothing in this file is a decision or part of the specification; the proposals need confirmation before implementation.
 
 ## Deleting a person together with their whole substructure
 
@@ -38,3 +38,7 @@ So the feature must **free the Partner numbers and e-mails**. The current "Remov
 
 1. **A Platinum in the substructure.** Proposal: deletion stops at the boundary of a detached Platinum organization, like the downline does.
 2. **Accounts that already have a password.** Proposal: blocked by default; the SuperAdministrator has to tick "delete activated accounts too" explicitly.
+
+## Sending the meeting link from the application
+
+Recorded 31.12.2026. Status: **not implemented for now**. Today the Partner sends the link to a permanent Zoom room by hand, by e-mail or WhatsApp. In the future the application could send it to a Contact with a ready text.
