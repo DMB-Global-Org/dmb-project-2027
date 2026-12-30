@@ -140,6 +140,7 @@ Before activation a Partner's account is completed with the data agreed earlier:
 - Methods to choose from once it is on: a code sent by e-mail (always to the login address), passkeys (several are possible) and a TOTP app (QR code and a text key). SMS is not used because of the cost.
 - Login: password, then the second factor; the session is created only after both. A passkey also allows logging in without a password.
 - One-time recovery codes and a “trust this device for 30 days” option.
+- New recovery codes are shown once, with icons to copy them and to download a .txt file. “Next” works only after copying or downloading, and asks for confirmation before hiding the codes (“Go back” / “Continue”) (decision 133).
 - Anyone who logs in with a password only sees a window after login recommending 2FA: it can be closed, or it leads to the profile settings. The note about unavailable features is shown only to people who have such features.
 - Features available only with 2FA on: structure import, organizational mailing, blocking and unblocking accounts, changing roles and statuses, editing other people's data, resetting someone else's 2FA. The restriction is switched on only when all methods work in production. 2FA grants no permissions: the permission matrix still applies.
 - The link to set a password does not bypass 2FA: with 2FA on, the second factor is required after the password is set.

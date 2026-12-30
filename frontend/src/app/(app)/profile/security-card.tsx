@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { PasskeyList } from "./passkey-list";
+import { RecoveryCodes } from "./recovery-codes";
 import { TotpSetupForm } from "./totp-setup-form";
 import { TrustedDeviceList } from "./trusted-device-list";
 import { toast } from "sonner";
@@ -191,11 +192,6 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
     }
   }
 
-  async function copy() {
-    await navigator.clipboard.writeText(codes!.join("\n"));
-    toast.success(t("copied"));
-  }
-
   return (
     <Card id="security">
       <CardHeader>
@@ -222,21 +218,7 @@ export function SecurityCard({ settings }: { settings: SecondFactorSettings }) {
           />
         </div>
         {codes ? (
-          <>
-            <p className="font-medium">{t("codesTitle")}</p>
-            <p className="text-sm text-muted-foreground">{t("codesText")}</p>
-            <ul className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/50 p-3 font-mono text-sm">
-              {codes.map((code) => (
-                <li key={code}>{code}</li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={copy}>
-                {t("copy")}
-              </Button>
-              <Button onClick={() => setCodes(null)}>{t("codesDone")}</Button>
-            </div>
-          </>
+          <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />
         ) : challenge ? (
           <SecondFactorStep
             challenge={challenge}
