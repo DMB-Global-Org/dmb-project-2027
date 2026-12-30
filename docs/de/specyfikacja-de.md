@@ -140,6 +140,7 @@ Vor der Aktivierung wird das Konto des Partners um die zuvor festgelegten Daten 
 - Verfahren zur Wahl nach dem Einschalten: Code per E-Mail (immer an die Anmeldeadresse), Passkeys (mehrere möglich) und eine TOTP-App (QR-Code und Textschlüssel). SMS wird wegen der Kosten nicht verwendet.
 - Anmeldung: Passwort, dann der zweite Faktor; die Sitzung entsteht erst nach beidem. Ein Passkey erlaubt auch die Anmeldung ohne Passwort.
 - Einmalige Wiederherstellungscodes und die Option „diesem Gerät 30 Tage vertrauen“.
+- Neue Wiederherstellungscodes werden einmal angezeigt, mit Symbolen zum Kopieren und zum Herunterladen als .txt-Datei. „Weiter“ funktioniert erst nach dem Kopieren oder Herunterladen und fragt vor dem Ausblenden der Codes nach („Zurück“ / „Weiter“) (Entscheidung 133).
 - Wer sich nur mit Passwort anmeldet, sieht danach ein Fenster mit der Empfehlung, 2FA einzuschalten: Es lässt sich schließen oder führt zu den Einstellungen im Profil. Der Hinweis auf nicht verfügbare Funktionen erscheint nur bei Personen, die solche Funktionen haben.
 - Funktionen nur mit eingeschalteter 2FA: Strukturimport, Organisations-Mailing, Sperren und Entsperren von Konten, Ändern von Rollen und Status, Bearbeiten fremder Daten, Zurücksetzen fremder 2FA. Die Einschränkung wird erst aktiviert, wenn alle Verfahren in der Produktion funktionieren. 2FA verleiht keine Berechtigungen: Die Berechtigungsmatrix gilt weiterhin.
 - Der Link zum Setzen des Passworts umgeht 2FA nicht: Bei eingeschalteter 2FA ist nach dem Setzen des Passworts der zweite Faktor nötig.

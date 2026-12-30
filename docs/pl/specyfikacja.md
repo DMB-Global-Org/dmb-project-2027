@@ -138,6 +138,7 @@ Przed aktywacją konto Partnera uzupełnia się o dane ustalone wcześniej:
 - Metody do wyboru po włączeniu: kod wysyłany e-mailem (zawsze na adres logowania), klucze dostępu (passkey, można mieć kilka) i aplikacja TOTP (kod QR oraz klucz tekstowy). SMS nie jest używany ze względu na koszty.
 - Logowanie: hasło, potem drugi składnik; sesja powstaje dopiero po obu. Klucz dostępu pozwala też zalogować się bez hasła.
 - Jednorazowe kody zapasowe oraz opcja „ufaj temu urządzeniu przez 30 dni”.
+- Nowe kody zapasowe pokazujemy raz, z ikonami kopiowania i pobrania pliku .txt. Przycisk „Dalej” działa dopiero po skopiowaniu albo pobraniu i przed ukryciem kodów prosi o potwierdzenie („Wracam” / „Idę dalej”) (decyzja 133).
 - Kto loguje się samym hasłem, po zalogowaniu widzi okno z rekomendacją włączenia 2FA: można je zamknąć albo przejść do ustawień w profilu. Informacja o niedostępnych funkcjach pojawia się tylko u osób, które takie funkcje mają.
 - Funkcje tylko z włączonym 2FA: import struktury, mailing organizacyjny, blokowanie i odblokowanie kont, zmiana ról i statusów, edycja cudzych danych, reset cudzego 2FA. Ograniczenie włączamy dopiero, gdy wszystkie metody działają na produkcji. 2FA nie nadaje uprawnień: nadal obowiązuje macierz uprawnień.
 - Link ustawienia hasła nie omija 2FA: przy włączonym 2FA po ustawieniu hasła potrzebny jest drugi składnik.
