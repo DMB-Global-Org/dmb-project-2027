@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 29.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 30.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -26,11 +26,6 @@ Stand: 29.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Land der Partnernummer | Auswahl aus den Ländern der SLOS/CLOS-Gruppe der Organisation (Gruppe Polens: 13 Länder), geprüft bei der Registrierung und bei der Korrektur der Nummer durch den SuperAdministrator | 92 |
 | Übersetzungen | Test auf übereinstimmende Schlüssel und Platzhalter in `messages/{pl,de,en}.json` in der CI; Durchsicht von Oberfläche und E-Mails auf DE und EN, Benennung und Name der Anwendung | 93 |
 | Dokumentation | `docs/pl/` (verbindlich) mit Übersetzungen in `docs/en/` und `docs/de/` | – |
-
-## Fertig, wartet auf Bereitstellung
-
-| Bereich | Inhalt | Entscheidungen |
-| --- | --- | --- |
 | Länderliste | Einträge „PL - Polen“ in der Sprache der Oberfläche, nach Code sortiert | 94 |
 | Aktivierung | erst nach vervollständigtem Profil (auch erneute Aktivierung und Aktivierung eines Platins), Hinweis auf der Kontoseite | 95 |
 | Strukturimport aus Amway | Importseite mit Vorschau, Konten ohne Passwort, Versand des Links zum Festlegen des Passworts (7 Tage), Passwortseite | 96 |
@@ -39,14 +34,15 @@ Stand: 29.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Wartezimmer des Imports und Platzierungsautomat | Personen mit fehlender oder verwendeter E-Mail im Wartezimmer, Einladungslink, Platzierung am gemerkten Platz bei der Registrierung | 101 |
 | Zwei-Faktor-Authentifizierung, Stufe 1 | E-Mail-Code nach dem Passwort, Wiederherstellungscodes, vertrauenswürdige Geräte (30 Tage), Zurücksetzen fremder 2FA, Empfehlungsfenster, Abschnitt „Sicherheit“ im Profil; Migration 0016 | 124 |
 | Passwort zurücksetzen | „Passwort vergessen“ auf der Anmeldeseite, Link für eine Stunde, E-Mail nach der Änderung; Migration 0017 | 125 |
-| Zwei-Faktor-Authentifizierung, Stufe 2 | Passkeys (WebAuthn): Anmeldung ohne Passwort, zweiter Faktor, Liste im Profil, E-Mail-Code ausschalten; Migration 0018; vor dem Ausrollen `WEBAUTHN_RP_ID` auf Render setzen | 126 |
-| Zwei-Faktor-Authentifizierung, Stufe 3 | TOTP-App mit QR-Code, verschlüsselte Geheimnisse; Migrationen 0019–0020; vor dem Ausrollen `TOTP_ENCRYPTION_KEY` auf Render setzen | 127 |
+| Zwei-Faktor-Authentifizierung, Stufe 2 | Passkeys (WebAuthn): Anmeldung ohne Passwort, zweiter Faktor, Liste im Profil, E-Mail-Code ausschalten; Migration 0018 | 126 |
+| Zwei-Faktor-Authentifizierung, Stufe 3 | TOTP-App mit QR-Code, verschlüsselte Geheimnisse; Migrationen 0019–0020 | 127 |
 | Reihenfolge der Anmeldung | Passkey als Standard im bekannten Browser; nach dem Passwort nacheinander App, E-Mail, Wiederherstellungscode | 128 |
+| E-Mail-Verifizierung | 6-stelliger Code beim Festlegen des Passworts über einen Link und bei der Registrierung | 116 |
 
 ## Gestrichen oder verschoben
 
 - Methode 3 der Kontoerstellung (manuelle Anlage durch eine berechtigte Person), QR-Code (es gibt nur den Link), interaktiver Baum (es gibt eine eingerückte Liste).
-- Passwort-Reset per E-Mail (Entscheidung 80), Telefonverifizierung, E-Mail-Verifizierung.
+- Telefonverifizierung.
 - Marketing-Mailing, Kontakte, Einwilligungen (Texte und Versionen), Materialarchiv (Entscheidung 78).
 - Für später analysierte Ideen (u. a. Löschen einer Person mit ihrer gesamten Unterstruktur): `docs/de/pomysly-na-przyszlosc-de.md`.
 
