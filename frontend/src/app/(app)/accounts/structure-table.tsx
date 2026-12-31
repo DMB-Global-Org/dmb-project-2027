@@ -175,6 +175,8 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
         .map((entry) => ({ entry, level: entry.depth, hasChildren: false }))
     : view.rows;
   const focused = view.path.at(-1);
+  // How far below the own account the person on top stands.
+  const topLevel = search ? 0 : Math.max(view.path.length - 1, 0);
 
   return (
     <div className="flex min-h-0 flex-col gap-2">
@@ -248,7 +250,17 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
           {/* The header row stays in place while the rows scroll under it. */}
           <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-background [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
             <TableRow>
-              <TableHead>{t("person")}</TableHead>
+              <TableHead>
+                {t("person")}
+                {!search && focused && (
+                  <span className="ml-1 font-normal text-muted-foreground">
+                    {/* The rows below the person on top are their front line. */}
+                    {topLevel > 0
+                      ? t("levelWidth", { level: topLevel, width: rows.length - 1 })
+                      : t("width", { width: rows.length - 1 })}
+                  </span>
+                )}
+              </TableHead>
               <TableHead className="w-px">{t("state")}</TableHead>
             </TableRow>
           </TableHeader>

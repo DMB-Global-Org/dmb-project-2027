@@ -23,7 +23,7 @@ export function structureView<T extends TreeEntry>(
     (entry, index) =>
       entry.account.id === focusId && hasChildren(structure, index),
   );
-  if (focus === -1 && single && hasChildren(structure, 0)) focus = 0;
+  if (focus === -1 && single) focus = 0;
   const row = (index: number, level: number) => ({
     entry: structure[index],
     level,

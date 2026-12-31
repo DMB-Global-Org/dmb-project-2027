@@ -129,6 +129,8 @@
     "collapse": "Hide people below",
     "breadcrumbs": "Path in the structure",
     "level": "Level {level}",
+    "levelWidth": "(level {level}, width {width})",
+    "width": "(width {width})",
     "state": "Account state",
     "profileDone": "Profile: complete",
     "profileMissing": "Profile: to be completed",

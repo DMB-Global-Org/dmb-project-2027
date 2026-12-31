@@ -62,6 +62,13 @@ test("focuses the own tree of a detached Platinum, not the marker", () => {
   });
 });
 
+test("focuses a single account with nobody below", () => {
+  assert.deepEqual(shown(structureView([entry("me", 0)], null)), {
+    path: ["me"],
+    rows: [["me", 0, false]],
+  });
+});
+
 test("handles an empty structure", () => {
   assert.deepEqual(shown(structureView([], null)), { path: [], rows: [] });
 });

@@ -134,6 +134,8 @@
     "collapse": "Zwiń podległe osoby",
     "breadcrumbs": "Ścieżka w strukturze",
     "level": "Poziom {level}",
+    "levelWidth": "(poziom {level}, szerokość {width})",
+    "width": "(szerokość {width})",
     "state": "Stan konta",
     "profileDone": "Profil: uzupełniony",
     "profileMissing": "Profil: do uzupełnienia",

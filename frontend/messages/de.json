@@ -129,6 +129,8 @@
     "collapse": "Untergeordnete Personen ausblenden",
     "breadcrumbs": "Pfad in der Struktur",
     "level": "Ebene {level}",
+    "levelWidth": "(Ebene {level}, Breite {width})",
+    "width": "(Breite {width})",
     "state": "Kontozustand",
     "profileDone": "Profil: vollständig",
     "profileMissing": "Profil: zu ergänzen",
