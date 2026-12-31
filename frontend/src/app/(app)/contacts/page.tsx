@@ -9,7 +9,8 @@ import { ContactList } from "./contact-list";
 import { Notices } from "./notices";
 import { RulesCard } from "./rules-card";
 
-export default async function ContactsPage() {
+export default async function ContactsPage({ searchParams }: PageProps<"/contacts">) {
+  const { add } = await searchParams;
   await requireActiveViewer();
   const t = await getTranslations("contacts");
   const { contactsOverview: overview } = await serverGql<{
@@ -22,8 +23,8 @@ export default async function ContactsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         {canCreate && (
-          <Link href="/contacts/qr" className={buttonVariants({ variant: "outline" })}>
-            {t("myQr")}
+          <Link href="/contacts/add" className={buttonVariants({ variant: "outline" })}>
+            {t("addPerson")}
           </Link>
         )}
       </div>
@@ -35,6 +36,7 @@ export default async function ContactsPage() {
       <Notices departures={overview.departures} formNotices={overview.formNotices} />
       <ContactList
         overview={overview}
+        startAdding={add !== undefined}
         mayAdd={canCreate && ready && rulesPublished && !rulesToAccept}
       />
     </div>

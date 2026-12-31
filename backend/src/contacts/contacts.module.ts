@@ -23,6 +23,6 @@ import { ContactsService } from './contacts.service.js';
     ContactFormResolver,
     FormThrottle,
   ],
-  exports: [ContactSettingsService],
+  exports: [ContactSettingsService, ContactFormService, FormThrottle],
 })
 export class ContactsModule {}

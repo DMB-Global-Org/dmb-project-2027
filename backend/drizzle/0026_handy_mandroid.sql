@@ -1,0 +1,1 @@
+ALTER TABLE "app"."sessions" ADD COLUMN "guest_since" timestamp with time zone;

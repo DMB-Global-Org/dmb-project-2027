@@ -183,6 +183,13 @@
       "when": 1798678158625,
       "tag": "0025_flashy_sway",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798680182158,
+      "tag": "0026_handy_mandroid",
+      "breakpoints": true
     }
   ]
 }

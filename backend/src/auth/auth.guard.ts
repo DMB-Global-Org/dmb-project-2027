@@ -41,7 +41,11 @@ export class AuthGuard implements CanActivate {
 
   private async resolve(ctx: GqlContext): Promise<void> {
     const result = await this.auth.authenticate(ctx.req);
-    ctx.auth = result?.auth ?? null;
-    ctx.sessionToken = result?.token ?? null;
+    const open = result && !result.guest ? result : null;
+    ctx.auth = open?.auth ?? null;
+    ctx.sessionToken = open?.token ?? null;
+    ctx.guest = result?.guest
+      ? { auth: result.auth, token: result.token }
+      : null;
   }
 }

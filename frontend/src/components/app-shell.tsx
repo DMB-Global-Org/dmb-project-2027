@@ -1,15 +1,16 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { MenuIcon, PanelLeftCloseIcon } from "lucide-react";
+import { MenuIcon, PanelLeftCloseIcon, UserPlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppNav, type NavKey } from "@/components/app-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { rememberSidebarHidden } from "@/lib/sidebar";
 
 /** From this width the panel stands beside the content; below it opens over it. */
@@ -30,15 +31,20 @@ export function AppShell({
   user,
   version,
   initiallyHidden,
+  mayAddPerson,
   children,
 }: {
   items: readonly NavKey[];
   user: string;
   version: ReactNode;
   initiallyHidden: boolean;
+  mayAddPerson: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("nav");
+  const tc = useTranslations("contacts");
+  const pathname = usePathname();
+  const addButton = mayAddPerson && pathname !== "/contacts/add";
   const [hidden, setHidden] = useState(initiallyHidden);
   const [overlayOpen, setOverlayOpen] = useState(false);
 
@@ -49,6 +55,16 @@ export function AppShell({
     };
     desktop.addEventListener("change", closeOverlay);
     return () => desktop.removeEventListener("change", closeOverlay);
+  }, []);
+
+  // A page brought back by the browser's "back" may belong to a session that
+  // has since been locked for a guest: load it again.
+  useEffect(() => {
+    const reload = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", reload);
+    return () => window.removeEventListener("pageshow", reload);
   }, []);
 
   function setDesktopHidden(value: boolean) {
@@ -133,10 +149,24 @@ export function AppShell({
           </Button>
         </div>
         <main
-          className={`w-full flex-1 px-4 pb-8 lg:px-6 ${hidden ? "pt-2" : "pt-2 lg:pt-6"}`}
+          className={`w-full flex-1 px-4 lg:px-6 lg:pb-8 ${addButton ? "pb-24" : "pb-8"} ${hidden ? "pt-2" : "pt-2 lg:pt-6"}`}
         >
           {children}
         </main>
+        {addButton && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:hidden">
+            <Link
+              href="/contacts/add"
+              className={buttonVariants({
+                size: "lg",
+                className: "pointer-events-auto h-12 w-full text-base shadow-lg",
+              })}
+            >
+              <UserPlusIcon />
+              {tc("addPerson")}
+            </Link>
+          </div>
+        )}
       </div>
       <Dialog.Root open={overlayOpen} onOpenChange={setOverlayOpen}>
         <Dialog.Portal>

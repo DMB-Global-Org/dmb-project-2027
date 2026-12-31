@@ -24,14 +24,17 @@ import { ContactForm } from "./contact-form";
 export function ContactList({
   overview,
   mayAdd,
+  startAdding = false,
 }: {
   overview: ContactsOverview;
   mayAdd: boolean;
+  /** Opens the quick entry straight away ("Add a person" screen). */
+  startAdding?: boolean;
 }) {
   const t = useTranslations("contacts");
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding && mayAdd);
   const { contacts, interests, countries } = overview;
 
   const matches = searchMatcher(query);

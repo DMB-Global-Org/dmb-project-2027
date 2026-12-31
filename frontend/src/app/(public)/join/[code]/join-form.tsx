@@ -10,7 +10,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { gql } from "@/lib/graphql/client";
 import { ApiError } from "@/lib/graphql/errors";
-import { SUBMIT_CONTACT_FORM_MUTATION } from "@/lib/graphql/operations";
+import {
+  SUBMIT_CONTACT_FORM_MUTATION,
+  SUBMIT_GUEST_FORM_MUTATION,
+} from "@/lib/graphql/operations";
 import type { PublicContactForm } from "@/lib/graphql/types";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
 
@@ -23,7 +26,16 @@ const INPUTS = [
 
 type Check = "ageConfirmed" | "accepted" | "marketingEmail" | "marketingPartner";
 
-export function JoinForm({ code, form }: { code: string; form: PublicContactForm }) {
+export function JoinForm({
+  code,
+  form,
+  onDone,
+}: {
+  /** The Partner's QR code; none on the Partner's own phone (guest mode). */
+  code?: string;
+  form: PublicContactForm;
+  onDone?: () => void;
+}) {
   const t = useTranslations("join");
   const tf = useTranslations("fields");
   const tk = useTranslations("contactSettings.kinds");
@@ -58,9 +70,9 @@ export function JoinForm({ code, form }: { code: string; form: PublicContactForm
 
     setBusy(true);
     try {
-      await gql(SUBMIT_CONTACT_FORM_MUTATION, {
+      await gql(code ? SUBMIT_CONTACT_FORM_MUTATION : SUBMIT_GUEST_FORM_MUTATION, {
         input: {
-          code,
+          ...(code ? { code } : {}),
           firstName: value("firstName"),
           lastName: value("lastName"),
           email: value("email"),
@@ -70,7 +82,8 @@ export function JoinForm({ code, form }: { code: string; form: PublicContactForm
           textIds: form.texts.map((x) => x.id),
         },
       });
-      setDone(true);
+      if (onDone) onDone();
+      else setDone(true);
     } catch (e) {
       // The texts were replaced meanwhile: show the current ones.
       if (e instanceof ApiError && e.code === "TEXTS_CHANGED") router.refresh();

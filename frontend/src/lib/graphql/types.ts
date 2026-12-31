@@ -379,3 +379,9 @@ export interface MyContactForm {
   url: string | null;
   qrCode: string | null;
 }
+
+export interface GuestMode {
+  /** Null when the form stopped being available after the phone was locked. */
+  form: PublicContactForm | null;
+  passkey: boolean;
+}

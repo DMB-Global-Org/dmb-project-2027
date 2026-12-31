@@ -21,3 +21,6 @@ export const contactFormSchema = z.object({
   textIds: z.array(z.uuid()).max(10),
 });
 export type ContactFormData = z.infer<typeof contactFormSchema>;
+
+export const guestFormSchema = contactFormSchema.omit({ code: true });
+export type GuestFormData = z.infer<typeof guestFormSchema>;

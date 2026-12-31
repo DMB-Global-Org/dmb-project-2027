@@ -20,6 +20,9 @@ export const sessions = appSchema.table(
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
     ip: text('ip'),
     userAgent: text('user_agent'),
+    // Set while the phone is handed to a guest (decision 136): the session
+    // then opens nothing but the guest's form until its owner unlocks it.
+    guestSince: timestamp('guest_since', { withTimezone: true }),
   },
   (t) => [
     unique('sessions_token_hash_key').on(t.tokenHash),

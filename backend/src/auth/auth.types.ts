@@ -14,6 +14,11 @@ export interface AuthContext {
   actor: Actor;
 }
 
+export interface GuestSession {
+  auth: AuthContext;
+  token: string;
+}
+
 /** GraphQL context built per request (see AppModule). */
 export interface GqlContext {
   req: Request;
@@ -22,6 +27,11 @@ export interface GqlContext {
   auth?: AuthContext | null;
   /** Session token of the request, when it carries a valid one. */
   sessionToken?: string | null;
+  /**
+   * Set instead of the two above while the session is locked in guest mode, so
+   * that everything treats the request as a stranger's unless it asks.
+   */
+  guest?: GuestSession | null;
   authResolved?: Promise<void>;
 }
 

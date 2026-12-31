@@ -10,6 +10,6 @@ import { TotpService } from './totp.service.js';
 @Module({
   imports: [AuthModule, AuditModule, MailModule],
   providers: [MfaService, PasskeyService, TotpService, MfaResolver],
-  exports: [MfaService],
+  exports: [MfaService, PasskeyService],
 })
 export class MfaModule {}

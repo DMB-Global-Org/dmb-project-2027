@@ -5,7 +5,7 @@ export const ACCOUNT_FIELDS = `id email emailVerified firstName lastName phone p
 const PERSON = "id firstName lastName partnerNumber partnerCountry email phone canOpen";
 export const RECOMMENDER_FIELDS = `recommender { ${PERSON} } platinum { ${PERSON} }`;
 
-export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale mfaEnabled } }";
+export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale mfaEnabled } guestLocked }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
 export const MY_PROFILE_QUERY = `query { myProfile { id email emailVerified firstName lastName phone
   partnerNumber partnerCountry state profileCompletedAt consentsAcceptedAt ${RECOMMENDER_FIELDS} } }`;
@@ -175,3 +175,16 @@ export const MY_CONTACT_FORM_QUERY = `query { myContactForm { blocked url qrCode
 export const RENEW_CONTACT_FORM_MUTATION = `mutation { renewContactForm { url } }`;
 export const REVOKE_CONTACT_FORM_MUTATION = `mutation { revokeContactForm }`;
 export const DISMISS_FORM_NOTICE_MUTATION = `mutation ($id: ID!) { dismissContactFormNotice(id: $id) }`;
+
+// Guest mode (decision 136): the Partner's phone in somebody else's hands.
+export const START_GUEST_MODE_MUTATION = "mutation { startGuestMode }";
+export const GUEST_MODE_QUERY = `query { guestMode { passkey form { partnerName
+  controller { name street postalCode city country registryNumber email phone }
+  texts { id kind version createdAt content { locale text } } } } }`;
+export const SUBMIT_GUEST_FORM_MUTATION = `mutation ($input: GuestFormInput!) {
+  submitGuestForm(input: $input) }`;
+export const START_GUEST_PASSKEY_UNLOCK_MUTATION =
+  "mutation { startGuestPasskeyUnlock { token options } }";
+export const UNLOCK_GUEST_MODE_MUTATION = `mutation ($password: String, $passkey: PasskeyProofInput) {
+  unlockGuestMode(password: $password, passkey: $passkey) }`;
+export const END_GUEST_SESSION_MUTATION = "mutation { endGuestSession }";

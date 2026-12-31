@@ -689,7 +689,11 @@
     "formNotice": {
       "ALREADY_KNOWN": "{name}: the form was filled in, but this person is already in dMb. Their data has not changed.",
       "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb."
-    }
+    },
+    "addPerson": "Add a person",
+    "quickEntry": "Quick entry",
+    "fillOnMyPhone": "Fill in on my phone",
+    "fillOnMyPhoneHint": "The phone stays locked on the form. You get back with your password or passkey."
   },
   "join": {
     "title": "Register with dMb Global",
@@ -704,5 +708,18 @@
     "done": "Thank you! Your details have been sent.",
     "unavailableTitle": "Form not available",
     "unavailableText": "This code does not work. Ask the person who showed it to you for a new one."
+  },
+  "guest": {
+    "unavailable": "The form is not available right now.",
+    "done": "Thank you. Hand the phone back, or pass it to the next person.",
+    "next": "Next person",
+    "back": "Back to the app (Partner)",
+    "unlockTitle": "Unlock the app",
+    "unlockHint": "For the owner of the phone only.",
+    "password": "Your password",
+    "unlock": "Unlock",
+    "passkey": "Use a passkey",
+    "wrongPassword": "Wrong password.",
+    "signOut": "Forgot the password: sign out"
   }
 }

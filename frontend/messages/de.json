@@ -689,7 +689,11 @@
     "formNotice": {
       "ALREADY_KNOWN": "{name}: Formular ausgefüllt, aber diese Person ist bereits in dMb. Ihre Daten wurden nicht geändert.",
       "ALREADY_PARTNER": "{name}: Formular ausgefüllt, aber diese Person ist bereits Partner in dMb."
-    }
+    },
+    "addPerson": "Person hinzufügen",
+    "quickEntry": "Schnelleintrag",
+    "fillOnMyPhone": "Auf meinem Telefon ausfüllen",
+    "fillOnMyPhoneHint": "Das Telefon bleibt auf dem Formular gesperrt. Zurück geht es mit Passwort oder Passkey."
   },
   "join": {
     "title": "Registrierung bei dMb Global",
@@ -704,5 +708,18 @@
     "done": "Danke! Deine Daten wurden übermittelt.",
     "unavailableTitle": "Formular nicht verfügbar",
     "unavailableText": "Dieser Code funktioniert nicht. Bitte die Person, die ihn dir gezeigt hat, um einen neuen."
+  },
+  "guest": {
+    "unavailable": "Das Formular ist zurzeit nicht verfügbar.",
+    "done": "Vielen Dank. Geben Sie das Telefon zurück oder an die nächste Person weiter.",
+    "next": "Nächste Person",
+    "back": "Zurück zur App (Partner)",
+    "unlockTitle": "App entsperren",
+    "unlockHint": "Nur für die Person, der das Telefon gehört.",
+    "password": "Ihr Passwort",
+    "unlock": "Entsperren",
+    "passkey": "Passkey verwenden",
+    "wrongPassword": "Falsches Passwort.",
+    "signOut": "Passwort vergessen: abmelden"
   }
 }

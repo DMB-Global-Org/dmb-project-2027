@@ -25,7 +25,7 @@ import type {
   MyContactForm,
   PublicContactForm,
 } from './contact-form.models.js';
-import type { ContactFormData } from './contact-form.schemas.js';
+import type { ContactFormData, GuestFormData } from './contact-form.schemas.js';
 import type { ConsentTextModel } from './contact-settings.models.js';
 import { ContactSettingsService } from './contact-settings.service.js';
 import { FORM_LIMITS, FormThrottle } from './form-throttle.js';
@@ -96,7 +96,11 @@ export class ContactFormService {
 
   /** The public page; null for a code that does not work, without saying why. */
   async open(code: string): Promise<PublicContactForm | null> {
-    const owner = await this.owner(code);
+    return this.pageFor(await this.owner(code));
+  }
+
+  /** The form of a Partner; null when there is none or it is not ready. */
+  async pageFor(owner: string | null): Promise<PublicContactForm | null> {
     const controller = await this.settings.controller(this.db);
     const texts = await this.texts();
     if (!owner || !controller || !texts) return null;
@@ -112,14 +116,34 @@ export class ContactFormService {
    * in dMb already or not, and nothing they type replaces what is there; the
    * Partner is told instead (decision 140).
    */
-  async submit(
-    input: ContactFormData,
-    meta: RequestMeta,
-    channel: 'FORM_QR' | 'FORM_GUEST' = 'FORM_QR',
-  ): Promise<void> {
+  async submit(input: ContactFormData, meta: RequestMeta): Promise<void> {
     this.count(`ip:${meta.ip}`, FORM_LIMITS.perIp);
     this.count(`link:${input.code}`, FORM_LIMITS.perLink);
-    const owner = await this.owner(input.code);
+    await this.save(await this.owner(input.code), input, meta, 'FORM_QR');
+  }
+
+  /** The same form, filled in on the Partner's own phone. */
+  async submitAsGuest(
+    owner: string,
+    input: GuestFormData,
+    meta: RequestMeta,
+  ): Promise<void> {
+    // Many people share one phone at a meeting: counted per Partner only.
+    this.count(`guest:${owner}`, FORM_LIMITS.perLink);
+    await this.save(owner, input, meta, 'FORM_GUEST');
+  }
+
+  /** Why the caller cannot hand their phone to a guest, or null when they can. */
+  blockedReason(auth: AuthContext): Promise<string | null> {
+    return this.blocked(auth);
+  }
+
+  private async save(
+    owner: string | null,
+    input: GuestFormData,
+    meta: RequestMeta,
+    channel: 'FORM_QR' | 'FORM_GUEST',
+  ): Promise<void> {
     const texts = await this.texts();
     if (!owner || !texts || !(await this.settings.controller(this.db))) {
       throw appError('FORM_UNAVAILABLE');

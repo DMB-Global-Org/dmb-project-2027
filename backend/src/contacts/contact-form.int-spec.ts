@@ -40,6 +40,13 @@ const OVERVIEW = `{ contactsOverview { rulesToAccept { id }
 const OPEN_CARD = `mutation ($id: ID!) { openContact(id: $id) {
   infoMessage consents { kind } } }`;
 
+const START_GUEST = 'mutation { startGuestMode }';
+const GUEST_STATE = '{ viewer { id } guestLocked guestMode { passkey } }';
+const SUBMIT_GUEST = `mutation ($input: GuestFormInput!) { submitGuestForm(input: $input) }`;
+const UNLOCK =
+  'mutation ($password: String) { unlockGuestMode(password: $password) }';
+const END_GUEST = 'mutation { endGuestSession }';
+
 const KINDS = [
   'REGULATIONS',
   'DATA_NOTICE',
@@ -207,6 +214,74 @@ describe('public contact form (integration)', () => {
     }
     expect(errorOf(await submit(code, { textIds: [] }))).toMatchObject({
       code: 'TEXTS_CHANGED',
+    });
+  });
+
+  it('locks the phone for a guest until the Partner unlocks it', async () => {
+    const { agent, code } = await partner();
+    const email = uniqueEmail();
+    expect((await gql(agent, START_GUEST)).errors).toBeUndefined();
+
+    // Everything of the Partner's is closed, on the server.
+    expect(errorOf(await gql(agent, MINE))).toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
+    const state = (await gql(agent, GUEST_STATE)).data!;
+    expect(state).toMatchObject({
+      viewer: null,
+      guestLocked: true,
+      guestMode: { passkey: false },
+    });
+
+    const { code: _, ...input } = {
+      code,
+      firstName: 'Ala',
+      lastName: 'Gość',
+      email,
+      phone: '+48 600 100 300',
+      locale: 'pl',
+      ageConfirmed: true,
+      accepted: true,
+      marketingEmail: false,
+      marketingPartner: false,
+      textIds: await textIds(code),
+    };
+    expect((await gql(agent, SUBMIT_GUEST, { input })).errors).toBeUndefined();
+
+    expect(
+      errorOf(await gql(agent, UNLOCK, { password: 'wrong password 1' })),
+    ).toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect(errorOf(await gql(agent, MINE))).toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
+
+    expect(
+      (await gql(agent, UNLOCK, { password: TEST_PASSWORD })).errors,
+    ).toBeUndefined();
+    expect((await overview(agent)).contacts).toMatchObject([
+      { firstName: 'Ala' },
+    ]);
+    const [saved] = await testDb.db
+      .select({ channel: consents.channel })
+      .from(consents)
+      .innerJoin(contacts, eq(consents.contactId, contacts.id))
+      .where(eq(contacts.email, email))
+      .limit(1);
+    expect(saved?.channel).toBe('FORM_GUEST');
+  });
+
+  it('keeps the guest mutations for a locked session, which may sign out', async () => {
+    const { agent } = await partner();
+    for (const other of [anonymous(), agent]) {
+      expect(
+        errorOf(await gql(other, UNLOCK, { password: TEST_PASSWORD })),
+      ).toMatchObject({ code: 'UNAUTHENTICATED' });
+    }
+    await gql(agent, START_GUEST);
+    expect((await gql(agent, END_GUEST)).errors).toBeUndefined();
+    expect((await gql(agent, GUEST_STATE)).data).toMatchObject({
+      viewer: null,
+      guestLocked: false,
     });
   });
 

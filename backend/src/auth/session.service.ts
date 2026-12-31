@@ -48,9 +48,13 @@ export class SessionService {
   async resolve(
     token: string,
     now = new Date(),
-  ): Promise<{ sessionId: string; accountId: string } | null> {
+  ): Promise<{ sessionId: string; accountId: string; guest: boolean } | null> {
     const [row] = await this.db
-      .select({ sessionId: sessions.id, accountId: sessions.accountId })
+      .select({
+        sessionId: sessions.id,
+        accountId: sessions.accountId,
+        guestSince: sessions.guestSince,
+      })
       .from(sessions)
       .where(
         and(
@@ -59,7 +63,22 @@ export class SessionService {
           gt(sessions.expiresAt, now),
         ),
       );
-    return row ?? null;
+    if (!row) return null;
+    const { guestSince, ...session } = row;
+    return { ...session, guest: guestSince !== null };
+  }
+
+  /** Locks the session for a guest, or gives it back to its owner. */
+  async setGuest(
+    token: string,
+    guest: boolean,
+    executor: Database | Tx = this.db,
+    now = new Date(),
+  ): Promise<void> {
+    await executor
+      .update(sessions)
+      .set({ guestSince: guest ? now : null })
+      .where(eq(sessions.tokenHash, hashSessionToken(token)));
   }
 
   async revoke(token: string, now = new Date()): Promise<void> {

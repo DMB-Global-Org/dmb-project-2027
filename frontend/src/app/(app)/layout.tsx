@@ -43,6 +43,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell
       items={items}
+      mayAddPerson={viewer.state === "ACTIVE" && !viewer.isSuperAdmin}
       user={`${viewer.email} · ${viewerLabel}`}
       version={<VersionLabel />}
       initiallyHidden={cookieStore.get(SIDEBAR_COOKIE)?.value === SIDEBAR_HIDDEN}

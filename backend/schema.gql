@@ -220,6 +220,24 @@ type EmailCodeSent {
   resendAt: DateTime!
 }
 
+input GuestFormInput {
+  accepted: Boolean!
+  ageConfirmed: Boolean!
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  marketingEmail: Boolean!
+  marketingPartner: Boolean!
+  phone: String!
+  textIds: [String!]!
+}
+
+type GuestMode {
+  form: PublicContactForm
+  passkey: Boolean!
+}
+
 type ImportWaitingEntry {
   createdAt: DateTime!
   firstName: String
@@ -314,6 +332,7 @@ type Mutation {
   dismissContactDeparture(id: ID!): Boolean!
   dismissContactFormNotice(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
+  endGuestSession: Boolean!
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
   forgetTrustedDevice(id: ID!): Boolean!
   forgetTrustedDevices: Boolean!
@@ -349,11 +368,15 @@ type Mutation {
   setWaitingEmail(email: String!, id: ID!): ID!
   signIn(email: String!, password: String!): SignInResult!
   startEnableSecondFactor(password: String!): SecondFactorChallenge!
+  startGuestMode: Boolean!
+  startGuestPasskeyUnlock: PasskeyRequest!
   startPasskeyLogin: PasskeyRequest!
   startPasskeyRegistration(code: String, passkey: PasskeyProofInput, token: String!, totp: String): PasskeyRequest!
   startSecondFactorChange(password: String!): SecondFactorChallenge!
   startTotpSetup(code: String, passkey: PasskeyProofInput, token: String!, totp: String): TotpSetup!
   submitContactForm(input: ContactFormInput!): Boolean!
+  submitGuestForm(input: GuestFormInput!): Boolean!
+  unlockGuestMode(passkey: PasskeyProofInput, password: String): Boolean!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateContact(id: ID!, input: ContactInput!): Contact!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
@@ -432,6 +455,8 @@ type Query {
   contactForm(code: String!): PublicContactForm
   contactSettings: ContactSettings!
   contactsOverview: ContactsOverview!
+  guestLocked: Boolean!
+  guestMode: GuestMode
   health: String!
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview
