@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookUserIcon,
   Building2Icon,
   ContactIcon,
   FileCheckIcon,
@@ -57,7 +58,7 @@ const HREFS: Partial<Record<NavKey, string>> = {
 /** Groups of the menu: a label with its entries as sub-items; empty groups are hidden. */
 const GROUPS: readonly {
   id: string;
-  label: "organization" | "actions" | "profile";
+  label: "organization" | "contactsAndCustomers" | "actions" | "profile";
   icon: LucideIcon;
   keys: readonly NavKey[];
 }[] = [
@@ -65,9 +66,15 @@ const GROUPS: readonly {
     id: "organization",
     label: "organization",
     icon: Building2Icon,
-    keys: ["accounts", "contacts", "invitations", "import"],
+    keys: ["accounts", "invitations", "import"],
   },
-  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing", "contactSettings"] },
+  {
+    id: "contacts",
+    label: "contactsAndCustomers",
+    icon: BookUserIcon,
+    keys: ["contacts", "contactSettings"],
+  },
+  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing"] },
   {
     id: "profile",
     label: "profile",
