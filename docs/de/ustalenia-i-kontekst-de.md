@@ -216,6 +216,7 @@ Mit „(ersetzt)“ markierte Entscheidungen wurden durch den Abschnitt „Ände
 153. (E-Mails an Kontakte, 31.12.2026; ergänzt 136) 1) Wird dasselbe Formular erneut abgeschickt, geht keine weitere E-Mail hinaus; eine neue Dankesnachricht gibt es nur, wenn eine neue Einwilligung hinzugekommen ist. 2) Der Bestätigungslink ist 30 Tage gültig.
 154. (Selbstbedienung für Kontakte und Kunden, 31.12.2026; ergänzt 136 und 141) 1) Der Link zu den eigenen Daten ist eine Stunde gültig; er kann höchstens dreimal in 15 Minuten je Adresse angefordert werden. 2) Das Öffnen des Links bestätigt die E-Mail-Adresse. 3) Eine neue Adresse gilt, sobald der dorthin gesendete Link geöffnet wurde. 4) Löscht eine Person ihre Daten, sieht ihre Betreuung in der Anwendung den Hinweis, dass jemand aus der Liste das getan hat, ohne Namen (die Daten sind bereits anonymisiert).
 155. (Amway-Kundennummer, 31.12.2026; ergänzt 134 und 151) Ein Kunde mit Amway-Kundennummer muss in der Karteikarte eine E-Mail-Adresse haben: ohne sie könnte er sich nicht bei Amway registrieren.
+156. (Bestätigung nach dem Schnelleintrag, 31.12.2026; ergänzt 137 und 139) Die nach einem Schnelleintrag mit E-Mail-Adresse gesendete Information enthält einen Bestätigungslink. Ein Klick bestätigt die Adresse, sodass der Eintrag nicht nach 30 Tagen gelöscht wird; er ist keine Marketing-Einwilligung.
 
 ## Offene Punkte
 

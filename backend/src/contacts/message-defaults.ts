@@ -5,7 +5,7 @@ const COMMON = ['firstName', 'partnerName', 'company', 'companyEmail'];
 
 export const PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
   CONFIRMATION: [...COMMON, 'link', 'myData'],
-  INFO: [...COMMON, 'myData'],
+  INFO: [...COMMON, 'link', 'myData'],
   ACCESS: [...COMMON, 'link'],
 };
 
@@ -15,7 +15,7 @@ export const PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
  */
 export const REQUIRED_PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
   CONFIRMATION: ['company', 'companyEmail', 'link', 'myData'],
-  INFO: ['company', 'companyEmail', 'myData'],
+  INFO: ['company', 'companyEmail', 'link', 'myData'],
   ACCESS: ['company', 'companyEmail', 'link'],
 };
 
@@ -65,6 +65,8 @@ export const DEFAULT_MESSAGES: Record<
       body: [
         'Cześć {firstName},',
         'Twoje imię i adres e-mail są zapisane w dMb Global na potrzeby kontaktu, który prowadzi z Tobą {partnerName}. Nie używamy ich do marketingu.',
+        'Potwierdź swój adres e-mail, otwierając ten link:\n{link}',
+        'Bez potwierdzenia usuniemy Twoje dane po 30 dniach.',
         'Administratorem danych jest {company}. Twój opiekun w ramach dMb Global może się w przyszłości zmienić.',
         'Swoje dane możesz poprawić albo usunąć tutaj:\n{myData}',
         'Możesz też napisać na adres {companyEmail}.',
@@ -75,6 +77,8 @@ export const DEFAULT_MESSAGES: Record<
       body: [
         'Hallo {firstName},',
         '{partnerName} hat deinen Vornamen und deine E-Mail-Adresse bei dMb Global gespeichert, um mit dir in Kontakt zu bleiben. Wir nutzen sie nicht für Werbung.',
+        'Bitte bestätige deine E-Mail-Adresse über diesen Link:\n{link}',
+        'Ohne Bestätigung löschen wir deine Daten nach 30 Tagen.',
         'Verantwortlich für die Daten ist {company}. Deine Betreuung innerhalb von dMb Global kann sich später ändern.',
         'Deine Daten kannst du hier berichtigen oder löschen:\n{myData}',
         'Du kannst auch an {companyEmail} schreiben.',
@@ -85,6 +89,8 @@ export const DEFAULT_MESSAGES: Record<
       body: [
         'Hi {firstName},',
         '{partnerName} has saved your first name and e-mail address in dMb Global to stay in touch with you. We do not use them for marketing.',
+        'Please confirm your e-mail address by opening this link:\n{link}',
+        'Without confirmation we delete your data after 30 days.',
         'The data controller is {company}. The person looking after you within dMb Global may change in the future.',
         'You can correct or delete your data here:\n{myData}',
         'You can also write to {companyEmail}.',

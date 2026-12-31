@@ -716,7 +716,7 @@
     "emailUnconfirmed": "E-Mail nicht bestätigt",
     "deletionSoon": "{days, plural, =0 {Wird heute gelöscht} one {Löschung in # Tag} other {Löschung in # Tagen}}",
     "expiring": "{count, plural, one {# unbestätigter Eintrag wird bald gelöscht.} other {# unbestätigte Einträge werden bald gelöscht.}}",
-    "deletionWarning": "{days, plural, =0 {Dieser Eintrag wird heute gelöscht} one {Dieser Eintrag wird in # Tag gelöscht} other {Dieser Eintrag wird in # Tagen gelöscht}}, weil die E-Mail-Adresse nicht bestätigt ist. Bitten Sie die Person, das Formular über Ihren QR-Code (mit derselben Adresse) auszufüllen und den Link in der Nachricht zu öffnen.",
+    "deletionWarning": "{days, plural, =0 {Dieser Eintrag wird heute gelöscht} one {Dieser Eintrag wird in # Tag gelöscht} other {Dieser Eintrag wird in # Tagen gelöscht}}, weil die E-Mail-Adresse nicht bestätigt ist. Bitten Sie die Person, den Link in der Nachricht zu öffnen.",
     "deletionWarningNoEmail": "{days, plural, =0 {Dieser Eintrag wird heute gelöscht} one {Dieser Eintrag wird in # Tag gelöscht} other {Dieser Eintrag wird in # Tagen gelöscht}}, weil keine bestätigte E-Mail-Adresse vorliegt. Ergänzen Sie die Adresse oder zeigen Sie der Person Ihren QR-Code.",
     "emailForNumber": "Ein Kunde mit Amway-Nummer braucht eine E-Mail-Adresse."
   },

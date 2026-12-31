@@ -79,19 +79,18 @@ export class ContactMailService {
     };
     const locale = resolveLocale(contact.locale);
     values.myData = this.url(`/my?lang=${locale}`);
-    if (kind !== 'INFO') {
-      const token = randomToken();
-      await tx.insert(contactEmailTokens).values({
-        tokenHash: hashToken(token),
-        contactId: contact.id,
-        email: contact.email,
-        purpose:
-          kind === 'CONFIRMATION' ? 'CONFIRM' : newAddress ? 'EMAIL' : 'ACCESS',
-      });
-      // The page opens in the language of the e-mail.
-      const page = kind === 'CONFIRMATION' ? 'confirm' : 'my';
-      values.link = this.url(`/${page}/${token}?lang=${locale}`);
-    }
+    const token = randomToken();
+    const purpose =
+      kind !== 'ACCESS' ? 'CONFIRM' : newAddress ? 'EMAIL' : 'ACCESS';
+    await tx.insert(contactEmailTokens).values({
+      tokenHash: hashToken(token),
+      contactId: contact.id,
+      email: contact.email,
+      purpose,
+    });
+    // The page opens in the language of the e-mail.
+    const page = kind === 'ACCESS' ? 'my' : 'confirm';
+    values.link = this.url(`/${page}/${token}?lang=${locale}`);
     const content = (await this.current(tx, kind)).content[locale]!;
     await this.outbox.enqueue(tx, {
       type: 'contactMessage',
@@ -254,13 +253,7 @@ export class ContactMailService {
       company: controller?.name ?? 'dMb Global',
       companyEmail: controller?.email ?? 'privacy@example.com',
       myData: this.url('/my'),
-      ...(kind === 'INFO'
-        ? {}
-        : {
-            link: this.url(
-              kind === 'CONFIRMATION' ? '/confirm/test' : '/my/test',
-            ),
-          }),
+      link: this.url(kind === 'ACCESS' ? '/my/test' : '/confirm/test'),
     };
   }
 

@@ -216,6 +216,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 153. (e-mails to contacts, 31.12.2026; supplements 136) 1) Sending the same form again does not send another e-mail; a new thank-you goes out only when a new consent was added. 2) The e-mail confirmation link works for 30 days.
 154. (self-service for contacts and customers, 31.12.2026; supplements 136 and 141) 1) The link to one's data works for one hour; it can be asked for at most 3 times in 15 minutes per address. 2) Opening the link confirms the e-mail address. 3) A new address takes over once the link sent to it is opened. 4) When a person deletes their data, their caretaker sees in the application that somebody on the list did so, without a name (the data is already anonymized).
 155. (Amway customer number, 31.12.2026; supplements 134 and 151) A customer with an Amway customer number must have an e-mail address on the record: without one they could not register with Amway.
+156. (confirmation after a quick entry, 31.12.2026; supplements 137 and 139) The notice sent after a quick entry with an e-mail address contains a confirmation link. Opening it confirms the address, so the entry is not removed after 30 days; it is not a marketing consent.
 
 ## Open items
 

@@ -356,8 +356,6 @@ describe('public contact form (integration)', () => {
     });
     const [info] = await mailTo(email);
     expect(info?.payload).toMatchObject({ values: { firstName: 'Ola' } });
-    expect(JSON.stringify(info?.payload)).not.toContain('/confirm/');
-
     const other = uniqueEmail();
     const id = added.data!.createContact.id;
     await gql(agent, UPDATE, {
@@ -373,8 +371,24 @@ describe('public contact form (integration)', () => {
     expect(await mailTo(email)).toEqual([]);
     expect(await mailTo(other)).toHaveLength(1);
 
+    expect(await mailTo(email)).toEqual([]);
     await gql(agent, DELETE, { id });
     expect(await mailTo(other)).toEqual([]);
+
+    // One click keeps an entry (decision 156).
+    const kept = uniqueEmail();
+    await gql(agent, CREATE, {
+      input: {
+        firstName: 'Ela',
+        email: kept,
+        locale: 'pl',
+        stage: 'CONTACT',
+        interestIds: [],
+      },
+    });
+    const [link] = await mailTo(kept);
+    const clicked = await gql(anonymous(), CONFIRM, { token: tokenIn(link!) });
+    expect(clicked.data!.confirmContactEmail).toBe(true);
   });
 
   const linkToken = async (email: string): Promise<string> => {

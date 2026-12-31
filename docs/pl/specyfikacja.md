@@ -198,6 +198,7 @@ Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, be
 - Kartoteka powstaje od razu jako **niepotwierdzona**. E-maila potwierdza kliknięcie linku w wiadomości z podziękowaniem; telefonu nie weryfikujemy. Do potwierdzenia nie ma marketingu.
 - Link potwierdzający działa 30 dni. Ponowne wysłanie tego samego formularza nie wysyła kolejnego e-maila, chyba że doszła nowa zgoda (decyzja 153).
 - Numer klienta Amway można wpisać tylko przy kartotece z adresem e-mail (decyzja 155).
+- Informacja po szybkim wpisie z e-mailem zawiera link potwierdzający; kliknięcie potwierdza adres, ale nie jest zgodą marketingową (decyzja 156).
 - Kod QR i formularz działają dopiero, gdy są dane spółki oraz opublikowane: regulamin, informacja o przetwarzaniu danych i obie treści zgód marketingowych. Gdy osoba zapisana szybkim wpisem (e-mail jeszcze niepotwierdzony) wypełni formularz swojego opiekuna z tym samym e-mailem, dopisujemy tylko jej zgody i potwierdzenie wieku, bez nadpisywania danych (decyzja 152).
 - **Szybki wpis** robi Partner: imię oraz e-mail albo telefon, np. żeby wysłać link do spotkania. Dane służą wtedy tylko temu spotkaniu. Aplikacja wysyła e-mail z informacją, kto ma dane, po co i jak je usunąć albo uzupełnić zgody; przy samym telefonie Partner dostaje przycisk „Kopiuj wiadomość” do WhatsAppa. Link do spotkania Partner wysyła sam, poza aplikacją.
 
