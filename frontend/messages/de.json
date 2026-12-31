@@ -27,7 +27,8 @@
     "consents": "Einwilligungen",
     "upline": "Sponsorenlinie nach oben",
     "security": "Sicherheit",
-    "contactSettings": "Kontakt-Einstellungen"
+    "contactSettings": "Kontakt-Einstellungen",
+    "contacts": "Kontakte"
   },
   "roles": {
     "GENERAL": "keine",
@@ -79,7 +80,9 @@
     "street": "Straße und Hausnummer",
     "postalCode": "Postleitzahl",
     "city": "Ort",
-    "registryNumber": "Steuer- oder Registernummer"
+    "registryNumber": "Steuer- oder Registernummer",
+    "amwayCustomerNumber": "Amway-Kundennummer",
+    "amwayCustomerCountry": "Land der Nummer"
   },
   "login": {
     "title": "Anmelden",
@@ -211,7 +214,12 @@
     "PASSKEY_LIMIT": "Sie haben bereits die höchstmögliche Zahl an Passkeys. Entfernen Sie einen, um einen neuen hinzuzufügen.",
     "EMAIL_CODE_REQUIRED": "Den E-Mail-Code können Sie erst ausschalten, wenn Sie einen Passkey oder eine Authenticator-App und unbenutzte Wiederherstellungscodes haben.",
     "PASSKEY_UNKNOWN": "Diesen Passkey gibt es bei keinem Konto mehr, z. B. nach dem Ausschalten der 2FA. Melden Sie sich mit dem Passwort an.",
-    "NAME_TAKEN": "Ein Eintrag mit diesem Namen existiert bereits."
+    "NAME_TAKEN": "Ein Eintrag mit diesem Namen existiert bereits.",
+    "CONTACTS_NOT_READY": "Es können noch keine Personen hinzugefügt werden: Die Angaben zur Gesellschaft fehlen.",
+    "CONTACT_EXISTS": "Diese Person ist bereits in dMb.",
+    "CONTACT_IS_PARTNER": "Diese Person ist bereits Partner in dMb.",
+    "PHONE_KNOWN": "Jemand mit dieser Telefonnummer ist bereits in dMb. Wenn es eine andere Person ist, speichere trotzdem.",
+    "EMAIL_LOCKED": "Diese Person hat die E-Mail-Adresse bestätigt, deshalb kann nur sie selbst sie ändern."
   },
   "account": {
     "back": "Struktur",
@@ -612,5 +620,58 @@
       "de": "Deutsch",
       "en": "Englisch"
     }
+  },
+  "contacts": {
+    "title": "Kontakte",
+    "add": "Person hinzufügen",
+    "addHint": "Vorname und E-Mail oder Telefon genügen.",
+    "search": "Suchen",
+    "empty": "Du hast noch keine Kontakte.",
+    "noMatches": "Keine Treffer.",
+    "inherited": "Übernommen",
+    "confirmed": "E-Mail bestätigt",
+    "unconfirmed": "Unbestätigt",
+    "caretaker": "Betreuer: {name}",
+    "rulesTitle": "Regeln für die Arbeit mit Kontakten",
+    "rulesHint": "Lies und akzeptiere sie, bevor du die erste Person hinzufügst.",
+    "rulesAccept": "Ich akzeptiere diese Regeln",
+    "rulesConfirm": "Bestätigen",
+    "rulesMissing": "Es können noch keine Personen hinzugefügt werden: Die Regeln für die Arbeit mit Kontakten sind nicht veröffentlicht.",
+    "notReady": "Es können noch keine Personen hinzugefügt werden: Die Angaben zur Gesellschaft fehlen.",
+    "save": "Speichern",
+    "saveAnyway": "Trotzdem speichern",
+    "saved": "Gespeichert.",
+    "added": "Hinzugefügt.",
+    "cancel": "Abbrechen",
+    "back": "Zurück zur Liste",
+    "openExisting": "Karteikarte dieser Person öffnen",
+    "emailOrPhone": "Gib E-Mail oder Telefon an.",
+    "interests": "Interessen",
+    "off": "deaktiviert",
+    "stage": "Stufe",
+    "stages": {
+      "CONTACT": "Kontakt",
+      "CUSTOMER": "Kunde",
+      "PARTNER": "Partner"
+    },
+    "customerNumber": "Amway-Kundennummer (optional)",
+    "customerCountry": "Land der Nummer",
+    "language": "Sprache der Person",
+    "messageTitle": "Nachricht mit Datenschutzinformation",
+    "messageHint": "Sende sie der Person, z. B. über WhatsApp. Sie sagt, wer ihre Daten hat und wie man sie löscht.",
+    "copy": "Nachricht kopieren",
+    "copied": "Kopiert.",
+    "copyFailed": "Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.",
+    "delete": "Löschen",
+    "deleteTitle": "Diese Person löschen?",
+    "deleteText": "Dieser Vorgang kann nicht rückgängig gemacht werden.",
+    "deleted": "Gelöscht.",
+    "departed": "{name} hat sich mit einer anderen sponsernden Person registriert und steht nicht mehr auf deiner Liste.",
+    "dismiss": "Verstanden",
+    "amwayTitle": "Registrierung bei Amway",
+    "amwayHint": "Wenn sich diese Person bei Amway unter dir registriert hat, trage die Partnernummer aus der Benachrichtigung ein und gib ihr den Link. Nach der Registrierung in dMb ist sie Partner.",
+    "prepareLink": "Link erstellen",
+    "linkHint": "Gib diesen Link an die Person weiter. Er ist 72 Stunden gültig und wird nicht noch einmal angezeigt.",
+    "copyLink": "Link kopieren"
   }
 }

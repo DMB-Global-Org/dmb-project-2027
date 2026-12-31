@@ -18,6 +18,7 @@ import {
   auditLog,
   consentTexts,
   interests,
+  partnerRuleAcceptances,
 } from '../db/schema/index.js';
 
 const LOGIN = `mutation ($email: String!, $password: String!) {
@@ -63,6 +64,7 @@ describe('contact settings (integration)', () => {
     testDb = createTestDb();
     app = await createTestApp();
     // Shared database: start from unpublished settings.
+    await testDb.db.delete(partnerRuleAcceptances);
     await testDb.db.delete(consentTexts);
     await testDb.db.delete(appSettings);
     admin = await agentFor((await createSuperAdmin(testDb)).email);

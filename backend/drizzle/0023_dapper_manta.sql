@@ -1,0 +1,1 @@
+ALTER TABLE "app"."contacts" ADD COLUMN "inherited_at" timestamp with time zone;

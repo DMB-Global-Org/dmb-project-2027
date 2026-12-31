@@ -27,7 +27,8 @@
     "consents": "Consents",
     "upline": "Sponsorship upline",
     "security": "Security",
-    "contactSettings": "Contact settings"
+    "contactSettings": "Contact settings",
+    "contacts": "Contacts"
   },
   "roles": {
     "GENERAL": "none",
@@ -79,7 +80,9 @@
     "street": "Street and number",
     "postalCode": "Postcode",
     "city": "City",
-    "registryNumber": "Tax or register number"
+    "registryNumber": "Tax or register number",
+    "amwayCustomerNumber": "Amway customer number",
+    "amwayCustomerCountry": "Country of the number"
   },
   "login": {
     "title": "Log in",
@@ -211,7 +214,12 @@
     "PASSKEY_LIMIT": "You already have the most passkeys allowed. Remove one to add another.",
     "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey or an authenticator app, and unused recovery codes.",
     "PASSKEY_UNKNOWN": "This passkey is no longer on any account, e.g. after 2FA was turned off. Sign in with your password.",
-    "NAME_TAKEN": "An item with this name already exists."
+    "NAME_TAKEN": "An item with this name already exists.",
+    "CONTACTS_NOT_READY": "People cannot be added yet: the company details are missing.",
+    "CONTACT_EXISTS": "This person is already in dMb.",
+    "CONTACT_IS_PARTNER": "This person is already a Partner in dMb.",
+    "PHONE_KNOWN": "Somebody with this phone number is already in dMb. If it is a different person, save anyway.",
+    "EMAIL_LOCKED": "This person has confirmed the e-mail address, so only they can change it."
   },
   "account": {
     "back": "Structure",
@@ -612,5 +620,58 @@
       "de": "German",
       "en": "English"
     }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "add": "Add a person",
+    "addHint": "A first name and an e-mail or phone are enough.",
+    "search": "Search",
+    "empty": "You have no contacts yet.",
+    "noMatches": "No matches.",
+    "inherited": "Inherited",
+    "confirmed": "E-mail confirmed",
+    "unconfirmed": "Unconfirmed",
+    "caretaker": "Caretaker: {name}",
+    "rulesTitle": "Rules for working with contacts",
+    "rulesHint": "Read and accept them before you add the first person.",
+    "rulesAccept": "I accept these rules",
+    "rulesConfirm": "Confirm",
+    "rulesMissing": "People cannot be added yet: the rules for working with contacts have not been published.",
+    "notReady": "People cannot be added yet: the company details are missing.",
+    "save": "Save",
+    "saveAnyway": "Save anyway",
+    "saved": "Saved.",
+    "added": "Added.",
+    "cancel": "Cancel",
+    "back": "Back to the list",
+    "openExisting": "Open this person's record",
+    "emailOrPhone": "Give an e-mail or a phone number.",
+    "interests": "Interests",
+    "off": "switched off",
+    "stage": "Stage",
+    "stages": {
+      "CONTACT": "Contact",
+      "CUSTOMER": "Customer",
+      "PARTNER": "Partner"
+    },
+    "customerNumber": "Amway customer number (optional)",
+    "customerCountry": "Country of the number",
+    "language": "Their language",
+    "messageTitle": "Message about their data",
+    "messageHint": "Send it to this person, e.g. on WhatsApp. It says who keeps their data and how to delete it.",
+    "copy": "Copy message",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Select the text and copy it by hand.",
+    "delete": "Delete",
+    "deleteTitle": "Delete this person?",
+    "deleteText": "This cannot be undone.",
+    "deleted": "Deleted.",
+    "departed": "{name} registered with another sponsor and is no longer on your list.",
+    "dismiss": "Got it",
+    "amwayTitle": "Amway registration",
+    "amwayHint": "Once this person has registered with Amway under you, enter the Partner number from the notification and give them the link. After registering in dMb they are a Partner.",
+    "prepareLink": "Create link",
+    "linkHint": "Give this link to the person. It is valid for 72 hours and will not be shown again.",
+    "copyLink": "Copy link"
   }
 }

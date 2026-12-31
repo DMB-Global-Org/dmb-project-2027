@@ -2,6 +2,7 @@
 
 import {
   Building2Icon,
+  ContactIcon,
   FileCheckIcon,
   IdCardIcon,
   MailIcon,
@@ -21,6 +22,7 @@ import { usePathname } from "next/navigation";
 
 export type NavKey =
   | "accounts"
+  | "contacts"
   | "invitations"
   | "import"
   | "mailing"
@@ -32,6 +34,7 @@ export type NavKey =
 
 const ICONS: Record<NavKey, LucideIcon> = {
   accounts: NetworkIcon,
+  contacts: ContactIcon,
   invitations: SendIcon,
   import: UploadIcon,
   mailing: MailIcon,
@@ -62,7 +65,7 @@ const GROUPS: readonly {
     id: "organization",
     label: "organization",
     icon: Building2Icon,
-    keys: ["accounts", "invitations", "import"],
+    keys: ["accounts", "contacts", "invitations", "import"],
   },
   { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing", "contactSettings"] },
   {

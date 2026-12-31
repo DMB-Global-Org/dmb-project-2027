@@ -1,0 +1,148 @@
+import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
+import { ConsentTextModel, InterestModel } from './contact-settings.models.js';
+
+@ObjectType()
+export class Contact {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  firstName!: string;
+
+  @Field(() => String, { nullable: true })
+  lastName!: string | null;
+
+  @Field(() => String, { nullable: true })
+  email!: string | null;
+
+  @Field(() => String, { nullable: true })
+  phone!: string | null;
+
+  @Field()
+  locale!: string;
+
+  @Field()
+  stage!: string;
+
+  @Field(() => String, { nullable: true })
+  amwayCustomerNumber!: string | null;
+
+  @Field(() => String, { nullable: true })
+  amwayCustomerCountry!: string | null;
+
+  /** The person confirmed their e-mail. */
+  @Field()
+  confirmed!: boolean;
+
+  /** Passed to the caller from a removed account and not opened yet. */
+  @Field()
+  inherited!: boolean;
+
+  @Field(() => Date)
+  createdAt!: Date;
+
+  @Field(() => [ID])
+  interestIds!: string[];
+
+  /** For the SuperAdministrator, who sees everybody's contacts. */
+  @Field(() => String, { nullable: true })
+  caretakerName!: string | null;
+}
+
+@ObjectType()
+export class ContactCard {
+  @Field(() => Contact)
+  contact!: Contact;
+
+  /** The message to copy, in the person's language. */
+  @Field(() => String, { nullable: true })
+  infoMessage!: string | null;
+
+  @Field()
+  canDelete!: boolean;
+
+  /** Whether the caller can send this person a registration link. */
+  @Field()
+  canInvite!: boolean;
+
+  /** Countries of the Partner number for that link. */
+  @Field(() => [String])
+  partnerCountries!: string[];
+}
+
+/** A person who registered under another sponsor (decision 151). */
+@ObjectType()
+export class ContactDeparture {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  name!: string;
+
+  @Field(() => Date)
+  createdAt!: Date;
+}
+
+@ObjectType()
+export class ContactsOverview {
+  @Field(() => [Contact])
+  contacts!: Contact[];
+
+  /** The whole catalog; switched-off items cannot be newly assigned. */
+  @Field(() => [InterestModel])
+  interests!: InterestModel[];
+
+  @Field(() => [String])
+  countries!: string[];
+
+  @Field(() => [ContactDeparture])
+  departures!: ContactDeparture[];
+
+  @Field()
+  canCreate!: boolean;
+
+  /** False until the data controller is filled in. */
+  @Field()
+  ready!: boolean;
+
+  /** The rules the caller still has to accept; null once accepted. */
+  @Field(() => ConsentTextModel, { nullable: true })
+  rulesToAccept!: ConsentTextModel | null;
+
+  @Field()
+  rulesPublished!: boolean;
+}
+
+@InputType()
+export class ContactInput {
+  @Field()
+  firstName!: string;
+
+  @Field(() => String, { nullable: true })
+  lastName?: string | null;
+
+  @Field(() => String, { nullable: true })
+  email?: string | null;
+
+  @Field(() => String, { nullable: true })
+  phone?: string | null;
+
+  @Field()
+  locale!: string;
+
+  @Field(() => String, { nullable: true })
+  stage?: string | null;
+
+  @Field(() => String, { nullable: true })
+  amwayCustomerNumber?: string | null;
+
+  @Field(() => String, { nullable: true })
+  amwayCustomerCountry?: string | null;
+
+  @Field(() => [ID], { nullable: true })
+  interestIds?: string[] | null;
+
+  /** Save although somebody with this phone is in dMb already. */
+  @Field(() => Boolean, { nullable: true })
+  confirmPhone?: boolean | null;
+}

@@ -13,7 +13,7 @@ export const MY_INVITATIONS_QUERY = `query { myInvitations { id kind recipientEm
   recipientPhone locale createdAt expiresAt status } }`;
 export const INVITATION_PREVIEW_QUERY = `query ($token: String!) {
   invitation(token: $token) { kind recipientEmail recipientPhone locale expiresAt
-    partnerCountries lockedPartnerNumber lockedPartnerCountry } }`;
+    partnerCountries lockedPartnerNumber lockedPartnerCountry prefillPartnerNumber prefillPartnerCountry } }`;
 
 export const SIGN_IN_MUTATION = `mutation ($email: String!, $password: String!) {
   signIn(email: $email, password: $password) {
@@ -138,7 +138,7 @@ export const COMPLETE_SETUP_MUTATION = `mutation ($input: CompleteAccountSetupIn
 // Settings of contacts and customers (SuperAdministrator).
 export const CONTACT_SETTINGS_QUERY = `query { contactSettings {
   controller { name street postalCode city country registryNumber email phone }
-  consentTexts { kind version createdAt content { locale text } }
+  consentTexts { id kind version createdAt content { locale text } }
   interests { id name active } missing } }`;
 export const SAVE_DATA_CONTROLLER_MUTATION = `mutation ($input: DataControllerInput!) {
   saveDataController(input: $input) }`;
@@ -146,3 +146,22 @@ export const PUBLISH_CONSENT_TEXT_MUTATION = `mutation ($kind: String!, $content
   publishConsentText(kind: $kind, content: $content) { version } }`;
 export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $active: Boolean!) {
   saveInterest(id: $id, name: $name, active: $active) { id } }`;
+// Contacts and customers: the care Partner's records.
+const CONTACT_FIELDS = `id firstName lastName email phone locale stage amwayCustomerNumber
+  amwayCustomerCountry confirmed inherited createdAt interestIds caretakerName`;
+export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate ready rulesPublished
+  departures { id name createdAt }
+  rulesToAccept { id kind version createdAt content { locale text } }
+  interests { id name active } contacts { ${CONTACT_FIELDS} } } }`;
+export const OPEN_CONTACT_MUTATION = `mutation ($id: ID!) { openContact(id: $id) {
+  infoMessage canDelete canInvite partnerCountries contact { ${CONTACT_FIELDS} } } }`;
+export const ACCEPT_PARTNER_RULES_MUTATION = `mutation ($textId: ID!) {
+  acceptPartnerRules(textId: $textId) }`;
+export const CREATE_CONTACT_MUTATION = `mutation ($input: ContactInput!) {
+  createContact(input: $input) { id } }`;
+export const UPDATE_CONTACT_MUTATION = `mutation ($id: ID!, $input: ContactInput!) {
+  updateContact(id: $id, input: $input) { id } }`;
+export const DELETE_CONTACT_MUTATION = `mutation ($id: ID!) { deleteContact(id: $id) }`;
+export const INVITE_CONTACT_MUTATION = `mutation ($id: ID!, $partnerNumber: String!, $partnerCountry: String!) {
+  inviteContact(id: $id, partnerNumber: $partnerNumber, partnerCountry: $partnerCountry) }`;
+export const DISMISS_DEPARTURE_MUTATION = `mutation ($id: ID!) { dismissContactDeparture(id: $id) }`;

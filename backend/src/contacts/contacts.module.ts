@@ -1,13 +1,22 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { InvitationsModule } from '../invitations/invitations.module.js';
+import { OrgModule } from '../org/org.module.js';
 import { ContactSettingsResolver } from './contact-settings.resolver.js';
 import { ContactSettingsService } from './contact-settings.service.js';
+import { ContactsResolver } from './contacts.resolver.js';
+import { ContactsService } from './contacts.service.js';
 
 /** Contacts and customers (decisions 134-150). */
 @Module({
-  imports: [AuthModule, AuditModule],
-  providers: [ContactSettingsService, ContactSettingsResolver],
+  imports: [AuthModule, AuditModule, InvitationsModule, OrgModule],
+  providers: [
+    ContactSettingsService,
+    ContactSettingsResolver,
+    ContactsService,
+    ContactsResolver,
+  ],
   exports: [ContactSettingsService],
 })
 export class ContactsModule {}

@@ -21,6 +21,8 @@ export function RegisterForm({
   token,
   defaultEmail,
   countries,
+  prefillNumber,
+  prefillCountry,
   lockedNumber,
   lockedCountry,
 }: {
@@ -28,6 +30,9 @@ export function RegisterForm({
   defaultEmail: string;
   /** Allowed countries of the Partner number, from the API (decision 92). */
   countries: string[];
+  /** Typed by the Partner for a contact; can be corrected. */
+  prefillNumber?: string | null;
+  prefillCountry?: string | null;
   /** A link from the waiting room fixes the number and country (decision 101). */
   lockedNumber?: string | null;
   lockedCountry?: string | null;
@@ -131,7 +136,7 @@ export function RegisterForm({
             id="country"
             name="country"
             countries={countries}
-            value={lockedCountry}
+            value={lockedCountry ?? prefillCountry}
             aria-invalid={invalid("country")}
           />
         </FormField>
@@ -145,7 +150,7 @@ export function RegisterForm({
             id="partnerNumber"
             name="partnerNumber"
             inputMode="numeric"
-            defaultValue={lockedNumber ?? undefined}
+            defaultValue={lockedNumber ?? prefillNumber ?? undefined}
             readOnly={Boolean(lockedNumber)}
             required
             aria-invalid={invalid("partnerNumber")}

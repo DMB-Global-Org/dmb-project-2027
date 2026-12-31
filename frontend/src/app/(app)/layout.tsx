@@ -24,6 +24,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     viewer.state === "ACTIVE"
       ? [
           "accounts",
+          "contacts",
           "invitations",
           "import",
           ...(canSendMailing(viewer) ? (["mailing"] as const) : []),

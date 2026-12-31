@@ -82,6 +82,8 @@ export class InvitationsResolver {
     return {
       lockedPartnerNumber: waiting?.partnerNumber ?? null,
       lockedPartnerCountry: waiting?.partnerCountry ?? null,
+      prefillPartnerNumber: row.prefillPartnerNumber,
+      prefillPartnerCountry: row.prefillPartnerCountry,
       kind: row.kind,
       recipientEmail: row.recipientEmail,
       recipientPhone: row.recipientPhone,

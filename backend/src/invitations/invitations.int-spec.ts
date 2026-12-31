@@ -393,7 +393,7 @@ describe('invitations and registration (integration)', () => {
       return mine.find((i) => i.id === id)?.status;
     };
 
-    it('expires the inviter\'s open links for that address and logs why', async () => {
+    it("expires the inviter's open links for that address and logs why", async () => {
       const { a } = await newOrg();
       const agent = await agentFor(a.email);
       const email = uniqueEmail();
@@ -455,7 +455,7 @@ describe('invitations and registration (integration)', () => {
         .from(notifications)
         .where(eq(notifications.recipientEmail, email));
 
-    it('says where to look when the account is in the inviter\'s reach', async () => {
+    it("says where to look when the account is in the inviter's reach", async () => {
       const { org, a } = await newOrg();
       const below = await createPartner(testDb, org, {
         recommenderId: a.accountId,
@@ -490,12 +490,13 @@ describe('invitations and registration (integration)', () => {
             : 'INVITE_EMAIL_REGISTERED',
         );
         // Out of reach: no account id, so nothing to open or learn from.
-        if (email !== a.email) expect(errorOf(body)).not.toHaveProperty('accountId');
+        if (email !== a.email)
+          expect(errorOf(body)).not.toHaveProperty('accountId');
         expect(await queuedFor(email)).toHaveLength(0);
       }
     });
 
-    it('keeps the inviter\'s open links when the new one is refused', async () => {
+    it("keeps the inviter's open links when the new one is refused", async () => {
       const { org, a } = await newOrg();
       const agent = await agentFor(a.email);
       const email = uniqueEmail();

@@ -6,6 +6,7 @@ import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import { hashPassword } from '../auth/password.js';
 import { SessionService } from '../auth/session.service.js';
 import { EmailVerificationService } from '../email-verification/email-verification.service.js';
+import { linkContactToAccount } from '../contacts/link-contact.js';
 import { appError } from '../common/graphql-error.js';
 import {
   pgConstraintName,
@@ -255,6 +256,18 @@ export class RegistrationService {
           meta,
         );
       }
+
+      await linkContactToAccount(
+        tx,
+        this.audit,
+        {
+          accountId: newId,
+          email: input.email,
+          sponsorAccountId: finalRecommenderId,
+          contactId: invitation.contactId,
+        },
+        meta,
+      );
 
       await this.audit.record(tx, {
         actorAccountId: newId,

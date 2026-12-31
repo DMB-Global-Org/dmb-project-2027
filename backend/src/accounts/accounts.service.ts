@@ -28,6 +28,7 @@ import {
   ROLES,
   type PartnerStatus,
   type Role,
+  contacts,
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxService } from '../mail/outbox.service.js';
@@ -340,7 +341,8 @@ export class AccountsService {
       // An unblock gives back the state from before the block (decision 114): an
       // account that never was activated, or whose profile is not completed
       // (decision 106), returns to pending and waits for an activation.
-      const unblocking = state === 'ACTIVE' && target.partner.state === 'DEACTIVATED';
+      const unblocking =
+        state === 'ACTIVE' && target.partner.state === 'DEACTIVATED';
       const next =
         state === 'ACTIVE' &&
         (!target.facts.profileCompleted ||
@@ -601,7 +603,11 @@ export class AccountsService {
     await this.tx.run(async (tx) => {
       const target = await this.lockTarget(auth, id, tx);
       assertAllowed(
-        can(auth.actor, { action: 'SET_ADMINISTRATOR', target: target.facts, value }),
+        can(auth.actor, {
+          action: 'SET_ADMINISTRATOR',
+          target: target.facts,
+          value,
+        }),
       );
 
       const { partners } = orgTables(target.orgSchema);
@@ -992,6 +998,26 @@ export class AccountsService {
           state: 'DEACTIVATED',
         })
         .where(eq(partners.accountId, id));
+      // Their contacts pass to their sponsor; the people are not told
+      // (decision 141).
+      const inherited = await tx
+        .update(contacts)
+        .set({ caretakerAccountId: parentId, inheritedAt: now })
+        .where(eq(contacts.caretakerAccountId, id))
+        .returning({ id: contacts.id });
+      for (const contact of inherited) {
+        await this.audit.record(tx, {
+          actorAccountId: auth.accountId,
+          action: 'contact.caretaker.inherit',
+          objectType: 'contact',
+          objectId: contact.id,
+          contactId: contact.id,
+          before: { caretakerAccountId: id },
+          after: { caretakerAccountId: parentId },
+          meta,
+        });
+      }
+
       await this.sessions.revokeAllFor(id, tx);
       await this.audit.record(tx, {
         actorAccountId: auth.accountId,
@@ -1032,10 +1058,9 @@ export class AccountsService {
       }),
     );
 
-    const scopeRoot =
-      auth.actor.isSuperAdmin
-        ? await this.orgRootId(target.orgSchema)
-        : auth.accountId;
+    const scopeRoot = auth.actor.isSuperAdmin
+      ? await this.orgRootId(target.orgSchema)
+      : auth.accountId;
     if (!scopeRoot) return [];
 
     const excluded = new Set(

@@ -229,7 +229,7 @@ Daten von Kontakten und Kunden im Systemprotokoll sieht nur der SuperAdministrat
 
 **QMRA**: Beim QMRA-Ereignis gibt es nur das Feld „Zustimmung zum Test – liegt vor“ (mit Datum und Partner). Die Anwendung erinnert den Partner daran. Der Test erfordert keine Marketing-Einwilligungen. Mehr über Dokumente oder Gesundheit speichern wir nicht.
 
-**Ein Kunde wird Partner**: Er erhält eine Amway-Partnernummer und einen Platz in der Struktur (Bereich 2).
+**Ein Kunde wird Partner**: Er erhält eine Amway-Partnernummer und einen Platz in der Struktur (Bereich 2). Nach der Registrierung bei Amway gibt er seine Partnernummer, das Land (aus der SLOS-Liste) und die Partnernummer der endgültig gewählten sponsernden Person an; dieselben Daten kann diese in der Karteikarte ergänzen, da sie eine Benachrichtigung von Amway erhält. Ist es jemand anderes als der Betreuer, verschwindet die Person aus der Liste des bisherigen Partners; es bleibt nur ein Protokolleintrag oder eine Benachrichtigung, ohne Angabe, zu wem sie gewechselt ist (Entscheidung 151). Ergänzt die sponsernde Person die Daten, entsteht ein Registrierungslink; Partner wird man mit der Registrierung.
 
 **Etappen**
 

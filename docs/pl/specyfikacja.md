@@ -227,7 +227,7 @@ Dane Kontaktów i Klientów w logu systemowym widzi tylko SuperAdministrator (de
 
 **QMRA**: przy zdarzeniu QMRA jest tylko pole „zgoda na test – jest” (z datą i Partnerem). Aplikacja przypomina o nim Partnerowi. Test nie wymaga zgód marketingowych. Niczego więcej o dokumentach ani o zdrowiu nie zapisujemy.
 
-**Klient zostaje Partnerem**: dostaje numer Partnera Amway i miejsce w strukturze (obszar 2).
+**Klient zostaje Partnerem**: dostaje numer Partnera Amway i miejsce w strukturze (obszar 2). Po rejestracji w Amway podaje swój numer PA, kraj (z listy SLOS) i numer PA rekomendującego, którego ostatecznie wybrał; te same dane może uzupełnić w kartotece jego rekomendujący, który dostał powiadomienie z Amway. Jeśli rekomendującym jest ktoś inny niż opiekun, osoba znika z listy dotychczasowego Partnera; zostaje tylko wpis w logu albo powiadomienie, bez wskazania, do kogo przeszła (decyzja 151). Uzupełnienie danych przez rekomendującego tworzy link rejestracyjny; Partnerem osoba staje się po rejestracji.
 
 **Etapy**
 

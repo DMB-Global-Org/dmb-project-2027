@@ -82,11 +82,66 @@ type ConsentTextModel {
   version: Int!
 }
 
+type Contact {
+  amwayCustomerCountry: String
+  amwayCustomerNumber: String
+  caretakerName: String
+  confirmed: Boolean!
+  createdAt: DateTime!
+  email: String
+  firstName: String!
+  id: ID!
+  inherited: Boolean!
+  interestIds: [ID!]!
+  lastName: String
+  locale: String!
+  phone: String
+  stage: String!
+}
+
+type ContactCard {
+  canDelete: Boolean!
+  canInvite: Boolean!
+  contact: Contact!
+  infoMessage: String
+  partnerCountries: [String!]!
+}
+
+type ContactDeparture {
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+}
+
+input ContactInput {
+  amwayCustomerCountry: String
+  amwayCustomerNumber: String
+  confirmPhone: Boolean
+  email: String
+  firstName: String!
+  interestIds: [ID!]
+  lastName: String
+  locale: String!
+  phone: String
+  stage: String
+}
+
 type ContactSettings {
   consentTexts: [ConsentTextModel!]!
   controller: DataControllerModel
   interests: [InterestModel!]!
   missing: [String!]!
+}
+
+type ContactsOverview {
+  canCreate: Boolean!
+  contacts: [Contact!]!
+  countries: [String!]!
+  departures: [ContactDeparture!]!
+  interests: [InterestModel!]!
+  ready: Boolean!
+  rulesPublished: Boolean!
+  rulesToAccept: ConsentTextModel
 }
 
 input CreateInvitationInput {
@@ -175,6 +230,8 @@ type InvitationPreview {
   lockedPartnerCountry: String
   lockedPartnerNumber: String
   partnerCountries: [String!]!
+  prefillPartnerCountry: String
+  prefillPartnerNumber: String
   recipientEmail: String
   recipientPhone: String
 }
@@ -207,6 +264,7 @@ type Mailing {
 }
 
 type Mutation {
+  acceptPartnerRules(textId: ID!): Boolean!
   activateAccount(id: ID!): AccountNode!
   addPasskey(name: String!, passkey: PasskeyProofInput!): Boolean!
   changeAccountEmail(email: String!, id: ID!): AccountNode!
@@ -217,17 +275,22 @@ type Mutation {
   confirmRegistrationEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmTotp(code: String!, name: String!): Boolean!
+  createContact(input: ContactInput!): Contact!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
+  deleteContact(id: ID!): Boolean!
   disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   discardWaiting(id: ID!): Boolean!
+  dismissContactDeparture(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
   forgetTrustedDevice(id: ID!): Boolean!
   forgetTrustedDevices: Boolean!
+  inviteContact(id: ID!, partnerCountry: String!, partnerNumber: String!): String!
   inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
+  openContact(id: ID!): ContactCard!
   promoteAccount(id: ID!): AccountNode!
   publishConsentText(content: [LocalizedTextInput!]!, kind: String!): ConsentTextModel!
   regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!, totp: String): [String!]!
@@ -258,6 +321,7 @@ type Mutation {
   startSecondFactorChange(password: String!): SecondFactorChallenge!
   startTotpSetup(code: String, passkey: PasskeyProofInput, token: String!, totp: String): TotpSetup!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
+  updateContact(id: ID!, input: ContactInput!): Contact!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
   verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String, trustDevice: Boolean!): Viewer!
@@ -320,6 +384,7 @@ type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
   contactSettings: ContactSettings!
+  contactsOverview: ContactsOverview!
   health: String!
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview

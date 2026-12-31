@@ -27,7 +27,8 @@
     "consents": "Zgody",
     "upline": "Górna linia rekomendacji",
     "security": "Bezpieczeństwo",
-    "contactSettings": "Ustawienia kontaktów"
+    "contactSettings": "Ustawienia kontaktów",
+    "contacts": "Kontakty"
   },
   "roles": {
     "GENERAL": "brak",
@@ -84,7 +85,9 @@
     "street": "Ulica i numer",
     "postalCode": "Kod pocztowy",
     "city": "Miejscowość",
-    "registryNumber": "NIP lub numer w rejestrze"
+    "registryNumber": "NIP lub numer w rejestrze",
+    "amwayCustomerNumber": "Numer klienta Amway",
+    "amwayCustomerCountry": "Kraj nadania numeru"
   },
   "login": {
     "title": "Logowanie",
@@ -211,7 +214,12 @@
     "PASSKEY_LIMIT": "Masz już najwięcej kluczy, ile można dodać. Usuń któryś, aby dodać nowy.",
     "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu albo aplikację uwierzytelniającą oraz niewykorzystane kody zapasowe.",
     "PASSKEY_UNKNOWN": "Tego klucza nie ma już na żadnym koncie, np. po wyłączeniu 2FA. Zaloguj się hasłem.",
-    "NAME_TAKEN": "Pozycja o tej nazwie już istnieje."
+    "NAME_TAKEN": "Pozycja o tej nazwie już istnieje.",
+    "CONTACTS_NOT_READY": "Nie można jeszcze dodawać osób: brakuje danych spółki.",
+    "CONTACT_EXISTS": "Ta osoba jest już w dMb.",
+    "CONTACT_IS_PARTNER": "Ta osoba jest już Partnerem w dMb.",
+    "PHONE_KNOWN": "Ktoś z tym numerem telefonu jest już w dMb. Jeśli to inna osoba, zapisz mimo to.",
+    "EMAIL_LOCKED": "Ta osoba potwierdziła adres e-mail, więc tylko ona może go zmienić."
   },
   "account": {
     "back": "Struktura",
@@ -612,5 +620,58 @@
       "de": "Niemiecki",
       "en": "Angielski"
     }
+  },
+  "contacts": {
+    "title": "Kontakty",
+    "add": "Dodaj osobę",
+    "addHint": "Wystarczy imię oraz e-mail albo telefon.",
+    "search": "Szukaj",
+    "empty": "Nie masz jeszcze żadnych Kontaktów.",
+    "noMatches": "Brak wyników.",
+    "inherited": "Odziedziczony",
+    "confirmed": "E-mail potwierdzony",
+    "unconfirmed": "Niepotwierdzony",
+    "caretaker": "Opiekun: {name}",
+    "rulesTitle": "Zasady pracy z kontaktami",
+    "rulesHint": "Przeczytaj i zaakceptuj, zanim dodasz pierwszą osobę.",
+    "rulesAccept": "Akceptuję te zasady",
+    "rulesConfirm": "Zatwierdź",
+    "rulesMissing": "Nie można jeszcze dodawać osób: zasady pracy z kontaktami nie zostały opublikowane.",
+    "notReady": "Nie można jeszcze dodawać osób: brakuje danych spółki.",
+    "save": "Zapisz",
+    "saveAnyway": "Zapisz mimo to",
+    "saved": "Zapisano.",
+    "added": "Dodano.",
+    "cancel": "Anuluj",
+    "back": "Wróć do listy",
+    "openExisting": "Otwórz kartotekę tej osoby",
+    "emailOrPhone": "Podaj e-mail albo telefon.",
+    "interests": "Zainteresowania",
+    "off": "wyłączona",
+    "stage": "Etap",
+    "stages": {
+      "CONTACT": "Kontakt",
+      "CUSTOMER": "Klient",
+      "PARTNER": "Partner"
+    },
+    "customerNumber": "Numer klienta Amway (opcjonalnie)",
+    "customerCountry": "Kraj nadania numeru",
+    "language": "Język tej osoby",
+    "messageTitle": "Wiadomość z informacją o danych",
+    "messageHint": "Wyślij ją tej osobie, np. przez WhatsApp. Mówi, kto ma jej dane i jak je usunąć.",
+    "copy": "Kopiuj wiadomość",
+    "copied": "Skopiowano.",
+    "copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj ręcznie.",
+    "delete": "Usuń",
+    "deleteTitle": "Usunąć tę osobę?",
+    "deleteText": "Tej operacji nie można cofnąć.",
+    "deleted": "Usunięto.",
+    "departed": "{name}: rejestracja u innego rekomendującego. Ta osoba nie jest już na Twojej liście.",
+    "dismiss": "Rozumiem",
+    "amwayTitle": "Rejestracja w Amway",
+    "amwayHint": "Gdy ta osoba zarejestrowała się w Amway u Ciebie, wpisz numer PA z powiadomienia i przekaż jej link. Po rejestracji w dMb będzie Partnerem.",
+    "prepareLink": "Przygotuj link",
+    "linkHint": "Przekaż ten link tej osobie. Jest ważny 72 godziny i nie pokaże się ponownie.",
+    "copyLink": "Kopiuj link"
   }
 }

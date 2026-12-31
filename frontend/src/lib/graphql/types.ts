@@ -234,6 +234,8 @@ export interface InvitationPreview {
   /** ISO codes the form offers for the Partner number (decision 92). */
   partnerCountries: string[];
   /** A link from the waiting room fixes the number and country (decision 101). */
+  prefillPartnerNumber: string | null;
+  prefillPartnerCountry: string | null;
   lockedPartnerNumber: string | null;
   lockedPartnerCountry: string | null;
 }
@@ -308,6 +310,7 @@ export interface LocalizedText {
 }
 
 export interface ConsentText {
+  id: string;
   kind: string;
   version: number;
   content: LocalizedText[];
@@ -325,4 +328,40 @@ export interface ContactSettings {
   consentTexts: ConsentText[];
   interests: Interest[];
   missing: string[];
+}
+
+export interface Contact {
+  id: string;
+  firstName: string;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  locale: string;
+  stage: "CONTACT" | "CUSTOMER" | "PARTNER";
+  amwayCustomerNumber: string | null;
+  amwayCustomerCountry: string | null;
+  confirmed: boolean;
+  inherited: boolean;
+  createdAt: string;
+  interestIds: string[];
+  caretakerName: string | null;
+}
+
+export interface ContactsOverview {
+  contacts: Contact[];
+  interests: Interest[];
+  countries: string[];
+  departures: { id: string; name: string; createdAt: string }[];
+  canCreate: boolean;
+  ready: boolean;
+  rulesToAccept: ConsentText | null;
+  rulesPublished: boolean;
+}
+
+export interface ContactCard {
+  contact: Contact;
+  infoMessage: string | null;
+  canDelete: boolean;
+  canInvite: boolean;
+  partnerCountries: string[];
 }

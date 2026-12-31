@@ -9,6 +9,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { accounts, orgSchemas } from './accounts.js';
 import { appSchema } from './app.schema.js';
+import { contacts } from './contacts.js';
 import { invitationKindEnum } from './enums.js';
 import { importWaiting } from './import-waiting.js';
 
@@ -50,6 +51,13 @@ export const invitations = appSchema.table(
     // The waiting-room entry the link is for (decision 101): number and
     // country come from it, the person gives only an e-mail and a password.
     waitingId: uuid('waiting_id').references(() => importWaiting.id),
+    // A link for a contact who registered with Amway (decision 151): the
+    // record it is for, and the number the Partner typed to prefill the form.
+    contactId: uuid('contact_id').references(() => contacts.id, {
+      onDelete: 'set null',
+    }),
+    prefillPartnerNumber: text('prefill_partner_number'),
+    prefillPartnerCountry: text('prefill_partner_country'),
   },
   (t) => [
     unique('invitations_token_hash_key').on(t.tokenHash),

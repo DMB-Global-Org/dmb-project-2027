@@ -229,7 +229,7 @@ Data of Contacts and Customers in the system log is visible only to the SuperAdm
 
 **QMRA**: a QMRA event has only the field "consent for the test – present" (with date and Partner). The application reminds the Partner of it. The test does not require marketing consents. We record nothing more about documents or health.
 
-**A Customer becomes a Partner**: they get an Amway Partner number and a place in the structure (area 2).
+**A Customer becomes a Partner**: they get an Amway Partner number and a place in the structure (area 2). After registering with Amway they give their Partner number, the country (from the SLOS list) and the Partner number of the sponsor they finally chose; that sponsor, who gets a notification from Amway, can fill in the same data in the record. If it is someone other than the caretaker, the person disappears from the previous Partner's list; only a log entry or a notification remains, without saying to whom they went (decision 151). When the sponsor fills in the data, a registration link is created; the person becomes a Partner on registering.
 
 **Stages**
 

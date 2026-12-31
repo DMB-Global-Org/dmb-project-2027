@@ -11,6 +11,7 @@ import {
   PG_UNIQUE_VIOLATION,
 } from '../db/pg-error.js';
 import { SessionService } from '../auth/session.service.js';
+import { linkContactToAccount } from '../contacts/link-contact.js';
 import { appError } from '../common/graphql-error.js';
 import { DB, type Database } from '../db/database.tokens.js';
 import { orgTables } from '../db/org/org-tables.js';
@@ -124,6 +125,21 @@ export class AccountSetupService {
         .update(accountSetupTokens)
         .set({ consumedAt: now })
         .where(eq(accountSetupTokens.id, link.id));
+      const { partners } = orgTables(link.orgSchema!);
+      const [partner] = await tx
+        .select({ sponsor: partners.recommenderId })
+        .from(partners)
+        .where(eq(partners.accountId, link.accountId));
+      await linkContactToAccount(
+        tx,
+        this.audit,
+        {
+          accountId: link.accountId,
+          email,
+          sponsorAccountId: partner?.sponsor ?? null,
+        },
+        meta,
+      );
       await this.audit.record(tx, {
         actorAccountId: link.accountId,
         action: 'account.setup_complete',

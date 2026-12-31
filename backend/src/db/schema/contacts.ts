@@ -66,6 +66,9 @@ export const contacts = appSchema.table(
     ageConfirmedAt: at('age_confirmed_at'),
     // The click in the thank-you e-mail (decision 136).
     confirmedAt: at('confirmed_at'),
+    // Set when the record passed to this caretaker from a removed account,
+    // until they open it (decision 141).
+    inheritedAt: at('inherited_at'),
     anonymizedAt: at('anonymized_at'),
     createdAt: createdAt(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -234,3 +237,23 @@ export const appSettings = appSchema.table('app_settings', {
 });
 
 export type ContactRow = typeof contacts.$inferSelect;
+
+/**
+ * A person who registered under another sponsor leaves their care Partner's
+ * list; this note stays, without saying where they went (decision 151).
+ */
+export const contactDepartures = appSchema.table(
+  'contact_departures',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => contacts.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+    dismissedAt: at('dismissed_at'),
+  },
+  (t) => [index('contact_departures_account_idx').on(t.accountId)],
+);

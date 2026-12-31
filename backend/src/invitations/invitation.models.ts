@@ -102,6 +102,13 @@ export class InvitationPreview {
 
   @Field(() => String, { nullable: true })
   lockedPartnerCountry!: string | null;
+
+  /** Typed by the Partner for a contact; the person may correct them. */
+  @Field(() => String, { nullable: true })
+  prefillPartnerNumber!: string | null;
+
+  @Field(() => String, { nullable: true })
+  prefillPartnerCountry!: string | null;
 }
 
 @InputType()
