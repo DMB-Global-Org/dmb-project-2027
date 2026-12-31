@@ -29,6 +29,7 @@ import type { ContactFormData, GuestFormData } from './contact-form.schemas.js';
 import type { ConsentTextModel } from './contact-settings.models.js';
 import { ContactSettingsService } from './contact-settings.service.js';
 import { FORM_LIMITS, FormThrottle } from './form-throttle.js';
+import { ContactMailService } from './contact-mail.service.js';
 import { partnerName } from './partner-name.js';
 
 /** Without these there is nothing a person could agree to. */
@@ -48,6 +49,7 @@ export class ContactFormService {
     private readonly actors: ActorService,
     private readonly settings: ContactSettingsService,
     private readonly throttle: FormThrottle,
+    private readonly mail: ContactMailService,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -186,12 +188,20 @@ export class ContactFormService {
             .select({ textId: consents.textId })
             .from(consents)
             .where(eq(consents.contactId, known.id));
-          await this.consent(
-            tx,
-            known.id,
-            agreed.filter((t) => !held.some((h) => h.textId === t.id)),
-            channel,
+          const added = agreed.filter(
+            (t) => !held.some((h) => h.textId === t.id),
           );
+          await this.consent(tx, known.id, added, channel);
+          // Only when there is something new, so repeating the form cannot
+          // fill somebody's inbox.
+          if (added.length > 0) {
+            await this.mail.send(
+              tx,
+              'CONFIRMATION',
+              { ...known, email: input.email, locale: input.locale },
+              owner,
+            );
+          }
           await tx
             .update(contacts)
             .set({ ageConfirmedAt: known.ageConfirmedAt ?? new Date() })
@@ -218,6 +228,17 @@ export class ContactFormService {
         })
         .returning({ id: contacts.id });
       await this.consent(tx, row!.id, agreed, channel);
+      await this.mail.send(
+        tx,
+        'CONFIRMATION',
+        {
+          id: row!.id,
+          email: input.email,
+          firstName: input.firstName,
+          locale: input.locale,
+        },
+        owner,
+      );
       await this.record(tx, 'contact.register', row!.id, meta, {
         firstName: input.firstName,
         lastName: input.lastName,

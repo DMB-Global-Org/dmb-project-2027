@@ -23,6 +23,7 @@ import {
   type ContactRow,
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
+import { ContactMailService } from './contact-mail.service.js';
 import { ContactSettingsService } from './contact-settings.service.js';
 import type { ConsentTextModel } from './contact-settings.models.js';
 import type {
@@ -94,6 +95,7 @@ export class ContactsService {
     private readonly tx: TxRunner,
     private readonly audit: AuditService,
     private readonly settings: ContactSettingsService,
+    private readonly mail: ContactMailService,
     private readonly invitations: InvitationsService,
     private readonly orgs: OrgSchemaService,
   ) {}
@@ -225,6 +227,7 @@ export class ContactsService {
       await this.log(tx, auth, 'contact.create', row!.id, meta, {
         after: snapshot(row!, chosen),
       });
+      await this.tellPerson(tx, row!, auth.accountId);
       return toContact(row!, chosen);
     });
   }
@@ -437,6 +440,11 @@ export class ContactsService {
         before: snapshot(row, before),
         after: snapshot(updated!, chosen),
       });
+      if (emailChanged) {
+        // The old address is gone from the record, so from the outbox too.
+        if (row.email) await this.mail.forget(tx, row.email);
+        await this.tellPerson(tx, updated!, auth.accountId);
+      }
       return toContact(updated!, chosen);
     });
   }
@@ -459,6 +467,7 @@ export class ContactsService {
         }),
       );
       await this.log(tx, auth, 'contact.delete', id, meta, {});
+      if (row.email) await this.mail.forget(tx, row.email);
       if (!row.confirmedAt) {
         await tx.delete(contacts).where(eq(contacts.id, id));
         return;
@@ -484,6 +493,30 @@ export class ContactsService {
         .where(eq(contactFormNotices.contactId, id));
       await destroyContactKey(tx, id);
     });
+  }
+
+  /**
+   * A new address hears from dMb: a link to confirm when the person left
+   * consents, otherwise who keeps their data and why (decision 137).
+   */
+  private async tellPerson(
+    tx: Tx,
+    row: ContactRow,
+    caretakerId: string,
+  ): Promise<void> {
+    const { email } = row;
+    if (!email || row.accountId) return;
+    const [consent] = await tx
+      .select({ textId: consents.textId })
+      .from(consents)
+      .where(eq(consents.contactId, row.id))
+      .limit(1);
+    await this.mail.send(
+      tx,
+      consent ? 'CONFIRMATION' : 'INFO',
+      { ...row, email },
+      caretakerId,
+    );
   }
 
   private columns(input: ContactData) {

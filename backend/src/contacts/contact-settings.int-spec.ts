@@ -19,6 +19,8 @@ import {
   consents,
   consentTexts,
   interests,
+  messageTexts,
+  notifications,
   partnerRuleAcceptances,
 } from '../db/schema/index.js';
 
@@ -34,6 +36,14 @@ const PUBLISH = `mutation ($kind: String!, $content: [LocalizedTextInput!]!) {
   publishConsentText(kind: $kind, content: $content) { version } }`;
 const SAVE_INTEREST = `mutation ($id: ID, $name: String!, $active: Boolean!) {
   saveInterest(id: $id, name: $name, active: $active) { id name active } }`;
+
+const MESSAGES = '{ messageTexts { kind version } }';
+const SAVE_MESSAGE = `mutation ($kind: String!, $content: [MessageInput!]!) {
+  saveMessageText(kind: $kind, content: $content) { version } }`;
+const PREVIEW = `query ($kind: String!, $message: MessageInput!) {
+  previewMessageText(kind: $kind, message: $message) { subject text } }`;
+const SEND_TEST = `mutation ($kind: String!, $message: MessageInput!) {
+  sendTestMessage(kind: $kind, message: $message) }`;
 
 const CONTROLLER = {
   name: 'Spółka Testowa',
@@ -69,6 +79,7 @@ describe('contact settings (integration)', () => {
     await testDb.db.delete(partnerRuleAcceptances);
     await testDb.db.delete(consentTexts);
     await testDb.db.delete(appSettings);
+    await testDb.db.delete(messageTexts);
     admin = await agentFor((await createSuperAdmin(testDb)).email);
   });
 
@@ -186,5 +197,64 @@ describe('contact settings (integration)', () => {
     });
 
     await testDb.db.delete(interests).where(eq(interests.id, added.id));
+  });
+
+  it('rewords the e-mails, keeping the link and who holds the data', async () => {
+    const message = (locale: string, body: string) => ({
+      locale,
+      subject: 'Temat {firstName}',
+      body,
+    });
+    const full = '{company} {companyEmail} {link}';
+    const all = (body: string) =>
+      ['pl', 'de', 'en'].map((l) => message(l, body));
+
+    const before = (await gql(admin, MESSAGES)).data!.messageTexts;
+    expect(before).toMatchObject([
+      { kind: 'CONFIRMATION', version: 0 },
+      { kind: 'INFO', version: 0 },
+    ]);
+
+    for (const body of ['{company} {companyEmail}', `${full} {password}`]) {
+      const refused = await gql(admin, SAVE_MESSAGE, {
+        kind: 'CONFIRMATION',
+        content: all(body),
+      });
+      expect(errorOf(refused)).toMatchObject({
+        code: 'MESSAGE_PLACEHOLDERS',
+        field: 'pl',
+      });
+    }
+
+    const save = () =>
+      gql(admin, SAVE_MESSAGE, { kind: 'CONFIRMATION', content: all(full) });
+    expect((await save()).data!.saveMessageText.version).toBe(1);
+    expect((await save()).data!.saveMessageText.version).toBe(1);
+
+    const variables = { kind: 'CONFIRMATION', message: message('pl', full) };
+    const preview = (await gql(admin, PREVIEW, variables)).data!
+      .previewMessageText;
+    expect(preview.subject).toBe('Temat Anna');
+    expect(preview.text).toContain('/confirm/test');
+
+    // A test goes to the SuperAdministrator and nobody else.
+    await testDb.db.delete(notifications);
+    await gql(admin, SEND_TEST, variables);
+    const queued = await testDb.db.select().from(notifications);
+    const viewer = (await gql(admin, '{ viewer { email } }')).data!.viewer;
+    expect(queued.map((n) => n.recipientEmail)).toEqual([viewer.email]);
+
+    const { root } = await createOrgWithRoot(testDb);
+    const partner = await agentFor(root.email);
+    for (const [query, vars] of [
+      [MESSAGES, {}],
+      [SAVE_MESSAGE, { kind: 'CONFIRMATION', content: all(full) }],
+      [PREVIEW, variables],
+      [SEND_TEST, variables],
+    ] as const) {
+      expect(errorOf(await gql(partner, query, vars))).toMatchObject({
+        code: 'FORBIDDEN',
+      });
+    }
   });
 });

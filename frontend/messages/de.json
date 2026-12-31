@@ -221,7 +221,8 @@
     "PHONE_KNOWN": "Jemand mit dieser Telefonnummer ist bereits in dMb. Wenn es eine andere Person ist, speichere trotzdem.",
     "EMAIL_LOCKED": "Diese Person hat die E-Mail-Adresse bestätigt, deshalb kann nur sie selbst sie ändern.",
     "FORM_UNAVAILABLE": "Dieses Formular ist nicht verfügbar.",
-    "TEXTS_CHANGED": "Die Texte wurden gerade geändert. Lies sie und sende das Formular erneut."
+    "TEXTS_CHANGED": "Die Texte wurden gerade geändert. Lies sie und sende das Formular erneut.",
+    "MESSAGE_PLACEHOLDERS": "Im Text fehlt ein erforderlicher Platzhalter oder es gibt einen unbekannten in '{}'."
   },
   "account": {
     "back": "Struktur",
@@ -622,7 +623,21 @@
       "pl": "Polnisch",
       "de": "Deutsch",
       "en": "Englisch"
-    }
+    },
+    "messagesTitle": "E-Mail-Nachrichten",
+    "messagesHint": "Betreff und Text in drei Sprachen. Absätze durch eine Leerzeile trennen.",
+    "messageKinds": {
+      "CONFIRMATION": "Dank mit Bestätigungslink",
+      "INFO": "Hinweis nach dem Schnelleintrag"
+    },
+    "builtIn": "In der Anwendung enthaltener Entwurf",
+    "messageLanguage": "Sprache der Nachricht",
+    "subject": "Betreff",
+    "body": "Text",
+    "placeholders": "Platzhalter: {all}. Im Text erforderlich: {required}.",
+    "preview": "Vorschau",
+    "sendTest": "Testnachricht an mich senden",
+    "testSent": "Die Testnachricht wird an Ihre Adresse gesendet. Der Link darin funktioniert nicht."
   },
   "contacts": {
     "title": "Kontakte",
@@ -693,7 +708,9 @@
     "addPerson": "Person hinzufügen",
     "quickEntry": "Schnelleintrag",
     "fillOnMyPhone": "Auf meinem Telefon ausfüllen",
-    "fillOnMyPhoneHint": "Das Telefon bleibt auf dem Formular gesperrt. Zurück geht es mit Passwort oder Passkey."
+    "fillOnMyPhoneHint": "Das Telefon bleibt auf dem Formular gesperrt. Zurück geht es mit Passwort oder Passkey.",
+    "emailConfirmed": "E-Mail bestätigt",
+    "emailUnconfirmed": "E-Mail nicht bestätigt"
   },
   "join": {
     "title": "Registrierung bei dMb Global",
@@ -721,5 +738,16 @@
     "passkey": "Passkey verwenden",
     "wrongPassword": "Falsches Passwort.",
     "signOut": "Passwort vergessen: abmelden"
+  },
+  "confirm": {
+    "workingTitle": "Wird bestätigt…",
+    "workingText": "Einen Moment bitte.",
+    "doneTitle": "Vielen Dank!",
+    "doneText": "Ihre E-Mail-Adresse ist bestätigt. Sie können diese Seite schließen.",
+    "invalidTitle": "Dieser Link funktioniert nicht mehr",
+    "invalidText": "Bitten Sie Ihre Kontaktperson um eine neue Nachricht.",
+    "errorTitle": "Das hat nicht geklappt",
+    "errorText": "Prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen"
   }
 }

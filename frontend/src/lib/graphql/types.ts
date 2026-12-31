@@ -385,3 +385,17 @@ export interface GuestMode {
   form: PublicContactForm | null;
   passkey: boolean;
 }
+
+export interface MessageText {
+  kind: string;
+  version: number;
+  createdAt: string | null;
+  placeholders: string[];
+  required: string[];
+  content: { locale: string; subject: string; body: string }[];
+}
+
+export interface MessagePreview {
+  subject: string;
+  text: string;
+}

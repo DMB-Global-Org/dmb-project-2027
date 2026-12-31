@@ -221,7 +221,8 @@
     "PHONE_KNOWN": "Somebody with this phone number is already in dMb. If it is a different person, save anyway.",
     "EMAIL_LOCKED": "This person has confirmed the e-mail address, so only they can change it.",
     "FORM_UNAVAILABLE": "This form is not available.",
-    "TEXTS_CHANGED": "The texts have just changed. Read them and send the form again."
+    "TEXTS_CHANGED": "The texts have just changed. Read them and send the form again.",
+    "MESSAGE_PLACEHOLDERS": "A required placeholder is missing from the text, or there is an unknown one in '{}'."
   },
   "account": {
     "back": "Structure",
@@ -622,7 +623,21 @@
       "pl": "Polish",
       "de": "German",
       "en": "English"
-    }
+    },
+    "messagesTitle": "E-mail messages",
+    "messagesHint": "Subject and text in three languages. Separate paragraphs with an empty line.",
+    "messageKinds": {
+      "CONFIRMATION": "Thank-you with a confirmation link",
+      "INFO": "Notice after a quick entry"
+    },
+    "builtIn": "Draft built into the application",
+    "messageLanguage": "Message language",
+    "subject": "Subject",
+    "body": "Text",
+    "placeholders": "Placeholders: {all}. Required in the text: {required}.",
+    "preview": "Preview",
+    "sendTest": "Send a test to me",
+    "testSent": "The test message is queued for your address. Its link does not work."
   },
   "contacts": {
     "title": "Contacts",
@@ -693,7 +708,9 @@
     "addPerson": "Add a person",
     "quickEntry": "Quick entry",
     "fillOnMyPhone": "Fill in on my phone",
-    "fillOnMyPhoneHint": "The phone stays locked on the form. You get back with your password or passkey."
+    "fillOnMyPhoneHint": "The phone stays locked on the form. You get back with your password or passkey.",
+    "emailConfirmed": "E-mail confirmed",
+    "emailUnconfirmed": "E-mail not confirmed"
   },
   "join": {
     "title": "Register with dMb Global",
@@ -721,5 +738,16 @@
     "passkey": "Use a passkey",
     "wrongPassword": "Wrong password.",
     "signOut": "Forgot the password: sign out"
+  },
+  "confirm": {
+    "workingTitle": "Confirming…",
+    "workingText": "This takes a moment.",
+    "doneTitle": "Thank you!",
+    "doneText": "Your e-mail address is confirmed. You can close this page.",
+    "invalidTitle": "This link no longer works",
+    "invalidText": "Ask the person you are in touch with for a new message.",
+    "errorTitle": "That did not work",
+    "errorText": "Check your internet connection and try again.",
+    "retry": "Try again"
   }
 }

@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { InvitationsModule } from '../invitations/invitations.module.js';
+import { MailModule } from '../mail/mail.module.js';
 import { OrgModule } from '../org/org.module.js';
+import { ContactMailService } from './contact-mail.service.js';
+import { ContactMessageResolver } from './contact-message.resolver.js';
 import { ContactFormResolver } from './contact-form.resolver.js';
 import { ContactFormService } from './contact-form.service.js';
 import { FormThrottle } from './form-throttle.js';
@@ -13,7 +16,7 @@ import { ContactsService } from './contacts.service.js';
 
 /** Contacts and customers (decisions 134-150). */
 @Module({
-  imports: [AuthModule, AuditModule, InvitationsModule, OrgModule],
+  imports: [AuthModule, AuditModule, InvitationsModule, MailModule, OrgModule],
   providers: [
     ContactSettingsService,
     ContactSettingsResolver,
@@ -22,6 +25,8 @@ import { ContactsService } from './contacts.service.js';
     ContactFormService,
     ContactFormResolver,
     FormThrottle,
+    ContactMailService,
+    ContactMessageResolver,
   ],
   exports: [ContactSettingsService, ContactFormService, FormThrottle],
 })

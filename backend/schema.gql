@@ -290,6 +290,12 @@ enum InvitationStatus {
   USED
 }
 
+type LocalizedMessage {
+  body: String!
+  locale: String!
+  subject: String!
+}
+
 type LocalizedText {
   locale: String!
   text: String!
@@ -311,6 +317,26 @@ type Mailing {
   subject: String!
 }
 
+input MessageInput {
+  body: String!
+  locale: String!
+  subject: String!
+}
+
+type MessagePreview {
+  subject: String!
+  text: String!
+}
+
+type MessageText {
+  content: [LocalizedMessage!]!
+  createdAt: DateTime
+  kind: String!
+  placeholders: [String!]!
+  required: [String!]!
+  version: Int!
+}
+
 type Mutation {
   acceptPartnerRules(textId: ID!): Boolean!
   activateAccount(id: ID!): AccountNode!
@@ -320,6 +346,7 @@ type Mutation {
   changeAccountRole(id: ID!, role: Role!): AccountNode!
   changeAccountStatus(id: ID!, status: PartnerStatus!): AccountNode!
   completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
+  confirmContactEmail(token: String!): Boolean!
   confirmRegistrationEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmTotp(code: String!, name: String!): Boolean!
@@ -358,11 +385,13 @@ type Mutation {
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
   saveDataController(input: DataControllerInput!): Boolean!
   saveInterest(active: Boolean!, id: ID, name: String!): InterestModel!
+  saveMessageText(content: [MessageInput!]!, kind: String!): MessageText!
   secondFactorPasskeyOptions(token: String!): PasskeyRequest!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
   sendRegistrationEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
+  sendTestMessage(kind: String!, message: MessageInput!): Boolean!
   setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
   setSecondFactorEmailCode(code: String, enabled: Boolean!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   setWaitingEmail(email: String!, id: ID!): ID!
@@ -461,11 +490,13 @@ type Query {
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview
   mailingAudience(minRole: Role): Int!
+  messageTexts: [MessageText!]!
   myContactForm: MyContactForm!
   myInvitations: [Invitation!]!
   myMailings: [Mailing!]!
   myProfile: MyProfile
   passwordReset(token: String!): PasswordResetPreview
+  previewMessageText(kind: String!, message: MessageInput!): MessagePreview!
   previewStructureImport(anchorId: ID!, csv: String!): StructureImport!
   recommenderCandidates(id: ID!): [RecommenderCandidate!]!
   secondFactorSettings: SecondFactorSettings!

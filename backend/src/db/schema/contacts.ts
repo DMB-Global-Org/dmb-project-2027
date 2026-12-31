@@ -287,3 +287,48 @@ export const contactFormNotices = appSchema.table(
     ),
   ],
 );
+
+export const MESSAGE_KINDS = ['CONFIRMATION', 'INFO'] as const;
+export type MessageKind = (typeof MESSAGE_KINDS)[number];
+
+export interface MessageContent {
+  subject: string;
+  body: string;
+}
+
+/**
+ * E-mails to contacts as the SuperAdministrator worded them (decision 146).
+ * Until there is a row, the wording in the code is used.
+ */
+export const messageTexts = appSchema.table(
+  'message_texts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kind: text('kind').$type<MessageKind>().notNull(),
+    version: integer('version').notNull(),
+    content: jsonb('content').$type<Record<string, MessageContent>>().notNull(),
+    createdByAccountId: uuid('created_by_account_id').references(
+      () => accounts.id,
+    ),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('message_texts_kind_version_key').on(t.kind, t.version),
+    check('message_texts_kind', sql`${t.kind} in ('CONFIRMATION', 'INFO')`),
+  ],
+);
+
+/** The links of thank-you e-mails; only their hashes are kept. */
+export const contactEmailTokens = appSchema.table(
+  'contact_email_tokens',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => contacts.id, { onDelete: 'cascade' }),
+    // A link confirms the address it was sent to, not a later one.
+    email: text('email').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('contact_email_tokens_contact_idx').on(t.contactId)],
+);

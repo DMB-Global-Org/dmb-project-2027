@@ -64,7 +64,7 @@ export function ContactDetails({
 
   return (
     <>
-      {infoMessage && !contact.confirmed && (
+      {infoMessage && !contact.confirmed && !contact.email && (
         <Card>
           <CardHeader>
             <CardTitle>{t("messageTitle")}</CardTitle>
@@ -77,6 +77,11 @@ export function ContactDetails({
             </div>
           </CardContent>
         </Card>
+      )}
+      {contact.email && (
+        <p className="text-sm text-muted-foreground">
+          {t(contact.confirmed ? "emailConfirmed" : "emailUnconfirmed")}
+        </p>
       )}
       <Card>
         <CardContent>

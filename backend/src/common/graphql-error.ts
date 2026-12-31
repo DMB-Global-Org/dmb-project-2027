@@ -32,6 +32,7 @@ export type ErrorCode =
   // texts were replaced while the person was reading them.
   | 'FORM_UNAVAILABLE'
   | 'TEXTS_CHANGED'
+  | 'MESSAGE_PLACEHOLDERS'
   // An invitation for an address that already has an account (decision 119):
   // in the inviter's reach (it can be found in the structure) or not (nothing
   // more is said, so the answer does not reveal who or where).

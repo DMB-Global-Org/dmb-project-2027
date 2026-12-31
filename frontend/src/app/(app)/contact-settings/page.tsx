@@ -1,21 +1,23 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { CONTACT_SETTINGS_QUERY } from "@/lib/graphql/operations";
+import { CONTACT_SETTINGS_QUERY, MESSAGE_TEXTS_QUERY } from "@/lib/graphql/operations";
 import { serverGql } from "@/lib/graphql/server";
-import type { ContactSettings } from "@/lib/graphql/types";
+import type { ContactSettings, MessageText } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { ControllerForm } from "./controller-form";
 import { Interests } from "./interests";
 import { ConsentTexts } from "./consent-texts";
+import { MessageTexts } from "./message-texts";
 
 export default async function ContactSettingsPage() {
   const viewer = await requireActiveViewer();
   // Only the SuperAdministrator; the server refuses everybody else as well.
   if (!viewer.isSuperAdmin) redirect("/accounts");
   const t = await getTranslations("contactSettings");
-  const { contactSettings } = await serverGql<{ contactSettings: ContactSettings }>(
-    CONTACT_SETTINGS_QUERY,
-  );
+  const [{ contactSettings }, { messageTexts }] = await Promise.all([
+    serverGql<{ contactSettings: ContactSettings }>(CONTACT_SETTINGS_QUERY),
+    serverGql<{ messageTexts: MessageText[] }>(MESSAGE_TEXTS_QUERY),
+  ]);
   const { missing } = contactSettings;
 
   return (
@@ -35,6 +37,7 @@ export default async function ContactSettingsPage() {
       )}
       <ControllerForm controller={contactSettings.controller} />
       <ConsentTexts texts={contactSettings.consentTexts} />
+      <MessageTexts texts={messageTexts} />
       <Interests interests={contactSettings.interests} />
     </div>
   );

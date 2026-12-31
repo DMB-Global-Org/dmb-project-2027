@@ -190,6 +190,13 @@
       "when": 1798680182158,
       "tag": "0026_handy_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798681211762,
+      "tag": "0027_deep_elektra",
+      "breakpoints": true
     }
   ]
 }

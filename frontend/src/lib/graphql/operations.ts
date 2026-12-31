@@ -188,3 +188,15 @@ export const START_GUEST_PASSKEY_UNLOCK_MUTATION =
 export const UNLOCK_GUEST_MODE_MUTATION = `mutation ($password: String, $passkey: PasskeyProofInput) {
   unlockGuestMode(password: $password, passkey: $passkey) }`;
 export const END_GUEST_SESSION_MUTATION = "mutation { endGuestSession }";
+
+// E-mails to contacts (decision 146) and the link that confirms an address.
+export const MESSAGE_TEXTS_QUERY = `query { messageTexts { kind version createdAt
+  placeholders required content { locale subject body } } }`;
+export const SAVE_MESSAGE_MUTATION = `mutation ($kind: String!, $content: [MessageInput!]!) {
+  saveMessageText(kind: $kind, content: $content) { version } }`;
+export const PREVIEW_MESSAGE_QUERY = `query ($kind: String!, $message: MessageInput!) {
+  previewMessageText(kind: $kind, message: $message) { subject text } }`;
+export const SEND_TEST_MESSAGE_MUTATION = `mutation ($kind: String!, $message: MessageInput!) {
+  sendTestMessage(kind: $kind, message: $message) }`;
+export const CONFIRM_CONTACT_EMAIL_MUTATION = `mutation ($token: String!) {
+  confirmContactEmail(token: $token) }`;

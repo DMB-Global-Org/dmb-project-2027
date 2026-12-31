@@ -221,7 +221,8 @@
     "PHONE_KNOWN": "Ktoś z tym numerem telefonu jest już w dMb. Jeśli to inna osoba, zapisz mimo to.",
     "EMAIL_LOCKED": "Ta osoba potwierdziła adres e-mail, więc tylko ona może go zmienić.",
     "FORM_UNAVAILABLE": "Ten formularz nie jest dostępny.",
-    "TEXTS_CHANGED": "Treści zostały właśnie zmienione. Przeczytaj je i wyślij formularz ponownie."
+    "TEXTS_CHANGED": "Treści zostały właśnie zmienione. Przeczytaj je i wyślij formularz ponownie.",
+    "MESSAGE_PLACEHOLDERS": "W treści brakuje obowiązkowego pola albo jest nieznane pole w nawiasach '{}'."
   },
   "account": {
     "back": "Struktura",
@@ -622,7 +623,21 @@
       "pl": "Polski",
       "de": "Niemiecki",
       "en": "Angielski"
-    }
+    },
+    "messagesTitle": "Wiadomości e-mail",
+    "messagesHint": "Temat i treść w trzech językach. Akapity oddziel pustym wierszem.",
+    "messageKinds": {
+      "CONFIRMATION": "Podziękowanie z linkiem potwierdzającym",
+      "INFO": "Informacja po szybkim wpisie"
+    },
+    "builtIn": "Projekt wbudowany w aplikację",
+    "messageLanguage": "Język wiadomości",
+    "subject": "Temat",
+    "body": "Treść",
+    "placeholders": "Pola do wstawienia: {all}. Obowiązkowe w treści: {required}.",
+    "preview": "Podgląd",
+    "sendTest": "Wyślij próbną do mnie",
+    "testSent": "Wiadomość próbna czeka na wysłanie na Twój adres. Link w niej nie działa."
   },
   "contacts": {
     "title": "Kontakty",
@@ -693,7 +708,9 @@
     "addPerson": "Dodaj osobę",
     "quickEntry": "Szybki wpis",
     "fillOnMyPhone": "Wypełnij na moim telefonie",
-    "fillOnMyPhoneHint": "Telefon zablokuje się na formularzu. Wrócisz hasłem lub kluczem dostępu."
+    "fillOnMyPhoneHint": "Telefon zablokuje się na formularzu. Wrócisz hasłem lub kluczem dostępu.",
+    "emailConfirmed": "E-mail potwierdzony",
+    "emailUnconfirmed": "E-mail niepotwierdzony"
   },
   "join": {
     "title": "Rejestracja w dMb Global",
@@ -721,5 +738,16 @@
     "passkey": "Użyj klucza dostępu",
     "wrongPassword": "Nieprawidłowe hasło.",
     "signOut": "Nie pamiętam hasła: wyloguj"
+  },
+  "confirm": {
+    "workingTitle": "Potwierdzamy…",
+    "workingText": "To potrwa chwilę.",
+    "doneTitle": "Dziękujemy!",
+    "doneText": "Twój adres e-mail jest potwierdzony. Możesz zamknąć tę stronę.",
+    "invalidTitle": "Ten link już nie działa",
+    "invalidText": "Poproś osobę, która się z Tobą kontaktuje, o nową wiadomość.",
+    "errorTitle": "Nie udało się",
+    "errorText": "Sprawdź połączenie z internetem i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie"
   }
 }

@@ -20,6 +20,7 @@ import {
   consents,
   consentTexts,
   contacts,
+  notifications,
   partnerRuleAcceptances,
 } from '../db/schema/index.js';
 import { FORM_LIMITS, FormThrottle } from './form-throttle.js';
@@ -46,6 +47,14 @@ const SUBMIT_GUEST = `mutation ($input: GuestFormInput!) { submitGuestForm(input
 const UNLOCK =
   'mutation ($password: String) { unlockGuestMode(password: $password) }';
 const END_GUEST = 'mutation { endGuestSession }';
+
+const CONFIRM =
+  'mutation ($token: String!) { confirmContactEmail(token: $token) }';
+const CREATE =
+  'mutation ($input: ContactInput!) { createContact(input: $input) { id } }';
+const UPDATE = `mutation ($id: ID!, $input: ContactInput!) {
+  updateContact(id: $id, input: $input) { id } }`;
+const DELETE = 'mutation ($id: ID!) { deleteContact(id: $id) }';
 
 const KINDS = [
   'REGULATIONS',
@@ -283,6 +292,75 @@ describe('public contact form (integration)', () => {
       viewer: null,
       guestLocked: false,
     });
+  });
+
+  const mailTo = (email: string) =>
+    testDb.db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientEmail, email));
+  const tokenIn = (row: { payload: unknown }) =>
+    new URL((row.payload as { values: { link: string } }).values.link).pathname
+      .split('/')
+      .pop()!;
+
+  it('thanks the guest with a link that confirms the address', async () => {
+    const { agent, code } = await partner();
+    const email = uniqueEmail();
+    await submit(code, { email, locale: 'de' });
+    await submit(code, { email, locale: 'de' });
+
+    const sent = await mailTo(email);
+    // Repeating the form sends nothing more.
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ type: 'contactMessage', locale: 'de' });
+
+    const confirm = async (token: string) =>
+      (await gql(anonymous(), CONFIRM, { token })).data!.confirmContactEmail;
+    expect(await confirm('nonsense')).toBe(false);
+    expect(await confirm(tokenIn(sent[0]!))).toBe(true);
+    expect(await confirm(tokenIn(sent[0]!))).toBe(true);
+    expect((await overview(agent)).contacts).toHaveLength(1);
+    const [row] = await testDb.db
+      .select()
+      .from(contacts)
+      .where(eq(contacts.email, email));
+    expect(row?.confirmedAt).toBeInstanceOf(Date);
+  });
+
+  it('tells a quickly entered person, and forgets a removed address', async () => {
+    const { agent } = await partner();
+    const email = uniqueEmail();
+    const added = await gql(agent, CREATE, {
+      input: {
+        firstName: 'Ola',
+        email,
+        locale: 'pl',
+        stage: 'CONTACT',
+        interestIds: [],
+      },
+    });
+    const [info] = await mailTo(email);
+    expect(info?.payload).toMatchObject({ values: { firstName: 'Ola' } });
+    expect(JSON.stringify(info?.payload)).not.toContain('/confirm/');
+
+    const other = uniqueEmail();
+    const id = added.data!.createContact.id;
+    await gql(agent, UPDATE, {
+      id,
+      input: {
+        firstName: 'Ola',
+        email: other,
+        locale: 'pl',
+        stage: 'CONTACT',
+        interestIds: [],
+      },
+    });
+    expect(await mailTo(email)).toEqual([]);
+    expect(await mailTo(other)).toHaveLength(1);
+
+    await gql(agent, DELETE, { id });
+    expect(await mailTo(other)).toEqual([]);
   });
 
   it('limits how often one address may submit', async () => {
