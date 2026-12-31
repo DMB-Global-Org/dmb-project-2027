@@ -273,10 +273,10 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | Skrzynka nadawcza (powiadomienia) | główny | typ wiadomości, adresat, język, dane do szablonu (kasowane po wysłaniu), stan, próby, mailing |
 | Mailing organizacyjny | główny | nadawca, najniższa rola adresatów, temat i treść (PL oraz opcjonalnie DE i EN), liczba adresatów |
 | Zaproszenie (link) | główny | zapraszający, rekomendujący, schemat organizacji, rodzaj (Platyna / Partner), adresat (e-mail lub telefon), termin ważności (72 godz.), wykorzystanie (wygasa z chwilą zapisu konta) |
-| Partner | platynowy | imię, nazwisko, e-mail, telefon (WhatsApp), numer Partnera, kraj numeru, rekomendujący, kto zaprosił (stałe), rola, status (Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool), stan konta (oczekuje na aktywację / aktywne / zablokowane), profil uzupełniony (data), zgody zaakceptowane (data), usunięte ze struktury (data, kto, rekomendujący w chwili usunięcia), tytuł (pin, tylko u Platyny), weryfikacja (wykonana / pominięta przez Administratora) |
+| Partner | platynowy | imię, nazwisko, e-mail, telefon (WhatsApp), numer Partnera, kraj numeru, rekomendujący, kto zaprosił (stałe), rola, status (Czynny, Nieczynny, LeaderClub, GoMagic, DiamondSchool), stan konta (oczekuje na aktywację / aktywne / zablokowane), profil uzupełniony (data), zgody zaakceptowane (data), usunięte ze struktury (data, kto, rekomendujący w chwili usunięcia), tytuł (pin, tylko u Platyny), weryfikacja (wykonana / pominięta przez Administratora), adresy profili społecznościowych (decyzja 159) |
 | Historia ról | platynowy | Partner, rola, data, kto nadał |
 | Materiał | główny | typ, minimalna rola; wersje językowe: język, tytuł, plik |
-| Kontakt (kartoteka osoby) | główny | imię, nazwisko, e-mail, telefon, etap (Kontakt, Klient, Partner), Partner-opiekun, potwierdzenie e-maila (data), numer klienta Amway i kraj (opcjonalne), zainteresowania |
+| Kontakt (kartoteka osoby) | główny | imię, nazwisko, e-mail, telefon, etap (Kontakt, Klient, Partner), Partner-opiekun, potwierdzenie e-maila (data), numer klienta Amway i kraj (opcjonalne), zainteresowania, adresy profili społecznościowych (decyzja 159) |
 | Zdarzenie | główny | Kontakt, rodzaj (BOM, POM, QMRA), data, Partner; przy QMRA „zgoda na test – jest” |
 | Zainteresowanie (katalog) | główny | nazwa, aktywność |
 | Zmiana opiekuna | główny | Kontakt, dotychczasowy i nowy Partner, sposób (zgoda, wymuszenie, przekazanie, dziedziczenie), daty propozycji, odpowiedzi i cofnięcia |

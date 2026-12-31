@@ -40,7 +40,9 @@ export const partnerNumber = z
 
 /** The first invalid field of a failed parse, for the error `extensions`. */
 export function firstInvalidField(error: z.ZodError): string {
-  return String(error.issues[0]?.path[0] ?? 'input');
+  const path = error.issues[0]?.path ?? [];
+  // A link is named by its platform, not by the group it travels in.
+  return String((path[0] === 'socialLinks' && path[1]) || path[0] || 'input');
 }
 
 /** A uuid from the API; anything else cannot name an account, so it is "not found". */

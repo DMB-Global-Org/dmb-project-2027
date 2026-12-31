@@ -1,0 +1,1 @@
+ALTER TABLE "org_template"."partners" ADD COLUMN "social_links" jsonb DEFAULT '{}'::jsonb NOT NULL;

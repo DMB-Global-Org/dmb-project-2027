@@ -46,6 +46,7 @@ type AccountNode {
   role: Role!
   setupLinkExpiresAt: DateTime
   setupLinkSentAt: DateTime
+  socialLinks: SocialLinksModel!
   state: AccountState!
   status: PartnerStatus!
 }
@@ -97,6 +98,7 @@ type Contact {
   lastName: String
   locale: String!
   phone: String
+  socialLinks: SocialLinksModel!
   stage: String!
 }
 
@@ -153,6 +155,7 @@ input ContactInput {
   lastName: String
   locale: String!
   phone: String
+  socialLinks: SocialLinksInput
   stage: String
 }
 
@@ -463,6 +466,7 @@ type MyProfile {
   platinum: UplinePerson
   profileCompletedAt: DateTime
   recommender: UplinePerson
+  socialLinks: SocialLinksModel!
   state: AccountState!
 }
 
@@ -610,6 +614,22 @@ type SignInResult {
   viewer: Viewer
 }
 
+input SocialLinksInput {
+  facebook: String
+  instagram: String
+  linkedin: String
+  tiktok: String
+  x: String
+}
+
+type SocialLinksModel {
+  facebook: String
+  instagram: String
+  linkedin: String
+  tiktok: String
+  x: String
+}
+
 type StructureEntry {
   account: AccountNode!
   depth: Int!
@@ -670,6 +690,7 @@ input UpdateProfileInput {
   firstName: String
   lastName: String
   phone: String
+  socialLinks: SocialLinksInput
 }
 
 type UplinePerson {

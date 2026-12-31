@@ -44,6 +44,7 @@ export async function anonymizeContact(tx: Tx, id: string): Promise<void> {
       lastName: null,
       email: null,
       phone: null,
+      socialLinks: {},
       amwayCustomerNumber: null,
       amwayCustomerCountry: null,
       caretakerAccountId: null,

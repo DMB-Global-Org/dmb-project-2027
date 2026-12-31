@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { SocialLinks } from '../../common/social-links.js';
 import { accounts } from './accounts.js';
 import { appSchema } from './app.schema.js';
 
@@ -50,6 +51,7 @@ export const contacts = appSchema.table(
     lastName: text('last_name'),
     email: text('email'),
     phone: text('phone'),
+    socialLinks: jsonb('social_links').$type<SocialLinks>().notNull().default({}),
     locale: text('locale').notNull().default('pl'),
     stage: text('stage').$type<ContactStage>().notNull().default('CONTACT'),
     // The Partner who works with the person; only they see the data (142).

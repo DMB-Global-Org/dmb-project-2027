@@ -1,3 +1,4 @@
+import type { SocialLinks } from "@/lib/social";
 export const ROLES = [
   "GENERAL",
   "FOUNDATION",
@@ -138,6 +139,7 @@ export interface Account {
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
+  socialLinks: SocialLinks;
   partnerNumber: string | null;
   partnerCountry: string | null;
   role: Role;
@@ -202,6 +204,7 @@ export interface MyProfile {
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
+  socialLinks: SocialLinks;
   partnerNumber: string | null;
   partnerCountry: string | null;
   state: AccountState;
@@ -336,6 +339,7 @@ export interface Contact {
   lastName: string | null;
   email: string | null;
   phone: string | null;
+  socialLinks: SocialLinks;
   locale: string;
   stage: "CONTACT" | "CUSTOMER" | "PARTNER";
   amwayCustomerNumber: string | null;

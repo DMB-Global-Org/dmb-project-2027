@@ -296,6 +296,7 @@ export class AccountsService {
       firstName: row.partner.firstName,
       lastName: row.partner.lastName,
       phone: row.partner.phone,
+      socialLinks: row.partner.socialLinks,
       partnerNumber: row.partnerNumber,
       partnerCountry: row.partnerCountry,
       state: row.partner.state,
@@ -696,6 +697,7 @@ export class AccountsService {
       const firstName = input.firstName ?? current.firstName;
       const lastName = input.lastName ?? current.lastName;
       const phone = input.phone ?? current.phone;
+      const socialLinks = input.socialLinks ?? current.socialLinks;
       const consentsAcceptedAt =
         current.consentsAcceptedAt ?? (input.acceptConsents ? now : null);
       const complete = Boolean(
@@ -709,6 +711,7 @@ export class AccountsService {
           firstName,
           lastName,
           phone,
+          socialLinks,
           consentsAcceptedAt,
           profileCompletedAt: completesNow ? now : current.profileCompletedAt,
         })
@@ -724,6 +727,7 @@ export class AccountsService {
           firstName: current.firstName,
           lastName: current.lastName,
           phone: current.phone,
+          socialLinks: current.socialLinks,
           consentsAcceptedAt: current.consentsAcceptedAt,
           profileCompletedAt: current.profileCompletedAt,
         },
@@ -731,6 +735,7 @@ export class AccountsService {
           firstName,
           lastName,
           phone,
+          socialLinks,
           consentsAcceptedAt,
           profileCompletedAt: completesNow ? now : current.profileCompletedAt,
         },
@@ -1393,6 +1398,7 @@ export class AccountsService {
       firstName: partner.firstName,
       lastName: partner.lastName,
       phone: partner.phone,
+      socialLinks: partner.socialLinks,
       partnerNumber: row.partnerNumber,
       partnerCountry: row.partnerCountry,
       role: partner.role,

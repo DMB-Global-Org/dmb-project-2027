@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // A SuperAdministrator has no Partner profile: only the security page.
   const profile: NavKey[] = viewer.isSuperAdmin
     ? ["security"]
-    : ["profileData", "consents", "upline", "security"];
+    : ["profileData", "socialmedia", "consents", "upline", "security"];
   const items: NavKey[] =
     viewer.state === "ACTIVE"
       ? [
