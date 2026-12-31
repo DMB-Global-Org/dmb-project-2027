@@ -286,7 +286,11 @@
     "recommender_not_active": "Der Sponsor muss ein aktives Konto haben.",
     "recommender_removed": "Dieser Sponsor wurde aus der Struktur entfernt.",
     "profile_incomplete": "Das Konto kann erst aktiviert werden, wenn der Inhaber das Profil vervollständigt hat.",
-    "profile_locked": "Das Profil wartet auf die Aktivierung und kann jetzt nicht geändert werden."
+    "profile_locked": "Das Profil wartet auf die Aktivierung und kann jetzt nicht geändert werden.",
+    "rules_not_accepted": "Akzeptiere zuerst die Regeln für die Arbeit mit Kontakten.",
+    "not_caretaker": "Diese Person wird von einem anderen Partner betreut.",
+    "contact_confirmed": "Eine bestätigte Karteikarte können nur die Person selbst oder der SuperAdministrator löschen.",
+    "contact_anonymized": "Die Daten dieser Person wurden gelöscht."
   },
   "mailing": {
     "title": "Organisations-Mailing",

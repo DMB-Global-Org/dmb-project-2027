@@ -148,6 +148,20 @@
       "when": 1798577799256,
       "tag": "0020_graceful_abomination",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798675183391,
+      "tag": "0021_naive_silver_sable",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798675184623,
+      "tag": "0022_seed_interests",
+      "breakpoints": true
     }
   ]
 }

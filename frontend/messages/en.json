@@ -286,7 +286,11 @@
     "recommender_not_active": "The sponsor must have an active account.",
     "recommender_removed": "This sponsor was removed from the structure.",
     "profile_incomplete": "The account can be activated only after the holder completes the profile.",
-    "profile_locked": "The profile is waiting for the activation and cannot be changed now."
+    "profile_locked": "The profile is waiting for the activation and cannot be changed now.",
+    "rules_not_accepted": "Accept the rules for working with contacts first.",
+    "not_caretaker": "Another Partner looks after this person.",
+    "contact_confirmed": "Only the person or the SuperAdministrator can delete a confirmed record.",
+    "contact_anonymized": "This person's data has been deleted."
   },
   "mailing": {
     "title": "Organizational mailing",

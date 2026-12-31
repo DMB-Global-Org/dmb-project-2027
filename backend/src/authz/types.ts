@@ -42,6 +42,15 @@ export interface TargetFacts {
   secondFactorEnabled: boolean;
 }
 
+/** Facts about a Contact or Customer (decisions 134-150). */
+export interface ContactFacts {
+  /** The actor is the Partner who works with the person. */
+  isCaretaker: boolean;
+  /** The person confirmed their e-mail (decision 136). */
+  confirmed: boolean;
+  anonymized: boolean;
+}
+
 /** The sponsor named in an invitation. */
 export interface InviteRecommenderFacts {
   /** The actor is the recommender or stands above them in the same organization. */
@@ -80,7 +89,12 @@ export type Action =
   | 'MANAGE_IMPORT_WAITING'
   | 'SEND_ACCOUNT_SETUP'
   | 'CHANGE_ACCOUNT_EMAIL'
-  | 'RESET_SECOND_FACTOR';
+  | 'RESET_SECOND_FACTOR'
+  | 'CONTACT_CREATE'
+  | 'CONTACT_VIEW'
+  | 'CONTACT_UPDATE'
+  | 'CONTACT_DELETE'
+  | 'MANAGE_CONTACT_SETTINGS';
 
 export type Request =
   | { action: 'INVITE'; recommender: InviteRecommenderFacts }
@@ -108,6 +122,14 @@ export type Request =
       newRecommender: NewRecommenderFacts;
     }
   | { action: 'SEND_ORG_MAILING' }
+  // Adding a person to the records, by hand or through the own QR form.
+  | { action: 'CONTACT_CREATE'; rulesAccepted: boolean }
+  | {
+      action: 'CONTACT_VIEW' | 'CONTACT_UPDATE' | 'CONTACT_DELETE';
+      contact: ContactFacts;
+    }
+  // Data controller, consent texts, catalog of interests.
+  | { action: 'MANAGE_CONTACT_SETTINGS' }
   | { action: 'VIEW_STRUCTURE' }
   // The actor is the account that created the invitation.
   | { action: 'REVOKE_INVITATION'; isInviter: boolean }
@@ -137,7 +159,12 @@ export type DenyReason =
   | 'recommender_removed'
   | 'profile_incomplete'
   // The completed profile of an account awaiting activation is read-only (decision 117).
-  | 'profile_locked';
+  | 'profile_locked'
+  // Contacts (decisions 141, 142 and 148).
+  | 'rules_not_accepted'
+  | 'not_caretaker'
+  | 'contact_confirmed'
+  | 'contact_anonymized';
 
 export type Decision =
   { allowed: true } | { allowed: false; reason: DenyReason };

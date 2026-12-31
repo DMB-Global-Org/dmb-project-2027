@@ -4,6 +4,7 @@ import { isAccessRole } from './roles.js';
 import type {
   Action,
   Actor,
+  ContactFacts,
   Decision,
   InviteRecommenderFacts,
   NewRecommenderFacts,
@@ -23,7 +24,10 @@ const PERSONAS: readonly Persona[] = [
   'SUPER_ADMINISTRATOR',
 ];
 
-const actorOf = (persona: Persona, state: Actor['state'] = 'ACTIVE'): Actor => ({
+const actorOf = (
+  persona: Persona,
+  state: Actor['state'] = 'ACTIVE',
+): Actor => ({
   accountId: 'actor',
   role:
     persona === 'ADMINISTRATOR'
@@ -81,6 +85,13 @@ const newRecommender = (
   ...inviteRecommender(),
   sameOrgAsTarget: true,
   isTargetOrInTargetSubtree: false,
+  ...over,
+});
+
+const contactFacts = (over: Partial<ContactFacts> = {}): ContactFacts => ({
+  isCaretaker: true,
+  confirmed: false,
+  anonymized: false,
   ...over,
 });
 
@@ -513,7 +524,11 @@ describe('roles (decisions 64, 70 and 122)', () => {
       for (const role of ['PLATINUM', 'ADMINISTRATOR'] as const) {
         expect(
           reasonOf(
-            change(actorOf(role), 'EMERALD', rootBelow({ actorIsAboveOrg: false })),
+            change(
+              actorOf(role),
+              'EMERALD',
+              rootBelow({ actorIsAboveOrg: false }),
+            ),
           ),
         ).toBe('not_in_scope');
       }
@@ -534,9 +549,9 @@ describe('roles (decisions 64, 70 and 122)', () => {
 
     it('Emerald and Diamond are not given to anybody else', () => {
       for (const newRole of ['EMERALD', 'DIAMOND'] as const) {
-        expect(
-          reasonOf(change(actorOf('SUPER_ADMINISTRATOR'), newRole)),
-        ).toBe('role_not_assignable');
+        expect(reasonOf(change(actorOf('SUPER_ADMINISTRATOR'), newRole))).toBe(
+          'role_not_assignable',
+        );
       }
     });
 
@@ -563,9 +578,9 @@ describe('the Administrator flag (decision 122)', () => {
     const actor = actorOf('SUPER_ADMINISTRATOR');
     expect(ok(set(actor, outsideTarget()))).toBe(true);
     expect(ok(set(actor, rootBelow()))).toBe(true);
-    expect(ok(set(actor, outsideTarget({ isAdministrator: true }), false))).toBe(
-      true,
-    );
+    expect(
+      ok(set(actor, outsideTarget({ isAdministrator: true }), false)),
+    ).toBe(true);
   });
 
   it('a Platinum sets and clears it for any other account of their organization', () => {
@@ -578,11 +593,11 @@ describe('the Administrator flag (decision 122)', () => {
   });
 
   it('a Platinum cannot set it on another Platinum (the root of an organization)', () => {
-    expect(reasonOf(set(actorOf('PLATINUM'), rootBelow()))).toBe('not_in_scope');
+    expect(reasonOf(set(actorOf('PLATINUM'), rootBelow()))).toBe(
+      'not_in_scope',
+    );
     expect(
-      reasonOf(
-        set(actorOf('PLATINUM'), downlineTarget({ isOrgRoot: true })),
-      ),
+      reasonOf(set(actorOf('PLATINUM'), downlineTarget({ isOrgRoot: true }))),
     ).toBe('root_locked');
   });
 
@@ -596,10 +611,14 @@ describe('the Administrator flag (decision 122)', () => {
 
   it('nobody sets it on themselves, and a no-op is refused', () => {
     expect(
-      reasonOf(set(actorOf('SUPER_ADMINISTRATOR'), downlineTarget({ isSelf: true }))),
+      reasonOf(
+        set(actorOf('SUPER_ADMINISTRATOR'), downlineTarget({ isSelf: true })),
+      ),
     ).toBe('self');
     expect(
-      reasonOf(set(actorOf('PLATINUM'), downlineTarget({ isAdministrator: true }))),
+      reasonOf(
+        set(actorOf('PLATINUM'), downlineTarget({ isAdministrator: true })),
+      ),
     ).toBe('invalid_state');
   });
 
@@ -1078,6 +1097,11 @@ describe('completeness', () => {
         action: 'RESET_SECOND_FACTOR',
         target: downlineTarget({ secondFactorEnabled: true }),
       },
+      CONTACT_CREATE: { action: 'CONTACT_CREATE', rulesAccepted: true },
+      CONTACT_VIEW: { action: 'CONTACT_VIEW', contact: contactFacts() },
+      CONTACT_UPDATE: { action: 'CONTACT_UPDATE', contact: contactFacts() },
+      CONTACT_DELETE: { action: 'CONTACT_DELETE', contact: contactFacts() },
+      MANAGE_CONTACT_SETTINGS: { action: 'MANAGE_CONTACT_SETTINGS' },
     };
 
     for (const request of Object.values(everything)) {
@@ -1222,14 +1246,16 @@ describe('correcting the e-mail before a password is set (decision 108)', () => 
 
   it('stays inside the scope of the role', () => {
     expect(ok(change(actorOf('PLATINUM'), { sameOrg: false }))).toBe(false);
-    expect(ok(change(actorOf('ADMINISTRATOR'), { actorIsAncestor: false }))).toBe(
-      false,
-    );
+    expect(
+      ok(change(actorOf('ADMINISTRATOR'), { actorIsAncestor: false })),
+    ).toBe(false);
   });
 
   it('ends once the holder has a password', () => {
     expect(
-      reasonOf(change(actorOf('SUPER_ADMINISTRATOR'), { awaitingSetup: false })),
+      reasonOf(
+        change(actorOf('SUPER_ADMINISTRATOR'), { awaitingSetup: false }),
+      ),
     ).toBe('invalid_state');
   });
 
@@ -1300,9 +1326,14 @@ describe('can: RESET_SECOND_FACTOR', () => {
   const reset = (persona: Persona, facts: TargetFacts) =>
     can(actorOf(persona), { action: 'RESET_SECOND_FACTOR', target: facts });
 
-  it.each(PERSONAS)('lets %s reset somebody in their own downline', (persona) => {
-    expect(reset(persona, downlineTarget(enabled))).toEqual({ allowed: true });
-  });
+  it.each(PERSONAS)(
+    'lets %s reset somebody in their own downline',
+    (persona) => {
+      expect(reset(persona, downlineTarget(enabled))).toEqual({
+        allowed: true,
+      });
+    },
+  );
 
   it.each(PERSONAS)('%s outside their scope', (persona) => {
     expect(reset(persona, outsideTarget(enabled)).allowed).toBe(
@@ -1337,5 +1368,95 @@ describe('can: RESET_SECOND_FACTOR', () => {
         target: downlineTarget(enabled),
       }).allowed,
     ).toBe(false);
+  });
+});
+
+describe('contacts (decisions 141, 142 and 148)', () => {
+  const PARTNERS = PERSONAS.filter((p) => p !== 'SUPER_ADMINISTRATOR');
+  const superAdmin = actorOf('SUPER_ADMINISTRATOR');
+  const onContact = [
+    'CONTACT_VIEW',
+    'CONTACT_UPDATE',
+    'CONTACT_DELETE',
+  ] as const;
+
+  describe.each(PARTNERS)('%s', (persona) => {
+    const actor = actorOf(persona);
+
+    it('adds people once the rules are accepted', () => {
+      expect(
+        ok(can(actor, { action: 'CONTACT_CREATE', rulesAccepted: true })),
+      ).toBe(true);
+      expect(
+        reasonOf(
+          can(actor, { action: 'CONTACT_CREATE', rulesAccepted: false }),
+        ),
+      ).toBe('rules_not_accepted');
+    });
+
+    it('uses and deletes an unconfirmed contact in their care', () => {
+      for (const action of onContact) {
+        expect(ok(can(actor, { action, contact: contactFacts() }))).toBe(true);
+      }
+    });
+
+    it("sees nothing of somebody else's contact, whatever the role", () => {
+      for (const action of onContact) {
+        const contact = contactFacts({ isCaretaker: false });
+        expect(reasonOf(can(actor, { action, contact }))).toBe('not_caretaker');
+      }
+    });
+
+    it('keeps a confirmed record', () => {
+      const contact = contactFacts({ confirmed: true });
+      expect(ok(can(actor, { action: 'CONTACT_UPDATE', contact }))).toBe(true);
+      expect(reasonOf(can(actor, { action: 'CONTACT_DELETE', contact }))).toBe(
+        'contact_confirmed',
+      );
+    });
+
+    it('does not manage the settings', () => {
+      expect(reasonOf(can(actor, { action: 'MANAGE_CONTACT_SETTINGS' }))).toBe(
+        'insufficient_role',
+      );
+    });
+  });
+
+  it('lets the SuperAdministrator use any record and the settings', () => {
+    const contact = contactFacts({ isCaretaker: false, confirmed: true });
+    for (const action of onContact) {
+      expect(ok(can(superAdmin, { action, contact }))).toBe(true);
+    }
+    expect(ok(can(superAdmin, { action: 'MANAGE_CONTACT_SETTINGS' }))).toBe(
+      true,
+    );
+  });
+
+  it('gives the SuperAdministrator no contacts of their own', () => {
+    expect(
+      reasonOf(
+        can(superAdmin, { action: 'CONTACT_CREATE', rulesAccepted: true }),
+      ),
+    ).toBe('role_not_assignable');
+  });
+
+  it('leaves nothing to do with an anonymized record', () => {
+    const contact = contactFacts({ anonymized: true });
+    for (const action of onContact) {
+      expect(reasonOf(can(superAdmin, { action, contact }))).toBe(
+        'contact_anonymized',
+      );
+    }
+  });
+
+  it('needs an activated account', () => {
+    expect(
+      reasonOf(
+        can(actorOf('SILVER', 'PENDING_ACTIVATION'), {
+          action: 'CONTACT_CREATE',
+          rulesAccepted: true,
+        }),
+      ),
+    ).toBe('actor_not_active');
   });
 });

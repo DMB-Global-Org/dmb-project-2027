@@ -286,7 +286,11 @@
     "recommender_not_active": "Rekomendujący musi mieć aktywne konto.",
     "recommender_removed": "Ten rekomendujący został usunięty ze struktury.",
     "profile_incomplete": "Konto można aktywować dopiero po uzupełnieniu profilu przez właściciela.",
-    "profile_locked": "Profil czeka na aktywację i nie można go teraz zmienić."
+    "profile_locked": "Profil czeka na aktywację i nie można go teraz zmienić.",
+    "rules_not_accepted": "Najpierw zaakceptuj zasady pracy z kontaktami.",
+    "not_caretaker": "Tą osobą opiekuje się inny Partner.",
+    "contact_confirmed": "Potwierdzoną kartotekę może usunąć tylko sama osoba albo SuperAdministrator.",
+    "contact_anonymized": "Dane tej osoby zostały usunięte."
   },
   "mailing": {
     "title": "Mailing organizacyjny",

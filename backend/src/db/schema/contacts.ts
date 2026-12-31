@@ -1,0 +1,236 @@
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { accounts } from './accounts.js';
+import { appSchema } from './app.schema.js';
+
+// Contacts and customers (decisions 134-150). One record per person, shared by
+// all organizations (rule 7); who sees it is decided by care, not by structure.
+
+export const CONTACT_STAGES = ['CONTACT', 'CUSTOMER', 'PARTNER'] as const;
+export type ContactStage = (typeof CONTACT_STAGES)[number];
+
+export const CONSENT_TEXT_KINDS = [
+  'REGULATIONS',
+  'DATA_NOTICE',
+  'MARKETING_EMAIL',
+  'MARKETING_PARTNER',
+  'PARTNER_RULES',
+] as const;
+export type ConsentTextKind = (typeof CONSENT_TEXT_KINDS)[number];
+
+export const CONSENT_CHANNELS = [
+  'FORM_QR',
+  'FORM_GUEST',
+  'SELF_SERVICE',
+] as const;
+export type ConsentChannel = (typeof CONSENT_CHANNELS)[number];
+
+const createdAt = () =>
+  timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
+const at = (name: string) => timestamp(name, { withTimezone: true });
+
+export const contacts = appSchema.table(
+  'contacts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Null only after anonymization.
+    firstName: text('first_name'),
+    // A quick entry has no last name, and an e-mail or a phone (decision 137).
+    lastName: text('last_name'),
+    email: text('email'),
+    phone: text('phone'),
+    locale: text('locale').notNull().default('pl'),
+    stage: text('stage').$type<ContactStage>().notNull().default('CONTACT'),
+    // The Partner who works with the person; only they see the data (142).
+    caretakerAccountId: uuid('caretaker_account_id').references(
+      () => accounts.id,
+    ),
+    createdByAccountId: uuid('created_by_account_id').references(
+      () => accounts.id,
+    ),
+    // The account of a contact who became a Partner.
+    accountId: uuid('account_id').references(() => accounts.id),
+    amwayCustomerNumber: text('amway_customer_number'),
+    amwayCustomerCountry: text('amway_customer_country'),
+    ageConfirmedAt: at('age_confirmed_at'),
+    // The click in the thank-you e-mail (decision 136).
+    confirmedAt: at('confirmed_at'),
+    anonymizedAt: at('anonymized_at'),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    unique('contacts_email_key').on(t.email),
+    index('contacts_caretaker_idx').on(t.caretakerAccountId),
+    index('contacts_phone_idx').on(t.phone),
+    unique('contacts_account_key').on(t.accountId),
+    check('contacts_email_lowercase', sql`${t.email} = lower(${t.email})`),
+    check(
+      'contacts_stage',
+      sql`${t.stage} in ('CONTACT', 'CUSTOMER', 'PARTNER')`,
+    ),
+    check(
+      'contacts_reachable',
+      sql`${t.anonymizedAt} is not null or (${t.firstName} is not null and (${t.email} is not null or ${t.phone} is not null))`,
+    ),
+    check(
+      'contacts_amway_number_pair',
+      sql`(${t.amwayCustomerNumber} is null) = (${t.amwayCustomerCountry} is null)`,
+    ),
+  ],
+);
+
+/** Catalog of interest areas; items are switched off, never deleted (148). */
+export const interests = appSchema.table(
+  'interests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    position: integer('position').notNull(),
+    deactivatedAt: at('deactivated_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [unique('interests_name_key').on(t.name)],
+);
+
+export const contactInterests = appSchema.table(
+  'contact_interests',
+  {
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => contacts.id, { onDelete: 'cascade' }),
+    interestId: uuid('interest_id')
+      .notNull()
+      .references(() => interests.id),
+  },
+  (t) => [primaryKey({ columns: [t.contactId, t.interestId] })],
+);
+
+/** Versions of regulations and consent texts; a version never changes (138). */
+export const consentTexts = appSchema.table(
+  'consent_texts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kind: text('kind').$type<ConsentTextKind>().notNull(),
+    version: integer('version').notNull(),
+    // Text per locale: { pl, de, en }.
+    content: jsonb('content').$type<Record<string, string>>().notNull(),
+    createdByAccountId: uuid('created_by_account_id').references(
+      () => accounts.id,
+    ),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('consent_texts_kind_version_key').on(t.kind, t.version),
+    check(
+      'consent_texts_kind',
+      sql`${t.kind} in ('REGULATIONS', 'DATA_NOTICE', 'MARKETING_EMAIL', 'MARKETING_PARTNER', 'PARTNER_RULES')`,
+    ),
+  ],
+);
+
+export const consents = appSchema.table(
+  'consents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => contacts.id, { onDelete: 'cascade' }),
+    textId: uuid('text_id')
+      .notNull()
+      .references(() => consentTexts.id),
+    channel: text('channel').$type<ConsentChannel>().notNull(),
+    givenAt: timestamp('given_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    withdrawnAt: at('withdrawn_at'),
+  },
+  (t) => [
+    index('consents_contact_idx').on(t.contactId),
+    check(
+      'consents_channel',
+      sql`${t.channel} in ('FORM_QR', 'FORM_GUEST', 'SELF_SERVICE')`,
+    ),
+  ],
+);
+
+/** A Partner accepted the rules before their first contact (decision 148). */
+export const partnerRuleAcceptances = appSchema.table(
+  'partner_rule_acceptances',
+  {
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    textId: uuid('text_id')
+      .notNull()
+      .references(() => consentTexts.id),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.accountId, t.textId] })],
+);
+
+/**
+ * The permanent, revocable code behind a Partner's QR form (decision 136). It
+ * is public by nature (printed), so it is stored as it is, to be shown again.
+ */
+export const contactFormLinks = appSchema.table(
+  'contact_form_links',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    createdAt: createdAt(),
+    revokedAt: at('revoked_at'),
+  },
+  (t) => [
+    unique('contact_form_links_code_key').on(t.code),
+    uniqueIndex('contact_form_links_active_key')
+      .on(t.accountId)
+      .where(sql`${t.revokedAt} is null`),
+  ],
+);
+
+/**
+ * The key that seals a person's data in the system log (decision 150). The
+ * log cannot be changed, so anonymization deletes this row instead.
+ */
+export const contactKeys = appSchema.table('contact_keys', {
+  contactId: uuid('contact_id')
+    .primaryKey()
+    .references(() => contacts.id, { onDelete: 'cascade' }),
+  key: text('key').notNull(),
+  createdAt: createdAt(),
+});
+
+/** Settings the SuperAdministrator edits, e.g. the data controller (145). */
+export const appSettings = appSchema.table('app_settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedByAccountId: uuid('updated_by_account_id').references(
+    () => accounts.id,
+  ),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+export type ContactRow = typeof contacts.$inferSelect;
