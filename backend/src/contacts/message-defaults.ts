@@ -7,6 +7,7 @@ export const PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
   CONFIRMATION: [...COMMON, 'link', 'myData'],
   INFO: [...COMMON, 'link', 'myData'],
   ACCESS: [...COMMON, 'link'],
+  CARETAKER_CHANGE: [...COMMON, 'link', 'myData'],
 };
 
 /**
@@ -17,6 +18,7 @@ export const REQUIRED_PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
   CONFIRMATION: ['company', 'companyEmail', 'link', 'myData'],
   INFO: ['company', 'companyEmail', 'link', 'myData'],
   ACCESS: ['company', 'companyEmail', 'link'],
+  CARETAKER_CHANGE: ['company', 'companyEmail', 'link', 'myData'],
 };
 
 /** Draft wording, used until the SuperAdministrator saves their own. */
@@ -123,6 +125,44 @@ export const DEFAULT_MESSAGES: Record<
         'open this link to see and change your data:\n{link}',
         'The link works for one hour. By opening it you confirm this e-mail address. If you did not ask for it, ignore this message.',
         'The data controller is {company}, address: {companyEmail}.',
+      ].join('\n\n'),
+    },
+  },
+  CARETAKER_CHANGE: {
+    pl: {
+      subject: 'Czy zmieniasz opiekuna w dMb Global?',
+      body: [
+        'Cześć {firstName},',
+        'wypełniono formularz, z którego wynika, że chcesz teraz współpracować z {partnerName}.',
+        'Jeśli tak, potwierdź zmianę, otwierając ten link:\n{link}',
+        'Link działa przez 30 dni. Bez potwierdzenia nic się nie zmieni. Jeśli to nie Ty, zignoruj tę wiadomość.',
+        'Administratorem Twoich danych jest {company}.',
+        'Dane i zgody możesz zmienić albo usunąć tutaj:\n{myData}',
+        'Możesz też napisać na adres {companyEmail}.',
+      ].join('\n\n'),
+    },
+    de: {
+      subject: 'Möchtest du deine Betreuung bei dMb Global wechseln?',
+      body: [
+        'Hallo {firstName},',
+        'ein ausgefülltes Formular besagt, dass du jetzt mit {partnerName} zusammenarbeiten möchtest.',
+        'Wenn das stimmt, bestätige den Wechsel über diesen Link:\n{link}',
+        'Der Link ist 30 Tage gültig. Ohne Bestätigung ändert sich nichts. Wenn du das nicht warst, ignoriere diese Nachricht.',
+        'Verantwortlich für deine Daten ist {company}.',
+        'Daten und Einwilligungen kannst du hier ändern oder löschen:\n{myData}',
+        'Du kannst auch an {companyEmail} schreiben.',
+      ].join('\n\n'),
+    },
+    en: {
+      subject: 'Are you changing who looks after you at dMb Global?',
+      body: [
+        'Hi {firstName},',
+        'a form was filled in saying that you now want to work with {partnerName}.',
+        'If so, confirm the change by opening this link:\n{link}',
+        'The link works for 30 days. Without confirmation nothing changes. If this was not you, ignore this message.',
+        'The data controller is {company}.',
+        'You can change or delete your data and consents here:\n{myData}',
+        'You can also write to {companyEmail}.',
       ].join('\n\n'),
     },
   },

@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – decision log and context
 
-Status as of 31.12.2026 · Marek Kustosz
+Status as of 01.01.2027 · Marek Kustosz
 
 History of the arrangements from the conversations about the specification (20.10–01.11.2026). The current description of the features is in `docs/en/specyfikacja-en.md`; this file explains where the decisions came from and which ones were superseded.
 
@@ -222,6 +222,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 159. (social media profiles, 31.12.2026; decided by Marek; points 2–4 are working assumptions to be confirmed) 1) A Partner and a Contact/Customer may have profile addresses saved: TikTok, X, Instagram, Facebook, LinkedIn; next to a saved address an icon opens it in a new tab. Partners edit their own under "My profile → Social media", and the care Partner edits a Contact's on their card. 2) Only addresses in the domains of the given service are accepted; they are stored as https. 3) A Partner's addresses are visible to the same people who see their phone number (the account page under "Structure"), and nobody else changes them; the profile lock of decision 117 applies. 4) These fields are not in the registration form, the quick entry or the Contact's "My data". Anonymizing a Contact removes the addresses, and in the log they are encrypted like the other data.
 160. (stage 2, 31.12.2026; decided by Marek; supplements 134, 140, 143 and 147) 1) Order: event history, then the change of care Partner, then editing the remaining e-mails; anonymization after 3 years comes later. 2) Only events that took place are recorded: today's date or an earlier one. 3) Recording an event does not change the person's stage; the Partner changes Contact to Customer on the card. 4) When a person who has a care Partner fills in another Partner's form, nothing changes by itself: the new Partner is told and may send a proposal of change, and the person decides.
 161. (event history, 31.12.2026; decided by Marek; supplements 143, 144 and 160) 1) Only the current care Partner adds an event, also for a person at the Partner stage; they correct and delete only their own entries. 2) After a change of care Partner the new one sees the others' events without names and cannot change them. 3) The person sees the whole history with the Partner's name under "My data". 4) The SuperAdministrator only reads. 5) For QMRA a missing "consent for the test" is shown in red on the card and can be ticked later; this is the only reminder, no e-mails. 6) After anonymization the events stay with the anonymized record.
+162. (change of care Partner on the client's initiative, 01.01.2027; decided by Marek; changes 140, 149 and 160 point 4) 1) A Partner does not propose a change and cannot force one: there are no proposals, no 3 days and no move without consent. Initiative and execution always belong to the client. 2) The client fills in the new Partner's form and confirms the change with a link from an e-mail; without the click nothing changes. 3) The care Partner can still hand a Contact over themselves, naming the Partner by e-mail address.
 
 ## Open items
 

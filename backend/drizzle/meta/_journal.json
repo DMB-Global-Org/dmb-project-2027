@@ -225,6 +225,13 @@
       "when": 1798756458363,
       "tag": "0031_light_hannibal_king",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798759346209,
+      "tag": "0032_tan_winter_soldier",
+      "breakpoints": true
     }
   ]
 }

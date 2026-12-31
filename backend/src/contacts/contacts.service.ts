@@ -503,6 +503,7 @@ export class ContactsService {
     const rows = await this.db
       .select({
         id: contactDepartures.id,
+        contactId: contacts.id,
         firstName: contacts.firstName,
         lastName: contacts.lastName,
         createdAt: contactDepartures.createdAt,
@@ -517,8 +518,26 @@ export class ContactsService {
         ),
       )
       .orderBy(desc(contactDepartures.createdAt));
+    const own = rows.length
+      ? await this.db
+          .select()
+          .from(contactEvents)
+          .where(
+            and(
+              eq(contactEvents.partnerAccountId, auth.accountId),
+              inArray(
+                contactEvents.contactId,
+                rows.map((r) => r.contactId),
+              ),
+            ),
+          )
+          .orderBy(desc(contactEvents.happenedOn))
+      : [];
     return rows.map((r) => ({
       id: r.id,
+      events: own
+        .filter((e) => e.contactId === r.contactId)
+        .map((e) => ({ kind: e.kind, happenedOn: e.happenedOn })),
       name: [r.firstName, r.lastName].filter(Boolean).join(' '),
       createdAt: r.createdAt,
     }));

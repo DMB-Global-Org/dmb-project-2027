@@ -62,6 +62,10 @@ enum AccountState {
   PENDING_ACTIVATION
 }
 
+type CaretakerChangeOffer {
+  partnerName: String!
+}
+
 input CompleteAccountSetupInput {
   email: String!
   password: String!
@@ -122,8 +126,14 @@ type ContactConsent {
 
 type ContactDeparture {
   createdAt: DateTime!
+  events: [ContactDepartureEvent!]!
   id: ID!
   name: String!
+}
+
+type ContactDepartureEvent {
+  happenedOn: String!
+  kind: String!
 }
 
 type ContactEvent {
@@ -359,6 +369,7 @@ type MessageText {
 }
 
 type Mutation {
+  acceptCaretakerChange(token: String!): Boolean!
   acceptPartnerRules(textId: ID!): Boolean!
   activateAccount(id: ID!): AccountNode!
   addContactEvent(contactId: ID!, input: ContactEventInput!): Boolean!
@@ -544,6 +555,7 @@ type PublicContactForm {
 type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
+  caretakerChange(token: String!): CaretakerChangeOffer
   contactForm(code: String!): PublicContactForm
   contactSettings: ContactSettings!
   contactsOverview: ContactsOverview!

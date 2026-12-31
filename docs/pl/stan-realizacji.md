@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 31.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 01.01.2027. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -58,7 +58,7 @@ Sprawdzone testami (473 jednostkowe, 398 integracyjnych), lintem i buildem. **Ni
 
 Przed wdrożeniem: przegląd treści zgód i wiadomości przez prawnika, decyzja właściciela o rozpoczęciu wysyłek, kroki z `docs/pl/wdrozenie.md`.
 
-Etap 2 (nie zaczęty): zmiana opiekuna z przekazaniem, historia zdarzeń (w tym „zgoda na test” QMRA), edycja dotychczasowych wiadomości, anonimizacja po 3 latach.
+Etap 2 (w toku; od 01.01.2027): zrobione, jeszcze niewdrożone: historia zdarzeń BOM, POM i QMRA ze „zgodą na test” (decyzje 160–161) i zmiana opiekuna potwierdzana przez osobę (decyzja 162). Zostało: przekazanie Kontaktu przez opiekuna, przepięcie przez Platynę przy blokadzie, e-maile do Partnerów o zmianie (149), edycja dotychczasowych wiadomości, anonimizacja po 3 latach.
 
 ## Wycięte lub odroczone
 

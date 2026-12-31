@@ -244,7 +244,7 @@ export class SelfService {
       .from(contactEmailTokens)
       .where(eq(contactEmailTokens.tokenHash, hashToken(token)));
     const limit = Date.now() - ACCESS_MINUTES * 60 * 1000;
-    if (!link || link.purpose === 'CONFIRM') return null;
+    if (link?.purpose !== 'ACCESS' && link?.purpose !== 'EMAIL') return null;
     if (link.createdAt.getTime() < limit) return null;
     const [row] = await tx
       .select()

@@ -160,6 +160,15 @@ export class ContactCard {
   partnerCountries!: string[];
 }
 
+@ObjectType()
+export class ContactDepartureEvent {
+  @Field()
+  kind!: string;
+
+  @Field()
+  happenedOn!: string;
+}
+
 /** A person who registered under another sponsor (decision 151). */
 @ObjectType()
 export class ContactDeparture {
@@ -168,6 +177,10 @@ export class ContactDeparture {
 
   @Field()
   name!: string;
+
+  /** The events the caller recorded themselves (decision 143). */
+  @Field(() => [ContactDepartureEvent])
+  events!: ContactDepartureEvent[];
 
   @Field(() => Date)
   createdAt!: Date;

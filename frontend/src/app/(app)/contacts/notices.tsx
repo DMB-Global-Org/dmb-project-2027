@@ -32,7 +32,23 @@ export function Notices({
   const notices = [
     ...departures.map((d) => ({
       ...d,
-      text: t("departed", { name: d.name }),
+      text: [
+        t("departed", { name: d.name }),
+        d.events.length > 0 &&
+          t("departedEvents", {
+            events: d.events
+              .map(
+                (e) =>
+                  `${e.kind} ${format.dateTime(new Date(e.happenedOn), {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  })}`,
+              )
+              .join(", "),
+          }),
+      ]
+        .filter(Boolean)
+        .join(" "),
       mutation: DISMISS_DEPARTURE_MUTATION,
     })),
     ...formNotices.map((n) => ({

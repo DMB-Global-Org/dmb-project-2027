@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – preliminary specification
 
-Status as of 31.12.2026 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
+Status as of 01.01.2027 · Marek Kustosz. First version: 01.11.2026 (after the feature description of 30.10.2026). Copied into the repository on 19.11.2026; supplemented on 19–20.11.2026 with decisions 62–81, then on an ongoing basis until 29.12.2026.
 
 Live working version: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event Storming board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -215,9 +215,9 @@ Agreed on 30–31.12.2026 (decisions 134–147). Built in two stages, with no fi
 - The same person is recognized by e-mail. A matching phone alone only gives a warning; entries are merged once an e-mail is given.
 - An e-mail belonging to a Partner: the message "this person is already a Partner in dMb" and nothing changes. The mechanism applies only to Contacts and Customers.
 - Before the transfer the new Partner sees only what they entered themselves.
-- The new Partner learns that the person is already in dMb (without the name of the current care Partner) and may send them a proposal to change. They may work together at once.
-- An explicit "I stay" wins. With no answer after 3 days the new Partner may force the transfer, confirming that they are talking to the person and that the person wants to work with them. The person gets an e-mail and can undo the transfer with one click. Everything is logged.
-- **E-mails on a change of care Partner** (decision 149): in the setting "Who receives an e-mail when a Contact or Customer changes care Partner?" the SuperAdministrator ticks any of: Previous Partner (no by default), New Partner (yes by default), Contact / Customer (no by default). Whatever is ticked, the person gets the proposal to change and the information on a forced transfer with undo. Information inside the application (new and inherited Contacts, the trace at the previous Partner) is always there. Changes of the setting are logged. The setting also covers a Customer moving into the structure as a Partner.
+- Only the person starts and carries out a change (decision 162): they fill in the new Partner's form and confirm the change with a link from an e-mail (valid for 30 days). A Partner proposes nothing and cannot force a transfer. Until then the new Partner only learns that the person is already in dMb, without the name of the current care Partner.
+- After the confirmation the new care Partner sees the record and the event history without names, the previous one only first and last name and their own events. The consents of the new form are added. Another Partner's quick entry changes nothing. Everything is logged.
+- **E-mails on a change of care Partner** (decision 149): in the setting "Who receives an e-mail when a Contact or Customer changes care Partner?" the SuperAdministrator ticks any of: Previous Partner (no by default), New Partner (yes by default), Contact / Customer (no by default). Whatever is ticked, the person gets the e-mail with the link confirming the change. Information inside the application (new and inherited Contacts, the trace at the previous Partner) is always there. Changes of the setting are logged. The setting also covers a Customer moving into the structure as a Partner.
 - The care Partner may hand a Contact over to another Partner; the new care Partner is notified, not the person.
 - The care Partner may delete only an unconfirmed entry. A confirmed record is deleted by the person or the SuperAdministrator.
 - When a care Partner's account is removed, their Contacts pass to their sponsor; the people are not notified, and the new care Partner is told that they inherited them. When the account is blocked they stay, and the Platinum may reassign them.
@@ -282,7 +282,7 @@ Shared data is in the main schema, and every Platinum structure has its own Post
 | Contact (person record) | main | first name, last name, e-mail, phone, stage (Contact, Customer, Partner), care Partner, e-mail confirmation (date), Amway customer number and country (optional), interests, social media profile addresses (decision 159) |
 | Event | main | Contact, kind (BOM, POM, QMRA), date, Partner; for QMRA "consent for the test – present" |
 | Interest (catalog) | main | name, active |
-| Change of care Partner | main | Contact, previous and new Partner, way (consent, forced, hand-over, inheritance), dates of proposal, answer and undo |
+| Change of care Partner | main | Contact, previous and new Partner, way (confirmation by the person, hand-over, inheritance), date |
 | Message and regulation text | main | kind, language, version, subject and content, who changed it and when |
 | System log | main | every operation in the application: who, when, what they did, on which object, value before and after, IP address, browser and system (User-Agent header) |
 | Consent | main | Contact, consent type, text version, date, channel, withdrawal |

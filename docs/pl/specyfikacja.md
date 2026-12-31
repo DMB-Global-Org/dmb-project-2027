@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – specyfikacja wstępna
 
-Stan na 31.12.2026 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 30.12.2026.
+Stan na 01.01.2027 · Marek Kustosz. Pierwsza wersja: 01.11.2026 (po opisie funkcjonalności z 30.10.2026). Skopiowano do repozytorium 19.11.2026; uzupełniono 19–20.11.2026 o decyzje 62–81, a później na bieżąco do 30.12.2026.
 
 Wersja robocza na żywo: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Tablica Event Storming: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -213,9 +213,9 @@ Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, be
 - Tę samą osobę rozpoznaje e-mail. Sam zgodny telefon daje tylko ostrzeżenie; wpisy łączymy po podaniu e-maila.
 - E-mail należący do Partnera: komunikat „ta osoba jest już Partnerem w dMb” i nic się nie zmienia. Mechanizm dotyczy tylko Kontaktów i Klientów.
 - Przed przepięciem nowy Partner widzi tylko to, co sam wpisał.
-- Nowy Partner dowiaduje się, że osoba jest już w dMb (bez nazwiska dotychczasowego opiekuna), i może wysłać jej propozycję zmiany. Współpracować może od razu.
-- Wyraźna odpowiedź „zostaję” wygrywa. Przy braku odpowiedzi po 3 dniach nowy Partner może wymusić przepięcie, potwierdzając, że rozmawia z tą osobą i że chce ona z nim współpracować. Osoba dostaje e-mail i może cofnąć przepięcie jednym kliknięciem. Wszystko jest w logu.
-- **E-maile o zmianie opiekuna** (decyzja 149): SuperAdministrator zaznacza w ustawieniu „Kto otrzymuje e-mail, gdy Kontakt lub Klient zmienia opiekuna?” dowolne z: Poprzedni Partner (domyślnie nie), Nowy Partner (domyślnie tak), Kontakt / Klient (domyślnie nie). Niezależnie od zaznaczeń osoba dostaje propozycję zmiany oraz informację o wymuszonym przepięciu z cofnięciem. Informacje w aplikacji (nowe i odziedziczone Kontakty, ślad u poprzedniego Partnera) są zawsze. Zmiany ustawienia trafiają do logu. Ustawienie obejmuje też przejście Klienta do struktury jako Partnera.
+- Zmianę zaczyna i wykonuje wyłącznie osoba (decyzja 162): wypełnia formularz nowego Partnera i potwierdza zmianę linkiem z e-maila (ważny 30 dni). Partner niczego nie proponuje i nie może wymusić przepięcia. Nowy Partner widzi od razu tylko informację, że osoba jest już w dMb, bez nazwiska dotychczasowego opiekuna.
+- Po potwierdzeniu nowy opiekun widzi kartotekę i historię zdarzeń bez nazwisk, a poprzedni tylko imię, nazwisko i własne zdarzenia. Zgody z nowego formularza są dopisywane. Szybki wpis innego Partnera niczego nie zmienia. Wszystko jest w logu.
+- **E-maile o zmianie opiekuna** (decyzja 149): SuperAdministrator zaznacza w ustawieniu „Kto otrzymuje e-mail, gdy Kontakt lub Klient zmienia opiekuna?” dowolne z: Poprzedni Partner (domyślnie nie), Nowy Partner (domyślnie tak), Kontakt / Klient (domyślnie nie). Niezależnie od zaznaczeń osoba dostaje e-mail z linkiem potwierdzającym zmianę. Informacje w aplikacji (nowe i odziedziczone Kontakty, ślad u poprzedniego Partnera) są zawsze. Zmiany ustawienia trafiają do logu. Ustawienie obejmuje też przejście Klienta do struktury jako Partnera.
 - Opiekun może sam przekazać Kontakt innemu Partnerowi; powiadomienie dostaje nowy opiekun, nie osoba.
 - Opiekun może usunąć tylko wpis niepotwierdzony. Potwierdzoną kartotekę usuwa sama osoba albo SuperAdministrator.
 - Gdy konto opiekuna jest usuwane, jego Kontakty przechodzą do jego Rekomendującego; osób nie powiadamiamy, a nowy opiekun dostaje informację, że je odziedziczył. Przy blokadzie konta zostają, a Platyna może je przepiąć.
@@ -280,7 +280,7 @@ Dane wspólne są w schemacie głównym, a każda struktura platynowa ma własny
 | Kontakt (kartoteka osoby) | główny | imię, nazwisko, e-mail, telefon, etap (Kontakt, Klient, Partner), Partner-opiekun, potwierdzenie e-maila (data), numer klienta Amway i kraj (opcjonalne), zainteresowania, adresy profili społecznościowych (decyzja 159) |
 | Zdarzenie | główny | Kontakt, rodzaj (BOM, POM, QMRA), data, Partner; przy QMRA „zgoda na test – jest” |
 | Zainteresowanie (katalog) | główny | nazwa, aktywność |
-| Zmiana opiekuna | główny | Kontakt, dotychczasowy i nowy Partner, sposób (zgoda, wymuszenie, przekazanie, dziedziczenie), daty propozycji, odpowiedzi i cofnięcia |
+| Zmiana opiekuna | główny | Kontakt, dotychczasowy i nowy Partner, sposób (potwierdzenie przez osobę, przekazanie, dziedziczenie), data |
 | Treść wiadomości i regulaminu | główny | rodzaj, język, wersja, temat i treść, kto i kiedy zmienił |
 | Log systemowy | główny | każda operacja w aplikacji: kto, kiedy, co zrobił, na jakim obiekcie, wartość przed i po, adres IP, przeglądarka i system (nagłówek User-Agent) |
 | Zgoda | główny | Kontakt, typ zgody, wersja treści, data, kanał, wycofanie |

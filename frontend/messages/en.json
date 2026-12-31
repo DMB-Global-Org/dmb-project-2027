@@ -662,7 +662,8 @@
     "messageKinds": {
       "CONFIRMATION": "Thank-you with a confirmation link",
       "INFO": "Notice after a quick entry",
-      "ACCESS": "Link to your data"
+      "ACCESS": "Link to your data",
+      "CARETAKER_CHANGE": "Change of Partner to confirm"
     },
     "builtIn": "Draft built into the application",
     "messageLanguage": "Message language",
@@ -725,7 +726,7 @@
     "deleteTitle": "Delete this person?",
     "deleteText": "This cannot be undone.",
     "deleted": "Deleted.",
-    "departed": "{name} registered with another sponsor and is no longer on your list.",
+    "departed": "{name} now has another care Partner and is no longer on your list.",
     "dismiss": "Got it",
     "amwayTitle": "Amway registration",
     "amwayHint": "Once this person has registered with Amway under you, enter the Partner number from the notification and give them the link. After registering in dMb they are a Partner.",
@@ -744,7 +745,8 @@
     "formNotice": {
       "ALREADY_KNOWN": "{name}: the form was filled in, but this person is already in dMb. Their data has not changed.",
       "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb.",
-      "SELF_DELETED": "Somebody on your list deleted their data."
+      "SELF_DELETED": "Somebody on your list deleted their data.",
+      "CHANGED_TO_YOU": "{name} chose you and is now on your list."
     },
     "addPerson": "Add a person",
     "quickEntry": "Quick entry",
@@ -754,7 +756,8 @@
     "expiring": "{count, plural, one {# unconfirmed entry will be removed soon.} other {# unconfirmed entries will be removed soon.}}",
     "deletionWarning": "{days, plural, =0 {This entry will be removed today} one {This entry will be removed in # day} other {This entry will be removed in # days}} because the e-mail is not confirmed. Ask the person to open the link in the message.",
     "deletionWarningNoEmail": "{days, plural, =0 {This entry will be removed today} one {This entry will be removed in # day} other {This entry will be removed in # days}} because there is no confirmed e-mail. Add one, or show the person your QR code.",
-    "emailForNumber": "A customer with an Amway number needs an e-mail address."
+    "emailForNumber": "A customer with an Amway number needs an e-mail address.",
+    "departedEvents": "Your events: {events}."
   },
   "join": {
     "title": "Register with dMb Global",
@@ -815,5 +818,19 @@
     "deleteText": "Your data will be deleted for good. This cannot be undone.",
     "deletedTitle": "Deleted",
     "deletedText": "Your data has been deleted."
+  },
+  "changePartner": {
+    "workingTitle": "One moment…",
+    "workingText": "We are checking the link.",
+    "askTitle": "New care Partner: {name}",
+    "askText": "After you confirm, {name} will be in touch with you within dMb Global and will see your details and meetings. If you do not want this change, close this page.",
+    "confirm": "Confirm the change",
+    "doneTitle": "Done",
+    "doneText": "{name} looks after you from now on. You can close this page.",
+    "invalidTitle": "This link no longer works",
+    "invalidText": "Fill in the form again with the person you want to work with.",
+    "errorTitle": "Something went wrong",
+    "errorText": "Check your internet connection and try again.",
+    "retry": "Try again"
   }
 }

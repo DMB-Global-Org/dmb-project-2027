@@ -662,7 +662,8 @@
     "messageKinds": {
       "CONFIRMATION": "Dank mit Bestätigungslink",
       "INFO": "Hinweis nach dem Schnelleintrag",
-      "ACCESS": "Link zu den Daten"
+      "ACCESS": "Link zu den Daten",
+      "CARETAKER_CHANGE": "Betreuerwechsel zur Bestätigung"
     },
     "builtIn": "In der Anwendung enthaltener Entwurf",
     "messageLanguage": "Sprache der Nachricht",
@@ -725,7 +726,7 @@
     "deleteTitle": "Diese Person löschen?",
     "deleteText": "Dieser Vorgang kann nicht rückgängig gemacht werden.",
     "deleted": "Gelöscht.",
-    "departed": "{name} hat sich mit einer anderen sponsernden Person registriert und steht nicht mehr auf deiner Liste.",
+    "departed": "{name} hat jetzt eine andere Betreuung und steht nicht mehr auf deiner Liste.",
     "dismiss": "Verstanden",
     "amwayTitle": "Registrierung bei Amway",
     "amwayHint": "Wenn sich diese Person bei Amway unter dir registriert hat, trage die Partnernummer aus der Benachrichtigung ein und gib ihr den Link. Nach der Registrierung in dMb ist sie Partner.",
@@ -744,7 +745,8 @@
     "formNotice": {
       "ALREADY_KNOWN": "{name}: Formular ausgefüllt, aber diese Person ist bereits in dMb. Ihre Daten wurden nicht geändert.",
       "ALREADY_PARTNER": "{name}: Formular ausgefüllt, aber diese Person ist bereits Partner in dMb.",
-      "SELF_DELETED": "Eine Person aus Ihrer Liste hat ihre Daten gelöscht."
+      "SELF_DELETED": "Eine Person aus Ihrer Liste hat ihre Daten gelöscht.",
+      "CHANGED_TO_YOU": "{name} hat dich gewählt und steht jetzt auf deiner Liste."
     },
     "addPerson": "Person hinzufügen",
     "quickEntry": "Schnelleintrag",
@@ -754,7 +756,8 @@
     "expiring": "{count, plural, one {# unbestätigter Eintrag wird bald gelöscht.} other {# unbestätigte Einträge werden bald gelöscht.}}",
     "deletionWarning": "{days, plural, =0 {Dieser Eintrag wird heute gelöscht} one {Dieser Eintrag wird in # Tag gelöscht} other {Dieser Eintrag wird in # Tagen gelöscht}}, weil die E-Mail-Adresse nicht bestätigt ist. Bitten Sie die Person, den Link in der Nachricht zu öffnen.",
     "deletionWarningNoEmail": "{days, plural, =0 {Dieser Eintrag wird heute gelöscht} one {Dieser Eintrag wird in # Tag gelöscht} other {Dieser Eintrag wird in # Tagen gelöscht}}, weil keine bestätigte E-Mail-Adresse vorliegt. Ergänzen Sie die Adresse oder zeigen Sie der Person Ihren QR-Code.",
-    "emailForNumber": "Ein Kunde mit Amway-Nummer braucht eine E-Mail-Adresse."
+    "emailForNumber": "Ein Kunde mit Amway-Nummer braucht eine E-Mail-Adresse.",
+    "departedEvents": "Deine Ereignisse: {events}."
   },
   "join": {
     "title": "Registrierung bei dMb Global",
@@ -815,5 +818,19 @@
     "deleteText": "Ihre Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
     "deletedTitle": "Gelöscht",
     "deletedText": "Ihre Daten wurden gelöscht."
+  },
+  "changePartner": {
+    "workingTitle": "Einen Moment…",
+    "workingText": "Wir prüfen den Link.",
+    "askTitle": "Neue Betreuung: {name}",
+    "askText": "Nach der Bestätigung meldet sich {name} im Rahmen von dMb Global bei dir und sieht deine Daten und deine Treffen. Wenn du den Wechsel nicht möchtest, schließe diese Seite.",
+    "confirm": "Wechsel bestätigen",
+    "doneTitle": "Erledigt",
+    "doneText": "Ab jetzt betreut dich {name}. Du kannst diese Seite schließen.",
+    "invalidTitle": "Dieser Link funktioniert nicht mehr",
+    "invalidText": "Fülle das Formular noch einmal bei der Person aus, mit der du arbeiten möchtest.",
+    "errorTitle": "Das hat nicht geklappt",
+    "errorText": "Prüfe die Internetverbindung und versuche es erneut.",
+    "retry": "Erneut versuchen"
   }
 }

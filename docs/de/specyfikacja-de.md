@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – vorläufige Spezifikation
 
-Stand: 31.12.2026 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 30.12.2026 ergänzt.
+Stand: 01.01.2027 · Marek Kustosz. Erste Fassung: 01.11.2026 (nach der Funktionsbeschreibung vom 30.10.2026). Am 19.11.2026 ins Repository kopiert; am 19.–20.11.2026 um die Entscheidungen 62–81 und danach laufend bis zum 30.12.2026 ergänzt.
 
 Lebende Arbeitsversion: https://claude.ai/code/artifact/79b03467-e381-4fce-92c2-a7f26ab27b24
 Event-Storming-Board: https://miro.com/app/board/uXjVHiUeyUM=/
@@ -215,9 +215,9 @@ Festlegungen vom 30.–31.12.2026 (Entscheidungen 134–147). Umsetzung in zwei 
 - Dieselbe Person wird an der E-Mail erkannt. Nur eine gleiche Telefonnummer gibt lediglich eine Warnung; Einträge werden nach Angabe der E-Mail zusammengeführt.
 - E-Mail eines Partners: Meldung „Diese Person ist bereits Partner in dMb“, und nichts ändert sich. Der Mechanismus gilt nur für Kontakte und Kunden.
 - Vor dem Wechsel sieht der neue Partner nur, was er selbst eingetragen hat.
-- Der neue Partner erfährt, dass die Person bereits in dMb ist (ohne Namen des bisherigen Betreuers), und kann ihr einen Wechsel vorschlagen. Zusammenarbeiten darf er sofort.
-- Ein ausdrückliches „Ich bleibe“ geht vor. Ohne Antwort nach 3 Tagen kann der neue Partner den Wechsel erzwingen und bestätigt dabei, dass er mit der Person spricht und sie mit ihm arbeiten möchte. Die Person erhält eine E-Mail und kann den Wechsel mit einem Klick rückgängig machen. Alles steht im Protokoll.
-- **E-Mails beim Betreuerwechsel** (Entscheidung 149): In der Einstellung „Wer erhält eine E-Mail, wenn ein Kontakt oder Kunde den Betreuer wechselt?“ kreuzt der SuperAdministrator beliebige an: Bisheriger Partner (standardmäßig nein), Neuer Partner (standardmäßig ja), Kontakt / Kunde (standardmäßig nein). Unabhängig davon erhält die Person den Wechselvorschlag und die Information über einen erzwungenen Wechsel mit Rücknahme. Hinweise in der Anwendung (neue und geerbte Kontakte, Vermerk beim bisherigen Partner) gibt es immer. Änderungen der Einstellung werden protokolliert. Sie gilt auch, wenn ein Kunde als Partner in die Struktur wechselt.
+- Einen Wechsel beginnt und vollzieht allein die Person (Entscheidung 162): Sie füllt das Formular des neuen Partners aus und bestätigt den Wechsel über einen Link in einer E-Mail (30 Tage gültig). Ein Partner schlägt nichts vor und kann keinen Wechsel erzwingen. Bis dahin erfährt der neue Partner nur, dass die Person bereits in dMb ist, ohne Namen der bisherigen Betreuung.
+- Nach der Bestätigung sieht die neue Betreuung die Karteikarte und die Ereignisse ohne Namen, die bisherige nur Vor- und Nachnamen und die eigenen Ereignisse. Die Einwilligungen des neuen Formulars kommen hinzu. Ein Schnelleintrag eines anderen Partners ändert nichts. Alles steht im Protokoll.
+- **E-Mails beim Betreuerwechsel** (Entscheidung 149): In der Einstellung „Wer erhält eine E-Mail, wenn ein Kontakt oder Kunde den Betreuer wechselt?“ kreuzt der SuperAdministrator beliebige an: Bisheriger Partner (standardmäßig nein), Neuer Partner (standardmäßig ja), Kontakt / Kunde (standardmäßig nein). Unabhängig davon erhält die Person die E-Mail mit dem Link zur Bestätigung des Wechsels. Hinweise in der Anwendung (neue und geerbte Kontakte, Vermerk beim bisherigen Partner) gibt es immer. Änderungen der Einstellung werden protokolliert. Sie gilt auch, wenn ein Kunde als Partner in die Struktur wechselt.
 - Der Betreuer kann einen Kontakt selbst an einen anderen Partner übergeben; benachrichtigt wird der neue Betreuer, nicht die Person.
 - Der Betreuer kann nur einen unbestätigten Eintrag löschen. Eine bestätigte Karteikarte löschen die Person selbst oder der SuperAdministrator.
 - Wird das Konto eines Betreuers entfernt, gehen seine Kontakte an seinen Sponsor; die Personen werden nicht benachrichtigt, der neue Betreuer erfährt, dass er sie geerbt hat. Bei einer Kontosperre bleiben sie, und das Platin kann sie neu zuordnen.
@@ -282,7 +282,7 @@ Gemeinsame Daten liegen im Hauptschema, und jede Platin-Struktur hat ein eigenes
 | Kontakt (Karteikarte) | Haupt | Vorname, Nachname, E-Mail, Telefon, Stufe (Kontakt, Kunde, Partner), betreuender Partner, Bestätigung der E-Mail (Datum), Amway-Kundennummer und Land (optional), Interessen, Adressen der Social-Media-Profile (Entscheidung 159) |
 | Ereignis | Haupt | Kontakt, Art (BOM, POM, QMRA), Datum, Partner; bei QMRA „Zustimmung zum Test – liegt vor“ |
 | Interesse (Katalog) | Haupt | Name, aktiv |
-| Betreuerwechsel | Haupt | Kontakt, bisheriger und neuer Partner, Art (Zustimmung, erzwungen, Übergabe, Vererbung), Daten von Vorschlag, Antwort und Rücknahme |
+| Betreuerwechsel | Haupt | Kontakt, bisheriger und neuer Partner, Art (Bestätigung durch die Person, Übergabe, Vererbung), Datum |
 | Nachrichten- und Regelungstext | Haupt | Art, Sprache, Version, Betreff und Inhalt, wer wann geändert hat |
 | Systemprotokoll | Haupt | jeder Vorgang in der Anwendung: wer, wann, was, an welchem Objekt, Wert vorher und nachher, IP-Adresse, Browser und System (Header User-Agent) |
 | Einwilligung | Haupt | Kontakt, Art der Einwilligung, Textversion, Datum, Kanal, Widerruf |
