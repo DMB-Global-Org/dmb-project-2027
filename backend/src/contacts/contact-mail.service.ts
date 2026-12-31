@@ -82,6 +82,28 @@ export class ContactMailService {
     };
     const locale = resolveLocale(contact.locale);
     values.myData = this.url(`/my?lang=${locale}`);
+    if (kind !== 'CARETAKER_CHANGED') {
+      await this.link(tx, kind, contact, values, locale, newAddress, change);
+    }
+    const content = (await this.current(tx, kind)).content[locale]!;
+    await this.outbox.enqueue(tx, {
+      type: 'contactMessage',
+      recipientEmail: contact.email,
+      locale,
+      payload: { ...content, values },
+    });
+  }
+
+  /** Puts a new link into `values` for the messages that carry one. */
+  private async link(
+    tx: Tx,
+    kind: MessageKind,
+    contact: Recipient,
+    values: Record<string, string>,
+    locale: string,
+    newAddress: boolean,
+    change?: CaretakerChange,
+  ): Promise<void> {
     const token = randomToken();
     const purpose = change
       ? 'CARETAKER'
@@ -101,13 +123,6 @@ export class ContactMailService {
     const page =
       kind === 'ACCESS' ? 'my' : change ? 'change-partner' : 'confirm';
     values.link = this.url(`/${page}/${token}?lang=${locale}`);
-    const content = (await this.current(tx, kind)).content[locale]!;
-    await this.outbox.enqueue(tx, {
-      type: 'contactMessage',
-      recipientEmail: contact.email,
-      locale,
-      payload: { ...content, values },
-    });
   }
 
   /** Forgets the address of a removed person, sent or still waiting. */

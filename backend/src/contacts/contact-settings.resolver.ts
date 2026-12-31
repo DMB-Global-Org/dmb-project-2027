@@ -50,6 +50,22 @@ export class ContactSettingsResolver {
     return true;
   }
 
+  @Mutation(() => Boolean)
+  async saveCaretakerEmails(
+    @Args('previous') previous: boolean,
+    @Args('next') next: boolean,
+    @Args('person') person: boolean,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.settings.saveCaretakerEmails(
+      auth,
+      { previous, next, person },
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
   @Mutation(() => ConsentTextModel)
   publishConsentText(
     @Args('kind') kind: string,

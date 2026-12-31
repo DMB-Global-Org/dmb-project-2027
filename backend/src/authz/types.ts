@@ -96,6 +96,8 @@ export type Action =
   | 'CONTACT_DELETE'
   | 'CONTACT_EVENT_ADD'
   | 'CONTACT_EVENT_CHANGE'
+  | 'CONTACT_HAND_OVER'
+  | 'CONTACT_REASSIGN'
   | 'MANAGE_CONTACT_SETTINGS';
 
 export type Request =
@@ -138,6 +140,15 @@ export type Request =
       contact: ContactFacts;
       isAuthor: boolean;
     }
+  // The care Partner passes a Contact or Customer on (decision 141).
+  | {
+      action: 'CONTACT_HAND_OVER';
+      contact: ContactFacts;
+      /** Somebody with an account is no longer handed over. */
+      isPartner: boolean;
+    }
+  // The contacts of a blocked care Partner; `target` is that Partner.
+  | { action: 'CONTACT_REASSIGN'; target: TargetFacts }
   // Data controller, consent texts, catalog of interests.
   | { action: 'MANAGE_CONTACT_SETTINGS' }
   | { action: 'VIEW_STRUCTURE' }
@@ -175,7 +186,8 @@ export type DenyReason =
   | 'not_caretaker'
   | 'contact_confirmed'
   | 'contact_anonymized'
-  | 'not_event_author';
+  | 'not_event_author'
+  | 'contact_is_partner';
 
 export type Decision =
   { allowed: true } | { allowed: false; reason: DenyReason };

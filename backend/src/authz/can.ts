@@ -116,6 +116,13 @@ export function can(actor: Actor, request: Request): Decision {
       if (!decision.allowed) return decision;
       return request.isAuthor ? ALLOW : deny('not_event_author');
     }
+    case 'CONTACT_HAND_OVER': {
+      const decision = canRecordEvent(request.contact);
+      if (!decision.allowed) return decision;
+      return request.isPartner ? deny('contact_is_partner') : ALLOW;
+    }
+    case 'CONTACT_REASSIGN':
+      return canReassignContacts(actor, request.target);
     case 'MANAGE_CONTACT_SETTINGS':
       return isSuperAdmin(actor) ? ALLOW : deny('insufficient_role');
   }
@@ -128,10 +135,20 @@ function canUseContact(actor: Actor, contact: ContactFacts): Decision {
     : deny('not_caretaker');
 }
 
-/** The history is the care Partner's to keep; a SuperAdministrator only reads it. */
+/** What only the care Partner themselves may do; a SuperAdministrator only reads. */
 function canRecordEvent(contact: ContactFacts): Decision {
   if (contact.anonymized) return deny('contact_anonymized');
   return contact.isCaretaker ? ALLOW : deny('not_caretaker');
+}
+
+/** The Platinum of a blocked care Partner, or a SuperAdministrator (decision 141). */
+function canReassignContacts(actor: Actor, target: TargetFacts): Decision {
+  if (target.removed) return deny('target_removed');
+  if (!isSuperAdmin(actor)) {
+    if (!isPlatinum(actor)) return deny('insufficient_role');
+    if (!target.sameOrg) return deny('not_in_scope');
+  }
+  return target.state === 'DEACTIVATED' ? ALLOW : deny('invalid_state');
 }
 
 /**

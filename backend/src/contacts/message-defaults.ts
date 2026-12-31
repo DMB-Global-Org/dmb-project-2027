@@ -8,6 +8,7 @@ export const PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
   INFO: [...COMMON, 'link', 'myData'],
   ACCESS: [...COMMON, 'link'],
   CARETAKER_CHANGE: [...COMMON, 'link', 'myData'],
+  CARETAKER_CHANGED: [...COMMON, 'myData'],
 };
 
 /**
@@ -19,6 +20,7 @@ export const REQUIRED_PLACEHOLDERS: Record<MessageKind, readonly string[]> = {
   INFO: ['company', 'companyEmail', 'link', 'myData'],
   ACCESS: ['company', 'companyEmail', 'link'],
   CARETAKER_CHANGE: ['company', 'companyEmail', 'link', 'myData'],
+  CARETAKER_CHANGED: ['company', 'companyEmail', 'myData'],
 };
 
 /** Draft wording, used until the SuperAdministrator saves their own. */
@@ -160,6 +162,38 @@ export const DEFAULT_MESSAGES: Record<
         'a form was filled in saying that you now want to work with {partnerName}.',
         'If so, confirm the change by opening this link:\n{link}',
         'The link works for 30 days. Without confirmation nothing changes. If this was not you, ignore this message.',
+        'The data controller is {company}.',
+        'You can change or delete your data and consents here:\n{myData}',
+        'You can also write to {companyEmail}.',
+      ].join('\n\n'),
+    },
+  },
+  CARETAKER_CHANGED: {
+    pl: {
+      subject: 'Masz nowego opiekuna w dMb Global',
+      body: [
+        'Cześć {firstName},',
+        'od teraz Twoim opiekunem w dMb Global jest {partnerName}.',
+        'Administratorem Twoich danych jest {company}.',
+        'Dane i zgody możesz zmienić albo usunąć tutaj:\n{myData}',
+        'Możesz też napisać na adres {companyEmail}.',
+      ].join('\n\n'),
+    },
+    de: {
+      subject: 'Du hast eine neue Betreuung bei dMb Global',
+      body: [
+        'Hallo {firstName},',
+        'ab jetzt betreut dich bei dMb Global {partnerName}.',
+        'Verantwortlich für deine Daten ist {company}.',
+        'Daten und Einwilligungen kannst du hier ändern oder löschen:\n{myData}',
+        'Du kannst auch an {companyEmail} schreiben.',
+      ].join('\n\n'),
+    },
+    en: {
+      subject: 'You have a new care Partner at dMb Global',
+      body: [
+        'Hi {firstName},',
+        '{partnerName} looks after you at dMb Global from now on.',
         'The data controller is {company}.',
         'You can change or delete your data and consents here:\n{myData}',
         'You can also write to {companyEmail}.',

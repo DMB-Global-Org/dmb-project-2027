@@ -6,6 +6,7 @@ import { serverGql } from "@/lib/graphql/server";
 import type { ContactsOverview } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { ContactList } from "../contact-list";
+import { FormerList } from "../former-list";
 import { Notices } from "../notices";
 import { RulesCard } from "../rules-card";
 import { ContactsSplit } from "./contacts-split";
@@ -40,10 +41,13 @@ export default async function ContactsLayout({ children }: LayoutProps<"/contact
         </>
       }
       list={
-        <ContactList
-          overview={overview}
-          mayAdd={canCreate && ready && rulesPublished && !rulesToAccept}
-        />
+        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
+          <ContactList
+            overview={overview}
+            mayAdd={canCreate && ready && rulesPublished && !rulesToAccept}
+          />
+          <FormerList former={overview.former} />
+        </div>
       }
     >
       {children}

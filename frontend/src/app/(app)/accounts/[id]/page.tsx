@@ -5,16 +5,18 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ACCOUNT_QUERY } from "@/lib/graphql/operations";
+import { ACCOUNT_QUERY, REASSIGNABLE_CONTACTS_QUERY } from "@/lib/graphql/operations";
 import { serverGql } from "@/lib/graphql/server";
 import {
   displayName,
   type Account,
   type AccountState,
+  type ReassignableContacts,
 } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
 import { SOCIAL_NAMES, SOCIAL_PLATFORMS } from "@/lib/social";
 import { AccountActions } from "./account-actions";
+import { AccountContactsCard } from "./account-contacts-card";
 import { UplinePersonValue } from "./upline-person-value";
 import { AccountDataCard } from "./account-data-card";
 import { AccountStructureCard } from "./account-structure-card";
@@ -45,6 +47,16 @@ export default async function AccountPage({
     })),
   ]);
   if (!account) notFound();
+  // Null unless the caller may pass this blocked Partner's contacts on.
+  const reassignable =
+    account.state === "DEACTIVATED"
+      ? (
+          await serverGql<{ reassignableContacts: ReassignableContacts | null }>(
+            REASSIGNABLE_CONTACTS_QUERY,
+            { accountId: id },
+          )
+        ).reassignableContacts
+      : null;
 
   // The sponsor comes from the API: the owner always sees theirs, others only
   // when the sponsor is within their reach (decision 120).
@@ -180,6 +192,7 @@ export default async function AccountPage({
         <div className="flex flex-col gap-6 xl:col-start-2">
           <AccountActions account={account} />
           <AccountDataCard account={account} />
+          {reassignable && <AccountContactsCard accountId={id} data={reassignable} />}
         </div>
         <AccountStructureCard account={account} className="xl:col-start-3" />
       </div>

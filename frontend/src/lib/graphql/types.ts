@@ -327,6 +327,7 @@ export interface Interest {
 }
 
 export interface ContactSettings {
+  caretakerEmails: { previous: boolean; next: boolean; person: boolean };
   controller: Record<string, string> | null;
   consentTexts: ConsentText[];
   interests: Interest[];
@@ -357,6 +358,11 @@ export interface ContactsOverview {
   contacts: Contact[];
   interests: Interest[];
   countries: string[];
+  former: {
+    id: string;
+    name: string;
+    events: { kind: ContactEventKind; happenedOn: string }[];
+  }[];
   departures: {
     id: string;
     name: string;
@@ -385,6 +391,7 @@ export interface ContactEvent {
 export interface ContactCard {
   events: ContactEvent[];
   canAddEvent: boolean;
+  canHandOver: boolean;
   consents: { kind: string; version: number; givenAt: string; withdrawn: boolean }[];
   contact: Contact;
   infoMessage: string | null;
@@ -440,4 +447,9 @@ export interface MyData {
     testConsent: boolean;
     partnerName: string;
   }[];
+}
+
+export interface ReassignableContacts {
+  contacts: { id: string; name: string }[];
+  recipients: { id: string; name: string }[];
 }

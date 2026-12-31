@@ -272,6 +272,8 @@ export const FORM_NOTICE_KINDS = [
   'SELF_DELETED',
   // The person confirmed that the caller looks after them now.
   'CHANGED_TO_YOU',
+  // Handed over by the previous Partner or by the Platinum.
+  'HANDED_TO_YOU',
 ] as const;
 export type FormNoticeKind = (typeof FORM_NOTICE_KINDS)[number];
 
@@ -297,7 +299,7 @@ export const contactFormNotices = appSchema.table(
     index('contact_form_notices_account_idx').on(t.accountId),
     check(
       'contact_form_notices_kind',
-      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER', 'SELF_DELETED', 'CHANGED_TO_YOU')`,
+      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER', 'SELF_DELETED', 'CHANGED_TO_YOU', 'HANDED_TO_YOU')`,
     ),
   ],
 );
@@ -308,6 +310,8 @@ export const MESSAGE_KINDS = [
   'ACCESS',
   // The person chose another Partner and has to confirm it (decision 162).
   'CARETAKER_CHANGE',
+  // Told when the care Partner changed, if the settings say so (decision 149).
+  'CARETAKER_CHANGED',
 ] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
@@ -336,7 +340,7 @@ export const messageTexts = appSchema.table(
     unique('message_texts_kind_version_key').on(t.kind, t.version),
     check(
       'message_texts_kind',
-      sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS', 'CARETAKER_CHANGE')`,
+      sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS', 'CARETAKER_CHANGE', 'CARETAKER_CHANGED')`,
     ),
   ],
 );

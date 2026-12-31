@@ -232,6 +232,13 @@
       "when": 1798759346209,
       "tag": "0032_tan_winter_soldier",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798760888391,
+      "tag": "0033_spooky_gauntlet",
+      "breakpoints": true
     }
   ]
 }

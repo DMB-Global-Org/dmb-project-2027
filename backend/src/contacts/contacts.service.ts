@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { or, and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import { can } from '../authz/can.js';
@@ -157,6 +157,7 @@ export class ContactsService {
       })),
       countries,
       departures: await this.departures(auth),
+      former: await this.former(auth),
       formNotices: await this.db
         .select({
           id: contactFormNotices.id,
@@ -333,6 +334,11 @@ export class ContactsService {
           contact: facts,
         }).allowed,
         canInvite: facts.isCaretaker && row.accountId === null,
+        canHandOver: can(auth.actor, {
+          action: 'CONTACT_HAND_OVER',
+          contact: facts,
+          isPartner: row.accountId !== null,
+        }).allowed,
         partnerCountries: auth.orgSchema
           ? await this.orgs.countryGroup(auth.orgSchema, tx)
           : [],
@@ -499,6 +505,62 @@ export class ContactsService {
   }
 
   /** Names only; an anonymized person leaves no note. */
+  /**
+   * Everybody who left, by name, with the events the caller recorded; a note
+   * once dismissed stays here.
+   */
+  private async former(auth: AuthContext) {
+    const rows = await this.db
+      .selectDistinct({
+        id: contacts.id,
+        firstName: contacts.firstName,
+        lastName: contacts.lastName,
+      })
+      .from(contactDepartures)
+      .innerJoin(contacts, eq(contacts.id, contactDepartures.contactId))
+      .where(
+        and(
+          eq(contactDepartures.accountId, auth.accountId),
+          isNull(contacts.anonymizedAt),
+          or(
+            isNull(contacts.caretakerAccountId),
+            ne(contacts.caretakerAccountId, auth.accountId),
+          ),
+        ),
+      );
+    const events = await this.ownEvents(
+      auth,
+      rows.map((r) => r.id),
+    );
+    return rows
+      .map((r) => ({
+        id: r.id,
+        name: [r.firstName, r.lastName].filter(Boolean).join(' '),
+        events: events.get(r.id) ?? [],
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private async ownEvents(auth: AuthContext, contactIds: string[]) {
+    const byContact = new Map<string, { kind: string; happenedOn: string }[]>();
+    if (contactIds.length === 0) return byContact;
+    const rows = await this.db
+      .select()
+      .from(contactEvents)
+      .where(
+        and(
+          eq(contactEvents.partnerAccountId, auth.accountId),
+          inArray(contactEvents.contactId, contactIds),
+        ),
+      )
+      .orderBy(desc(contactEvents.happenedOn));
+    for (const { contactId, kind, happenedOn } of rows) {
+      const list = byContact.get(contactId) ?? [];
+      byContact.set(contactId, [...list, { kind, happenedOn }]);
+    }
+    return byContact;
+  }
+
   private async departures(auth: AuthContext) {
     const rows = await this.db
       .select({
@@ -518,26 +580,13 @@ export class ContactsService {
         ),
       )
       .orderBy(desc(contactDepartures.createdAt));
-    const own = rows.length
-      ? await this.db
-          .select()
-          .from(contactEvents)
-          .where(
-            and(
-              eq(contactEvents.partnerAccountId, auth.accountId),
-              inArray(
-                contactEvents.contactId,
-                rows.map((r) => r.contactId),
-              ),
-            ),
-          )
-          .orderBy(desc(contactEvents.happenedOn))
-      : [];
+    const events = await this.ownEvents(
+      auth,
+      rows.map((r) => r.contactId),
+    );
     return rows.map((r) => ({
       id: r.id,
-      events: own
-        .filter((e) => e.contactId === r.contactId)
-        .map((e) => ({ kind: e.kind, happenedOn: e.happenedOn })),
+      events: events.get(r.contactId) ?? [],
       name: [r.firstName, r.lastName].filter(Boolean).join(' '),
       createdAt: r.createdAt,
     }));

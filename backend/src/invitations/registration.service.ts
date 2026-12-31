@@ -1,3 +1,4 @@
+import { CaretakerMoveService } from '../contacts/caretaker-move.service.js';
 import { Injectable } from '@nestjs/common';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
@@ -44,6 +45,7 @@ export interface RegistrationResult {
 @Injectable()
 export class RegistrationService {
   constructor(
+    private readonly moves: CaretakerMoveService,
     private readonly tx: TxRunner,
     private readonly invitations: InvitationsService,
     private readonly orgs: OrgSchemaService,
@@ -257,7 +259,7 @@ export class RegistrationService {
         );
       }
 
-      await linkContactToAccount(
+      const moved = await linkContactToAccount(
         tx,
         this.audit,
         {
@@ -268,6 +270,8 @@ export class RegistrationService {
         },
         meta,
       );
+      // Their departure note is already written by the link itself.
+      if (moved) await this.moves.email(tx, moved);
 
       await this.audit.record(tx, {
         actorAccountId: newId,

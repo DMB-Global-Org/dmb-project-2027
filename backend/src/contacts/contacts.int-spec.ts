@@ -14,6 +14,7 @@ import {
   TEST_PASSWORD,
   uniqueEmail,
 } from '../../test/support/fixtures.js';
+import { orgTables } from '../db/org/org-tables.js';
 import { createTestDb, type TestDb } from '../../test/support/test-db.js';
 import {
   appSettings,
@@ -157,6 +158,86 @@ describe('contacts (integration)', () => {
     await gql(agent, UPDATE_EVENT, { id: test.id, input });
     await gql(agent, DELETE_EVENT, { id: meeting.id });
     expect(await events()).toMatchObject([{ testConsent: true }]);
+  });
+
+  it('hands a contact over to another Partner by e-mail', async () => {
+    const giver = await partner();
+    const taker = await partner();
+    const unready = await partner(false);
+    const contactId = (await create(giver.agent, person())).data!.createContact
+      .id;
+    await gql(giver.agent, ADD_EVENT, {
+      contactId,
+      input: { kind: 'BOM', happenedOn: '2026-01-01' },
+    });
+    const HAND = `mutation ($contactId: ID!, $email: String!) {
+      handOverContact(contactId: $contactId, email: $email) }`;
+    const hand = (who: Agent, email: string) =>
+      gql(who, HAND, { contactId, email });
+
+    for (const email of [unready.member.email, giver.member.email]) {
+      expect(errorOf(await hand(giver.agent, email))).toMatchObject({
+        code: 'HANDOVER_RECIPIENT',
+      });
+    }
+    expect(errorOf(await hand(taker.agent, taker.member.email))).toMatchObject({
+      code: 'NOT_FOUND',
+    });
+
+    expect(
+      (await hand(giver.agent, taker.member.email)).errors,
+    ).toBeUndefined();
+    expect((await overview(taker.agent)).contacts).toMatchObject([
+      { id: contactId },
+    ]);
+    const former = (
+      await gql(
+        giver.agent,
+        '{ contactsOverview { former { id events { kind } } departures { id } } }',
+      )
+    ).data!.contactsOverview;
+    expect(former).toEqual({
+      former: [{ id: contactId, events: [{ kind: 'BOM' }] }],
+      departures: [],
+    });
+  });
+
+  it("lets the Platinum pass on a blocked Partner's contacts", async () => {
+    const { org, root, member, agent } = await partner();
+    const platinum = await agentFor(root.email);
+    const { rulesToAccept } = await overview(platinum);
+    await gql(platinum, ACCEPT, { textId: rulesToAccept.id });
+    const contactId = (await create(agent, person())).data!.createContact.id;
+    const QUERY = `query ($accountId: ID!) {
+      reassignableContacts(accountId: $accountId) {
+        contacts { id } recipients { id } } }`;
+    const list = async () =>
+      (await gql(platinum, QUERY, { accountId: member.accountId })).data!
+        .reassignableContacts;
+    expect(await list()).toBeNull();
+
+    await testDb.db
+      .update(orgTables(org).partners)
+      .set({ state: 'DEACTIVATED' })
+      .where(eq(orgTables(org).partners.accountId, member.accountId));
+    expect(await list()).toEqual({
+      contacts: [{ id: contactId }],
+      recipients: [{ id: root.accountId }],
+    });
+    const done = await gql(
+      platinum,
+      `mutation ($accountId: ID!, $contactIds: [ID!]!, $recipientId: ID!) {
+        reassignContacts(accountId: $accountId, contactIds: $contactIds, recipientId: $recipientId) }`,
+      {
+        accountId: member.accountId,
+        contactIds: [contactId],
+        recipientId: root.accountId,
+      },
+    );
+    expect(done.errors).toBeUndefined();
+    expect((await overview(platinum)).contacts).toMatchObject([
+      { id: contactId },
+    ]);
   });
 
   it('wants the rules accepted before the first contact', async () => {

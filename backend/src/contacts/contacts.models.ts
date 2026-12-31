@@ -141,6 +141,9 @@ export class ContactCard {
   @Field()
   canAddEvent!: boolean;
 
+  @Field()
+  canHandOver!: boolean;
+
   @Field(() => Contact)
   contact!: Contact;
 
@@ -186,8 +189,25 @@ export class ContactDeparture {
   createdAt!: Date;
 }
 
+/** Somebody the caller looked after once (decision 143). */
+@ObjectType()
+export class FormerContact {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  name!: string;
+
+  /** The events the caller recorded themselves. */
+  @Field(() => [ContactDepartureEvent])
+  events!: ContactDepartureEvent[];
+}
+
 @ObjectType()
 export class ContactsOverview {
+  @Field(() => [FormerContact])
+  former!: FormerContact[];
+
   @Field(() => [Contact])
   contacts!: Contact[];
 

@@ -8,12 +8,11 @@ import { DB, type Database } from '../db/database.tokens.js';
 import {
   consents,
   consentTexts,
-  contactDepartures,
   contactEmailTokens,
-  contactFormNotices,
   contacts,
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
+import { CaretakerMoveService } from './caretaker-move.service.js';
 import { partnerName } from './partner-name.js';
 
 const LINK_DAYS = 30;
@@ -33,6 +32,7 @@ export class CaretakerChangeService {
     private readonly tx: TxRunner,
     private readonly audit: AuditService,
     private readonly actors: ActorService,
+    private readonly moves: CaretakerMoveService,
   ) {}
 
   /** Whom the link offers, or null for a link that no longer works. */
@@ -81,25 +81,9 @@ export class CaretakerChangeService {
             ne(contactEmailTokens.tokenHash, tokenHash),
           ),
         );
-      await tx
-        .delete(contactDepartures)
-        .where(
-          and(
-            eq(contactDepartures.contactId, row.id),
-            eq(contactDepartures.accountId, next),
-          ),
-        );
-      if (previous) {
-        await tx
-          .insert(contactDepartures)
-          .values({ accountId: previous, contactId: row.id });
-      }
-      await tx.insert(contactFormNotices).values({
-        accountId: next,
-        contactId: row.id,
-        kind: 'CHANGED_TO_YOU',
-        name: [row.firstName, row.lastName].filter(Boolean).join(' '),
-      });
+      const move = { row, previous, next, tellPrevious: true };
+      await this.moves.record(tx, move, 'CHANGED_TO_YOU');
+      await this.moves.email(tx, move);
       await this.audit.record(tx, {
         actorAccountId: null,
         action: 'contact.caretaker.change',

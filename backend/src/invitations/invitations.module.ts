@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module.js';
+import { ContactNoticesModule } from '../contacts/contact-notices.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { EmailVerificationModule } from '../email-verification/email-verification.module.js';
 import { MailModule } from '../mail/mail.module.js';
@@ -14,6 +15,7 @@ import { RegistrationService } from './registration.service.js';
   imports: [
     AuthModule,
     AuditModule,
+    ContactNoticesModule,
     EmailVerificationModule,
     MailModule,
     OrgModule,
