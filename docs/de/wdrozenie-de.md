@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Bereitstellung und Umgebungen
 
-Stand: 29.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
+Stand: 31.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 und 89 (Frontend, Branches, Adressen).
 
 ## Umgebungen und Adressen
 
@@ -51,6 +51,28 @@ Stand: 29.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 
 1. Erster SuperAdministrator: auf Render in der Shell `SUPERADMIN_EMAIL=... SUPERADMIN_PASSWORD=... pnpm --filter backend create-superadmin` (idempotent, `--reset-password` setzt ein neues Passwort). Von diesem Rechner aus bequem über `create-superadmin:file`: `backend/.env.superadmin` (nur `SUPERADMIN_EMAIL` und `SUPERADMIN_PASSWORD`) und `backend/.env.production.local` (`DATABASE_URL`, `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` der Produktion); beide außerhalb von Git.
 2. Organisationsschemas entstehen bei der Registrierung des ersten Platins (einen Link der Art „Platin“ stellt der SuperAdministrator aus); ihre Migrationen spielt der Organisations-Runner ein, nach Bereitstellungen `db:migrate:all`.
+
+## Bereitstellung der Etappe 1 für Kontakte und Kunden
+
+Die Migrationen 0021–0029 führt `db-migrate.yml` aus; neue Umgebungsvariablen gibt es nicht. `APP_BASE_URL` steht jetzt auch in den QR-Codes und in den Links der E-Mails an Personen aus der Kartei, muss also vor dem Drucken von Codes die Zieladresse sein.
+
+**Unterbrechung bei der Bereitstellung:** Das neue Frontend fragt das Feld `guestLocked` ab, das das alte Backend nicht kennt. Vercel ist meist früher fertig als Render (das auf CI und Migrationen wartet), sodass die Anwendung einige Minuten lang „keine Verbindung zum Server“ zeigen kann. Außerhalb der Nutzungszeiten bereitstellen und prüfen, dass Render „Live“ ist.
+
+**Vor der Bereitstellung:** anwaltlich geprüfte Einwilligungs- und Nachrichtentexte (Entwürfe: `docs/de/projekty-tresci-zgod-de.md`); Zustimmung der Eigentümerseite zum Beginn des Versands.
+
+**Nach der Bereitstellung**, in dieser Reihenfolge (ohne die ersten beiden Schritte funktionieren Formular und Kartei nicht und es wird nichts versendet):
+
+1. Der SuperAdministrator speichert unter „Kontakteinstellungen“ die Angaben zur Gesellschaft.
+2. Er veröffentlicht fünf Texte in PL, DE und EN: Nutzungsbedingungen, Datenschutzhinweis, zwei Marketing-Einwilligungen und die Regeln für Partner.
+3. Er prüft die drei E-Mail-Nachrichten (ohne Speichern gehen die eingebauten Entwürfe hinaus) und sendet sich Testnachrichten.
+4. Smoke-Test mit eigenen Adressen: Partner akzeptiert die Regeln, erstellt den QR-Code, füllt das Formular in einem privaten Fenster aus, klickt den Link aus der E-Mail, fordert unter `/my` einen Link an, löscht die Testdaten.
+5. Gastmodus auf dem Telefon: Sperre, Versuch `/contacts` zu öffnen, Entsperren mit Passwort und Passkey.
+
+**Das Löschen unbestätigter Einträge** läuft im Backend: eine Minute nach dem Start und danach stündlich. Im kostenlosen Render-Tarif nur, wenn der Dienst nicht schläft, es kann sich also verzögern. Die Begrenzungen für Formulareinsendungen und Linkanforderungen liegen im Prozessspeicher (ein Neustart setzt sie zurück) und setzen ein korrektes `TRUST_PROXY_HOPS` voraus.
+
+**Sicherungen und Anonymisierung:** Eine Datenbanksicherung enthält die Schlüssel der Personen (`app.contact_keys`). Nach dem Einspielen einer älteren Sicherung kehren die Daten später gelöschter Personen zurück und müssen erneut gelöscht werden; alte Sicherungen daher nicht aufbewahren.
+
+**Lokaler Versuch mit dem Telefon:** `APP_BASE_URL=http://<Adresse des Rechners>:3000` in der Env des Backends und `DEV_ALLOWED_ORIGINS=<Adresse des Rechners>` in `frontend/.env.local`; Passkeys funktionieren dann nicht (sie brauchen eine Domain oder `localhost`). Danach wieder `localhost` eintragen.
 
 ## Smoke-Test in Produktion (ca. 10 Minuten)
 

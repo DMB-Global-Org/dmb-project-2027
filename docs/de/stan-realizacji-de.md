@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 30.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 31.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -39,11 +39,32 @@ Stand: 30.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Reihenfolge der Anmeldung | Passkey als Standard im bekannten Browser; nach dem Passwort nacheinander App, E-Mail, Wiederherstellungscode | 128 |
 | E-Mail-Verifizierung | 6-stelliger Code beim Festlegen des Passworts über einen Link und bei der Registrierung | 116 |
 
+## Kontakte und Kunden, Etappe 1: im Code fertig, nicht in Produktion
+
+Branch `Customer-records-data-and-permissions`, Migrationen 0021–0029. In Produktion gibt es diese Funktionen noch nicht.
+
+| Bereich | Inhalt | Entscheidungen |
+| --- | --- | --- |
+| Daten, Rechte, Log | Karteikarte je Person, sichtbar nur für die Betreuung, Daten im Log mit dem Schlüssel der Person verschlüsselt, Anonymisierung | 134, 142, 148, 150 |
+| Einstellungen des SuperAdministrators | Angaben zur Gesellschaft, versionierte Nutzungsbedingungen und Einwilligungstexte, Interessenkatalog | 135, 138, 145 |
+| Karteikarten des Partners | zu akzeptierende Regeln, Liste, Karte, Schnelleintrag, „Nachricht kopieren“, Registrierungslink für Partner, Vererbung bei entferntem Konto | 137, 141, 151, 155 |
+| Formular und QR-Code | dauerhafter, widerrufbarer Code des Partners, öffentliches Formular in PL/DE/EN, Begrenzung der Einsendungen | 136, 140, 152 |
+| Gastmodus | serverseitige Sperre der Sitzung, Rückkehr mit Passwort oder Passkey, Schaltfläche „Person hinzufügen“, Symbol auf dem Startbildschirm | 136 |
+| E-Mails | Dank mit Bestätigung, Information nach dem Schnelleintrag mit Bestätigung, Texte in PL/DE/EN bearbeitbar mit Vorschau und Testversand | 146, 153, 156 |
+| Selbstbedienung | Link ohne Passwort: Daten, Einwilligungen, Änderung der E-Mail, Löschen der Daten | 154 |
+| Aufbewahrung | Warnung ab dem 23. Tag, Löschen unbestätigter Einträge nach 30 Tagen | 139 |
+
+Geprüft durch Tests (473 Unit-, 398 Integrationstests), Lint und Build. **Nicht manuell geprüft:** die Ansichten für Gastmodus, Nachrichteneinstellungen und „Meine Daten“ sowie die E-Mails im Postfach; das Ganze auf dem Telefon.
+
+Vor der Bereitstellung: Prüfung der Einwilligungs- und Nachrichtentexte durch eine Anwältin oder einen Anwalt, Entscheidung der Eigentümerseite über den Beginn des Versands, Schritte aus `docs/de/wdrozenie-de.md`.
+
+Etappe 2 (nicht begonnen): Betreuerwechsel mit Übergabe, Ereignishistorie (einschließlich „Zustimmung zum Test“ QMRA), Bearbeitung der bisherigen Nachrichten, Anonymisierung nach 3 Jahren.
+
 ## Gestrichen oder verschoben
 
 - Methode 3 der Kontoerstellung (manuelle Anlage durch eine berechtigte Person), QR-Code (es gibt nur den Link), interaktiver Baum (es gibt eine eingerückte Liste).
 - Telefonverifizierung.
-- Marketing-Mailing, Kontakte, Einwilligungen (Texte und Versionen), Materialarchiv (Entscheidung 78).
+- Marketing-Mailing und Materialarchiv (Entscheidung 78). Kontakte und Einwilligungen: Etappe 1 im Code fertig (Abschnitt oben).
 - Für später analysierte Ideen (u. a. Löschen einer Person mit ihrer gesamten Unterstruktur): `docs/de/pomysly-na-przyszlosc-de.md`.
 
 ## Offen bis 30.11

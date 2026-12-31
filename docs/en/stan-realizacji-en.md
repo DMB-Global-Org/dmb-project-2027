@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – implementation status of the scope for 30.11.2026
 
-Status as of 30.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
+Status as of 31.12.2026. Implementation plan: accounts (3 methods), account administration, promotion to Platinum with a detached schema, organizational mailing; marketing mailing out of scope (decision 78).
 
 ## Done and deployed to production
 
@@ -39,11 +39,32 @@ Status as of 30.12.2026. Implementation plan: accounts (3 methods), account admi
 | Order of signing in | passkey by default in a known browser; after the password the app, e-mail and recovery code in turn | 128 |
 | E-mail verification | 6-digit code when setting a password from a link and at registration | 116 |
 
+## Contacts and customers, stage 1: finished in code, not deployed
+
+Branch `Customer-records-data-and-permissions`, migrations 0021–0029. Production does not have these features yet.
+
+| Area | Content | Decisions |
+| --- | --- | --- |
+| Data, permissions, log | one record per person, visible to the caretaker only, data in the log encrypted with the person's key, anonymization | 134, 142, 148, 150 |
+| SuperAdministrator settings | company details, versioned terms and consent texts, interest catalog | 135, 138, 145 |
+| The Partner's records | rules to accept, list, card, quick entry, "Copy message", Partner registration link, inheritance from a removed account | 137, 141, 151, 155 |
+| Form and QR code | a permanent, revocable code per Partner, public form in PL/DE/EN, submission limits | 136, 140, 152 |
+| Guest mode | server-side session lock, return with password or passkey, "Add a person" button, home-screen icon | 136 |
+| E-mails | thank-you with confirmation, notice after a quick entry with confirmation, wording editable in PL/DE/EN with preview and test send | 146, 153, 156 |
+| Self-service | link without a password: data, consents, e-mail change, deleting data | 154 |
+| Retention | warning from day 23, unconfirmed entries removed after 30 days | 139 |
+
+Checked by tests (473 unit, 398 integration), lint and build. **Not checked by hand:** the guest mode, message settings and "My data" screens, and the e-mails in a mailbox; the whole on a phone.
+
+Before deployment: a lawyer's review of the consent and message wording, the owner's decision to start sending, the steps in `docs/en/wdrozenie-en.md`.
+
+Stage 2 (not started): change of caretaker with handover, event history (including the QMRA "consent to test"), editing the existing messages, anonymization after 3 years.
+
 ## Cut or postponed
 
 - Method 3 of creating accounts (manual creation by an authorized person), QR code (only the link exists), interactive tree (an indented list exists).
 - Phone verification.
-- Marketing mailing, Contacts, Consents (texts and versions), materials repository (decision 78).
+- Marketing mailing and the materials repository (decision 78). Contacts and consents: stage 1 finished in code (section above).
 - Ideas analysed for the future (e.g. deleting a person with their whole substructure): `docs/en/pomysly-na-przyszlosc-en.md`.
 
 ## Left until 30.11

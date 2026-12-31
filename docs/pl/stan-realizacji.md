@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – stan realizacji zakresu na 30.11.2026
 
-Stan na 30.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
+Stan na 31.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, promocja do Platinum z odpięciem schematu, mailing organizacyjny; mailing marketingowy poza zakresem (decyzja 78).
 
 ## Zrobione i wdrożone na produkcji
 
@@ -37,11 +37,32 @@ Stan na 30.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Kolejność logowania | klucz domyślnie w znanej przeglądarce, po haśle kolejno aplikacja, e-mail, kod zapasowy | 128 |
 | Weryfikacja e-maila | kod 6 cyfr przy ustawianiu hasła z linku i przy rejestracji | 116 |
 
+## Kontakty i Klienci, etap 1: gotowe w kodzie, niewdrożone
+
+Gałąź `Customer-records-data-and-permissions`, migracje 0021–0029. Na produkcji tych funkcji jeszcze nie ma.
+
+| Obszar | Zawartość | Decyzje |
+| --- | --- | --- |
+| Dane, uprawnienia, log | kartoteka osoby, widoczność tylko dla opiekuna, dane w logu szyfrowane kluczem osoby, anonimizacja | 134, 142, 148, 150 |
+| Ustawienia SuperAdministratora | dane spółki, wersjonowany regulamin i treści zgód, katalog zainteresowań | 135, 138, 145 |
+| Kartoteki Partnera | zasady do akceptacji, lista, karta, szybki wpis, „Kopiuj wiadomość”, link do rejestracji Partnera, dziedziczenie po usuniętym koncie | 137, 141, 151, 155 |
+| Formularz i kod QR | stały, unieważnialny kod Partnera, formularz publiczny w PL/DE/EN, ograniczenie zgłoszeń | 136, 140, 152 |
+| Tryb gościa | blokada sesji po stronie serwera, powrót hasłem lub kluczem dostępu, przycisk „Dodaj osobę”, ikona na ekranie głównym | 136 |
+| E-maile | podziękowanie z potwierdzeniem, informacja po szybkim wpisie z potwierdzeniem, edycja treści PL/DE/EN z podglądem i wysyłką próbną | 146, 153, 156 |
+| Samoobsługa | link bez hasła: dane, zgody, zmiana e-maila, usunięcie danych | 154 |
+| Retencja | ostrzeżenie od 23. dnia, usuwanie niepotwierdzonych po 30 dniach | 139 |
+
+Sprawdzone testami (473 jednostkowe, 398 integracyjnych), lintem i buildem. **Nie sprawdzone ręcznie:** ekrany trybu gościa, ustawień wiadomości i „Moich danych” oraz e-maile w skrzynce; całość na telefonie.
+
+Przed wdrożeniem: przegląd treści zgód i wiadomości przez prawnika, decyzja właściciela o rozpoczęciu wysyłek, kroki z `docs/pl/wdrozenie.md`.
+
+Etap 2 (nie zaczęty): zmiana opiekuna z przekazaniem, historia zdarzeń (w tym „zgoda na test” QMRA), edycja dotychczasowych wiadomości, anonimizacja po 3 latach.
+
 ## Wycięte lub odroczone
 
 - Metoda 3 zakładania kont (manualne założenie przez uprawnioną osobę), kod QR (jest sam link), interaktywne drzewo (jest lista z wcięciem).
 - Weryfikacja telefonu.
-- Mailing marketingowy, Kontakty, Zgody (treści i wersje), repozytorium materiałów (decyzja 78).
+- Mailing marketingowy i repozytorium materiałów (decyzja 78). Kontakty i Zgody: etap 1 gotowy w kodzie (sekcja wyżej).
 - Pomysły przeanalizowane na przyszłość (m.in. usunięcie osoby z całą podstrukturą): `docs/pl/pomysly-na-przyszlosc.md`.
 
 ## Zostało do 30.11
