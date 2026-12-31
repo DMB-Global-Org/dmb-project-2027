@@ -54,7 +54,7 @@ Stand: 31.12.2026. Entscheidungen: 77 (Organisationsschemas), 83 (E-Mail), 84 un
 
 ## Bereitstellung der Etappe 1 für Kontakte und Kunden
 
-Die Migrationen 0021–0029 führt `db-migrate.yml` aus; neue Umgebungsvariablen gibt es nicht. `APP_BASE_URL` steht jetzt auch in den QR-Codes und in den Links der E-Mails an Personen aus der Kartei, muss also vor dem Drucken von Codes die Zieladresse sein.
+Die Migrationen 0021–0030 und die Organisationsmigration 0008 führt `db-migrate.yml` aus; neue Umgebungsvariablen gibt es nicht. `APP_BASE_URL` steht jetzt auch in den QR-Codes und in den Links der E-Mails an Personen aus der Kartei, muss also vor dem Drucken von Codes die Zieladresse sein.
 
 **Unterbrechung bei der Bereitstellung:** Das neue Frontend fragt das Feld `guestLocked` ab, das das alte Backend nicht kennt. Vercel ist meist früher fertig als Render (das auf CI und Migrationen wartet), sodass die Anwendung einige Minuten lang „keine Verbindung zum Server“ zeigen kann. Außerhalb der Nutzungszeiten bereitstellen und prüfen, dass Render „Live“ ist.
 

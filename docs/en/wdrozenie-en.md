@@ -54,7 +54,7 @@ Status as of 31.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 
 ## Deploying stage 1 of contacts and customers
 
-`db-migrate.yml` runs migrations 0021–0029; there are no new environment variables. `APP_BASE_URL` now also goes into QR codes and into the links of e-mails to people on record, so it must be the final address before any code is printed.
+`db-migrate.yml` runs migrations 0021–0030 and organization migration 0008; there are no new environment variables. `APP_BASE_URL` now also goes into QR codes and into the links of e-mails to people on record, so it must be the final address before any code is printed.
 
 **Gap during the deployment:** the new frontend asks for the field `guestLocked`, which the old backend does not know. Vercel usually finishes before Render (which waits for CI and the migrations), so for a few minutes the application may show that the server cannot be reached. Deploy outside working hours and check that Render is "Live".
 
