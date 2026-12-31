@@ -51,7 +51,7 @@ export function ContactList({
   }, [inheritedOpened, router]);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
       <Input
         type="search"
         aria-label={t("search")}
@@ -64,42 +64,45 @@ export function ContactList({
         <p className="rounded-lg border p-3 text-sm">{t("expiring", { count: expiring })}</p>
       )}
 
-      {shown.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t(contacts.length === 0 ? "empty" : "noMatches")}
-        </p>
-      ) : (
-        <ul className="divide-y rounded-lg border">
-          {shown.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/contacts/${c.id}`}
-                aria-current={c.id === selectedId ? "page" : undefined}
-                className="flex flex-col gap-1 p-3 hover:bg-muted/50 aria-[current=page]:bg-muted"
-              >
-                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  {[c.firstName, c.lastName].filter(Boolean).join(" ")}
-                  <Badge variant="outline">{t(`stages.${c.stage}`)}</Badge>
-                  {c.inherited && <Badge>{t("inherited")}</Badge>}
-                  {c.deletionInDays !== null && (
-                    <Badge variant="destructive">
-                      {t("deletionSoon", { days: c.deletionInDays })}
-                    </Badge>
-                  )}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {[c.email, c.phone].filter(Boolean).join(" · ")}
-                </span>
-                {c.caretakerName && (
-                  <span className="text-xs text-muted-foreground">
-                    {t("caretaker", { name: c.caretakerName })}
+      {/* Only the people scroll; the search stays. */}
+      <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+        {shown.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t(contacts.length === 0 ? "empty" : "noMatches")}
+          </p>
+        ) : (
+          <ul className="divide-y rounded-lg border">
+            {shown.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/contacts/${c.id}`}
+                  aria-current={c.id === selectedId ? "page" : undefined}
+                  className="flex flex-col gap-1 p-3 hover:bg-muted/50 aria-[current=page]:bg-muted"
+                >
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                    {[c.firstName, c.lastName].filter(Boolean).join(" ")}
+                    <Badge variant="outline">{t(`stages.${c.stage}`)}</Badge>
+                    {c.inherited && <Badge>{t("inherited")}</Badge>}
+                    {c.deletionInDays !== null && (
+                      <Badge variant="destructive">
+                        {t("deletionSoon", { days: c.deletionInDays })}
+                      </Badge>
+                    )}
                   </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+                  <span className="text-xs text-muted-foreground">
+                    {[c.email, c.phone].filter(Boolean).join(" · ")}
+                  </span>
+                  {c.caretakerName && (
+                    <span className="text-xs text-muted-foreground">
+                      {t("caretaker", { name: c.caretakerName })}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
