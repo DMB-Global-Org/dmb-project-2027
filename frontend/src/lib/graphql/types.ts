@@ -301,3 +301,28 @@ export function personOptionLabel(
     ? `${name} - ${person.partnerCountry} ${person.partnerNumber}`
     : name;
 }
+
+export interface LocalizedText {
+  locale: string;
+  text: string;
+}
+
+export interface ConsentText {
+  kind: string;
+  version: number;
+  content: LocalizedText[];
+  createdAt: string;
+}
+
+export interface Interest {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+export interface ContactSettings {
+  controller: Record<string, string> | null;
+  consentTexts: ConsentText[];
+  interests: Interest[];
+  missing: string[];
+}

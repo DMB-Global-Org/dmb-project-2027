@@ -135,3 +135,14 @@ export const CONFIRM_REGISTRATION_EMAIL_CODE_MUTATION = `mutation ($input: Confi
   confirmRegistrationEmailCode(input: $input) }`;
 export const COMPLETE_SETUP_MUTATION = `mutation ($input: CompleteAccountSetupInput!) {
   completeAccountSetup(input: $input) { id } }`;
+// Settings of contacts and customers (SuperAdministrator).
+export const CONTACT_SETTINGS_QUERY = `query { contactSettings {
+  controller { name street postalCode city country registryNumber email phone }
+  consentTexts { kind version createdAt content { locale text } }
+  interests { id name active } missing } }`;
+export const SAVE_DATA_CONTROLLER_MUTATION = `mutation ($input: DataControllerInput!) {
+  saveDataController(input: $input) }`;
+export const PUBLISH_CONSENT_TEXT_MUTATION = `mutation ($kind: String!, $content: [LocalizedTextInput!]!) {
+  publishConsentText(kind: $kind, content: $content) { version } }`;
+export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $active: Boolean!) {
+  saveInterest(id: $id, name: $name, active: $active) { id } }`;

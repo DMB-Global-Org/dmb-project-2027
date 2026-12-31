@@ -26,7 +26,8 @@
     "profileData": "My details",
     "consents": "Consents",
     "upline": "Sponsorship upline",
-    "security": "Security"
+    "security": "Security",
+    "contactSettings": "Contact settings"
   },
   "roles": {
     "GENERAL": "none",
@@ -73,7 +74,12 @@
     "token": "Link",
     "subject": "Subject",
     "body": "Text",
-    "recipients": "Recipients"
+    "recipients": "Recipients",
+    "name": "Name",
+    "street": "Street and number",
+    "postalCode": "Postcode",
+    "city": "City",
+    "registryNumber": "Tax or register number"
   },
   "login": {
     "title": "Log in",
@@ -204,7 +210,8 @@
     "PASSKEY_FAILED": "The passkey was not accepted.",
     "PASSKEY_LIMIT": "You already have the most passkeys allowed. Remove one to add another.",
     "EMAIL_CODE_REQUIRED": "The e-mail code can be turned off only once you have a passkey or an authenticator app, and unused recovery codes.",
-    "PASSKEY_UNKNOWN": "This passkey is no longer on any account, e.g. after 2FA was turned off. Sign in with your password."
+    "PASSKEY_UNKNOWN": "This passkey is no longer on any account, e.g. after 2FA was turned off. Sign in with your password.",
+    "NAME_TAKEN": "An item with this name already exists."
   },
   "account": {
     "back": "Structure",
@@ -558,5 +565,52 @@
     "invalidTitle": "The link does not work",
     "invalidText": "The link is invalid, expired or already used.",
     "again": "Ask for a new link"
+  },
+  "contactSettings": {
+    "title": "Contact settings",
+    "missingTitle": "Before anyone can register through the form, fill in:",
+    "ready": "Everything is ready for contact registration.",
+    "controllerTitle": "Data controller",
+    "controllerHint": "The company responsible for the data of contacts and customers. Everyone sees these details next to the form.",
+    "save": "Save",
+    "saved": "Saved.",
+    "textsTitle": "Terms and consents",
+    "textsHint": "Every change creates a new version. Earlier ones stay, because given consents refer to them.",
+    "version": "Version {version} of {date}",
+    "unpublished": "Not published yet",
+    "edit": "Edit",
+    "publish": "Publish new version",
+    "published": "Version {version} published.",
+    "cancel": "Cancel",
+    "interestsTitle": "Interests",
+    "interestsHint": "The list to choose from in a contact record. Items are not deleted, only switched off.",
+    "interestName": "Name",
+    "add": "Add",
+    "off": "switched off",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "rename": "Rename",
+    "kinds": {
+      "REGULATIONS": "Terms of use",
+      "DATA_NOTICE": "Data processing notice",
+      "MARKETING_EMAIL": "Consent to e-mails from the company",
+      "MARKETING_PARTNER": "Consent to calls and WhatsApp from the caretaker",
+      "PARTNER_RULES": "Partner rules for working with contacts"
+    },
+    "fields": {
+      "name": "Company name",
+      "street": "Street and number",
+      "postalCode": "Postcode",
+      "city": "City",
+      "country": "Country",
+      "registryNumber": "Tax or register number",
+      "email": "E-mail for data matters",
+      "phone": "Phone (optional)"
+    },
+    "locales": {
+      "pl": "Polish",
+      "de": "German",
+      "en": "English"
+    }
   }
 }

@@ -74,6 +74,21 @@ input ConfirmEmailCodeInput {
   token: String!
 }
 
+type ConsentTextModel {
+  content: [LocalizedText!]!
+  createdAt: DateTime!
+  id: ID!
+  kind: String!
+  version: Int!
+}
+
+type ContactSettings {
+  consentTexts: [ConsentTextModel!]!
+  controller: DataControllerModel
+  interests: [InterestModel!]!
+  missing: [String!]!
+}
+
 input CreateInvitationInput {
   kind: InvitationKind!
   locale: String
@@ -86,6 +101,28 @@ input CreateInvitationInput {
 type CreatedInvitation {
   invitation: Invitation!
   url: String!
+}
+
+input DataControllerInput {
+  city: String!
+  country: String!
+  email: String!
+  name: String!
+  phone: String
+  postalCode: String!
+  registryNumber: String!
+  street: String!
+}
+
+type DataControllerModel {
+  city: String!
+  country: String!
+  email: String!
+  name: String!
+  phone: String!
+  postalCode: String!
+  registryNumber: String!
+  street: String!
 }
 
 """
@@ -107,6 +144,12 @@ type ImportWaitingEntry {
   partnerNumber: String!
   phone: String
   reason: String!
+}
+
+type InterestModel {
+  active: Boolean!
+  id: ID!
+  name: String!
 }
 
 type Invitation {
@@ -140,6 +183,16 @@ enum InvitationStatus {
   EXPIRED
   PENDING
   USED
+}
+
+type LocalizedText {
+  locale: String!
+  text: String!
+}
+
+input LocalizedTextInput {
+  locale: String!
+  text: String!
 }
 
 type Mailing {
@@ -176,6 +229,7 @@ type Mutation {
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
   promoteAccount(id: ID!): AccountNode!
+  publishConsentText(content: [LocalizedTextInput!]!, kind: String!): ConsentTextModel!
   regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!, totp: String): [String!]!
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
@@ -187,6 +241,8 @@ type Mutation {
   resetSecondFactor(id: ID!): AccountNode!
   revokeInvitation(id: ID!): Invitation!
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
+  saveDataController(input: DataControllerInput!): Boolean!
+  saveInterest(active: Boolean!, id: ID, name: String!): InterestModel!
   secondFactorPasskeyOptions(token: String!): PasskeyRequest!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
@@ -263,6 +319,7 @@ type PasswordResetPreview {
 type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
+  contactSettings: ContactSettings!
   health: String!
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview

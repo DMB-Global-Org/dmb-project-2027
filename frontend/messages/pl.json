@@ -26,7 +26,8 @@
     "profileData": "Moje dane",
     "consents": "Zgody",
     "upline": "Górna linia rekomendacji",
-    "security": "Bezpieczeństwo"
+    "security": "Bezpieczeństwo",
+    "contactSettings": "Ustawienia kontaktów"
   },
   "roles": {
     "GENERAL": "brak",
@@ -78,7 +79,12 @@
     "token": "Link",
     "subject": "Temat",
     "body": "Treść",
-    "recipients": "Adresaci"
+    "recipients": "Adresaci",
+    "name": "Nazwa",
+    "street": "Ulica i numer",
+    "postalCode": "Kod pocztowy",
+    "city": "Miejscowość",
+    "registryNumber": "NIP lub numer w rejestrze"
   },
   "login": {
     "title": "Logowanie",
@@ -204,7 +210,8 @@
     "PASSKEY_FAILED": "Klucz dostępu nie został przyjęty.",
     "PASSKEY_LIMIT": "Masz już najwięcej kluczy, ile można dodać. Usuń któryś, aby dodać nowy.",
     "EMAIL_CODE_REQUIRED": "Kod e-mail można wyłączyć dopiero, gdy masz klucz dostępu albo aplikację uwierzytelniającą oraz niewykorzystane kody zapasowe.",
-    "PASSKEY_UNKNOWN": "Tego klucza nie ma już na żadnym koncie, np. po wyłączeniu 2FA. Zaloguj się hasłem."
+    "PASSKEY_UNKNOWN": "Tego klucza nie ma już na żadnym koncie, np. po wyłączeniu 2FA. Zaloguj się hasłem.",
+    "NAME_TAKEN": "Pozycja o tej nazwie już istnieje."
   },
   "account": {
     "back": "Struktura",
@@ -558,5 +565,52 @@
     "invalidTitle": "Link nie działa",
     "invalidText": "Link jest nieważny, wygasł albo został już użyty.",
     "again": "Poproś o nowy link"
+  },
+  "contactSettings": {
+    "title": "Ustawienia kontaktów",
+    "missingTitle": "Zanim ktoś zarejestruje się przez formularz, uzupełnij:",
+    "ready": "Wszystko gotowe do rejestracji kontaktów.",
+    "controllerTitle": "Administrator danych",
+    "controllerHint": "Spółka, która odpowiada za dane Kontaktów i Klientów. Te dane zobaczy każdy przy formularzu.",
+    "save": "Zapisz",
+    "saved": "Zapisano.",
+    "textsTitle": "Regulaminy i zgody",
+    "textsHint": "Każda zmiana tworzy nową wersję. Wcześniejsze zostają, bo odnoszą się do nich udzielone zgody.",
+    "version": "Wersja {version} z {date}",
+    "unpublished": "Jeszcze nie opublikowano",
+    "edit": "Edytuj",
+    "publish": "Opublikuj nową wersję",
+    "published": "Opublikowano wersję {version}.",
+    "cancel": "Anuluj",
+    "interestsTitle": "Zainteresowania",
+    "interestsHint": "Lista do wyboru w kartotece. Pozycji nie usuwa się, można ją wyłączyć.",
+    "interestName": "Nazwa",
+    "add": "Dodaj",
+    "off": "wyłączona",
+    "switchOff": "Wyłącz",
+    "switchOn": "Włącz",
+    "rename": "Zmień nazwę",
+    "kinds": {
+      "REGULATIONS": "Regulamin",
+      "DATA_NOTICE": "Informacja o przetwarzaniu danych",
+      "MARKETING_EMAIL": "Zgoda na e-maile od firmy",
+      "MARKETING_PARTNER": "Zgoda na telefon i WhatsApp od opiekuna",
+      "PARTNER_RULES": "Zasady pracy Partnera z kontaktami"
+    },
+    "fields": {
+      "name": "Nazwa spółki",
+      "street": "Ulica i numer",
+      "postalCode": "Kod pocztowy",
+      "city": "Miejscowość",
+      "country": "Kraj",
+      "registryNumber": "NIP lub numer w rejestrze",
+      "email": "E-mail w sprawach danych",
+      "phone": "Telefon (opcjonalnie)"
+    },
+    "locales": {
+      "pl": "Polski",
+      "de": "Niemiecki",
+      "en": "Angielski"
+    }
   }
 }

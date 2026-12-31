@@ -26,7 +26,8 @@
     "profileData": "Meine Daten",
     "consents": "Einwilligungen",
     "upline": "Sponsorenlinie nach oben",
-    "security": "Sicherheit"
+    "security": "Sicherheit",
+    "contactSettings": "Kontakt-Einstellungen"
   },
   "roles": {
     "GENERAL": "keine",
@@ -73,7 +74,12 @@
     "token": "Link",
     "subject": "Betreff",
     "body": "Text",
-    "recipients": "Empfänger"
+    "recipients": "Empfänger",
+    "name": "Name",
+    "street": "Straße und Hausnummer",
+    "postalCode": "Postleitzahl",
+    "city": "Ort",
+    "registryNumber": "Steuer- oder Registernummer"
   },
   "login": {
     "title": "Anmelden",
@@ -204,7 +210,8 @@
     "PASSKEY_FAILED": "Der Passkey wurde nicht angenommen.",
     "PASSKEY_LIMIT": "Sie haben bereits die höchstmögliche Zahl an Passkeys. Entfernen Sie einen, um einen neuen hinzuzufügen.",
     "EMAIL_CODE_REQUIRED": "Den E-Mail-Code können Sie erst ausschalten, wenn Sie einen Passkey oder eine Authenticator-App und unbenutzte Wiederherstellungscodes haben.",
-    "PASSKEY_UNKNOWN": "Diesen Passkey gibt es bei keinem Konto mehr, z. B. nach dem Ausschalten der 2FA. Melden Sie sich mit dem Passwort an."
+    "PASSKEY_UNKNOWN": "Diesen Passkey gibt es bei keinem Konto mehr, z. B. nach dem Ausschalten der 2FA. Melden Sie sich mit dem Passwort an.",
+    "NAME_TAKEN": "Ein Eintrag mit diesem Namen existiert bereits."
   },
   "account": {
     "back": "Struktur",
@@ -558,5 +565,52 @@
     "invalidTitle": "Der Link funktioniert nicht",
     "invalidText": "Der Link ist ungültig, abgelaufen oder bereits benutzt.",
     "again": "Neuen Link anfordern"
+  },
+  "contactSettings": {
+    "title": "Kontakt-Einstellungen",
+    "missingTitle": "Bevor sich jemand über das Formular registriert, ergänze:",
+    "ready": "Alles ist bereit für die Registrierung von Kontakten.",
+    "controllerTitle": "Verantwortlicher für die Datenverarbeitung",
+    "controllerHint": "Die Gesellschaft, die für die Daten der Kontakte und Kunden verantwortlich ist. Diese Angaben sieht jeder beim Formular.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "textsTitle": "Nutzungsbedingungen und Einwilligungen",
+    "textsHint": "Jede Änderung erzeugt eine neue Version. Frühere bleiben erhalten, weil erteilte Einwilligungen darauf verweisen.",
+    "version": "Version {version} vom {date}",
+    "unpublished": "Noch nicht veröffentlicht",
+    "edit": "Bearbeiten",
+    "publish": "Neue Version veröffentlichen",
+    "published": "Version {version} veröffentlicht.",
+    "cancel": "Abbrechen",
+    "interestsTitle": "Interessen",
+    "interestsHint": "Auswahlliste in der Karteikarte. Einträge werden nicht gelöscht, sondern deaktiviert.",
+    "interestName": "Name",
+    "add": "Hinzufügen",
+    "off": "deaktiviert",
+    "switchOff": "Deaktivieren",
+    "switchOn": "Aktivieren",
+    "rename": "Umbenennen",
+    "kinds": {
+      "REGULATIONS": "Nutzungsbedingungen",
+      "DATA_NOTICE": "Datenschutzhinweis",
+      "MARKETING_EMAIL": "Einwilligung in E-Mails der Firma",
+      "MARKETING_PARTNER": "Einwilligung in Anrufe und WhatsApp durch den Betreuer",
+      "PARTNER_RULES": "Regeln für Partner zur Arbeit mit Kontakten"
+    },
+    "fields": {
+      "name": "Name der Gesellschaft",
+      "street": "Straße und Hausnummer",
+      "postalCode": "Postleitzahl",
+      "city": "Ort",
+      "country": "Land",
+      "registryNumber": "Steuer- oder Registernummer",
+      "email": "E-Mail für Datenschutzanfragen",
+      "phone": "Telefon (optional)"
+    },
+    "locales": {
+      "pl": "Polnisch",
+      "de": "Deutsch",
+      "en": "Englisch"
+    }
   }
 }

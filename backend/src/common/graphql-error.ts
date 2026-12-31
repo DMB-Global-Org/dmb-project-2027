@@ -17,6 +17,8 @@ export type ErrorCode =
   // Unknown, expired, already used, or its inviter can no longer invite.
   | 'INVITATION_INVALID'
   | 'EMAIL_TAKEN'
+  // A catalog item with this name exists already.
+  | 'NAME_TAKEN'
   // An invitation for an address that already has an account (decision 119):
   // in the inviter's reach (it can be found in the structure) or not (nothing
   // more is said, so the answer does not reveal who or where).

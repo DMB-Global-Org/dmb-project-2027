@@ -287,7 +287,7 @@ Aplikacja nie przechowuje danych o zdrowiu. Przy teście QMRA zostaje tylko pole
 - **Administrator danych**: spółka będąca właścicielem aplikacji, a nie poszczególni Partnerzy. Nazwę, adres i e-mail do spraw danych uzupełnia SuperAdministrator w aplikacji; bez nich nie uruchamiamy rejestracji prawdziwych osób.
 - **Informacja o przetwarzaniu danych** jest już w formularzu, a potem w e-mailu: kto jest administratorem, po co są dane, jak je poprawić i usunąć, oraz że opiekun w ramach dMb Global może się zmienić.
 - **Zgody marketingowe** są osobne i dobrowolne: (1) wiadomości e-mail od spółki (dMb Global), (2) kontakt Partnera-opiekuna telefonicznie i przez WhatsApp. Każda ma datę, kanał i wersję treści i można ją wycofać.
-- **Regulamin i treści zgód** SuperAdministrator edytuje w aplikacji; każda zmiana tworzy nową wersję, a przy zgodzie zapisujemy zaakceptowaną.
+- **Regulamin i treści zgód** SuperAdministrator edytuje w aplikacji; każda zmiana tworzy nową wersję, a przy zgodzie zapisujemy zaakceptowaną. Wersja musi mieć treść we wszystkich językach aplikacji; tak samo edytuje się zasady pracy Partnera z kontaktami. Robocze szkice: `docs/pl/projekty-tresci-zgod.md`.
 - **Wiek**: tylko od 18 lat.
 - **Przechowywanie**: wpisy niepotwierdzone usuwamy po 30 dniach (Partner dostaje przypomnienie tydzień wcześniej). Po 3 latach bez zdarzeń i logowania pytamy osobę, czy chce zostać; bez odpowiedzi anonimizujemy.
 

@@ -289,7 +289,7 @@ Die Anwendung speichert keine Gesundheitsdaten. Beim QMRA-Test bleibt nur das Fe
 - **Verantwortlicher**: die Gesellschaft, der die Anwendung gehört, nicht die einzelnen Partner. Name, Adresse und Datenschutz-E-Mail trägt der SuperAdministrator in der Anwendung ein; ohne sie starten wir die Registrierung echter Personen nicht.
 - **Information zur Datenverarbeitung** steht schon im Formular und dann in der E-Mail: wer verantwortlich ist, wozu die Daten dienen, wie man sie berichtigt und löscht und dass der Betreuer innerhalb von dMb Global wechseln kann.
 - **Marketing-Einwilligungen** sind getrennt und freiwillig: (1) E-Mails der Gesellschaft (dMb Global), (2) Kontakt durch den betreuenden Partner per Telefon und WhatsApp. Jede hat Datum, Kanal und Textversion und kann widerrufen werden.
-- **Regelwerk und Einwilligungstexte** bearbeitet der SuperAdministrator in der Anwendung; jede Änderung erzeugt eine neue Version, und bei der Einwilligung speichern wir die akzeptierte.
+- **Regelwerk und Einwilligungstexte** bearbeitet der SuperAdministrator in der Anwendung; jede Änderung erzeugt eine neue Version, und bei der Einwilligung speichern wir die akzeptierte. Eine Version braucht den Text in allen Sprachen der Anwendung; ebenso werden die Regeln für Partner zur Arbeit mit Kontakten bearbeitet. Arbeitsentwürfe: `docs/de/projekty-tresci-zgod-de.md`.
 - **Alter**: nur ab 18 Jahren.
 - **Aufbewahrung**: Unbestätigte Einträge löschen wir nach 30 Tagen (der Partner wird eine Woche vorher erinnert). Nach 3 Jahren ohne Ereignisse und Anmeldungen fragen wir die Person, ob sie bleiben möchte; ohne Antwort anonymisieren wir.
 

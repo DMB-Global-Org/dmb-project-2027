@@ -289,7 +289,7 @@ The application does not store health data. For a QMRA test only the field "cons
 - **Data controller**: the company that owns the application, not the individual Partners. Its name, address and data protection e-mail are filled in by the SuperAdministrator in the application; without them we do not start registering real people.
 - **Information on data processing** is already in the form and then in the e-mail: who the controller is, what the data is for, how to correct and delete it, and that the care Partner within dMb Global may change.
 - **Marketing consents** are separate and voluntary: (1) e-mail messages from the company (dMb Global), (2) contact from the care Partner by phone and WhatsApp. Each has a date, a channel and a text version and can be withdrawn.
-- **Regulations and consent texts** are edited by the SuperAdministrator in the application; every change creates a new version, and with a consent we record the accepted one.
+- **Regulations and consent texts** are edited by the SuperAdministrator in the application; every change creates a new version, and with a consent we record the accepted one. A version needs its text in every language of the application; the Partner rules for working with contacts are edited the same way. Working drafts: `docs/en/projekty-tresci-zgod-en.md`.
 - **Age**: 18 and over only.
 - **Retention**: unconfirmed entries are deleted after 30 days (the Partner gets a reminder a week earlier). After 3 years without events or logins we ask the person whether they want to stay; without an answer we anonymize.
 
