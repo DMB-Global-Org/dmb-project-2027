@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { desc, and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { RequestMeta } from '../auth/auth.types.js';
 import { hashSessionToken as hashToken } from '../auth/session.service.js';
 import { appError } from '../common/graphql-error.js';
 import {
+  contactEvents,
   accounts,
   consents,
   consentTexts,
@@ -307,7 +308,25 @@ export class SelfService {
   private async view(tx: Tx, row: Row): Promise<MyData> {
     const held = await this.held(tx, row.id);
     const texts = await this.settings.currentTexts();
+    const happened = await tx
+      .select()
+      .from(contactEvents)
+      .where(eq(contactEvents.contactId, row.id))
+      .orderBy(desc(contactEvents.happenedOn), desc(contactEvents.createdAt));
+    // One at a time: the transaction has a single connection.
+    const names = new Map<string, string>();
+    for (const { partnerAccountId } of happened) {
+      if (!names.has(partnerAccountId)) {
+        names.set(partnerAccountId, await partnerName(tx, partnerAccountId));
+      }
+    }
     return {
+      events: happened.map((e) => ({
+        kind: e.kind,
+        happenedOn: e.happenedOn,
+        testConsent: e.testConsent,
+        partnerName: names.get(e.partnerAccountId) ?? '',
+      })),
       firstName: row.firstName ?? '',
       lastName: row.lastName ?? '',
       email: row.email ?? '',

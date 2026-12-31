@@ -92,10 +92,54 @@ export class ContactFormNotice {
   createdAt!: Date;
 }
 
+/** A meeting or test that took place (decision 160). */
+@ObjectType()
+export class ContactEvent {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  kind!: string;
+
+  /** YYYY-MM-DD. */
+  @Field()
+  happenedOn!: string;
+
+  /** QMRA: the consent to the test is there. */
+  @Field()
+  testConsent!: boolean;
+
+  /** For the SuperAdministrator only; a care Partner sees no names (143). */
+  @Field(() => String, { nullable: true })
+  partnerName!: string | null;
+
+  /** Recorded by the caller, who is still the care Partner. */
+  @Field()
+  canChange!: boolean;
+}
+
+@InputType()
+export class ContactEventInput {
+  @Field()
+  kind!: string;
+
+  @Field()
+  happenedOn!: string;
+
+  @Field(() => Boolean, { nullable: true })
+  testConsent?: boolean | null;
+}
+
 @ObjectType()
 export class ContactCard {
   @Field(() => [ContactConsent])
   consents!: ContactConsent[];
+
+  @Field(() => [ContactEvent])
+  events!: ContactEvent[];
+
+  @Field()
+  canAddEvent!: boolean;
 
   @Field(() => Contact)
   contact!: Contact;

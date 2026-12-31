@@ -1,4 +1,21 @@
 {
+  "events": {
+    "title": "Events",
+    "add": "Add an event",
+    "edit": "Edit",
+    "empty": "No events yet.",
+    "hint": "Only what has already taken place is recorded.",
+    "kind": "Kind",
+    "date": "Date",
+    "testConsent": "Consent for the test – present",
+    "testConsentMissing": "No consent for the test",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteConfirm": "Delete for sure",
+    "saved": "Event saved.",
+    "deleted": "Event deleted."
+  },
   "social": {
     "title": "Social media",
     "hint": "Addresses of your profiles. Visible to the same people who see your phone number.",
@@ -66,6 +83,7 @@
     "DEACTIVATED": "Blocked"
   },
   "fields": {
+    "happenedOn": "Date",
     "tiktok": "TikTok",
     "x": "X",
     "instagram": "Instagram",
@@ -303,6 +321,7 @@
     "resetSecondFactorText": "Two-factor authentication of this account will be turned off, and its recovery codes and trusted devices removed. The account holder gets an e-mail. Do this only when you are sure it is this very person who asks."
   },
   "reasons": {
+    "not_event_author": "Only whoever recorded this event can change it.",
     "actor_not_active": "Your account is not active.",
     "insufficient_role": "Your role does not allow this.",
     "not_in_scope": "This person is outside your downline.",

@@ -1,4 +1,21 @@
 {
+  "events": {
+    "title": "Ereignisse",
+    "add": "Ereignis hinzufügen",
+    "edit": "Ändern",
+    "empty": "Noch keine Ereignisse.",
+    "hint": "Erfasst wird nur, was bereits stattgefunden hat.",
+    "kind": "Art",
+    "date": "Datum",
+    "testConsent": "Zustimmung zum Test – liegt vor",
+    "testConsentMissing": "Zustimmung zum Test fehlt",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deleteConfirm": "Wirklich löschen",
+    "saved": "Ereignis gespeichert.",
+    "deleted": "Ereignis gelöscht."
+  },
   "social": {
     "title": "Social Media",
     "hint": "Adressen Ihrer Profile. Sichtbar für dieselben Personen, die Ihre Telefonnummer sehen.",
@@ -66,6 +83,7 @@
     "DEACTIVATED": "Gesperrt"
   },
   "fields": {
+    "happenedOn": "Datum",
     "tiktok": "TikTok",
     "x": "X",
     "instagram": "Instagram",
@@ -303,6 +321,7 @@
     "resetSecondFactorText": "Die Zwei-Faktor-Authentifizierung dieses Kontos wird ausgeschaltet, Wiederherstellungscodes und vertrauenswürdige Geräte werden gelöscht. Der Kontoinhaber erhält eine E-Mail. Tun Sie das nur, wenn Sie sicher sind, dass genau diese Person darum bittet."
   },
   "reasons": {
+    "not_event_author": "Dieses Ereignis kann nur ändern, wer es erfasst hat.",
     "actor_not_active": "Ihr Konto ist nicht aktiv.",
     "insufficient_role": "Ihre Rolle erlaubt dies nicht.",
     "not_in_scope": "Diese Person liegt außerhalb Ihrer Downline.",

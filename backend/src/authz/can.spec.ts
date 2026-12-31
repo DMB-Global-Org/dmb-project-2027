@@ -1102,6 +1102,15 @@ describe('completeness', () => {
       CONTACT_UPDATE: { action: 'CONTACT_UPDATE', contact: contactFacts() },
       CONTACT_DELETE: { action: 'CONTACT_DELETE', contact: contactFacts() },
       MANAGE_CONTACT_SETTINGS: { action: 'MANAGE_CONTACT_SETTINGS' },
+      CONTACT_EVENT_ADD: {
+        action: 'CONTACT_EVENT_ADD',
+        contact: contactFacts(),
+      },
+      CONTACT_EVENT_CHANGE: {
+        action: 'CONTACT_EVENT_CHANGE',
+        contact: contactFacts(),
+        isAuthor: true,
+      },
     };
 
     for (const request of Object.values(everything)) {
@@ -1415,11 +1424,45 @@ describe('contacts (decisions 141, 142 and 148)', () => {
       );
     });
 
+    it('records events and changes only their own', () => {
+      const contact = contactFacts({ confirmed: true });
+      expect(ok(can(actor, { action: 'CONTACT_EVENT_ADD', contact }))).toBe(
+        true,
+      );
+      const change = (isAuthor: boolean) =>
+        can(actor, { action: 'CONTACT_EVENT_CHANGE', contact, isAuthor });
+      expect(ok(change(true))).toBe(true);
+      expect(reasonOf(change(false))).toBe('not_event_author');
+    });
+
+    it("records nothing about somebody else's contact", () => {
+      const contact = contactFacts({ isCaretaker: false });
+      expect(
+        reasonOf(can(actor, { action: 'CONTACT_EVENT_ADD', contact })),
+      ).toBe('not_caretaker');
+      expect(
+        reasonOf(
+          can(actor, {
+            action: 'CONTACT_EVENT_CHANGE',
+            contact,
+            isAuthor: true,
+          }),
+        ),
+      ).toBe('not_caretaker');
+    });
+
     it('does not manage the settings', () => {
       expect(reasonOf(can(actor, { action: 'MANAGE_CONTACT_SETTINGS' }))).toBe(
         'insufficient_role',
       );
     });
+  });
+
+  it('gives the SuperAdministrator the history to read only', () => {
+    const contact = contactFacts({ isCaretaker: false });
+    expect(
+      reasonOf(can(superAdmin, { action: 'CONTACT_EVENT_ADD', contact })),
+    ).toBe('not_caretaker');
   });
 
   it('lets the SuperAdministrator use any record and the settings', () => {

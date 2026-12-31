@@ -218,6 +218,13 @@
       "when": 1798743043034,
       "tag": "0030_ambiguous_sumo",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798756458363,
+      "tag": "0031_light_hannibal_king",
+      "breakpoints": true
     }
   ]
 }

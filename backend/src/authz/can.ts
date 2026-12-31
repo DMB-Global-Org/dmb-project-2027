@@ -109,6 +109,13 @@ export function can(actor: Actor, request: Request): Decision {
       return canUseContact(actor, request.contact);
     case 'CONTACT_DELETE':
       return canDeleteContact(actor, request.contact);
+    case 'CONTACT_EVENT_ADD':
+      return canRecordEvent(request.contact);
+    case 'CONTACT_EVENT_CHANGE': {
+      const decision = canRecordEvent(request.contact);
+      if (!decision.allowed) return decision;
+      return request.isAuthor ? ALLOW : deny('not_event_author');
+    }
     case 'MANAGE_CONTACT_SETTINGS':
       return isSuperAdmin(actor) ? ALLOW : deny('insufficient_role');
   }
@@ -119,6 +126,12 @@ function canUseContact(actor: Actor, contact: ContactFacts): Decision {
   return contact.isCaretaker || isSuperAdmin(actor)
     ? ALLOW
     : deny('not_caretaker');
+}
+
+/** The history is the care Partner's to keep; a SuperAdministrator only reads it. */
+function canRecordEvent(contact: ContactFacts): Decision {
+  if (contact.anonymized) return deny('contact_anonymized');
+  return contact.isCaretaker ? ALLOW : deny('not_caretaker');
 }
 
 /**

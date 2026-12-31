@@ -194,6 +194,7 @@ Agreed on 30–31.12.2026 (decisions 134–147). Built in two stages, with no fi
 - The Amway customer number is optional, with the country of issue. The Amway structure is only a model: moves within dMb Global need not be reflected there.
 - Interests: any number of items from a list edited by the SuperAdministrator. At the start: myBodyID, Body Cleansing Program, Derma Architect, eSpring, Energy Program, Artistry, Nutrilite, Home. The Partner assigns them; the guest does not tick them in the form.
 - Events: BOM, POM and QMRA with date and Partner, without notes.
+- Only events that took place are recorded; they do not change the person's stage. The current care Partner adds them and corrects or deletes only their own entries (decisions 160 and 161).
 
 **Adding a person** (every Partner with an active account, whatever their status). Before their first Contact a Partner accepts rules in the application: confidentiality and use of the data only for the cooperation (date and version are recorded). Items of the interest list are not deleted, only switched off.
 

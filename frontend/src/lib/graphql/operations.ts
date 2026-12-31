@@ -156,13 +156,19 @@ export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate re
   rulesToAccept { id kind version createdAt content { locale text } }
   interests { id name active } contacts { ${CONTACT_FIELDS} } } }`;
 export const OPEN_CONTACT_MUTATION = `mutation ($id: ID!) { openContact(id: $id) {
-  infoMessage consents { kind version givenAt withdrawn } canDelete canInvite partnerCountries contact { ${CONTACT_FIELDS} } } }`;
+  infoMessage consents { kind version givenAt withdrawn }
+  events { id kind happenedOn testConsent partnerName canChange } canAddEvent canDelete canInvite partnerCountries contact { ${CONTACT_FIELDS} } } }`;
 export const ACCEPT_PARTNER_RULES_MUTATION = `mutation ($textId: ID!) {
   acceptPartnerRules(textId: $textId) }`;
 export const CREATE_CONTACT_MUTATION = `mutation ($input: ContactInput!) {
   createContact(input: $input) { id } }`;
 export const UPDATE_CONTACT_MUTATION = `mutation ($id: ID!, $input: ContactInput!) {
   updateContact(id: $id, input: $input) { id } }`;
+export const ADD_CONTACT_EVENT_MUTATION = `mutation ($contactId: ID!, $input: ContactEventInput!) {
+  addContactEvent(contactId: $contactId, input: $input) }`;
+export const UPDATE_CONTACT_EVENT_MUTATION = `mutation ($id: ID!, $input: ContactEventInput!) {
+  updateContactEvent(id: $id, input: $input) }`;
+export const DELETE_CONTACT_EVENT_MUTATION = `mutation ($id: ID!) { deleteContactEvent(id: $id) }`;
 export const DELETE_CONTACT_MUTATION = `mutation ($id: ID!) { deleteContact(id: $id) }`;
 export const INVITE_CONTACT_MUTATION = `mutation ($id: ID!, $partnerNumber: String!, $partnerCountry: String!) {
   inviteContact(id: $id, partnerNumber: $partnerNumber, partnerCountry: $partnerCountry) }`;
@@ -207,7 +213,7 @@ export const CONFIRM_CONTACT_EMAIL_MUTATION = `mutation ($token: String!) {
 export const REQUEST_MY_DATA_LINK_MUTATION = `mutation ($email: String!) {
   requestMyDataLink(email: $email) }`;
 const MY_DATA_FIELDS = `firstName lastName email phone locale partnerName needsAcceptance
-  consents { kind textId given }`;
+  consents { kind textId given } events { kind happenedOn testConsent partnerName }`;
 export const OPEN_MY_DATA_MUTATION = `mutation ($token: String!) {
   openMyData(token: $token) { ${MY_DATA_FIELDS} } }`;
 export const UPDATE_MY_DATA_MUTATION = `mutation ($token: String!, $input: MyDataInput!) {

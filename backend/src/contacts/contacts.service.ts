@@ -10,6 +10,7 @@ import { OrgSchemaService } from '../org/org-schema.service.js';
 import { resolveLocale } from '../mail/templates/index.js';
 import { DB, type Database } from '../db/database.tokens.js';
 import {
+  contactEvents,
   accounts,
   consents,
   consentTexts,
@@ -32,7 +33,7 @@ import type {
   ContactCard,
   ContactsOverview,
 } from './contacts.models.js';
-import type { ContactData } from './contacts.schemas.js';
+import type { ContactData, ContactEventData } from './contacts.schemas.js';
 import { infoMessage } from './info-message.js';
 import { partnerNames } from './partner-name.js';
 
@@ -67,6 +68,12 @@ const snapshot = (row: ContactRow, interestIds: string[]) => ({
   amwayCustomerNumber: row.amwayCustomerNumber,
   amwayCustomerCountry: row.amwayCustomerCountry,
   interestIds,
+});
+
+const eventSnapshot = (event: ContactEventData) => ({
+  kind: event.kind,
+  happenedOn: event.happenedOn,
+  testConsent: event.testConsent,
 });
 
 const toContact = (
@@ -276,7 +283,35 @@ export class ContactsService {
         .where(eq(consents.contactId, id))
         .orderBy(asc(consentTexts.kind));
 
+      const happened = await tx
+        .select()
+        .from(contactEvents)
+        .where(eq(contactEvents.contactId, id))
+        .orderBy(desc(contactEvents.happenedOn), desc(contactEvents.createdAt));
+      const authors = auth.actor.isSuperAdmin
+        ? await partnerNames(
+            tx,
+            happened.map((e) => e.partnerAccountId),
+          )
+        : new Map<string, string>();
+
       return {
+        events: happened.map((e) => ({
+          id: e.id,
+          kind: e.kind,
+          happenedOn: e.happenedOn,
+          testConsent: e.testConsent,
+          partnerName: authors.get(e.partnerAccountId) ?? null,
+          canChange: can(auth.actor, {
+            action: 'CONTACT_EVENT_CHANGE',
+            contact: facts,
+            isAuthor: e.partnerAccountId === auth.accountId,
+          }).allowed,
+        })),
+        canAddEvent: can(auth.actor, {
+          action: 'CONTACT_EVENT_ADD',
+          contact: facts,
+        }).allowed,
         consents: given.map((c) => ({
           kind: c.kind,
           version: c.version,
@@ -303,6 +338,85 @@ export class ContactsService {
           : [],
       };
     });
+  }
+
+  async addEvent(
+    auth: AuthContext,
+    contactId: string,
+    input: ContactEventData,
+    meta: RequestMeta,
+  ): Promise<void> {
+    await this.tx.run(async (tx) => {
+      const row = await this.find(tx, contactId);
+      assertAllowed(
+        can(auth.actor, {
+          action: 'CONTACT_EVENT_ADD',
+          contact: factsOf(auth, row),
+        }),
+      );
+      await tx
+        .insert(contactEvents)
+        .values({ ...input, contactId, partnerAccountId: auth.accountId });
+      await this.log(tx, auth, 'contact.event.add', contactId, meta, {
+        after: input,
+      });
+    });
+  }
+
+  async updateEvent(
+    auth: AuthContext,
+    eventId: string,
+    input: ContactEventData,
+    meta: RequestMeta,
+  ): Promise<void> {
+    await this.tx.run(async (tx) => {
+      const event = await this.changeableEvent(tx, auth, eventId);
+      await tx
+        .update(contactEvents)
+        .set(input)
+        .where(eq(contactEvents.id, eventId));
+      await this.log(tx, auth, 'contact.event.update', event.contactId, meta, {
+        before: eventSnapshot(event),
+        after: input,
+      });
+    });
+  }
+
+  async deleteEvent(
+    auth: AuthContext,
+    eventId: string,
+    meta: RequestMeta,
+  ): Promise<void> {
+    await this.tx.run(async (tx) => {
+      const event = await this.changeableEvent(tx, auth, eventId);
+      await tx.delete(contactEvents).where(eq(contactEvents.id, eventId));
+      await this.log(tx, auth, 'contact.event.delete', event.contactId, meta, {
+        before: eventSnapshot(event),
+      });
+    });
+  }
+
+  /** An event the caller may change, with its contact locked. */
+  private async changeableEvent(tx: Tx, auth: AuthContext, eventId: string) {
+    const [found] = await tx
+      .select({ contactId: contactEvents.contactId })
+      .from(contactEvents)
+      .where(eq(contactEvents.id, eventId));
+    if (!found) throw appError('NOT_FOUND');
+    const facts = factsOf(auth, await this.find(tx, found.contactId));
+    const [event] = await tx
+      .select()
+      .from(contactEvents)
+      .where(eq(contactEvents.id, eventId));
+    if (!event) throw appError('NOT_FOUND');
+    assertAllowed(
+      can(auth.actor, {
+        action: 'CONTACT_EVENT_CHANGE',
+        contact: facts,
+        isAuthor: event.partnerAccountId === auth.accountId,
+      }),
+    );
+    return event;
   }
 
   /**

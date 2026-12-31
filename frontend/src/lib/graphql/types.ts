@@ -365,7 +365,21 @@ export interface ContactsOverview {
   rulesPublished: boolean;
 }
 
+export type ContactEventKind = "BOM" | "POM" | "QMRA";
+
+export interface ContactEvent {
+  id: string;
+  kind: ContactEventKind;
+  /** YYYY-MM-DD. */
+  happenedOn: string;
+  testConsent: boolean;
+  partnerName: string | null;
+  canChange: boolean;
+}
+
 export interface ContactCard {
+  events: ContactEvent[];
+  canAddEvent: boolean;
   consents: { kind: string; version: number; givenAt: string; withdrawn: boolean }[];
   contact: Contact;
   infoMessage: string | null;
@@ -415,4 +429,10 @@ export interface MyData {
   partnerName: string;
   needsAcceptance: boolean;
   consents: { kind: string; textId: string; given: boolean }[];
+  events: {
+    kind: ContactEventKind;
+    happenedOn: string;
+    testConsent: boolean;
+    partnerName: string;
+  }[];
 }
