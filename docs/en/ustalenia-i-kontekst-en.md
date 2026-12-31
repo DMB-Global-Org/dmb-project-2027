@@ -236,7 +236,7 @@ Decisions marked "(superseded)" were changed by the section "Changes of 30.10.20
 - [ ] Should the number of the Platinum's sponsor have its own country field (by default the account holder's country)? The field for this number does not exist in the application yet; return to the question when it is built.
 - [x] Who activates and deactivates the Platinum themselves: the SuperAdministrator or an Administrator in the upline (decision 95).
 - [ ] Phone verification: choose SMS or WhatsApp (compare the availability and price of the services).
-- [ ] With a lawyer: the MRA declaration marker, anonymization, keeping the log without deletion.
+- [ ] With a lawyer: the "consent for the test – present" field for QMRA (decision 144), anonymization, keeping the log without deletion.
 - [ ] With a lawyer: may an account be created from the data of an Amway export (e-mail, phone) before the person's consent, and may they be sent an e-mail with a link (decision 96); the export carries an Amway confidentiality clause.
 - [ ] With a lawyer: the import waiting room (decision 101) keeps data of people without their consent (number, name, phone): the retention period and expiry of entries; the Partner number in the system log.
 - [x] Import: rows without an e-mail: settled by decision 101 (waiting room, the e-mail stays unique).

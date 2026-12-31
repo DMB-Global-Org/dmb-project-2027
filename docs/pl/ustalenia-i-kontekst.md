@@ -234,7 +234,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 - [ ] Czy numer rekomendującego Platyny ma własne pole kraju (domyślnie kraj właściciela konta)? Pola tego numeru jeszcze nie ma w aplikacji; wrócić do pytania przy jego budowie.
 - [x] Kto aktywuje i dezaktywuje samą Platynę: SuperAdministrator lub Administrator w górnej linii (decyzja 95).
 - [ ] Weryfikacja telefonu: wybrać SMS lub WhatsApp (porównać dostępność i ceny usług).
-- [ ] Z prawnikiem: znacznik oświadczenia MRA, anonimizacja, przechowywanie logu bez usuwania.
+- [ ] Z prawnikiem: pole „zgoda na test – jest” przy QMRA (decyzja 144), anonimizacja, przechowywanie logu bez usuwania.
 - [ ] Z prawnikiem: czy wolno założyć konto z danych eksportu Amway (e-mail, telefon) przed zgodą osoby i wysłać jej e-mail z linkiem (decyzja 96); eksport ma klauzulę poufności Amway.
 - [ ] Z prawnikiem: poczekalnia importu (decyzja 101) przechowuje dane osób bez ich zgody (numer, imię, nazwisko, telefon): okres przechowywania i wygasanie wpisów; numer Partnera w logu systemowym.
 - [x] Import: wiersze bez e-maila: rozstrzygnięte decyzją 101 (poczekalnia, e-mail pozostaje unikalny).
