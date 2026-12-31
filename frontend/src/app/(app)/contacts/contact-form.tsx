@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { CountrySelect } from "@/components/country-select";
 import { FormField } from "@/components/form-field";
 import { PhoneInput } from "@/components/phone-input";
+import { SocialFields } from "@/components/social-fields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { LOCALES } from "@/i18n/config";
 import { ApiError } from "@/lib/graphql/errors";
 import type { Contact, Interest } from "@/lib/graphql/types";
+import { socialInput } from "@/lib/social";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
 
 /**
@@ -34,6 +36,7 @@ export function ContactForm({
 }) {
   const t = useTranslations("contacts");
   const tf = useTranslations("fields");
+  const ts = useTranslations("social");
   const tl = useTranslations("contactSettings.locales");
   const locale = useLocale();
   const errorText = useApiErrorText();
@@ -58,6 +61,7 @@ export function ContactForm({
         amwayCustomerNumber: value("amwayCustomerNumber"),
         amwayCustomerCountry: value("amwayCustomerCountry"),
       }),
+      ...(contact && { socialLinks: socialInput(form) }),
       interestIds: chosen,
       confirmPhone: phoneKnown,
     };
@@ -168,6 +172,15 @@ export function ContactForm({
             />
           </FormField>
         </>
+      )}
+
+      {contact && (
+        <fieldset className="@md:col-span-2">
+          <legend className="mb-2 text-sm font-medium">{ts("title")}</legend>
+          <div className="grid gap-4 @md:grid-cols-2">
+            <SocialFields value={contact.socialLinks} errors={errors} />
+          </div>
+        </fieldset>
       )}
 
       <fieldset className="flex flex-col gap-2 @md:col-span-2">

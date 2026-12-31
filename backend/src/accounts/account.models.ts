@@ -14,6 +14,10 @@ import {
   type PartnerStatus,
   type Role,
 } from '../db/schema/enums.js';
+import {
+  SocialLinksInput,
+  SocialLinksModel,
+} from '../common/social-links.models.js';
 
 function enumObject<T extends string>(values: readonly T[]): { [K in T]: K } {
   return Object.fromEntries(values.map((v) => [v, v])) as { [K in T]: K };
@@ -68,6 +72,9 @@ export class AccountNode {
 
   @Field(() => String, { nullable: true })
   phone!: string | null;
+
+  @Field(() => SocialLinksModel)
+  socialLinks!: SocialLinksModel;
 
   @Field(() => String, { nullable: true })
   partnerNumber!: string | null;
@@ -250,6 +257,9 @@ export class MyProfile {
   @Field(() => String, { nullable: true })
   phone!: string | null;
 
+  @Field(() => SocialLinksModel)
+  socialLinks!: SocialLinksModel;
+
   @Field(() => String, { nullable: true })
   partnerNumber!: string | null;
 
@@ -284,6 +294,9 @@ export class UpdateProfileInput {
 
   @Field(() => String, { nullable: true })
   phone?: string | null;
+
+  @Field(() => SocialLinksInput, { nullable: true })
+  socialLinks?: SocialLinksInput | null;
 
   /** Accepts the terms and consents; cannot be withdrawn here. */
   @Field(() => Boolean, { nullable: true })

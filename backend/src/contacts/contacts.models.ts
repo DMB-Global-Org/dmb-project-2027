@@ -1,5 +1,9 @@
 import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { ConsentTextModel, InterestModel } from './contact-settings.models.js';
+import {
+  SocialLinksInput,
+  SocialLinksModel,
+} from '../common/social-links.models.js';
 
 @ObjectType()
 export class Contact {
@@ -17,6 +21,9 @@ export class Contact {
 
   @Field(() => String, { nullable: true })
   phone!: string | null;
+
+  @Field(() => SocialLinksModel)
+  socialLinks!: SocialLinksModel;
 
   @Field()
   locale!: string;
@@ -168,6 +175,9 @@ export class ContactInput {
 
   @Field(() => String, { nullable: true })
   phone?: string | null;
+
+  @Field(() => SocialLinksInput, { nullable: true })
+  socialLinks?: SocialLinksInput | null;
 
   @Field()
   locale!: string;

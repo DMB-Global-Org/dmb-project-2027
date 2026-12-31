@@ -275,10 +275,10 @@ Shared data is in the main schema, and every Platinum structure has its own Post
 | Outbox (notifications) | main | message type, recipient, language, template data (deleted after sending), state, attempts, mailing |
 | Organizational mailing | main | sender, lowest role of recipients, subject and content (PL and optionally DE and EN), number of recipients |
 | Invitation (link) | main | inviter, sponsor, organization schema, kind (Platinum / Partner), recipient (e-mail or phone), expiry (72 h), use (expires as soon as the account is saved) |
-| Partner | Platinum | first name, last name, e-mail, phone (WhatsApp), Partner number, country of the number, sponsor, invited by (permanent), role, status (Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool), account state (pending activation / active / blocked), profile completed (date), consents accepted (date), removed from the structure (date, by whom, sponsor at the moment of removal), title (pin, only for a Platinum), verification (done / skipped by an Administrator) |
+| Partner | Platinum | first name, last name, e-mail, phone (WhatsApp), Partner number, country of the number, sponsor, invited by (permanent), role, status (Operative, Non-operative, LeaderClub, GoMagic, DiamondSchool), account state (pending activation / active / blocked), profile completed (date), consents accepted (date), removed from the structure (date, by whom, sponsor at the moment of removal), title (pin, only for a Platinum), verification (done / skipped by an Administrator), social media profile addresses (decision 159) |
 | Role history | Platinum | Partner, role, date, assigned by |
 | Material | main | type, minimum role; language versions: language, title, file |
-| Contact (person record) | main | first name, last name, e-mail, phone, stage (Contact, Customer, Partner), care Partner, e-mail confirmation (date), Amway customer number and country (optional), interests |
+| Contact (person record) | main | first name, last name, e-mail, phone, stage (Contact, Customer, Partner), care Partner, e-mail confirmation (date), Amway customer number and country (optional), interests, social media profile addresses (decision 159) |
 | Event | main | Contact, kind (BOM, POM, QMRA), date, Partner; for QMRA "consent for the test – present" |
 | Interest (catalog) | main | name, active |
 | Change of care Partner | main | Contact, previous and new Partner, way (consent, forced, hand-over, inheritance), dates of proposal, answer and undo |

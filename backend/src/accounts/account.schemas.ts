@@ -5,6 +5,7 @@ import {
   normalizedPhone,
   stripNulls,
 } from '../common/field-schemas.js';
+import { socialLinksSchema } from '../common/social-links.js';
 
 const personName = z.string().trim().min(1).max(100);
 
@@ -16,6 +17,7 @@ export const updateProfileSchema = z.preprocess(
     lastName: personName.optional(),
     phone: normalizedPhone.optional(),
     acceptConsents: z.boolean().optional(),
+    socialLinks: socialLinksSchema.optional(),
   }),
 );
 

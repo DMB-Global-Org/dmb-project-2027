@@ -1,3 +1,4 @@
+import { ExternalLinkIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +13,7 @@ import {
   type AccountState,
 } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
+import { SOCIAL_NAMES, SOCIAL_PLATFORMS } from "@/lib/social";
 import { AccountActions } from "./account-actions";
 import { UplinePersonValue } from "./upline-person-value";
 import { AccountDataCard } from "./account-data-card";
@@ -68,6 +70,26 @@ export default async function AccountPage({
         "–"
       ),
     ],
+    ...SOCIAL_PLATFORMS.flatMap((platform): [string, ReactNode][] => {
+      const url = account.socialLinks[platform];
+      return url
+        ? [
+            [
+              SOCIAL_NAMES[platform],
+              <a
+                key={platform}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 break-all underline"
+              >
+                {url}
+                <ExternalLinkIcon className="size-3.5 shrink-0" aria-hidden />
+              </a>,
+            ],
+          ]
+        : [];
+    }),
   ];
   const rows: [string, ReactNode][] = [
     [

@@ -1,4 +1,9 @@
 {
+  "social": {
+    "title": "Social media",
+    "hint": "Addresses of your profiles. Visible to the same people who see your phone number.",
+    "open": "Open {name} in a new tab"
+  },
   "app": {
     "name": "dMb Global Project 2027",
     "tagline": "Education and Coaching Program"
@@ -13,6 +18,7 @@
     "version": "version"
   },
   "nav": {
+    "socialmedia": "Social media",
     "menu": "Menu",
     "showMenu": "Show menu",
     "organization": "My organization",
@@ -60,6 +66,11 @@
     "DEACTIVATED": "Blocked"
   },
   "fields": {
+    "tiktok": "TikTok",
+    "x": "X",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "linkedin": "LinkedIn",
     "email": "E-mail address",
     "password": "Password",
     "passwordConfirmation": "Repeat password",

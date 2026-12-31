@@ -3,11 +3,13 @@ import {
   type AnyPgColumn,
   boolean,
   index,
+  jsonb,
   pgSchema,
   text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { SocialLinks } from '../../common/social-links.js';
 import { accounts } from '../schema/accounts.js';
 import {
   accountStateEnum,
@@ -44,6 +46,7 @@ export function defineOrgTables(schemaName: string) {
       lastName: text('last_name'),
       // Phone number used in WhatsApp.
       phone: text('phone'),
+      socialLinks: jsonb('social_links').$type<SocialLinks>().notNull().default({}),
       role: roleEnum('role').$type<Role>().notNull().default('GENERAL'),
       // "Jest Administratorem" (decision 122): extra rights over the downline,
       // independent of the Amway qualification in `role`.

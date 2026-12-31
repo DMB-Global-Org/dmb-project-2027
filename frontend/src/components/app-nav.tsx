@@ -9,6 +9,7 @@ import {
   MailIcon,
   NetworkIcon,
   SendIcon,
+  Share2Icon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
   UsersIcon,
@@ -29,6 +30,7 @@ export type NavKey =
   | "mailing"
   | "contactSettings"
   | "profileData"
+  | "socialmedia"
   | "consents"
   | "upline"
   | "security";
@@ -41,6 +43,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   mailing: MailIcon,
   contactSettings: SlidersHorizontalIcon,
   profileData: IdCardIcon,
+  socialmedia: Share2Icon,
   consents: FileCheckIcon,
   upline: UsersIcon,
   security: ShieldCheckIcon,
@@ -50,6 +53,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
 const HREFS: Partial<Record<NavKey, string>> = {
   contactSettings: "/contact-settings",
   profileData: "/profile",
+  socialmedia: "/profile/socialmedia",
   consents: "/profile/consents",
   upline: "/profile/upline",
   security: "/profile/security",
@@ -79,7 +83,7 @@ const GROUPS: readonly {
     id: "profile",
     label: "profile",
     icon: UserIcon,
-    keys: ["profileData", "consents", "upline", "security"],
+    keys: ["profileData", "socialmedia", "consents", "upline", "security"],
   },
 ];
 

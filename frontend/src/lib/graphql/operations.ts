@@ -1,4 +1,5 @@
 export const ACCOUNT_FIELDS = `id email emailVerified firstName lastName phone partnerNumber partnerCountry
+  socialLinks { tiktok x instagram facebook linkedin }
   role isAdministrator status state profileCompleted recommenderId isOrgRoot detachedOrg promotedAt promotedBy removed allowedActions assignableRoles
   canReceiveImport partnerCountries awaitingSetup setupLinkSentAt setupLinkExpiresAt`;
 
@@ -8,6 +9,7 @@ export const RECOMMENDER_FIELDS = `recommender { ${PERSON} } platinum { ${PERSON
 export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale mfaEnabled } guestLocked }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
 export const MY_PROFILE_QUERY = `query { myProfile { id email emailVerified firstName lastName phone
+  socialLinks { tiktok x instagram facebook linkedin }
   partnerNumber partnerCountry state profileCompletedAt consentsAcceptedAt ${RECOMMENDER_FIELDS} } }`;
 export const MY_INVITATIONS_QUERY = `query { myInvitations { id kind recipientEmail
   recipientPhone locale createdAt expiresAt status } }`;
@@ -147,7 +149,7 @@ export const PUBLISH_CONSENT_TEXT_MUTATION = `mutation ($kind: String!, $content
 export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $active: Boolean!) {
   saveInterest(id: $id, name: $name, active: $active) { id } }`;
 // Contacts and customers: the care Partner's records.
-const CONTACT_FIELDS = `id firstName lastName email phone locale stage amwayCustomerNumber
+const CONTACT_FIELDS = `id firstName lastName email phone socialLinks { tiktok x instagram facebook linkedin } locale stage amwayCustomerNumber
   amwayCustomerCountry confirmed deletionInDays inherited createdAt interestIds caretakerName`;
 export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate ready rulesPublished
   departures { id name createdAt } formNotices { id kind name createdAt }

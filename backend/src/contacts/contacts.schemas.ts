@@ -7,6 +7,7 @@ import {
 } from '../common/field-schemas.js';
 import { configuredCountries } from '../common/partner-countries.js';
 import { SUPPORTED_LOCALES } from '../common/locales.js';
+import { socialLinksSchema } from '../common/social-links.js';
 
 const name = z.string().trim().min(1).max(100);
 /** An empty field means "none". */
@@ -32,6 +33,8 @@ export const contactSchema = z.preprocess(
       amwayCustomerCountry: optional(
         partnerCountry.refine((c) => configuredCountries().includes(c)),
       ),
+      // Not sent: kept as it is.
+      socialLinks: socialLinksSchema.optional(),
       interestIds: z.array(z.uuid()).max(100).default([]),
       confirmPhone: z.boolean().default(false),
     })
