@@ -37,9 +37,9 @@ Stan na 31.12.2026. Plan realizacji: konta (3 metody), administrowanie kontem, p
 | Kolejność logowania | klucz domyślnie w znanej przeglądarce, po haśle kolejno aplikacja, e-mail, kod zapasowy | 128 |
 | Weryfikacja e-maila | kod 6 cyfr przy ustawianiu hasła z linku i przy rejestracji | 116 |
 
-## Kontakty i Klienci, etap 1: gotowe w kodzie, niewdrożone
+## Kontakty i Klienci, etap 1: w wydaniu na produkcję z 31.12.2026
 
-Gałąź `Customer-records-data-and-permissions`, migracje 0021–0029. Na produkcji tych funkcji jeszcze nie ma.
+Scalone do `main`; migracje 0021–0030 i migracja organizacji 0008.
 
 | Obszar | Zawartość | Decyzje |
 | --- | --- | --- |
@@ -51,6 +51,8 @@ Gałąź `Customer-records-data-and-permissions`, migracje 0021–0029. Na produ
 | E-maile | podziękowanie z potwierdzeniem, informacja po szybkim wpisie z potwierdzeniem, edycja treści PL/DE/EN z podglądem i wysyłką próbną | 146, 153, 156 |
 | Samoobsługa | link bez hasła: dane, zgody, zmiana e-maila, usunięcie danych | 154 |
 | Retencja | ostrzeżenie od 23. dnia, usuwanie niepotwierdzonych po 30 dniach | 139 |
+| Ekrany | grupa „Kontakty i Klienci” w menu; lista obok karty, przewijane osobno; braki zgód oznaczone na czerwono; bez przypomnień o zgodach | 158 |
+| Profile społecznościowe | TikTok, X, Instagram, Facebook, LinkedIn: strona „Socialmedia” w profilu, pola na karcie kontaktu | 159 |
 
 Sprawdzone testami (473 jednostkowe, 398 integracyjnych), lintem i buildem. **Nie sprawdzone ręcznie:** ekrany trybu gościa, ustawień wiadomości i „Moich danych” oraz e-maile w skrzynce; całość na telefonie.
 

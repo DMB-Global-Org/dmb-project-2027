@@ -39,9 +39,9 @@ Stand: 31.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförd
 | Reihenfolge der Anmeldung | Passkey als Standard im bekannten Browser; nach dem Passwort nacheinander App, E-Mail, Wiederherstellungscode | 128 |
 | E-Mail-Verifizierung | 6-stelliger Code beim Festlegen des Passworts über einen Link und bei der Registrierung | 116 |
 
-## Kontakte und Kunden, Etappe 1: im Code fertig, nicht in Produktion
+## Kontakte und Kunden, Etappe 1: im Produktions-Release vom 31.12.2026
 
-Branch `Customer-records-data-and-permissions`, Migrationen 0021–0029. In Produktion gibt es diese Funktionen noch nicht.
+In `main` zusammengeführt; Migrationen 0021–0030 und Organisationsmigration 0008.
 
 | Bereich | Inhalt | Entscheidungen |
 | --- | --- | --- |
@@ -53,6 +53,8 @@ Branch `Customer-records-data-and-permissions`, Migrationen 0021–0029. In Prod
 | E-Mails | Dank mit Bestätigung, Information nach dem Schnelleintrag mit Bestätigung, Texte in PL/DE/EN bearbeitbar mit Vorschau und Testversand | 146, 153, 156 |
 | Selbstbedienung | Link ohne Passwort: Daten, Einwilligungen, Änderung der E-Mail, Löschen der Daten | 154 |
 | Aufbewahrung | Warnung ab dem 23. Tag, Löschen unbestätigter Einträge nach 30 Tagen | 139 |
+| Ansichten | Menügruppe „Kontakte und Kunden“; Liste neben der Karte, getrennt scrollbar; fehlende Einwilligungen rot markiert; keine Erinnerungen an Einwilligungen | 158 |
+| Social-Media-Profile | TikTok, X, Instagram, Facebook, LinkedIn: Seite „Social Media“ im Profil, Felder auf der Kontaktkarte | 159 |
 
 Geprüft durch Tests (473 Unit-, 398 Integrationstests), Lint und Build. **Nicht manuell geprüft:** die Ansichten für Gastmodus, Nachrichteneinstellungen und „Meine Daten“ sowie die E-Mails im Postfach; das Ganze auf dem Telefon.
 

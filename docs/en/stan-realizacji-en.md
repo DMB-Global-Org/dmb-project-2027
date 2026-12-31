@@ -39,9 +39,9 @@ Status as of 31.12.2026. Implementation plan: accounts (3 methods), account admi
 | Order of signing in | passkey by default in a known browser; after the password the app, e-mail and recovery code in turn | 128 |
 | E-mail verification | 6-digit code when setting a password from a link and at registration | 116 |
 
-## Contacts and customers, stage 1: finished in code, not deployed
+## Contacts and customers, stage 1: in the production release of 31.12.2026
 
-Branch `Customer-records-data-and-permissions`, migrations 0021–0029. Production does not have these features yet.
+Merged into `main`; migrations 0021–0030 and organization migration 0008.
 
 | Area | Content | Decisions |
 | --- | --- | --- |
@@ -53,6 +53,8 @@ Branch `Customer-records-data-and-permissions`, migrations 0021–0029. Producti
 | E-mails | thank-you with confirmation, notice after a quick entry with confirmation, wording editable in PL/DE/EN with preview and test send | 146, 153, 156 |
 | Self-service | link without a password: data, consents, e-mail change, deleting data | 154 |
 | Retention | warning from day 23, unconfirmed entries removed after 30 days | 139 |
+| Screens | "Contacts and Customers" menu group; list beside the card, scrolled apart; missing consents marked in red; no reminders about consents | 158 |
+| Social media profiles | TikTok, X, Instagram, Facebook, LinkedIn: "Social media" page in the profile, fields on the contact card | 159 |
 
 Checked by tests (473 unit, 398 integration), lint and build. **Not checked by hand:** the guest mode, message settings and "My data" screens, and the e-mails in a mailbox; the whole on a phone.
 

@@ -52,7 +52,7 @@ Stan na 31.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 
 ## Wdrożenie etapu 1 Kontaktów i Klientów
 
-Migracje 0021–0029 uruchomi `db-migrate.yml`; nowych zmiennych środowiskowych nie ma. `APP_BASE_URL` trafia teraz także do kodów QR i linków w e-mailach do osób z kartoteki, więc przed drukowaniem kodów musi być adresem docelowym.
+Migracje 0021–0030 i migrację organizacji 0008 uruchomi `db-migrate.yml`; nowych zmiennych środowiskowych nie ma. `APP_BASE_URL` trafia teraz także do kodów QR i linków w e-mailach do osób z kartoteki, więc przed drukowaniem kodów musi być adresem docelowym.
 
 **Przerwa przy wdrożeniu:** nowy frontend pyta o pole `guestLocked`, którego stary backend nie zna. Vercel kończy zwykle wcześniej niż Render (ten czeka na CI i migracje), więc przez kilka minut aplikacja może pokazywać brak połączenia z serwerem. Wdrażać poza godzinami używania i sprawdzić, że Render jest „Live”.
 
