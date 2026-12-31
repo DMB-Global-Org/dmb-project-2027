@@ -113,8 +113,9 @@ export function AppShell({
   const closeOverlay = () => setOverlayOpen(false);
   const openLabel = t("showMenu");
 
+  // A page marked "fill-screen" fits a desktop window and scrolls inside.
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 lg:has-data-fill-screen:max-h-dvh">
       {!hidden && (
         <aside
           className={`${PANEL_CLASS} sticky top-0 hidden h-dvh shrink-0 self-start lg:flex`}
@@ -149,7 +150,7 @@ export function AppShell({
           </Button>
         </div>
         <main
-          className={`w-full flex-1 px-4 lg:px-6 lg:pb-8 ${addButton ? "pb-24" : "pb-8"} ${hidden ? "pt-2" : "pt-2 lg:pt-6"}`}
+          className={`w-full flex-1 px-4 lg:px-6 lg:pb-8 lg:has-data-fill-screen:flex lg:has-data-fill-screen:min-h-0 lg:has-data-fill-screen:flex-col ${addButton ? "pb-24" : "pb-8"} ${hidden ? "pt-2" : "pt-2 lg:pt-6"}`}
         >
           {children}
         </main>

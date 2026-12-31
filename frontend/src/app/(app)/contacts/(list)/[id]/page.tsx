@@ -32,7 +32,8 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
       <Link href="/contacts" className="text-sm text-muted-foreground hover:underline lg:hidden">
         {t("back")}
       </Link>
-      <div className="flex flex-col gap-1">
+      {/* Stays in sight while the card scrolls under it. */}
+      <div className="sticky top-0 z-10 -my-3 flex flex-col lg:mt-0 gap-1 border-b bg-background py-3">
         <h2 className="text-2xl font-semibold tracking-tight">
           {[contact.firstName, contact.lastName].filter(Boolean).join(" ")}
         </h2>
