@@ -21,6 +21,8 @@ export async function createTestApp(
   options: { mailTransport?: MailTransport } = {},
 ): Promise<INestApplication> {
   process.env.DATABASE_URL = testDatabaseUrl();
+  // Passkeys and links in the tests expect this address, whatever `.env` says.
+  process.env.APP_BASE_URL = 'http://localhost:3000';
   // Imported late: the module validates the environment when it is loaded.
   const { AppModule } = await import('../../src/app.module.js');
   const builder = Test.createTestingModule({ imports: [AppModule] });

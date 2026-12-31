@@ -2,12 +2,14 @@
 
 import {
   Building2Icon,
+  ContactIcon,
   FileCheckIcon,
   IdCardIcon,
   MailIcon,
   NetworkIcon,
   SendIcon,
   ShieldCheckIcon,
+  SlidersHorizontalIcon,
   UsersIcon,
   UploadIcon,
   UserIcon,
@@ -20,9 +22,11 @@ import { usePathname } from "next/navigation";
 
 export type NavKey =
   | "accounts"
+  | "contacts"
   | "invitations"
   | "import"
   | "mailing"
+  | "contactSettings"
   | "profileData"
   | "consents"
   | "upline"
@@ -30,9 +34,11 @@ export type NavKey =
 
 const ICONS: Record<NavKey, LucideIcon> = {
   accounts: NetworkIcon,
+  contacts: ContactIcon,
   invitations: SendIcon,
   import: UploadIcon,
   mailing: MailIcon,
+  contactSettings: SlidersHorizontalIcon,
   profileData: IdCardIcon,
   consents: FileCheckIcon,
   upline: UsersIcon,
@@ -41,6 +47,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
 
 /** Where an entry leads, when it is not the path of its own name. */
 const HREFS: Partial<Record<NavKey, string>> = {
+  contactSettings: "/contact-settings",
   profileData: "/profile",
   consents: "/profile/consents",
   upline: "/profile/upline",
@@ -58,9 +65,9 @@ const GROUPS: readonly {
     id: "organization",
     label: "organization",
     icon: Building2Icon,
-    keys: ["accounts", "invitations", "import"],
+    keys: ["accounts", "contacts", "invitations", "import"],
   },
-  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing"] },
+  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing", "contactSettings"] },
   {
     id: "profile",
     label: "profile",

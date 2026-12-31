@@ -74,6 +74,107 @@ input ConfirmEmailCodeInput {
   token: String!
 }
 
+type ConsentTextModel {
+  content: [LocalizedText!]!
+  createdAt: DateTime!
+  id: ID!
+  kind: String!
+  version: Int!
+}
+
+type Contact {
+  amwayCustomerCountry: String
+  amwayCustomerNumber: String
+  caretakerName: String
+  confirmed: Boolean!
+  createdAt: DateTime!
+  deletionInDays: Int
+  email: String
+  firstName: String!
+  id: ID!
+  inherited: Boolean!
+  interestIds: [ID!]!
+  lastName: String
+  locale: String!
+  phone: String
+  stage: String!
+}
+
+type ContactCard {
+  canDelete: Boolean!
+  canInvite: Boolean!
+  consents: [ContactConsent!]!
+  contact: Contact!
+  infoMessage: String
+  partnerCountries: [String!]!
+}
+
+type ContactConsent {
+  givenAt: DateTime!
+  kind: String!
+  version: Int!
+  withdrawn: Boolean!
+}
+
+type ContactDeparture {
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+}
+
+input ContactFormInput {
+  accepted: Boolean!
+  ageConfirmed: Boolean!
+  code: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  marketingEmail: Boolean!
+  marketingPartner: Boolean!
+  phone: String!
+  textIds: [String!]!
+}
+
+type ContactFormNotice {
+  createdAt: DateTime!
+  id: ID!
+  kind: String!
+  name: String!
+}
+
+input ContactInput {
+  amwayCustomerCountry: String
+  amwayCustomerNumber: String
+  confirmPhone: Boolean
+  email: String
+  firstName: String!
+  interestIds: [ID!]
+  lastName: String
+  locale: String!
+  phone: String
+  stage: String
+}
+
+type ContactSettings {
+  consentTexts: [ConsentTextModel!]!
+  controller: DataControllerModel
+  interests: [InterestModel!]!
+  missing: [String!]!
+}
+
+type ContactsOverview {
+  canCreate: Boolean!
+  contacts: [Contact!]!
+  countries: [String!]!
+  departures: [ContactDeparture!]!
+  formNotices: [ContactFormNotice!]!
+  interests: [InterestModel!]!
+  ready: Boolean!
+  rulesPublished: Boolean!
+  rulesToAccept: ConsentTextModel
+}
+
 input CreateInvitationInput {
   kind: InvitationKind!
   locale: String
@@ -88,6 +189,28 @@ type CreatedInvitation {
   url: String!
 }
 
+input DataControllerInput {
+  city: String!
+  country: String!
+  email: String!
+  name: String!
+  phone: String
+  postalCode: String!
+  registryNumber: String!
+  street: String!
+}
+
+type DataControllerModel {
+  city: String!
+  country: String!
+  email: String!
+  name: String!
+  phone: String!
+  postalCode: String!
+  registryNumber: String!
+  street: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -96,6 +219,24 @@ scalar DateTime
 type EmailCodeSent {
   expiresAt: DateTime!
   resendAt: DateTime!
+}
+
+input GuestFormInput {
+  accepted: Boolean!
+  ageConfirmed: Boolean!
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  marketingEmail: Boolean!
+  marketingPartner: Boolean!
+  phone: String!
+  textIds: [String!]!
+}
+
+type GuestMode {
+  form: PublicContactForm
+  passkey: Boolean!
 }
 
 type ImportWaitingEntry {
@@ -107,6 +248,12 @@ type ImportWaitingEntry {
   partnerNumber: String!
   phone: String
   reason: String!
+}
+
+type InterestModel {
+  active: Boolean!
+  id: ID!
+  name: String!
 }
 
 type Invitation {
@@ -132,6 +279,8 @@ type InvitationPreview {
   lockedPartnerCountry: String
   lockedPartnerNumber: String
   partnerCountries: [String!]!
+  prefillPartnerCountry: String
+  prefillPartnerNumber: String
   recipientEmail: String
   recipientPhone: String
 }
@@ -140,6 +289,22 @@ enum InvitationStatus {
   EXPIRED
   PENDING
   USED
+}
+
+type LocalizedMessage {
+  body: String!
+  locale: String!
+  subject: String!
+}
+
+type LocalizedText {
+  locale: String!
+  text: String!
+}
+
+input LocalizedTextInput {
+  locale: String!
+  text: String!
 }
 
 type Mailing {
@@ -153,7 +318,28 @@ type Mailing {
   subject: String!
 }
 
+input MessageInput {
+  body: String!
+  locale: String!
+  subject: String!
+}
+
+type MessagePreview {
+  subject: String!
+  text: String!
+}
+
+type MessageText {
+  content: [LocalizedMessage!]!
+  createdAt: DateTime
+  kind: String!
+  placeholders: [String!]!
+  required: [String!]!
+  version: Int!
+}
+
 type Mutation {
+  acceptPartnerRules(textId: ID!): Boolean!
   activateAccount(id: ID!): AccountNode!
   addPasskey(name: String!, passkey: PasskeyProofInput!): Boolean!
   changeAccountEmail(email: String!, id: ID!): AccountNode!
@@ -161,50 +347,107 @@ type Mutation {
   changeAccountRole(id: ID!, role: Role!): AccountNode!
   changeAccountStatus(id: ID!, status: PartnerStatus!): AccountNode!
   completeAccountSetup(input: CompleteAccountSetupInput!): Viewer!
+  confirmContactEmail(token: String!): Boolean!
   confirmRegistrationEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmSetupEmailCode(input: ConfirmEmailCodeInput!): Boolean!
   confirmTotp(code: String!, name: String!): Boolean!
+  createContact(input: ContactInput!): Contact!
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
+  deleteContact(id: ID!): Boolean!
+  deleteMyData(token: String!): Boolean!
   disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   discardWaiting(id: ID!): Boolean!
+  dismissContactDeparture(id: ID!): Boolean!
+  dismissContactFormNotice(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
+  endGuestSession: Boolean!
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
   forgetTrustedDevice(id: ID!): Boolean!
   forgetTrustedDevices: Boolean!
+  inviteContact(id: ID!, partnerCountry: String!, partnerNumber: String!): String!
   inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
+  openContact(id: ID!): ContactCard!
+  openMyData(token: String!): MyData
   promoteAccount(id: ID!): AccountNode!
+  publishConsentText(content: [LocalizedTextInput!]!, kind: String!): ConsentTextModel!
   regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!, totp: String): [String!]!
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
   removePasskey(code: String, id: ID!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   removeTotp(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
+  renewContactForm: MyContactForm!
+  requestMyDataLink(email: String!): Boolean!
   requestPasswordReset(email: String!): Boolean!
   resendSecondFactorCode(token: String!): SecondFactorChallenge!
   resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
   resetSecondFactor(id: ID!): AccountNode!
+  revokeContactForm: Boolean!
   revokeInvitation(id: ID!): Invitation!
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
+  saveDataController(input: DataControllerInput!): Boolean!
+  saveInterest(active: Boolean!, id: ID, name: String!): InterestModel!
+  saveMessageText(content: [MessageInput!]!, kind: String!): MessageText!
   secondFactorPasskeyOptions(token: String!): PasskeyRequest!
   sendAccountSetupLinks(ids: [ID!]!): [AccountNode!]!
   sendOrgMailing(input: SendOrgMailingInput!): Mailing!
   sendRegistrationEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
+  sendTestMessage(kind: String!, message: MessageInput!): Boolean!
   setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
+  setMyConsent(accepted: Boolean!, given: Boolean!, kind: String!, token: String!): MyData!
   setSecondFactorEmailCode(code: String, enabled: Boolean!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   setWaitingEmail(email: String!, id: ID!): ID!
   signIn(email: String!, password: String!): SignInResult!
   startEnableSecondFactor(password: String!): SecondFactorChallenge!
+  startGuestMode: Boolean!
+  startGuestPasskeyUnlock: PasskeyRequest!
   startPasskeyLogin: PasskeyRequest!
   startPasskeyRegistration(code: String, passkey: PasskeyProofInput, token: String!, totp: String): PasskeyRequest!
   startSecondFactorChange(password: String!): SecondFactorChallenge!
   startTotpSetup(code: String, passkey: PasskeyProofInput, token: String!, totp: String): TotpSetup!
+  submitContactForm(input: ContactFormInput!): Boolean!
+  submitGuestForm(input: GuestFormInput!): Boolean!
+  unlockGuestMode(passkey: PasskeyProofInput, password: String): Boolean!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
+  updateContact(id: ID!, input: ContactInput!): Contact!
+  updateMyData(input: MyDataInput!, token: String!): Boolean!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
   verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String, trustDevice: Boolean!): Viewer!
+}
+
+type MyConsent {
+  given: Boolean!
+  kind: String!
+  textId: String!
+}
+
+type MyContactForm {
+  blocked: String
+  qrCode: String
+  url: String
+}
+
+type MyData {
+  consents: [MyConsent!]!
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  needsAcceptance: Boolean!
+  partnerName: String!
+  phone: String!
+}
+
+input MyDataInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  phone: String!
 }
 
 type MyProfile {
@@ -260,17 +503,32 @@ type PasswordResetPreview {
   expiresAt: DateTime!
 }
 
+type PublicContactForm {
+  controller: DataControllerModel!
+  partnerName: String!
+  texts: [ConsentTextModel!]!
+}
+
 type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
+  contactForm(code: String!): PublicContactForm
+  contactSettings: ContactSettings!
+  contactsOverview: ContactsOverview!
+  guestLocked: Boolean!
+  guestMode: GuestMode
   health: String!
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview
   mailingAudience(minRole: Role): Int!
+  messageTexts: [MessageText!]!
+  myContactForm: MyContactForm!
+  myDataTexts: PublicContactForm
   myInvitations: [Invitation!]!
   myMailings: [Mailing!]!
   myProfile: MyProfile
   passwordReset(token: String!): PasswordResetPreview
+  previewMessageText(kind: String!, message: MessageInput!): MessagePreview!
   previewStructureImport(anchorId: ID!, csv: String!): StructureImport!
   recommenderCandidates(id: ID!): [RecommenderCandidate!]!
   secondFactorSettings: SecondFactorSettings!

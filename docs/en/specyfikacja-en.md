@@ -198,9 +198,13 @@ Agreed on 30–31.12.2026 (decisions 134–147). Built in two stages, with no fi
 - **Registration form**: first name, last name, e-mail, phone, "I am at least 18", information on data processing, consents. Works only online.
 - Two ways on one screen: a **QR code** (guest's phone; a permanent code of the Partner that can be printed, revoked and regenerated) and **"Fill in on my phone"** in **guest mode**: the Partner's session is locked on the server, only the form is visible, and returning requires a passkey (Face ID, fingerprint, PIN) or the password.
 - The record is created at once as **unconfirmed**. The e-mail is confirmed by clicking the link in the thank-you message; the phone is not verified. No marketing before confirmation.
+- The confirmation link works for 30 days. Sending the same form again sends no further e-mail unless a new consent was added (decision 153).
+- An Amway customer number can be entered only on a record with an e-mail address (decision 155).
+- The notice after a quick entry with an e-mail contains a confirmation link; opening it confirms the address but is not a marketing consent (decision 156).
+- The QR code and the form work only once the company details are filled in and the terms of use, the data processing notice and both marketing consent texts are published. When a person saved by a quick entry (e-mail not confirmed yet) fills in their caretaker's form with the same e-mail, we add only their consents and age confirmation, without overwriting data (decision 152).
 - A **quick entry** is made by the Partner: first name and e-mail or phone, e.g. to send a meeting link. The data then serves only that meeting. The application sends an e-mail saying who holds the data, why, and how to delete it or complete the consents; with a phone only, the Partner gets a "Copy message" button for WhatsApp. The Partner sends the meeting link themselves, outside the application.
 
-**Login of a Contact or Customer**: without a password, through a link sent by e-mail. They can change their data and consents, see the history and delete the account. No access to the repository or the structure.
+**Login of a Contact or Customer**: without a password, through a link sent by e-mail. They can change their data and consents, see the history and delete the account. No access to the repository or the structure. The link works for one hour (at most 3 requests in 15 minutes per address) and confirms the e-mail address. A new address takes over once the link sent to it is opened. The caretaker gets an in-app note, without a name, when a person deletes their data (decision 154).
 
 **Recognition and change of the care Partner** ("whoever the person talks to is whom they work with")
 
@@ -229,7 +233,7 @@ Data of Contacts and Customers in the system log is visible only to the SuperAdm
 
 **QMRA**: a QMRA event has only the field "consent for the test – present" (with date and Partner). The application reminds the Partner of it. The test does not require marketing consents. We record nothing more about documents or health.
 
-**A Customer becomes a Partner**: they get an Amway Partner number and a place in the structure (area 2).
+**A Customer becomes a Partner**: they get an Amway Partner number and a place in the structure (area 2). After registering with Amway they give their Partner number, the country (from the SLOS list) and the Partner number of the sponsor they finally chose; that sponsor, who gets a notification from Amway, can fill in the same data in the record. If it is someone other than the caretaker, the person disappears from the previous Partner's list; only a log entry or a notification remains, without saying to whom they went (decision 151). When the sponsor fills in the data, a registration link is created; the person becomes a Partner on registering.
 
 **Stages**
 
@@ -289,7 +293,7 @@ The application does not store health data. For a QMRA test only the field "cons
 - **Data controller**: the company that owns the application, not the individual Partners. Its name, address and data protection e-mail are filled in by the SuperAdministrator in the application; without them we do not start registering real people.
 - **Information on data processing** is already in the form and then in the e-mail: who the controller is, what the data is for, how to correct and delete it, and that the care Partner within dMb Global may change.
 - **Marketing consents** are separate and voluntary: (1) e-mail messages from the company (dMb Global), (2) contact from the care Partner by phone and WhatsApp. Each has a date, a channel and a text version and can be withdrawn.
-- **Regulations and consent texts** are edited by the SuperAdministrator in the application; every change creates a new version, and with a consent we record the accepted one.
+- **Regulations and consent texts** are edited by the SuperAdministrator in the application; every change creates a new version, and with a consent we record the accepted one. A version needs its text in every language of the application; the Partner rules for working with contacts are edited the same way. Working drafts: `docs/en/projekty-tresci-zgod-en.md`.
 - **Age**: 18 and over only.
 - **Retention**: unconfirmed entries are deleted after 30 days (the Partner gets a reminder a week earlier). After 3 years without events or logins we ask the person whether they want to stay; without an answer we anonymize.
 

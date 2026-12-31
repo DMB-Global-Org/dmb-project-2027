@@ -196,9 +196,13 @@ Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, be
 - **Formularz rejestracyjny**: imię, nazwisko, e-mail, telefon, „mam ukończone 18 lat”, informacja o przetwarzaniu danych, zgody. Działa tylko z internetem.
 - Dwie drogi na jednym ekranie: **kod QR** (telefon gościa; stały kod Partnera, który można wydrukować, unieważnić i wygenerować na nowo) oraz **„Wypełnij na moim telefonie”** w **trybie gościa**: sesja Partnera jest zablokowana po stronie serwera, widać tylko formularz, a powrót wymaga klucza dostępu (Face ID, odcisk, PIN) albo hasła.
 - Kartoteka powstaje od razu jako **niepotwierdzona**. E-maila potwierdza kliknięcie linku w wiadomości z podziękowaniem; telefonu nie weryfikujemy. Do potwierdzenia nie ma marketingu.
+- Link potwierdzający działa 30 dni. Ponowne wysłanie tego samego formularza nie wysyła kolejnego e-maila, chyba że doszła nowa zgoda (decyzja 153).
+- Numer klienta Amway można wpisać tylko przy kartotece z adresem e-mail (decyzja 155).
+- Informacja po szybkim wpisie z e-mailem zawiera link potwierdzający; kliknięcie potwierdza adres, ale nie jest zgodą marketingową (decyzja 156).
+- Kod QR i formularz działają dopiero, gdy są dane spółki oraz opublikowane: regulamin, informacja o przetwarzaniu danych i obie treści zgód marketingowych. Gdy osoba zapisana szybkim wpisem (e-mail jeszcze niepotwierdzony) wypełni formularz swojego opiekuna z tym samym e-mailem, dopisujemy tylko jej zgody i potwierdzenie wieku, bez nadpisywania danych (decyzja 152).
 - **Szybki wpis** robi Partner: imię oraz e-mail albo telefon, np. żeby wysłać link do spotkania. Dane służą wtedy tylko temu spotkaniu. Aplikacja wysyła e-mail z informacją, kto ma dane, po co i jak je usunąć albo uzupełnić zgody; przy samym telefonie Partner dostaje przycisk „Kopiuj wiadomość” do WhatsAppa. Link do spotkania Partner wysyła sam, poza aplikacją.
 
-**Logowanie Kontaktu i Klienta**: bez hasła, przez link wysłany e-mailem. Można zmienić swoje dane i zgody, zobaczyć historię i usunąć konto. Nie ma dostępu do repozytorium ani do struktury.
+**Logowanie Kontaktu i Klienta**: bez hasła, przez link wysłany e-mailem. Można zmienić swoje dane i zgody, zobaczyć historię i usunąć konto. Nie ma dostępu do repozytorium ani do struktury. Link działa godzinę (najwyżej 3 prośby na 15 minut na adres) i potwierdza adres e-mail. Nowy adres obowiązuje po otwarciu linku, który na niego wysłaliśmy. O usunięciu danych opiekun dostaje w aplikacji informację bez nazwiska (decyzja 154).
 
 **Rozpoznanie i zmiana Partnera-opiekuna** („z kim osoba rozmawia, z tym współpracuje”)
 
@@ -227,7 +231,7 @@ Dane Kontaktów i Klientów w logu systemowym widzi tylko SuperAdministrator (de
 
 **QMRA**: przy zdarzeniu QMRA jest tylko pole „zgoda na test – jest” (z datą i Partnerem). Aplikacja przypomina o nim Partnerowi. Test nie wymaga zgód marketingowych. Niczego więcej o dokumentach ani o zdrowiu nie zapisujemy.
 
-**Klient zostaje Partnerem**: dostaje numer Partnera Amway i miejsce w strukturze (obszar 2).
+**Klient zostaje Partnerem**: dostaje numer Partnera Amway i miejsce w strukturze (obszar 2). Po rejestracji w Amway podaje swój numer PA, kraj (z listy SLOS) i numer PA rekomendującego, którego ostatecznie wybrał; te same dane może uzupełnić w kartotece jego rekomendujący, który dostał powiadomienie z Amway. Jeśli rekomendującym jest ktoś inny niż opiekun, osoba znika z listy dotychczasowego Partnera; zostaje tylko wpis w logu albo powiadomienie, bez wskazania, do kogo przeszła (decyzja 151). Uzupełnienie danych przez rekomendującego tworzy link rejestracyjny; Partnerem osoba staje się po rejestracji.
 
 **Etapy**
 
@@ -287,7 +291,7 @@ Aplikacja nie przechowuje danych o zdrowiu. Przy teście QMRA zostaje tylko pole
 - **Administrator danych**: spółka będąca właścicielem aplikacji, a nie poszczególni Partnerzy. Nazwę, adres i e-mail do spraw danych uzupełnia SuperAdministrator w aplikacji; bez nich nie uruchamiamy rejestracji prawdziwych osób.
 - **Informacja o przetwarzaniu danych** jest już w formularzu, a potem w e-mailu: kto jest administratorem, po co są dane, jak je poprawić i usunąć, oraz że opiekun w ramach dMb Global może się zmienić.
 - **Zgody marketingowe** są osobne i dobrowolne: (1) wiadomości e-mail od spółki (dMb Global), (2) kontakt Partnera-opiekuna telefonicznie i przez WhatsApp. Każda ma datę, kanał i wersję treści i można ją wycofać.
-- **Regulamin i treści zgód** SuperAdministrator edytuje w aplikacji; każda zmiana tworzy nową wersję, a przy zgodzie zapisujemy zaakceptowaną.
+- **Regulamin i treści zgód** SuperAdministrator edytuje w aplikacji; każda zmiana tworzy nową wersję, a przy zgodzie zapisujemy zaakceptowaną. Wersja musi mieć treść we wszystkich językach aplikacji; tak samo edytuje się zasady pracy Partnera z kontaktami. Robocze szkice: `docs/pl/projekty-tresci-zgod.md`.
 - **Wiek**: tylko od 18 lat.
 - **Przechowywanie**: wpisy niepotwierdzone usuwamy po 30 dniach (Partner dostaje przypomnienie tydzień wcześniej). Po 3 latach bez zdarzeń i logowania pytamy osobę, czy chce zostać; bez odpowiedzi anonimizujemy.
 

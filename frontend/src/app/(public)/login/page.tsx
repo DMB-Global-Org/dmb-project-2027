@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,10 @@ export default async function LoginPage() {
       </CardHeader>
       <CardContent>
         <LoginForm passkeyFirst={passkeyFirst} />
+        {/* For contacts and customers, who have no password. */}
+        <Link href="/my" className="mt-4 block text-center text-sm text-muted-foreground underline">
+          {t("myData")}
+        </Link>
       </CardContent>
     </Card>
   );

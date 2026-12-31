@@ -9,6 +9,10 @@ import {
   renderAccountSetup,
 } from './account-setup.js';
 import {
+  type ContactMessageMailPayload,
+  renderContactMessage,
+} from './contact-message.js';
+import {
   type EmailVerificationMailPayload,
   renderEmailVerification,
 } from './email-verification.js';
@@ -49,6 +53,7 @@ export interface NotificationPayloads {
   secondFactorChanged: SecondFactorChangedMailPayload;
   passwordReset: PasswordResetMailPayload;
   passwordChanged: PasswordChangedMailPayload;
+  contactMessage: ContactMessageMailPayload;
 }
 export type NotificationType = keyof NotificationPayloads;
 
@@ -69,6 +74,7 @@ const RENDERERS: {
   secondFactorChanged: renderSecondFactorChanged,
   passwordReset: renderPasswordReset,
   passwordChanged: renderPasswordChanged,
+  contactMessage: renderContactMessage,
 };
 
 /** An unknown or unsupported language falls back to Polish (rule 10). */

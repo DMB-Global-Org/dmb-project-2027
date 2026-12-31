@@ -11,3 +11,4 @@ export * from './import-waiting.js';
 export * from './email-verification-codes.js';
 export * from './mfa.js';
 export * from './password-reset-tokens.js';
+export * from './contacts.js';

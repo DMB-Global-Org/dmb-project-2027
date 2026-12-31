@@ -2,6 +2,7 @@ import type { AccountState, Role } from '../db/schema/enums.js';
 import { isAccessRole, isPlatinumLevel } from './roles.js';
 import type {
   Actor,
+  ContactFacts,
   Decision,
   DenyReason,
   InviteRecommenderFacts,
@@ -26,6 +27,9 @@ const deny = (reason: DenyReason): Decision => ({ allowed: false, reason });
  *   downline (decision 122);
  * - SuperAdministrator: everywhere.
  * Scopes add up: a Platinum with the flag has both.
+ *
+ * Contacts are different (decision 142): no role or scope opens them, only
+ * being the person's care Partner, or being the SuperAdministrator.
  */
 export function can(actor: Actor, request: Request): Decision {
   if (request.action === 'UPDATE_OWN_PROFILE') {
@@ -96,7 +100,37 @@ export function can(actor: Actor, request: Request): Decision {
       return request.isInviter || isSuperAdmin(actor)
         ? ALLOW
         : deny('not_in_scope');
+    case 'CONTACT_CREATE':
+      // A system account cannot be anybody's care Partner.
+      if (isSuperAdmin(actor)) return deny('role_not_assignable');
+      return request.rulesAccepted ? ALLOW : deny('rules_not_accepted');
+    case 'CONTACT_VIEW':
+    case 'CONTACT_UPDATE':
+      return canUseContact(actor, request.contact);
+    case 'CONTACT_DELETE':
+      return canDeleteContact(actor, request.contact);
+    case 'MANAGE_CONTACT_SETTINGS':
+      return isSuperAdmin(actor) ? ALLOW : deny('insufficient_role');
   }
+}
+
+function canUseContact(actor: Actor, contact: ContactFacts): Decision {
+  if (contact.anonymized) return deny('contact_anonymized');
+  return contact.isCaretaker || isSuperAdmin(actor)
+    ? ALLOW
+    : deny('not_caretaker');
+}
+
+/**
+ * The care Partner may delete only an entry nobody confirmed; a confirmed
+ * record is deleted by the person or the SuperAdministrator (decision 141).
+ */
+function canDeleteContact(actor: Actor, contact: ContactFacts): Decision {
+  const decision = canUseContact(actor, contact);
+  if (!decision.allowed) return decision;
+  return contact.confirmed && !isSuperAdmin(actor)
+    ? deny('contact_confirmed')
+    : ALLOW;
 }
 
 function isSuperAdmin(actor: Actor): boolean {
@@ -118,7 +152,9 @@ function hasAdminScope(actor: Actor): boolean {
  * that, and only for activation and account data (decisions 55 and 95).
  */
 function aboveOrgAsAdministrator(actor: Actor, target: TargetFacts): boolean {
-  return actor.isSuperAdmin || (actor.isAdministrator && target.actorIsAboveOrg);
+  return (
+    actor.isSuperAdmin || (actor.isAdministrator && target.actorIsAboveOrg)
+  );
 }
 
 /** Is the target inside the actor's administrative scope? (Self is handled by callers.) */
@@ -239,9 +275,7 @@ function canUpdateAccount(actor: Actor, target: TargetFacts): Decision {
   if (common) return common;
   if (target.isOrgRoot) {
     // Like activation: the root is managed from above the organization.
-    return aboveOrgAsAdministrator(actor, target)
-      ? ALLOW
-      : scopeDenial(actor);
+    return aboveOrgAsAdministrator(actor, target) ? ALLOW : scopeDenial(actor);
   }
   return inAdminScope(actor, target) ? ALLOW : scopeDenial(actor);
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "app"."contact_form_notices" DROP CONSTRAINT "contact_form_notices_kind";--> statement-breakpoint
+ALTER TABLE "app"."contact_form_notices" ADD CONSTRAINT "contact_form_notices_kind" CHECK ("app"."contact_form_notices"."kind" in ('ALREADY_KNOWN', 'ALREADY_PARTNER', 'SELF_DELETED'));

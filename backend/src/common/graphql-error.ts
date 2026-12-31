@@ -17,6 +17,22 @@ export type ErrorCode =
   // Unknown, expired, already used, or its inviter can no longer invite.
   | 'INVITATION_INVALID'
   | 'EMAIL_TAKEN'
+  // A catalog item with this name exists already.
+  | 'NAME_TAKEN'
+  // Contacts (decisions 134-148): nobody is added before the data controller
+  // is filled in; an e-mail names one person (`id` when it is the caller's
+  // own contact); a known phone only asks for confirmation; a confirmed
+  // address is the person's own to change.
+  | 'CONTACTS_NOT_READY'
+  | 'CONTACT_EXISTS'
+  | 'CONTACT_IS_PARTNER'
+  | 'PHONE_KNOWN'
+  | 'EMAIL_LOCKED'
+  // The public form behind a QR code: unknown, revoked or not ready; or its
+  // texts were replaced while the person was reading them.
+  | 'FORM_UNAVAILABLE'
+  | 'TEXTS_CHANGED'
+  | 'MESSAGE_PLACEHOLDERS'
   // An invitation for an address that already has an account (decision 119):
   // in the inviter's reach (it can be found in the structure) or not (nothing
   // more is said, so the answer does not reveal who or where).

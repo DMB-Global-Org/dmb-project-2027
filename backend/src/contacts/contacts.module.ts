@@ -1,0 +1,39 @@
+import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module.js';
+import { AuthModule } from '../auth/auth.module.js';
+import { InvitationsModule } from '../invitations/invitations.module.js';
+import { MailModule } from '../mail/mail.module.js';
+import { OrgModule } from '../org/org.module.js';
+import { ContactMailService } from './contact-mail.service.js';
+import { ContactMessageResolver } from './contact-message.resolver.js';
+import { SelfServiceResolver } from './self-service.resolver.js';
+import { SelfService } from './self-service.service.js';
+import { ContactRetentionService } from './contact-retention.service.js';
+import { ContactFormResolver } from './contact-form.resolver.js';
+import { ContactFormService } from './contact-form.service.js';
+import { FormThrottle } from './form-throttle.js';
+import { ContactSettingsResolver } from './contact-settings.resolver.js';
+import { ContactSettingsService } from './contact-settings.service.js';
+import { ContactsResolver } from './contacts.resolver.js';
+import { ContactsService } from './contacts.service.js';
+
+/** Contacts and customers (decisions 134-150). */
+@Module({
+  imports: [AuthModule, AuditModule, InvitationsModule, MailModule, OrgModule],
+  providers: [
+    ContactSettingsService,
+    ContactSettingsResolver,
+    ContactsService,
+    ContactsResolver,
+    ContactFormService,
+    ContactFormResolver,
+    FormThrottle,
+    ContactMailService,
+    ContactMessageResolver,
+    SelfService,
+    SelfServiceResolver,
+    ContactRetentionService,
+  ],
+  exports: [ContactSettingsService, ContactFormService, FormThrottle],
+})
+export class ContactsModule {}

@@ -5,7 +5,7 @@ export const ACCOUNT_FIELDS = `id email emailVerified firstName lastName phone p
 const PERSON = "id firstName lastName partnerNumber partnerCountry email phone canOpen";
 export const RECOMMENDER_FIELDS = `recommender { ${PERSON} } platinum { ${PERSON} }`;
 
-export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale mfaEnabled } }";
+export const VIEWER_QUERY = "query { viewer { id email role isAdministrator isSuperAdmin state locale mfaEnabled } guestLocked }";
 export const STRUCTURE_QUERY = `query { structure { depth account { ${ACCOUNT_FIELDS} } } }`;
 export const MY_PROFILE_QUERY = `query { myProfile { id email emailVerified firstName lastName phone
   partnerNumber partnerCountry state profileCompletedAt consentsAcceptedAt ${RECOMMENDER_FIELDS} } }`;
@@ -13,7 +13,7 @@ export const MY_INVITATIONS_QUERY = `query { myInvitations { id kind recipientEm
   recipientPhone locale createdAt expiresAt status } }`;
 export const INVITATION_PREVIEW_QUERY = `query ($token: String!) {
   invitation(token: $token) { kind recipientEmail recipientPhone locale expiresAt
-    partnerCountries lockedPartnerNumber lockedPartnerCountry } }`;
+    partnerCountries lockedPartnerNumber lockedPartnerCountry prefillPartnerNumber prefillPartnerCountry } }`;
 
 export const SIGN_IN_MUTATION = `mutation ($email: String!, $password: String!) {
   signIn(email: $email, password: $password) {
@@ -135,3 +135,84 @@ export const CONFIRM_REGISTRATION_EMAIL_CODE_MUTATION = `mutation ($input: Confi
   confirmRegistrationEmailCode(input: $input) }`;
 export const COMPLETE_SETUP_MUTATION = `mutation ($input: CompleteAccountSetupInput!) {
   completeAccountSetup(input: $input) { id } }`;
+// Settings of contacts and customers (SuperAdministrator).
+export const CONTACT_SETTINGS_QUERY = `query { contactSettings {
+  controller { name street postalCode city country registryNumber email phone }
+  consentTexts { id kind version createdAt content { locale text } }
+  interests { id name active } missing } }`;
+export const SAVE_DATA_CONTROLLER_MUTATION = `mutation ($input: DataControllerInput!) {
+  saveDataController(input: $input) }`;
+export const PUBLISH_CONSENT_TEXT_MUTATION = `mutation ($kind: String!, $content: [LocalizedTextInput!]!) {
+  publishConsentText(kind: $kind, content: $content) { version } }`;
+export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $active: Boolean!) {
+  saveInterest(id: $id, name: $name, active: $active) { id } }`;
+// Contacts and customers: the care Partner's records.
+const CONTACT_FIELDS = `id firstName lastName email phone locale stage amwayCustomerNumber
+  amwayCustomerCountry confirmed deletionInDays inherited createdAt interestIds caretakerName`;
+export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate ready rulesPublished
+  departures { id name createdAt } formNotices { id kind name createdAt }
+  rulesToAccept { id kind version createdAt content { locale text } }
+  interests { id name active } contacts { ${CONTACT_FIELDS} } } }`;
+export const OPEN_CONTACT_MUTATION = `mutation ($id: ID!) { openContact(id: $id) {
+  infoMessage consents { kind version givenAt withdrawn } canDelete canInvite partnerCountries contact { ${CONTACT_FIELDS} } } }`;
+export const ACCEPT_PARTNER_RULES_MUTATION = `mutation ($textId: ID!) {
+  acceptPartnerRules(textId: $textId) }`;
+export const CREATE_CONTACT_MUTATION = `mutation ($input: ContactInput!) {
+  createContact(input: $input) { id } }`;
+export const UPDATE_CONTACT_MUTATION = `mutation ($id: ID!, $input: ContactInput!) {
+  updateContact(id: $id, input: $input) { id } }`;
+export const DELETE_CONTACT_MUTATION = `mutation ($id: ID!) { deleteContact(id: $id) }`;
+export const INVITE_CONTACT_MUTATION = `mutation ($id: ID!, $partnerNumber: String!, $partnerCountry: String!) {
+  inviteContact(id: $id, partnerNumber: $partnerNumber, partnerCountry: $partnerCountry) }`;
+export const DISMISS_DEPARTURE_MUTATION = `mutation ($id: ID!) { dismissContactDeparture(id: $id) }`;
+// The public form behind a Partner's QR code.
+export const CONTACT_FORM_QUERY = `query ($code: String!) { contactForm(code: $code) { partnerName
+  controller { name street postalCode city country registryNumber email phone }
+  texts { id kind version createdAt content { locale text } } } }`;
+export const SUBMIT_CONTACT_FORM_MUTATION = `mutation ($input: ContactFormInput!) {
+  submitContactForm(input: $input) }`;
+export const MY_CONTACT_FORM_QUERY = `query { myContactForm { blocked url qrCode } }`;
+export const RENEW_CONTACT_FORM_MUTATION = `mutation { renewContactForm { url } }`;
+export const REVOKE_CONTACT_FORM_MUTATION = `mutation { revokeContactForm }`;
+export const DISMISS_FORM_NOTICE_MUTATION = `mutation ($id: ID!) { dismissContactFormNotice(id: $id) }`;
+
+// Guest mode (decision 136): the Partner's phone in somebody else's hands.
+export const START_GUEST_MODE_MUTATION = "mutation { startGuestMode }";
+export const GUEST_MODE_QUERY = `query { guestMode { passkey form { partnerName
+  controller { name street postalCode city country registryNumber email phone }
+  texts { id kind version createdAt content { locale text } } } } }`;
+export const SUBMIT_GUEST_FORM_MUTATION = `mutation ($input: GuestFormInput!) {
+  submitGuestForm(input: $input) }`;
+export const START_GUEST_PASSKEY_UNLOCK_MUTATION =
+  "mutation { startGuestPasskeyUnlock { token options } }";
+export const UNLOCK_GUEST_MODE_MUTATION = `mutation ($password: String, $passkey: PasskeyProofInput) {
+  unlockGuestMode(password: $password, passkey: $passkey) }`;
+export const END_GUEST_SESSION_MUTATION = "mutation { endGuestSession }";
+
+// E-mails to contacts (decision 146) and the link that confirms an address.
+export const MESSAGE_TEXTS_QUERY = `query { messageTexts { kind version createdAt
+  placeholders required content { locale subject body } } }`;
+export const SAVE_MESSAGE_MUTATION = `mutation ($kind: String!, $content: [MessageInput!]!) {
+  saveMessageText(kind: $kind, content: $content) { version } }`;
+export const PREVIEW_MESSAGE_QUERY = `query ($kind: String!, $message: MessageInput!) {
+  previewMessageText(kind: $kind, message: $message) { subject text } }`;
+export const SEND_TEST_MESSAGE_MUTATION = `mutation ($kind: String!, $message: MessageInput!) {
+  sendTestMessage(kind: $kind, message: $message) }`;
+export const CONFIRM_CONTACT_EMAIL_MUTATION = `mutation ($token: String!) {
+  confirmContactEmail(token: $token) }`;
+
+// Contacts and customers looking after their own record, without a password.
+export const REQUEST_MY_DATA_LINK_MUTATION = `mutation ($email: String!) {
+  requestMyDataLink(email: $email) }`;
+const MY_DATA_FIELDS = `firstName lastName email phone locale partnerName needsAcceptance
+  consents { kind textId given }`;
+export const OPEN_MY_DATA_MUTATION = `mutation ($token: String!) {
+  openMyData(token: $token) { ${MY_DATA_FIELDS} } }`;
+export const UPDATE_MY_DATA_MUTATION = `mutation ($token: String!, $input: MyDataInput!) {
+  updateMyData(token: $token, input: $input) }`;
+export const SET_MY_CONSENT_MUTATION = `mutation ($token: String!, $kind: String!, $given: Boolean!, $accepted: Boolean!) {
+  setMyConsent(token: $token, kind: $kind, given: $given, accepted: $accepted) { ${MY_DATA_FIELDS} } }`;
+export const DELETE_MY_DATA_MUTATION = `mutation ($token: String!) { deleteMyData(token: $token) }`;
+export const MY_DATA_TEXTS_QUERY = `query { myDataTexts { partnerName
+  controller { name street postalCode city country registryNumber email phone }
+  texts { id kind version createdAt content { locale text } } } }`;

@@ -20,6 +20,11 @@ export const auditLog = appSchema.table(
     after: jsonb('after'),
     ip: text('ip'),
     userAgent: text('user_agent'),
+    // Entries about a Contact or Customer: their data is only in `sealed`,
+    // encrypted with their key (decision 150). No foreign key: the entry
+    // outlives the person's record.
+    subjectContactId: uuid('subject_contact_id'),
+    sealed: text('sealed'),
   },
   (t) => [index('audit_log_subject_at_idx').on(t.subjectAccountId, t.at)],
 );

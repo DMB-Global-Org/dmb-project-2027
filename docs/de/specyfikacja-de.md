@@ -198,9 +198,13 @@ Festlegungen vom 30.–31.12.2026 (Entscheidungen 134–147). Umsetzung in zwei 
 - **Registrierungsformular**: Vorname, Nachname, E-Mail, Telefon, „Ich bin mindestens 18“, Information zur Datenverarbeitung, Einwilligungen. Funktioniert nur online.
 - Zwei Wege auf einem Bildschirm: **QR-Code** (Telefon des Gasts; dauerhafter Code des Partners, der gedruckt, widerrufen und neu erzeugt werden kann) und **„Auf meinem Telefon ausfüllen“** im **Gastmodus**: Die Sitzung des Partners ist serverseitig gesperrt, sichtbar ist nur das Formular, und die Rückkehr erfordert einen Passkey (Face ID, Fingerabdruck, PIN) oder das Passwort.
 - Die Karteikarte entsteht sofort als **unbestätigt**. Die E-Mail wird durch Klick auf den Link in der Dankesnachricht bestätigt; das Telefon wird nicht verifiziert. Vor der Bestätigung kein Marketing.
+- Der Bestätigungslink ist 30 Tage gültig. Ein erneut abgeschicktes Formular löst keine weitere E-Mail aus, außer es ist eine neue Einwilligung hinzugekommen (Entscheidung 153).
+- Eine Amway-Kundennummer kann nur bei einer Karteikarte mit E-Mail-Adresse eingetragen werden (Entscheidung 155).
+- Die Information nach einem Schnelleintrag mit E-Mail enthält einen Bestätigungslink; ein Klick bestätigt die Adresse, ist aber keine Marketing-Einwilligung (Entscheidung 156).
+- QR-Code und Formular funktionieren erst, wenn die Angaben zur Gesellschaft vorliegen und Nutzungsbedingungen, Datenschutzhinweis und beide Texte der Marketing-Einwilligungen veröffentlicht sind. Füllt eine per Schnelleintrag erfasste Person (E-Mail noch unbestätigt) das Formular ihres Betreuers mit derselben Adresse aus, ergänzen wir nur ihre Einwilligungen und die Altersbestätigung, ohne Daten zu überschreiben (Entscheidung 152).
 - Einen **Schnelleintrag** legt der Partner an: Vorname und E-Mail oder Telefon, z. B. um einen Meeting-Link zu senden. Die Daten dienen dann nur diesem Treffen. Die Anwendung sendet eine E-Mail, wer die Daten hat, wozu und wie man sie löscht oder die Einwilligungen ergänzt; nur mit Telefon erhält der Partner die Schaltfläche „Nachricht kopieren“ für WhatsApp. Den Meeting-Link sendet der Partner selbst, außerhalb der Anwendung.
 
-**Anmeldung von Kontakt und Kunde**: ohne Passwort, über einen per E-Mail gesendeten Link. Man kann Daten und Einwilligungen ändern, die Historie ansehen und das Konto löschen. Kein Zugriff auf das Archiv oder die Struktur.
+**Anmeldung von Kontakt und Kunde**: ohne Passwort, über einen per E-Mail gesendeten Link. Man kann Daten und Einwilligungen ändern, die Historie ansehen und das Konto löschen. Kein Zugriff auf das Archiv oder die Struktur. Der Link ist eine Stunde gültig (höchstens drei Anforderungen in 15 Minuten je Adresse) und bestätigt die E-Mail-Adresse. Eine neue Adresse gilt, sobald der dorthin gesendete Link geöffnet wurde. Über eine Löschung erhält die Betreuung in der Anwendung einen Hinweis ohne Namen (Entscheidung 154).
 
 **Wiedererkennung und Wechsel des betreuenden Partners** („mit wem die Person spricht, mit dem arbeitet sie“)
 
@@ -229,7 +233,7 @@ Daten von Kontakten und Kunden im Systemprotokoll sieht nur der SuperAdministrat
 
 **QMRA**: Beim QMRA-Ereignis gibt es nur das Feld „Zustimmung zum Test – liegt vor“ (mit Datum und Partner). Die Anwendung erinnert den Partner daran. Der Test erfordert keine Marketing-Einwilligungen. Mehr über Dokumente oder Gesundheit speichern wir nicht.
 
-**Ein Kunde wird Partner**: Er erhält eine Amway-Partnernummer und einen Platz in der Struktur (Bereich 2).
+**Ein Kunde wird Partner**: Er erhält eine Amway-Partnernummer und einen Platz in der Struktur (Bereich 2). Nach der Registrierung bei Amway gibt er seine Partnernummer, das Land (aus der SLOS-Liste) und die Partnernummer der endgültig gewählten sponsernden Person an; dieselben Daten kann diese in der Karteikarte ergänzen, da sie eine Benachrichtigung von Amway erhält. Ist es jemand anderes als der Betreuer, verschwindet die Person aus der Liste des bisherigen Partners; es bleibt nur ein Protokolleintrag oder eine Benachrichtigung, ohne Angabe, zu wem sie gewechselt ist (Entscheidung 151). Ergänzt die sponsernde Person die Daten, entsteht ein Registrierungslink; Partner wird man mit der Registrierung.
 
 **Etappen**
 
@@ -289,7 +293,7 @@ Die Anwendung speichert keine Gesundheitsdaten. Beim QMRA-Test bleibt nur das Fe
 - **Verantwortlicher**: die Gesellschaft, der die Anwendung gehört, nicht die einzelnen Partner. Name, Adresse und Datenschutz-E-Mail trägt der SuperAdministrator in der Anwendung ein; ohne sie starten wir die Registrierung echter Personen nicht.
 - **Information zur Datenverarbeitung** steht schon im Formular und dann in der E-Mail: wer verantwortlich ist, wozu die Daten dienen, wie man sie berichtigt und löscht und dass der Betreuer innerhalb von dMb Global wechseln kann.
 - **Marketing-Einwilligungen** sind getrennt und freiwillig: (1) E-Mails der Gesellschaft (dMb Global), (2) Kontakt durch den betreuenden Partner per Telefon und WhatsApp. Jede hat Datum, Kanal und Textversion und kann widerrufen werden.
-- **Regelwerk und Einwilligungstexte** bearbeitet der SuperAdministrator in der Anwendung; jede Änderung erzeugt eine neue Version, und bei der Einwilligung speichern wir die akzeptierte.
+- **Regelwerk und Einwilligungstexte** bearbeitet der SuperAdministrator in der Anwendung; jede Änderung erzeugt eine neue Version, und bei der Einwilligung speichern wir die akzeptierte. Eine Version braucht den Text in allen Sprachen der Anwendung; ebenso werden die Regeln für Partner zur Arbeit mit Kontakten bearbeitet. Arbeitsentwürfe: `docs/de/projekty-tresci-zgod-de.md`.
 - **Alter**: nur ab 18 Jahren.
 - **Aufbewahrung**: Unbestätigte Einträge löschen wir nach 30 Tagen (der Partner wird eine Woche vorher erinnert). Nach 3 Jahren ohne Ereignisse und Anmeldungen fragen wir die Person, ob sie bleiben möchte; ohne Antwort anonymisieren wir.
 

@@ -1,6 +1,6 @@
 # dMb Projekt 2027 – wdrożenie i środowiska
 
-Stan na 29.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
+Stan na 31.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (frontend, gałęzie, adresy).
 
 ## Środowiska i adresy
 
@@ -49,6 +49,28 @@ Stan na 29.12.2026. Decyzje: 77 (schematy organizacji), 83 (poczta), 84 i 89 (fr
 
 1. Pierwszy SuperAdministrator: na Renderze w Shellu `SUPERADMIN_EMAIL=... SUPERADMIN_PASSWORD=... pnpm --filter backend create-superadmin` (idempotentne, `--reset-password` ustawia nowe hasło). Z tego komputera wygodnie przez `create-superadmin:file`: `backend/.env.superadmin` (tylko `SUPERADMIN_EMAIL` i `SUPERADMIN_PASSWORD`) oraz `backend/.env.production.local` (`DATABASE_URL`, `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` produkcji); oba poza gitem.
 2. Schematy organizacji powstają przy rejestracji pierwszej Platyny (link rodzaju „Platyna” wystawia SuperAdministrator); ich migracje nakłada runner organizacji, a po wdrożeniach `db:migrate:all`.
+
+## Wdrożenie etapu 1 Kontaktów i Klientów
+
+Migracje 0021–0029 uruchomi `db-migrate.yml`; nowych zmiennych środowiskowych nie ma. `APP_BASE_URL` trafia teraz także do kodów QR i linków w e-mailach do osób z kartoteki, więc przed drukowaniem kodów musi być adresem docelowym.
+
+**Przerwa przy wdrożeniu:** nowy frontend pyta o pole `guestLocked`, którego stary backend nie zna. Vercel kończy zwykle wcześniej niż Render (ten czeka na CI i migracje), więc przez kilka minut aplikacja może pokazywać brak połączenia z serwerem. Wdrażać poza godzinami używania i sprawdzić, że Render jest „Live”.
+
+**Przed wdrożeniem:** treści zgód i wiadomości po przeglądzie prawnika (projekty: `docs/pl/projekty-tresci-zgod.md`); zgoda właściciela na rozpoczęcie wysyłek.
+
+**Po wdrożeniu**, w tej kolejności (bez dwóch pierwszych kroków formularz i kartoteki nie działają i nic nie jest wysyłane):
+
+1. SuperAdministrator w „Ustawieniach kontaktów” zapisuje dane spółki.
+2. Publikuje pięć treści w PL, DE i EN: regulamin, informację o przetwarzaniu danych, dwie zgody marketingowe i zasady dla Partnerów.
+3. Przegląda trzy wiadomości e-mail (bez zapisu wychodzą projekty wbudowane) i wysyła próbne do siebie.
+4. Test dymny na własnych adresach: Partner akceptuje zasady, tworzy kod QR, wypełnia formularz w oknie prywatnym, klika link z e-maila, prosi o link pod `/my`, usuwa dane testowe.
+5. Tryb gościa na telefonie: blokada, próba wejścia na `/contacts`, odblokowanie hasłem i kluczem dostępu.
+
+**Usuwanie niepotwierdzonych wpisów** działa w backendzie: minutę po starcie i potem co godzinę. Na darmowym planie Rendera tylko gdy usługa nie śpi, więc może się opóźnić. Limity zgłoszeń z formularza i próśb o link są w pamięci procesu (zerują się po restarcie) i zależą od poprawnego `TRUST_PROXY_HOPS`.
+
+**Kopie a anonimizacja:** kopia bazy zawiera klucze osób (`app.contact_keys`). Po odtworzeniu starszej kopii dane osób usuniętych później wracają i trzeba je usunąć ponownie; dlatego starych kopii nie przechowywać.
+
+**Próba lokalna z telefonem:** `APP_BASE_URL=http://<adres komputera>:3000` w env backendu i `DEV_ALLOWED_ORIGINS=<adres komputera>` w `frontend/.env.local`; klucze dostępu wtedy nie działają (wymagają domeny albo `localhost`). Po próbie przywrócić `localhost`.
 
 ## Test dymny na produkcji (ok. 10 minut)
 

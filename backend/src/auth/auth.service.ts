@@ -99,7 +99,7 @@ export class AuthService {
   /** The account behind the session cookie of a request, or null. */
   async authenticate(
     req: Request,
-  ): Promise<{ auth: AuthContext; token: string } | null> {
+  ): Promise<{ auth: AuthContext; token: string; guest: boolean } | null> {
     const token = parseCookies(req.headers.cookie)[this.config.cookieName];
     if (!token) return null;
 
@@ -109,7 +109,7 @@ export class AuthService {
     const auth = await this.actors.load(session.accountId);
     // A deactivated account is cut off even if one of its sessions survived.
     if (!auth || auth.actor.state === 'DEACTIVATED') return null;
-    return { auth, token };
+    return { auth, token, guest: session.guest };
   }
 
   async logout(token: string): Promise<void> {

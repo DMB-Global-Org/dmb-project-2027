@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – deployment and environments
 
-Status as of 29.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
+Status as of 31.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and 89 (frontend, branches, addresses).
 
 ## Environments and addresses
 
@@ -51,6 +51,28 @@ Status as of 29.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 
 1. First SuperAdministrator: on Render in the Shell `SUPERADMIN_EMAIL=... SUPERADMIN_PASSWORD=... pnpm --filter backend create-superadmin` (idempotent, `--reset-password` sets a new password). From this computer it is convenient through `create-superadmin:file`: `backend/.env.superadmin` (only `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD`) and `backend/.env.production.local` (`DATABASE_URL`, `MAIL_FROM_EMAIL`, `MAILERSEND_API_KEY` of production); both outside git.
 2. Organization schemas are created when the first Platinum registers (a link of the "Platinum" kind is issued by the SuperAdministrator); their migrations are applied by the organization runner, and after deployments by `db:migrate:all`.
+
+## Deploying stage 1 of contacts and customers
+
+`db-migrate.yml` runs migrations 0021–0029; there are no new environment variables. `APP_BASE_URL` now also goes into QR codes and into the links of e-mails to people on record, so it must be the final address before any code is printed.
+
+**Gap during the deployment:** the new frontend asks for the field `guestLocked`, which the old backend does not know. Vercel usually finishes before Render (which waits for CI and the migrations), so for a few minutes the application may show that the server cannot be reached. Deploy outside working hours and check that Render is "Live".
+
+**Before deployment:** consent and message wording reviewed by a lawyer (drafts: `docs/en/projekty-tresci-zgod-en.md`); the owner's consent to start sending.
+
+**After deployment**, in this order (without the first two steps the form and the records do not work and nothing is sent):
+
+1. The SuperAdministrator saves the company details in "Contact settings".
+2. Publishes five texts in PL, DE and EN: terms of use, data processing notice, two marketing consents and the rules for Partners.
+3. Reviews the three e-mail messages (without saving, the built-in drafts go out) and sends tests to themselves.
+4. Smoke test with own addresses: a Partner accepts the rules, creates a QR code, fills in the form in a private window, opens the link from the e-mail, asks for a link at `/my`, deletes the test data.
+5. Guest mode on a phone: lock, an attempt to open `/contacts`, unlocking with password and passkey.
+
+**Removing unconfirmed entries** runs in the backend: a minute after start and then hourly. On Render's free plan only while the service is awake, so it may be late. The limits on form submissions and link requests live in process memory (a restart resets them) and depend on a correct `TRUST_PROXY_HOPS`.
+
+**Backups and anonymization:** a database backup contains the people's keys (`app.contact_keys`). Restoring an older backup brings back data of people deleted later, who must be deleted again; so do not keep old backups.
+
+**Local test with a phone:** `APP_BASE_URL=http://<computer address>:3000` in the backend env and `DEV_ALLOWED_ORIGINS=<computer address>` in `frontend/.env.local`; passkeys do not work then (they need a domain or `localhost`). Put `localhost` back afterwards.
 
 ## Smoke test on production (about 10 minutes)
 

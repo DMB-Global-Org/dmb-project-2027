@@ -10,13 +10,16 @@ export type { Viewer };
 /** The signed-in account, or null for a visitor; "API_DOWN" when the backend is unreachable. */
 // Cached per request: the layout and the page both ask.
 export const getViewer = cache(async (): Promise<Viewer | null | "API_DOWN"> => {
+  let result: { viewer: Viewer | null; guestLocked: boolean };
   try {
-    const { viewer } = await serverGql<{ viewer: Viewer | null }>(VIEWER_QUERY);
-    return viewer;
+    result = await serverGql<typeof result>(VIEWER_QUERY);
   } catch (error) {
     if (error instanceof ApiError && error.code === "SERVER_ERROR") return "API_DOWN";
     throw error;
   }
+  // A phone handed to a guest shows the guest's form, whatever was asked for.
+  if (result.guestLocked) redirect("/guest");
+  return result.viewer;
 });
 
 /** For pages behind the login: a visitor is sent to /login. */

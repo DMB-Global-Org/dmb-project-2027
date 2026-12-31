@@ -8,6 +8,8 @@ import { AccountsModule } from './accounts/accounts.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ContactsModule } from './contacts/contacts.module.js';
+import { GuestModule } from './guest/guest.module.js';
 import type { GqlContext } from './auth/auth.types.js';
 import { GraphQLErrorFilter } from './common/graphql-error.filter.js';
 import { validateEnv } from './config/env.js';
@@ -37,6 +39,8 @@ import { PasswordResetModule } from './password-reset/password-reset.module.js';
     ImportModule,
     AccountsModule,
     MailingModule,
+    ContactsModule,
+    GuestModule,
     HealthModule,
   ],
   controllers: [AppController],

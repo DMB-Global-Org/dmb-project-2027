@@ -39,6 +39,8 @@ export interface CreateInvitationInput {
   locale: Locale;
   /** Send the link to `recipientEmail` (needs one); otherwise the inviter shares it. */
   sendEmail: boolean;
+  /** A link for a contact (decision 151). */
+  contact?: { id: string; partnerNumber: string; partnerCountry: string };
 }
 
 export type InvitationStatus = 'PENDING' | 'USED' | 'EXPIRED';
@@ -154,6 +156,9 @@ export class InvitationsService {
           orgSchema,
           recipientEmail: input.recipientEmail ?? null,
           recipientPhone: input.recipientPhone ?? null,
+          contactId: input.contact?.id ?? null,
+          prefillPartnerNumber: input.contact?.partnerNumber ?? null,
+          prefillPartnerCountry: input.contact?.partnerCountry ?? null,
           locale: input.locale,
           // One clock for both, so the lifetime is exactly 72 hours.
           createdAt: now,
@@ -171,8 +176,14 @@ export class InvitationsService {
           kind: input.kind,
           recommenderAccountId: recommenderId,
           orgSchema,
-          recipientEmail: input.recipientEmail ?? null,
-          recipientPhone: input.recipientPhone ?? null,
+          // A contact's address and phone stay out of the plain log
+          // (decision 150).
+          ...(input.contact
+            ? {}
+            : {
+                recipientEmail: input.recipientEmail ?? null,
+                recipientPhone: input.recipientPhone ?? null,
+              }),
           expiresAt: invitation!.expiresAt,
           emailQueued: input.sendEmail,
         },
@@ -260,10 +271,9 @@ export class InvitationsService {
       .where(eq(accounts.email, recipientEmail));
     if (!existing) return;
 
-    const loaded =
-      auth.actor.isSuperAdmin
-        ? null
-        : await this.relations.targetFacts(auth, existing.id, tx);
+    const loaded = auth.actor.isSuperAdmin
+      ? null
+      : await this.relations.targetFacts(auth, existing.id, tx);
     const inReach =
       auth.actor.isSuperAdmin ||
       (loaded !== null &&

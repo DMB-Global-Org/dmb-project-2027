@@ -25,7 +25,7 @@ const TEXTS: Record<Locale, Texts> = {
     validFor: (minutes) =>
       `Odbierz kod i wpisz go w aplikacji w ciągu ${minutes} minut.`,
     ignore:
-      'Jeśli to nie Ty prosiłeś o kod, zignoruj tę wiadomość. Nikomu nie podawaj kodu.',
+      'Jeśli prośba o kod nie pochodzi od Ciebie, zignoruj tę wiadomość. Nikomu nie podawaj kodu.',
   },
   de: {
     subject: (code) => `Bestätigungscode dMb Global: ${code}`,

@@ -234,6 +234,8 @@ export interface InvitationPreview {
   /** ISO codes the form offers for the Partner number (decision 92). */
   partnerCountries: string[];
   /** A link from the waiting room fixes the number and country (decision 101). */
+  prefillPartnerNumber: string | null;
+  prefillPartnerCountry: string | null;
   lockedPartnerNumber: string | null;
   lockedPartnerCountry: string | null;
 }
@@ -300,4 +302,113 @@ export function personOptionLabel(
   return person.partnerNumber
     ? `${name} - ${person.partnerCountry} ${person.partnerNumber}`
     : name;
+}
+
+export interface LocalizedText {
+  locale: string;
+  text: string;
+}
+
+export interface ConsentText {
+  id: string;
+  kind: string;
+  version: number;
+  content: LocalizedText[];
+  createdAt: string;
+}
+
+export interface Interest {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+export interface ContactSettings {
+  controller: Record<string, string> | null;
+  consentTexts: ConsentText[];
+  interests: Interest[];
+  missing: string[];
+}
+
+export interface Contact {
+  id: string;
+  firstName: string;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  locale: string;
+  stage: "CONTACT" | "CUSTOMER" | "PARTNER";
+  amwayCustomerNumber: string | null;
+  amwayCustomerCountry: string | null;
+  confirmed: boolean;
+  /** Set in the last week before an unconfirmed entry is removed. */
+  deletionInDays: number | null;
+  inherited: boolean;
+  createdAt: string;
+  interestIds: string[];
+  caretakerName: string | null;
+}
+
+export interface ContactsOverview {
+  contacts: Contact[];
+  interests: Interest[];
+  countries: string[];
+  departures: { id: string; name: string; createdAt: string }[];
+  formNotices: { id: string; kind: string; name: string; createdAt: string }[];
+  canCreate: boolean;
+  ready: boolean;
+  rulesToAccept: ConsentText | null;
+  rulesPublished: boolean;
+}
+
+export interface ContactCard {
+  consents: { kind: string; version: number; givenAt: string; withdrawn: boolean }[];
+  contact: Contact;
+  infoMessage: string | null;
+  canDelete: boolean;
+  canInvite: boolean;
+  partnerCountries: string[];
+}
+
+export interface PublicContactForm {
+  partnerName: string;
+  controller: Record<string, string>;
+  texts: ConsentText[];
+}
+
+export interface MyContactForm {
+  blocked: string | null;
+  url: string | null;
+  qrCode: string | null;
+}
+
+export interface GuestMode {
+  /** Null when the form stopped being available after the phone was locked. */
+  form: PublicContactForm | null;
+  passkey: boolean;
+}
+
+export interface MessageText {
+  kind: string;
+  version: number;
+  createdAt: string | null;
+  placeholders: string[];
+  required: string[];
+  content: { locale: string; subject: string; body: string }[];
+}
+
+export interface MessagePreview {
+  subject: string;
+  text: string;
+}
+
+export interface MyData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  locale: string;
+  partnerName: string;
+  needsAcceptance: boolean;
+  consents: { kind: string; textId: string; given: boolean }[];
 }

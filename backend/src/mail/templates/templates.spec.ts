@@ -340,3 +340,25 @@ describe('password reset e-mails', () => {
     expect(mail.text).not.toContain('http');
   });
 });
+
+describe('contact e-mail', () => {
+  const link = 'https://app.example.com/confirm/abc';
+  const mail = renderMail(
+    'contactMessage',
+    {
+      subject: 'Cześć {firstName}',
+      body: 'Witaj <b>{firstName}</b>\n\nPotwierdź:\n{link}',
+      values: { firstName: 'Ala\n<script>', link },
+    },
+    'pl',
+    'a@b.pl',
+  );
+
+  it('fills the placeholders and escapes everything', () => {
+    expect(mail.subject).toBe('Cześć Ala <script>');
+    expect(mail.text).toContain(link);
+    expect(mail.html).toContain(`<a href="${link}">${link}</a>`);
+    expect(mail.html).not.toContain('<script>');
+    expect(mail.html).not.toContain('<b>');
+  });
+});

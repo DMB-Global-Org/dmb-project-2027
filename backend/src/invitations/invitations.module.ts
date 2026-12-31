@@ -25,5 +25,6 @@ import { RegistrationService } from './registration.service.js';
     InvitationsResolver,
     RegistrationResolver,
   ],
+  exports: [InvitationsService],
 })
 export class InvitationsModule {}
