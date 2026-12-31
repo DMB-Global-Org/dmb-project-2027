@@ -215,6 +215,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 154. (samoobsługa Kontaktu i Klienta, 31.12.2026; uzupełnia 136 i 141) 1) Link do swoich danych działa godzinę; o link można prosić najwyżej 3 razy na 15 minut na jeden adres. 2) Otwarcie linku potwierdza adres e-mail. 3) Nowy adres zaczyna obowiązywać po otwarciu linku, który na niego wysłaliśmy. 4) Gdy osoba usuwa swoje dane, jej opiekun widzi w aplikacji informację, że ktoś z listy je usunął, bez nazwiska (dane są już zanonimizowane).
 155. (numer klienta Amway, 31.12.2026; uzupełnia 134 i 151) Klient z numerem klienta Amway musi mieć w kartotece adres e-mail: bez niego nie mógłby zarejestrować się w Amway.
 156. (potwierdzenie po szybkim wpisie, 31.12.2026; uzupełnia 137 i 139) Informacja wysyłana po szybkim wpisie z adresem e-mail zawiera link potwierdzający. Jego kliknięcie potwierdza adres, więc wpis nie jest usuwany po 30 dniach; nie oznacza zgody marketingowej.
+157. (widok „Struktura”, 31.12.2026) Widok pokazuje jeden poziom struktury naraz. Domyślnie widać własne konto z rozwiniętą pierwszą linią; SuperAdministrator, który ma kilka drzew, widzi na start ich zwinięte szczyty. Rozwinięcie osoby z pierwszej linii stawia ją na szczycie z jej pierwszą linią, a nad listą pojawia się ścieżka (breadcrumbs) od własnego konta do tej osoby; po niej wraca się wyżej. Wyszukiwarka nadal przeszukuje całą strukturę i pokazuje wyniki w drzewie. Przyciski „Rozwiń wszystko” i „Zwiń wszystko” usunięto, a suwak wcięć widać tylko przy wyszukiwaniu.
 
 ## Sprawy otwarte
 
