@@ -85,11 +85,6 @@ export function ContactDetails({
           })}
         </p>
       )}
-      {contact.email && (
-        <p className="text-sm text-muted-foreground">
-          {t(contact.confirmed ? "emailConfirmed" : "emailUnconfirmed")}
-        </p>
-      )}
       <Card>
         <CardContent>
           <ContactForm

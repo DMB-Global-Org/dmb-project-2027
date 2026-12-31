@@ -23,7 +23,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         {canCreate && (
-          <Link href="/contacts/add" className={buttonVariants({ variant: "outline" })}>
+          <Link href="/contacts/add" className={buttonVariants()}>
             {t("addPerson")}
           </Link>
         )}

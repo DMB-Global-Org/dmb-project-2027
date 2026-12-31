@@ -712,8 +712,6 @@
     "quickEntry": "Szybki wpis",
     "fillOnMyPhone": "Wypełnij na moim telefonie",
     "fillOnMyPhoneHint": "Telefon zablokuje się na formularzu. Wrócisz hasłem lub kluczem dostępu.",
-    "emailConfirmed": "E-mail potwierdzony",
-    "emailUnconfirmed": "E-mail niepotwierdzony",
     "deletionSoon": "{days, plural, =0 {Do usunięcia dziś} one {Usunięcie za # dzień} few {Usunięcie za # dni} other {Usunięcie za # dni}}",
     "expiring": "{count, plural, one {# niepotwierdzony wpis zostanie wkrótce usunięty.} few {# niepotwierdzone wpisy zostaną wkrótce usunięte.} other {# niepotwierdzonych wpisów zostanie wkrótce usuniętych.}}",
     "deletionWarning": "{days, plural, =0 {Ten wpis zostanie dziś usunięty} one {Ten wpis zostanie usunięty za # dzień} other {Ten wpis zostanie usunięty za # dni}}, bo e-mail nie jest potwierdzony. Poproś tę osobę o kliknięcie linku w wiadomości.",
@@ -759,6 +757,7 @@
     "retry": "Spróbuj ponownie"
   },
   "my": {
+    "language": "Twój język",
     "title": "Moje dane",
     "requestHint": "Podaj swój adres e-mail. Jeśli go znamy, wyślemy na niego link do Twoich danych.",
     "send": "Wyślij link",

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -47,17 +46,13 @@ export function ContactList({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
-        <Input
-          type="search"
-          className="min-w-40 flex-1"
-          aria-label={t("search")}
-          placeholder={t("search")}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {mayAdd && <Button onClick={() => setAdding(true)}>{t("add")}</Button>}
-      </div>
+      <Input
+        type="search"
+        aria-label={t("search")}
+        placeholder={t("search")}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
 
       {expiring > 0 && (
         <p className="rounded-lg border p-3 text-sm">{t("expiring", { count: expiring })}</p>
@@ -97,7 +92,7 @@ export function ContactList({
       )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t("add")}</DialogTitle>
             <DialogDescription>{t("addHint")}</DialogDescription>

@@ -57,6 +57,15 @@ export function JoinForm({
     return text?.content.find((c) => c.locale === locale)?.text ?? "";
   };
 
+  /** A field being corrected no longer shows its message. */
+  const clear = (name: string) =>
+    setErrors((shown) => {
+      if (!shown[name]) return shown;
+      const rest = { ...shown };
+      delete rest[name];
+      return rest;
+    });
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -109,7 +118,10 @@ export function JoinForm({
           className="mt-0.5"
           checked={checks[name]}
           aria-invalid={invalid(name)}
-          onCheckedChange={(on) => setChecks((c) => ({ ...c, [name]: on === true }))}
+          onCheckedChange={(on) => {
+            setChecks((c) => ({ ...c, [name]: on === true }));
+            clear(name);
+          }}
         />
         <span className="whitespace-pre-line">{label}</span>
       </label>
@@ -129,7 +141,13 @@ export function JoinForm({
   const c = form.controller;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <form
+      onSubmit={submit}
+      // Every text field, the phone number included, carries its error's name as id.
+      onInput={(e) => clear((e.target as HTMLElement).id)}
+      className="flex flex-col gap-4"
+      noValidate
+    >
       {INPUTS.map(({ name, type, autoComplete }) => (
         <FormField key={name} id={name} label={tf(name)} error={errors[name]}>
           <Input

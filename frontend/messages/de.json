@@ -712,8 +712,6 @@
     "quickEntry": "Schnelleintrag",
     "fillOnMyPhone": "Auf meinem Telefon ausfüllen",
     "fillOnMyPhoneHint": "Das Telefon bleibt auf dem Formular gesperrt. Zurück geht es mit Passwort oder Passkey.",
-    "emailConfirmed": "E-Mail bestätigt",
-    "emailUnconfirmed": "E-Mail nicht bestätigt",
     "deletionSoon": "{days, plural, =0 {Wird heute gelöscht} one {Löschung in # Tag} other {Löschung in # Tagen}}",
     "expiring": "{count, plural, one {# unbestätigter Eintrag wird bald gelöscht.} other {# unbestätigte Einträge werden bald gelöscht.}}",
     "deletionWarning": "{days, plural, =0 {Dieser Eintrag wird heute gelöscht} one {Dieser Eintrag wird in # Tag gelöscht} other {Dieser Eintrag wird in # Tagen gelöscht}}, weil die E-Mail-Adresse nicht bestätigt ist. Bitten Sie die Person, den Link in der Nachricht zu öffnen.",
@@ -759,6 +757,7 @@
     "retry": "Erneut versuchen"
   },
   "my": {
+    "language": "Ihre Sprache",
     "title": "Meine Daten",
     "requestHint": "Geben Sie Ihre E-Mail-Adresse an. Wenn wir sie kennen, senden wir Ihnen einen Link zu Ihren Daten.",
     "send": "Link senden",

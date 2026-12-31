@@ -712,8 +712,6 @@
     "quickEntry": "Quick entry",
     "fillOnMyPhone": "Fill in on my phone",
     "fillOnMyPhoneHint": "The phone stays locked on the form. You get back with your password or passkey.",
-    "emailConfirmed": "E-mail confirmed",
-    "emailUnconfirmed": "E-mail not confirmed",
     "deletionSoon": "{days, plural, =0 {Removed today} one {Removed in # day} other {Removed in # days}}",
     "expiring": "{count, plural, one {# unconfirmed entry will be removed soon.} other {# unconfirmed entries will be removed soon.}}",
     "deletionWarning": "{days, plural, =0 {This entry will be removed today} one {This entry will be removed in # day} other {This entry will be removed in # days}} because the e-mail is not confirmed. Ask the person to open the link in the message.",
@@ -759,6 +757,7 @@
     "retry": "Try again"
   },
   "my": {
+    "language": "Your language",
     "title": "My data",
     "requestHint": "Enter your e-mail address. If we know it, we will send it a link to your data.",
     "send": "Send the link",

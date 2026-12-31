@@ -106,7 +106,6 @@ export function MyDataView({
 function DataForm({ token, data }: { token: string; data: MyData }) {
   const t = useTranslations("my");
   const tf = useTranslations("fields");
-  const tc = useTranslations("contacts");
   const tl = useTranslations("contactSettings.locales");
   const errorText = useApiErrorText();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -164,7 +163,7 @@ function DataForm({ token, data }: { token: string; data: MyData }) {
           aria-invalid={errors.phone ? true : undefined}
         />
       </FormField>
-      <FormField id="locale" label={tc("language")}>
+      <FormField id="locale" label={t("language")}>
         <NativeSelect id="locale" name="locale" defaultValue={data.locale}>
           {LOCALES.map((locale) => (
             <option key={locale} value={locale}>

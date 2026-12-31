@@ -36,4 +36,4 @@ Zgadzam się, żeby mój Partner-opiekun kontaktował się ze mną telefonicznie
 3. Dodaję osobę tylko za jej wiedzą.
 4. Nie zapisuję żadnych informacji o zdrowiu.
 5. Szanuję odmowę i wycofanie zgody.
-6. Gdy ktoś prosi o usunięcie danych, pomagam mu to zrobić bez zwłoki.
+6. Gdy ktoś prosi o usunięcie danych, pomagam to zrobić bez zwłoki.
