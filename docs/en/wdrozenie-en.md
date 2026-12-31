@@ -93,6 +93,14 @@ Status as of 31.12.2026. Decisions: 77 (organization schemas), 83 (mail), 84 and
 - **Dump filtering:** restore skips `DROP TRIGGER IF EXISTS` from the clean-up section (Supabase rejects it when the schema does not exist yet: `--wipe`, empty database) and the `SET (pg_attver=…)` column options from dumps of the local database. Data in `COPY` blocks passes through unchanged; backup files need no editing.
 - **Personal data:** the backup contains Contacts, consents and the log. Keep it locally, do not send or commit it; delete old backups.
 
+### Production
+
+From the repository root; the database address is only in `backend/.env.production.local`.
+
+- **Copy:** `pnpm --filter backend db:backup:prod` (read only). The file goes to `backend/_backup/`, and its name starts with the Supabase host. Make one before every release with migrations.
+- **Restore:** `pnpm --filter backend db:restore:prod _backup/<file>.zip` (path relative to `backend/`). The file has to be named, and then the database's `host:port` typed.
+- **Warning:** the restore drops the application schemas and loads the copy (`--wipe`), so everything created after it is lost. If the copy was made before a release with migrations, the backend and frontend have to go back to that version too. The note on anonymization applies (data of people removed later comes back).
+
 ## Local development database (copy of production)
 
 The persistent container `postgres-dev` (port 5435, database `dmb_dev`, volume `dmb-dev-data`) is for trials on a copy of production data. It is separate from `postgres-test` (port 5434), which the integration tests wipe. The default address of the local database is `postgres://postgres:postgres@localhost:5435/dmb_dev` (`DATABASE_URL_LOCAL`, needs no entry in `.env`).

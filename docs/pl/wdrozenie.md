@@ -91,6 +91,14 @@ Migracje 0021–0030 i migrację organizacji 0008 uruchomi `db-migrate.yml`; now
 - **Filtrowanie zrzutu:** restore pomija `DROP TRIGGER IF EXISTS` z sekcji czyszczącej (Supabase odrzuca to, gdy schematu jeszcze nie ma: `--wipe`, pusta baza) oraz opcje kolumn `SET (pg_attver=…)` ze zrzutów lokalnej bazy. Dane w blokach `COPY` przechodzą bez zmian; plików kopii nie trzeba poprawiać.
 - **Dane osobowe:** kopia zawiera Kontakty, zgody i log. Trzymać lokalnie, nie wysyłać i nie commitować; stare kopie usuwać.
 
+### Produkcja
+
+Z katalogu głównego; adres bazy jest tylko w `backend/.env.production.local`.
+
+- **Kopia:** `pnpm --filter backend db:backup:prod` (tylko odczyt). Plik ląduje w `backend/_backup/`, a jego nazwa zaczyna się od hosta Supabase. Robić przed każdym wdrożeniem z migracjami.
+- **Odtworzenie:** `pnpm --filter backend db:restore:prod _backup/<plik>.zip` (ścieżka względem `backend/`). Nazwę pliku trzeba podać, a potem wpisać `host:port` bazy.
+- **Uwaga:** odtworzenie usuwa schematy aplikacji i wczytuje kopię (`--wipe`), więc wszystko, co powstało po jej zrobieniu, ginie. Jeśli kopia jest sprzed wdrożenia z migracjami, razem z nią trzeba cofnąć backend i frontend do tamtej wersji. Po odtworzeniu obowiązuje uwaga o anonimizacji (dane osób usuniętych później wracają).
+
 ## Lokalna baza deweloperska (kopia produkcji)
 
 Trwały kontener `postgres-dev` (port 5435, baza `dmb_dev`, wolumen `dmb-dev-data`) służy do prób na kopii danych produkcyjnych. Jest osobny od `postgres-test` (port 5434), który testy integracyjne czyszczą. Domyślny adres lokalnej bazy to `postgres://postgres:postgres@localhost:5435/dmb_dev` (`DATABASE_URL_LOCAL`, nie wymaga wpisu w `.env`).
