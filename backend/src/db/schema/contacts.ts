@@ -270,6 +270,8 @@ export const FORM_NOTICE_KINDS = [
   'ALREADY_PARTNER',
   // Somebody deleted their own data; the note names nobody (decision 154).
   'SELF_DELETED',
+  // The person confirmed that the caller looks after them now.
+  'CHANGED_TO_YOU',
 ] as const;
 export type FormNoticeKind = (typeof FORM_NOTICE_KINDS)[number];
 
@@ -295,12 +297,18 @@ export const contactFormNotices = appSchema.table(
     index('contact_form_notices_account_idx').on(t.accountId),
     check(
       'contact_form_notices_kind',
-      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER', 'SELF_DELETED')`,
+      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER', 'SELF_DELETED', 'CHANGED_TO_YOU')`,
     ),
   ],
 );
 
-export const MESSAGE_KINDS = ['CONFIRMATION', 'INFO', 'ACCESS'] as const;
+export const MESSAGE_KINDS = [
+  'CONFIRMATION',
+  'INFO',
+  'ACCESS',
+  // The person chose another Partner and has to confirm it (decision 162).
+  'CARETAKER_CHANGE',
+] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export interface MessageContent {
@@ -328,16 +336,24 @@ export const messageTexts = appSchema.table(
     unique('message_texts_kind_version_key').on(t.kind, t.version),
     check(
       'message_texts_kind',
-      sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS')`,
+      sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS', 'CARETAKER_CHANGE')`,
     ),
   ],
 );
 
 /**
  * CONFIRM only confirms an address; ACCESS opens one's own data for a short
- * while; EMAIL does the same and moves the record to the new address.
+ * while; EMAIL does the same and moves the record to the new address;
+ * CARETAKER offers the change to the Partner whose form was filled in.
  */
-export type EmailTokenPurpose = 'CONFIRM' | 'ACCESS' | 'EMAIL';
+export type EmailTokenPurpose = 'CONFIRM' | 'ACCESS' | 'EMAIL' | 'CARETAKER';
+
+/** What the new Partner's form said, applied once the person confirms. */
+export interface CaretakerChange {
+  caretakerAccountId: string;
+  textIds: string[];
+  channel: 'FORM_QR' | 'FORM_GUEST';
+}
 
 /** The links of e-mails to contacts; only their hashes are kept. */
 export const contactEmailTokens = appSchema.table(
@@ -353,6 +369,8 @@ export const contactEmailTokens = appSchema.table(
       .$type<EmailTokenPurpose>()
       .notNull()
       .default('CONFIRM'),
+    // For CARETAKER links only.
+    change: jsonb('change').$type<CaretakerChange>(),
     createdAt: createdAt(),
   },
   (t) => [index('contact_email_tokens_contact_idx').on(t.contactId)],

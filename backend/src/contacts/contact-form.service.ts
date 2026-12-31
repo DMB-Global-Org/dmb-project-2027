@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, gte, isNull, sql } from 'drizzle-orm';
 import { toDataURL } from 'qrcode';
 import { AuditService } from '../audit/audit.service.js';
 import { ActorService } from '../auth/actor.service.js';
@@ -13,6 +13,7 @@ import { DB, type Database } from '../db/database.tokens.js';
 import {
   accounts,
   consents,
+  contactEmailTokens,
   contactFormLinks,
   contactFormNotices,
   contacts,
@@ -29,6 +30,7 @@ import type { ContactFormData, GuestFormData } from './contact-form.schemas.js';
 import type { ConsentTextModel } from './contact-settings.models.js';
 import { ContactSettingsService } from './contact-settings.service.js';
 import { FORM_LIMITS, FormThrottle } from './form-throttle.js';
+import { caretakerLinkLimit } from './caretaker-change.service.js';
 import { ContactMailService } from './contact-mail.service.js';
 import { partnerName } from './partner-name.js';
 
@@ -210,6 +212,32 @@ export class ContactFormService {
             consents: agreed.map((t) => t.kind),
           });
         }
+        // Somebody else looks after them: only the person decides, with a
+        // link sent to their own address (decision 162).
+        if (
+          known.caretakerAccountId !== owner &&
+          !known.accountId &&
+          !known.anonymizedAt &&
+          !(await this.offered(tx, known.id, owner))
+        ) {
+          await this.mail.send(
+            tx,
+            'CARETAKER_CHANGE',
+            {
+              id: known.id,
+              email: input.email,
+              firstName: known.firstName,
+              locale: input.locale,
+            },
+            owner,
+            false,
+            {
+              caretakerAccountId: owner,
+              textIds: agreed.map((t) => t.id),
+              channel,
+            },
+          );
+        }
         await this.notify(tx, owner, 'ALREADY_KNOWN', name, known.id);
         return;
       }
@@ -248,6 +276,25 @@ export class ContactFormService {
         consents: agreed.map((t) => t.kind),
       });
     });
+  }
+
+  /** A link that still works is not followed by another one. */
+  private async offered(
+    tx: Tx,
+    contactId: string,
+    caretakerId: string,
+  ): Promise<boolean> {
+    const links = await tx
+      .select({ change: contactEmailTokens.change })
+      .from(contactEmailTokens)
+      .where(
+        and(
+          eq(contactEmailTokens.contactId, contactId),
+          eq(contactEmailTokens.purpose, 'CARETAKER'),
+          gte(contactEmailTokens.createdAt, caretakerLinkLimit()),
+        ),
+      );
+    return links.some((l) => l.change?.caretakerAccountId === caretakerId);
   }
 
   private count(key: string, limit: number): void {

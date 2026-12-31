@@ -15,6 +15,7 @@ import {
   contacts,
   MESSAGE_KINDS,
   messageTexts,
+  type CaretakerChange,
   notifications,
   type MessageContent,
   type MessageKind,
@@ -68,6 +69,8 @@ export class ContactMailService {
     caretakerId: string | null,
     /** The ACCESS message that also moves the record to this address. */
     newAddress = false,
+    /** For CARETAKER_CHANGE; `caretakerId` then names the new Partner. */
+    change?: CaretakerChange,
   ): Promise<void> {
     const controller = await this.settings.controller(tx);
     if (!controller) return;
@@ -80,16 +83,23 @@ export class ContactMailService {
     const locale = resolveLocale(contact.locale);
     values.myData = this.url(`/my?lang=${locale}`);
     const token = randomToken();
-    const purpose =
-      kind !== 'ACCESS' ? 'CONFIRM' : newAddress ? 'EMAIL' : 'ACCESS';
+    const purpose = change
+      ? 'CARETAKER'
+      : kind !== 'ACCESS'
+        ? 'CONFIRM'
+        : newAddress
+          ? 'EMAIL'
+          : 'ACCESS';
     await tx.insert(contactEmailTokens).values({
       tokenHash: hashToken(token),
       contactId: contact.id,
       email: contact.email,
       purpose,
+      change,
     });
     // The page opens in the language of the e-mail.
-    const page = kind === 'ACCESS' ? 'my' : 'confirm';
+    const page =
+      kind === 'ACCESS' ? 'my' : change ? 'change-partner' : 'confirm';
     values.link = this.url(`/${page}/${token}?lang=${locale}`);
     const content = (await this.current(tx, kind)).content[locale]!;
     await this.outbox.enqueue(tx, {
@@ -253,7 +263,13 @@ export class ContactMailService {
       company: controller?.name ?? 'dMb Global',
       companyEmail: controller?.email ?? 'privacy@example.com',
       myData: this.url('/my'),
-      link: this.url(kind === 'ACCESS' ? '/my/test' : '/confirm/test'),
+      link: this.url(
+        kind === 'ACCESS'
+          ? '/my/test'
+          : kind === 'CARETAKER_CHANGE'
+            ? '/change-partner/test'
+            : '/confirm/test',
+      ),
     };
   }
 

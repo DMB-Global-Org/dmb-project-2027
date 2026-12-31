@@ -152,7 +152,7 @@ export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $activ
 const CONTACT_FIELDS = `id firstName lastName email phone socialLinks { tiktok x instagram facebook linkedin } locale stage amwayCustomerNumber
   amwayCustomerCountry confirmed deletionInDays inherited createdAt interestIds caretakerName`;
 export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate ready rulesPublished
-  departures { id name createdAt } formNotices { id kind name createdAt }
+  departures { id name createdAt events { kind happenedOn } } formNotices { id kind name createdAt }
   rulesToAccept { id kind version createdAt content { locale text } }
   interests { id name active } contacts { ${CONTACT_FIELDS} } } }`;
 export const OPEN_CONTACT_MUTATION = `mutation ($id: ID!) { openContact(id: $id) {
@@ -206,6 +206,10 @@ export const PREVIEW_MESSAGE_QUERY = `query ($kind: String!, $message: MessageIn
   previewMessageText(kind: $kind, message: $message) { subject text } }`;
 export const SEND_TEST_MESSAGE_MUTATION = `mutation ($kind: String!, $message: MessageInput!) {
   sendTestMessage(kind: $kind, message: $message) }`;
+export const CARETAKER_CHANGE_QUERY = `query ($token: String!) {
+  caretakerChange(token: $token) { partnerName } }`;
+export const ACCEPT_CARETAKER_CHANGE_MUTATION = `mutation ($token: String!) {
+  acceptCaretakerChange(token: $token) }`;
 export const CONFIRM_CONTACT_EMAIL_MUTATION = `mutation ($token: String!) {
   confirmContactEmail(token: $token) }`;
 

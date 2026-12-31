@@ -2,7 +2,7 @@
 
 # dMb Projekt 2027 – Umsetzungsstand des Umfangs zum 30.11.2026
 
-Stand: 31.12.2026. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
+Stand: 01.01.2027. Umsetzungsplan: Konten (3 Methoden), Kontoverwaltung, Beförderung zu Platinum mit abgetrenntem Schema, Organisations-Mailing; Marketing-Mailing außerhalb des Umfangs (Entscheidung 78).
 
 ## Erledigt und in Produktion
 
@@ -60,7 +60,7 @@ Geprüft durch Tests (473 Unit-, 398 Integrationstests), Lint und Build. **Nicht
 
 Vor der Bereitstellung: Prüfung der Einwilligungs- und Nachrichtentexte durch eine Anwältin oder einen Anwalt, Entscheidung der Eigentümerseite über den Beginn des Versands, Schritte aus `docs/de/wdrozenie-de.md`.
 
-Etappe 2 (nicht begonnen): Betreuerwechsel mit Übergabe, Ereignishistorie (einschließlich „Zustimmung zum Test“ QMRA), Bearbeitung der bisherigen Nachrichten, Anonymisierung nach 3 Jahren.
+Etappe 2 (seit 01.01.2027 in Arbeit): fertig, noch nicht bereitgestellt: Ereignishistorie BOM, POM und QMRA mit „Zustimmung zum Test“ (Entscheidungen 160–161) und der von der Person bestätigte Betreuerwechsel (Entscheidung 162). Offen: Übergabe durch die Betreuung, Neuzuordnung durch die Platin bei Sperre, E-Mails an Partner zum Wechsel (149), Bearbeitung der bisherigen Nachrichten, Anonymisierung nach 3 Jahren.
 
 ## Gestrichen oder verschoben
 

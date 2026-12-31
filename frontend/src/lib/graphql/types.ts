@@ -357,7 +357,12 @@ export interface ContactsOverview {
   contacts: Contact[];
   interests: Interest[];
   countries: string[];
-  departures: { id: string; name: string; createdAt: string }[];
+  departures: {
+    id: string;
+    name: string;
+    createdAt: string;
+    events: { kind: ContactEventKind; happenedOn: string }[];
+  }[];
   formNotices: { id: string; kind: string; name: string; createdAt: string }[];
   canCreate: boolean;
   ready: boolean;

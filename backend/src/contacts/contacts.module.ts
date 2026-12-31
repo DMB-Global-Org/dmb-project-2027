@@ -4,6 +4,8 @@ import { AuthModule } from '../auth/auth.module.js';
 import { InvitationsModule } from '../invitations/invitations.module.js';
 import { MailModule } from '../mail/mail.module.js';
 import { OrgModule } from '../org/org.module.js';
+import { CaretakerChangeResolver } from './caretaker-change.resolver.js';
+import { CaretakerChangeService } from './caretaker-change.service.js';
 import { ContactMailService } from './contact-mail.service.js';
 import { ContactMessageResolver } from './contact-message.resolver.js';
 import { SelfServiceResolver } from './self-service.resolver.js';
@@ -29,6 +31,8 @@ import { ContactsService } from './contacts.service.js';
     ContactFormResolver,
     FormThrottle,
     ContactMailService,
+    CaretakerChangeService,
+    CaretakerChangeResolver,
     ContactMessageResolver,
     SelfService,
     SelfServiceResolver,

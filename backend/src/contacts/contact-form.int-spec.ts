@@ -51,6 +51,10 @@ const END_GUEST = 'mutation { endGuestSession }';
 
 const CONFIRM =
   'mutation ($token: String!) { confirmContactEmail(token: $token) }';
+const OFFER =
+  'query ($token: String!) { caretakerChange(token: $token) { partnerName } }';
+const ACCEPT_CHANGE =
+  'mutation ($token: String!) { acceptCaretakerChange(token: $token) }';
 const CREATE =
   'mutation ($input: ContactInput!) { createContact(input: $input) { id } }';
 const UPDATE = `mutation ($id: ID!, $input: ContactInput!) {
@@ -174,6 +178,58 @@ describe('public contact form (integration)', () => {
 
     await gql(agent, REVOKE);
     expect((await gql(agent, MINE)).data!.myContactForm.url).toBeNull();
+  });
+
+  it('moves a person only once they confirm the new Partner', async () => {
+    const first = await partner();
+    const next = await partner();
+    const email = uniqueEmail();
+    await submit(first.code, { email, marketingEmail: false });
+    await submit(next.code, { email, marketingEmail: true });
+    await submit(next.code, { email, marketingEmail: true });
+
+    const sent = (
+      await testDb.db
+        .select()
+        .from(notifications)
+        .where(eq(notifications.recipientEmail, email))
+    )
+      .map((n) => (n.payload as { values: { link: string } }).values.link)
+      .filter((link) => link.includes('/change-partner/'));
+    // The same form again sends nothing while the first link works.
+    expect(sent).toHaveLength(1);
+    const token = sent[0]!.split('/change-partner/')[1]!.split('?')[0];
+    expect((await overview(next.agent)).contacts).toHaveLength(0);
+
+    // The link is no key to the data, and confirms no address.
+    expect(
+      (await gql(anonymous(), OPEN_MINE, { token })).data!.openMyData,
+    ).toBeNull();
+    expect(
+      (await gql(anonymous(), CONFIRM, { token })).data!.confirmContactEmail,
+    ).toBe(false);
+    expect(
+      (await gql(anonymous(), OFFER, { token })).data!.caretakerChange,
+    ).not.toBeNull();
+
+    for (let click = 0; click < 2; click++) {
+      expect(
+        (await gql(anonymous(), ACCEPT_CHANGE, { token })).data!
+          .acceptCaretakerChange,
+      ).toBe(true);
+    }
+    const [moved] = (await overview(next.agent)).contacts;
+    expect(moved).toMatchObject({ firstName: 'Jan' });
+    const card = (await gql(next.agent, OPEN_CARD, { id: moved.id })).data!
+      .openContact;
+    expect(card.consents.map((c: { kind: string }) => c.kind)).toContain(
+      'MARKETING_EMAIL',
+    );
+    expect((await overview(first.agent)).contacts).toHaveLength(0);
+    const left = (
+      await gql(first.agent, '{ contactsOverview { departures { name } } }')
+    ).data!.contactsOverview.departures;
+    expect(left).toEqual([{ name: 'Jan Gość' }]);
   });
 
   it('registers a guest with the consents they gave', async () => {
