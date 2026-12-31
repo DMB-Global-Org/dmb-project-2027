@@ -203,6 +203,7 @@ Agreed on 30–31.12.2026 (decisions 134–147). Built in two stages, with no fi
 - The confirmation link works for 30 days. Sending the same form again sends no further e-mail unless a new consent was added (decision 153).
 - An Amway customer number can be entered only on a record with an e-mail address (decision 155).
 - The notice after a quick entry with an e-mail contains a confirmation link; opening it confirms the address but is not a marketing consent (decision 156).
+- There are no reminders to the person about missing consents: the Partner contacts them directly, preferably by phone or voice message (decision 158).
 - The QR code and the form work only once the company details are filled in and the terms of use, the data processing notice and both marketing consent texts are published. When a person saved by a quick entry (e-mail not confirmed yet) fills in their caretaker's form with the same e-mail, we add only their consents and age confirmation, without overwriting data (decision 152).
 - A **quick entry** is made by the Partner: first name and e-mail or phone, e.g. to send a meeting link. The data then serves only that meeting. The application sends an e-mail saying who holds the data, why, and how to delete it or complete the consents; with a phone only, the Partner gets a "Copy message" button for WhatsApp. The Partner sends the meeting link themselves, outside the application.
 

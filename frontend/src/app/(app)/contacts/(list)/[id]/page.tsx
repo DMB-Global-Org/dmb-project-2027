@@ -28,14 +28,14 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
   const { contact } = card;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
+    <div className="flex w-full max-w-3xl flex-col gap-6">
+      <Link href="/contacts" className="text-sm text-muted-foreground hover:underline lg:hidden">
         {t("back")}
       </Link>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h2 className="text-2xl font-semibold tracking-tight">
           {[contact.firstName, contact.lastName].filter(Boolean).join(" ")}
-        </h1>
+        </h2>
         <p className="text-sm text-muted-foreground">
           {[
             t(contact.confirmed ? "confirmed" : "unconfirmed"),

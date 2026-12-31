@@ -644,6 +644,13 @@
     "testSent": "Wiadomość próbna czeka na wysłanie na Twój adres. Link w niej nie działa."
   },
   "contacts": {
+    "consentStates": {
+      "given": "Jest",
+      "missing": "Brak",
+      "withdrawn": "Wycofano"
+    },
+    "deleteContact": "Usuń kontakt",
+    "selectHint": "Wybierz osobę z listy, aby zobaczyć szczegóły.",
     "title": "Kontakty",
     "add": "Dodaj osobę",
     "addHint": "Wystarczy imię oraz e-mail albo telefon.",
@@ -703,8 +710,7 @@
     "qrRenew": "Nowy kod",
     "qrRevoke": "Unieważnij",
     "qrWarning": "Obecny kod przestanie działać, także ten już wydrukowany.",
-    "consentsTitle": "Zgody i akceptacje",
-    "withdrawn": "wycofana",
+    "consentsTitle": "Zgody i regulamin",
     "formNotice": {
       "ALREADY_KNOWN": "{name}: formularz wypełniony, ale ta osoba jest już w dMb. Jej dane się nie zmieniły.",
       "ALREADY_PARTNER": "{name}: formularz wypełniony, ale ta osoba jest już Partnerem w dMb.",

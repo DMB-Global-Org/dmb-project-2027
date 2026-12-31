@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -23,17 +23,17 @@ import { ContactForm } from "./contact-form";
 export function ContactList({
   overview,
   mayAdd,
-  startAdding = false,
 }: {
   overview: ContactsOverview;
   mayAdd: boolean;
-  /** Opens the quick entry straight away ("Add a person" screen). */
-  startAdding?: boolean;
 }) {
   const t = useTranslations("contacts");
   const router = useRouter();
   const [query, setQuery] = useState("");
+  // "?add" opens the quick entry straight away ("Add a person" screen).
+  const startAdding = useSearchParams().has("add");
   const [adding, setAdding] = useState(startAdding && mayAdd);
+  const selectedId = useSelectedLayoutSegment();
   const { contacts, interests, countries } = overview;
 
   const expiring = contacts.filter((c) => c.deletionInDays !== null).length;
@@ -43,6 +43,12 @@ export function ContactList({
         matches([c.firstName, c.lastName, c.email, c.phone, c.caretakerName]),
       )
     : contacts;
+
+  // Opening an inherited card takes the mark off; the list has to catch up.
+  const inheritedOpened = contacts.some((c) => c.id === selectedId && c.inherited);
+  useEffect(() => {
+    if (inheritedOpened) router.refresh();
+  }, [inheritedOpened, router]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -66,7 +72,11 @@ export function ContactList({
         <ul className="divide-y rounded-lg border">
           {shown.map((c) => (
             <li key={c.id}>
-              <Link href={`/contacts/${c.id}`} className="flex flex-col gap-1 p-3 hover:bg-muted/50">
+              <Link
+                href={`/contacts/${c.id}`}
+                aria-current={c.id === selectedId ? "page" : undefined}
+                className="flex flex-col gap-1 p-3 hover:bg-muted/50 aria-[current=page]:bg-muted"
+              >
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {[c.firstName, c.lastName].filter(Boolean).join(" ")}
                   <Badge variant="outline">{t(`stages.${c.stage}`)}</Badge>
@@ -107,8 +117,10 @@ export function ContactList({
                 { input },
               );
               toast.success(t("added"));
+              setAdding(false);
               // On to the card, where the message to copy waits.
               router.push(`/contacts/${createContact.id}`);
+              router.refresh();
             }}
           />
         </DialogContent>

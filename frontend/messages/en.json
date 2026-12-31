@@ -644,6 +644,13 @@
     "testSent": "The test message is queued for your address. Its link does not work."
   },
   "contacts": {
+    "consentStates": {
+      "given": "Given",
+      "missing": "Missing",
+      "withdrawn": "Withdrawn"
+    },
+    "deleteContact": "Delete contact",
+    "selectHint": "Choose a person from the list to see the details.",
     "title": "Contacts",
     "add": "Add a person",
     "addHint": "A first name and an e-mail or phone are enough.",
@@ -703,8 +710,7 @@
     "qrRenew": "New code",
     "qrRevoke": "Revoke",
     "qrWarning": "The current code will stop working, printed copies too.",
-    "consentsTitle": "Consents and acceptances",
-    "withdrawn": "withdrawn",
+    "consentsTitle": "Consents and terms",
     "formNotice": {
       "ALREADY_KNOWN": "{name}: the form was filled in, but this person is already in dMb. Their data has not changed.",
       "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb.",
