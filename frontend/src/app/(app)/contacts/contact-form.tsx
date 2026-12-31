@@ -90,7 +90,8 @@ export function ContactForm({
   const offered = interests.filter((i) => i.active || chosen.includes(i.id));
 
   return (
-    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
+    <form onSubmit={save} className="@container grid gap-4" noValidate>
+      <div className="grid gap-4 @md:grid-cols-2">
       {(["firstName", "lastName"] as const).map((name) => (
         <FormField key={name} id={name} label={tf(name)} error={errors[name]}>
           <Input
@@ -169,9 +170,9 @@ export function ContactForm({
         </>
       )}
 
-      <fieldset className="flex flex-col gap-2 sm:col-span-2">
+      <fieldset className="flex flex-col gap-2 @md:col-span-2">
         <legend className="mb-2 text-sm font-medium">{t("interests")}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 @md:grid-cols-2">
           {offered.map((item) => (
             <label key={item.id} className="flex items-center gap-2 text-sm">
               <Checkbox
@@ -190,7 +191,7 @@ export function ContactForm({
       </fieldset>
 
       {errors.form && (
-        <div role="alert" className="text-sm text-destructive sm:col-span-2">
+        <div role="alert" className="text-sm text-destructive @md:col-span-2">
           <p>{errors.form}</p>
           {existingId && (
             <Link href={`/contacts/${existingId}`} className="underline">
@@ -199,8 +200,8 @@ export function ContactForm({
           )}
         </div>
       )}
-      <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" disabled={busy}>
+      <div className="flex gap-2 @md:col-span-2">
+        <Button type="submit" disabled={busy} className={contact ? "w-full" : undefined}>
           {t(phoneKnown ? "saveAnyway" : "save")}
         </Button>
         {onCancel && (
@@ -208,6 +209,7 @@ export function ContactForm({
             {t("cancel")}
           </Button>
         )}
+      </div>
       </div>
     </form>
   );

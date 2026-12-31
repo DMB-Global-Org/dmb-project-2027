@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -18,8 +19,16 @@ import { gql } from "@/lib/graphql/client";
 import { DELETE_CONTACT_MUTATION, UPDATE_CONTACT_MUTATION } from "@/lib/graphql/operations";
 import type { ContactCard, Interest } from "@/lib/graphql/types";
 import { useApiErrorText } from "@/lib/use-api-error";
-import { ContactForm } from "../contact-form";
+import { ContactForm } from "../../contact-form";
 import { AmwayRegistration } from "./amway-registration";
+
+/** What a person agrees to on the registration form. */
+const CONSENT_KINDS = [
+  "REGULATIONS",
+  "DATA_NOTICE",
+  "MARKETING_EMAIL",
+  "MARKETING_PARTNER",
+] as const;
 
 export function ContactDetails({
   card,
@@ -39,6 +48,17 @@ export function ContactDetails({
   const [busy, setBusy] = useState(false);
   const { contact, infoMessage, canDelete } = card;
 
+  // A Partner accepts the regulations with their account, which the card does
+  // not hold: nothing is called missing there.
+  const consentRows = CONSENT_KINDS.map((kind) => {
+    const records = card.consents.filter((c) => c.kind === kind);
+    const given = records
+      .filter((c) => !c.withdrawn)
+      .toSorted((a, b) => b.givenAt.localeCompare(a.givenAt))[0];
+    const state = given ? "given" : records.length > 0 ? "withdrawn" : "missing";
+    return { kind, state, givenAt: given?.givenAt } as const;
+  }).filter((row) => contact.stage !== "PARTNER" || row.state !== "missing");
+
   async function copy(message: string) {
     try {
       await navigator.clipboard.writeText(message);
@@ -54,6 +74,7 @@ export function ContactDetails({
       await gql(DELETE_CONTACT_MUTATION, { id: contact.id });
       toast.success(t("deleted"));
       router.push("/contacts");
+      router.refresh();
     } catch (e) {
       toast.error(errorText(e));
       setDeleting(false);
@@ -85,6 +106,34 @@ export function ContactDetails({
           })}
         </p>
       )}
+      {consentRows.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("consentsTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-2 text-sm">
+              {consentRows.map((row) => (
+                <li key={row.kind} className="flex flex-wrap items-center justify-between gap-2">
+                  <span className={row.state === "given" ? undefined : "text-destructive"}>
+                    {tk(row.kind)}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    {row.givenAt && (
+                      <span className="text-muted-foreground">
+                        {format.dateTime(new Date(row.givenAt), { dateStyle: "medium" })}
+                      </span>
+                    )}
+                    <Badge variant={row.state === "given" ? "success" : "destructive"}>
+                      {t(`consentStates.${row.state}`)}
+                    </Badge>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardContent>
           <ContactForm
@@ -99,32 +148,11 @@ export function ContactDetails({
           />
         </CardContent>
       </Card>
-      {card.consents.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("consentsTitle")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-1 text-sm">
-              {card.consents.map((c) => (
-                <li key={`${c.kind}-${c.version}`}>
-                  {tk(c.kind)}
-                  <span className="text-muted-foreground">
-                    {" · "}
-                    {format.dateTime(new Date(c.givenAt), { dateStyle: "medium" })}
-                    {c.withdrawn && ` · ${t("withdrawn")}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
       {card.canInvite && <AmwayRegistration id={contact.id} countries={card.partnerCountries} />}
       {canDelete && (
-        <div>
-          <Button variant="outline" onClick={() => setDeleting(true)}>
-            {t("delete")}
+        <div className="flex justify-end">
+          <Button variant="destructive" onClick={() => setDeleting(true)}>
+            {t("deleteContact")}
           </Button>
         </div>
       )}

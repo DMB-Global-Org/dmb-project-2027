@@ -65,7 +65,8 @@ export function AmwayRegistration({ id, countries }: { id: string; countries: st
             </div>
           </div>
         ) : (
-          <form onSubmit={prepare} className="grid gap-3 sm:grid-cols-[12rem_1fr]" noValidate>
+          <form onSubmit={prepare} className="@container" noValidate>
+            <div className="grid gap-3 @md:grid-cols-[12rem_1fr]">
             <FormField id="country" label={tf("country")} error={errors.country}>
               <CountrySelect id="country" name="country" countries={countries} />
             </FormField>
@@ -77,7 +78,7 @@ export function AmwayRegistration({ id, countries }: { id: string; countries: st
                 aria-invalid={errors.partnerNumber ? true : undefined}
               />
             </FormField>
-            <div className="sm:col-span-2">
+            <div className="@md:col-span-2">
               {errors.form && (
                 <p role="alert" className="mb-2 text-sm text-destructive">
                   {errors.form}
@@ -86,6 +87,7 @@ export function AmwayRegistration({ id, countries }: { id: string; countries: st
               <Button type="submit" disabled={busy}>
                 {t("prepareLink")}
               </Button>
+            </div>
             </div>
           </form>
         )}

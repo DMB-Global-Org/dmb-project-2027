@@ -644,6 +644,13 @@
     "testSent": "Die Testnachricht wird an Ihre Adresse gesendet. Der Link darin funktioniert nicht."
   },
   "contacts": {
+    "consentStates": {
+      "given": "Vorhanden",
+      "missing": "Fehlt",
+      "withdrawn": "Widerrufen"
+    },
+    "deleteContact": "Kontakt löschen",
+    "selectHint": "Wählen Sie eine Person aus der Liste, um die Details zu sehen.",
     "title": "Kontakte",
     "add": "Person hinzufügen",
     "addHint": "Vorname und E-Mail oder Telefon genügen.",
@@ -703,8 +710,7 @@
     "qrRenew": "Neuer Code",
     "qrRevoke": "Ungültig machen",
     "qrWarning": "Der bisherige Code funktioniert dann nicht mehr, auch nicht ausgedruckt.",
-    "consentsTitle": "Einwilligungen und Zustimmungen",
-    "withdrawn": "widerrufen",
+    "consentsTitle": "Einwilligungen und Nutzungsbedingungen",
     "formNotice": {
       "ALREADY_KNOWN": "{name}: Formular ausgefüllt, aber diese Person ist bereits in dMb. Ihre Daten wurden nicht geändert.",
       "ALREADY_PARTNER": "{name}: Formular ausgefüllt, aber diese Person ist bereits Partner in dMb.",
