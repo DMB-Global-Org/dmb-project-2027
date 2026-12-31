@@ -148,7 +148,7 @@ export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $activ
   saveInterest(id: $id, name: $name, active: $active) { id } }`;
 // Contacts and customers: the care Partner's records.
 const CONTACT_FIELDS = `id firstName lastName email phone locale stage amwayCustomerNumber
-  amwayCustomerCountry confirmed inherited createdAt interestIds caretakerName`;
+  amwayCustomerCountry confirmed deletionInDays inherited createdAt interestIds caretakerName`;
 export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate ready rulesPublished
   departures { id name createdAt } formNotices { id kind name createdAt }
   rulesToAccept { id kind version createdAt content { locale text } }

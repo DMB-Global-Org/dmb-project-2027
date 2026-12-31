@@ -39,6 +39,11 @@ export const contactSchema = z.preprocess(
       path: ['email'],
       message: 'email_or_phone',
     })
+    // Nobody registers with Amway without an e-mail (decision 155).
+    .refine((v) => v.amwayCustomerNumber === null || v.email !== null, {
+      path: ['email'],
+      message: 'needed_with_number',
+    })
     .refine(
       (v) => v.amwayCustomerNumber === null || v.amwayCustomerCountry !== null,
       { path: ['amwayCustomerCountry'], message: 'needed_with_number' },

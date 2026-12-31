@@ -8,6 +8,7 @@ import { ContactMailService } from './contact-mail.service.js';
 import { ContactMessageResolver } from './contact-message.resolver.js';
 import { SelfServiceResolver } from './self-service.resolver.js';
 import { SelfService } from './self-service.service.js';
+import { ContactRetentionService } from './contact-retention.service.js';
 import { ContactFormResolver } from './contact-form.resolver.js';
 import { ContactFormService } from './contact-form.service.js';
 import { FormThrottle } from './form-throttle.js';
@@ -31,6 +32,7 @@ import { ContactsService } from './contacts.service.js';
     ContactMessageResolver,
     SelfService,
     SelfServiceResolver,
+    ContactRetentionService,
   ],
   exports: [ContactSettingsService, ContactFormService, FormThrottle],
 })

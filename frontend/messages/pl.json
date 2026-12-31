@@ -713,7 +713,12 @@
     "fillOnMyPhone": "Wypełnij na moim telefonie",
     "fillOnMyPhoneHint": "Telefon zablokuje się na formularzu. Wrócisz hasłem lub kluczem dostępu.",
     "emailConfirmed": "E-mail potwierdzony",
-    "emailUnconfirmed": "E-mail niepotwierdzony"
+    "emailUnconfirmed": "E-mail niepotwierdzony",
+    "deletionSoon": "{days, plural, =0 {Do usunięcia dziś} one {Usunięcie za # dzień} few {Usunięcie za # dni} other {Usunięcie za # dni}}",
+    "expiring": "{count, plural, one {# niepotwierdzony wpis zostanie wkrótce usunięty.} few {# niepotwierdzone wpisy zostaną wkrótce usunięte.} other {# niepotwierdzonych wpisów zostanie wkrótce usuniętych.}}",
+    "deletionWarning": "{days, plural, =0 {Ten wpis zostanie dziś usunięty} one {Ten wpis zostanie usunięty za # dzień} other {Ten wpis zostanie usunięty za # dni}}, bo e-mail nie jest potwierdzony. Poproś tę osobę o wypełnienie formularza z Twojego kodu QR (z tym samym adresem) i kliknięcie linku w wiadomości.",
+    "deletionWarningNoEmail": "{days, plural, =0 {Ten wpis zostanie dziś usunięty} one {Ten wpis zostanie usunięty za # dzień} other {Ten wpis zostanie usunięty za # dni}}, bo nie ma potwierdzonego e-maila. Dopisz e-mail i poproś o kliknięcie linku albo pokaż tej osobie swój kod QR.",
+    "emailForNumber": "Klient z numerem Amway musi mieć adres e-mail."
   },
   "join": {
     "title": "Rejestracja w dMb Global",

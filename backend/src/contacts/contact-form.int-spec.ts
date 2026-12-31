@@ -23,6 +23,7 @@ import {
   notifications,
   partnerRuleAcceptances,
 } from '../db/schema/index.js';
+import { ContactRetentionService } from './contact-retention.service.js';
 import { FORM_LIMITS, FormThrottle } from './form-throttle.js';
 
 const LOGIN = `mutation ($email: String!, $password: String!) {
@@ -505,6 +506,59 @@ describe('public contact form (integration)', () => {
       field: 'accepted',
     });
     expect((await give(true)).data!.setMyConsent.needsAcceptance).toBe(false);
+  });
+
+  it('warns about and then removes entries left unconfirmed', async () => {
+    const { agent } = await partner();
+    const retention = app.get(ContactRetentionService);
+    const add = async (email: string) =>
+      (
+        await gql(agent, CREATE, {
+          input: {
+            firstName: 'Ola',
+            email,
+            locale: 'pl',
+            stage: 'CONTACT',
+            interestIds: [],
+          },
+        })
+      ).data!.createContact.id as string;
+    const age = (id: string, days: number) =>
+      testDb.db
+        .update(contacts)
+        .set({ createdAt: new Date(Date.now() - days * 86_400_000) })
+        .where(eq(contacts.id, id));
+    const email = uniqueEmail();
+    const old = await add(email);
+    const soon = await add(uniqueEmail());
+    const kept = await add(uniqueEmail());
+    await age(old, 31);
+    await age(soon, 24);
+    await age(kept, 31);
+    await testDb.db
+      .update(contacts)
+      .set({ confirmedAt: new Date() })
+      .where(eq(contacts.id, kept));
+
+    const { contacts: list } = (
+      await gql(
+        agent,
+        '{ contactsOverview { contacts { id deletionInDays } } }',
+      )
+    ).data!.contactsOverview;
+    expect(list).toEqual(
+      expect.arrayContaining([
+        { id: soon, deletionInDays: 6 },
+        { id: kept, deletionInDays: null },
+      ]),
+    );
+
+    await retention.runOnce();
+    expect(
+      (await overview(agent)).contacts.map((c: { id: string }) => c.id).sort(),
+    ).toEqual([soon, kept].sort());
+    expect(await mailTo(email)).toEqual([]);
+    expect(await retention.runOnce()).toBe(0);
   });
 
   it('limits how often one address may submit', async () => {

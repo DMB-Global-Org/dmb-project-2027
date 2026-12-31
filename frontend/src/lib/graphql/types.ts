@@ -341,6 +341,8 @@ export interface Contact {
   amwayCustomerNumber: string | null;
   amwayCustomerCountry: string | null;
   confirmed: boolean;
+  /** Set in the last week before an unconfirmed entry is removed. */
+  deletionInDays: number | null;
   inherited: boolean;
   createdAt: string;
   interestIds: string[];

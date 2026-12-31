@@ -218,6 +218,21 @@ describe('contacts (integration)', () => {
       field: 'amwayCustomerCountry',
     });
     expect((await update('CZ')).errors).toBeUndefined();
+
+    // Amway itself asks for an e-mail (decision 155).
+    const phoneOnly = await gql(agent, UPDATE, {
+      id,
+      input: person({
+        email: null,
+        phone: '+48 600 123 123',
+        amwayCustomerNumber: '1234567',
+        amwayCustomerCountry: 'CZ',
+      }),
+    });
+    expect(errorOf(phoneOnly)).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      field: 'email',
+    });
   });
 
   it('logs no plain data and drops the key with a deleted entry', async () => {

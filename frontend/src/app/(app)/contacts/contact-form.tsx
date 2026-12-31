@@ -65,6 +65,10 @@ export function ContactForm({
       setErrors({ form: t("emailOrPhone") });
       return;
     }
+    if ("amwayCustomerNumber" in input && input.amwayCustomerNumber && !input.email) {
+      setErrors({ email: t("emailForNumber") });
+      return;
+    }
     setBusy(true);
     setErrors({});
     setExistingId(null);

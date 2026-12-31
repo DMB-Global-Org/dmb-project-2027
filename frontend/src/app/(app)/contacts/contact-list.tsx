@@ -37,6 +37,7 @@ export function ContactList({
   const [adding, setAdding] = useState(startAdding && mayAdd);
   const { contacts, interests, countries } = overview;
 
+  const expiring = contacts.filter((c) => c.deletionInDays !== null).length;
   const matches = searchMatcher(query);
   const shown = matches
     ? contacts.filter((c) =>
@@ -58,6 +59,10 @@ export function ContactList({
         {mayAdd && <Button onClick={() => setAdding(true)}>{t("add")}</Button>}
       </div>
 
+      {expiring > 0 && (
+        <p className="rounded-lg border p-3 text-sm">{t("expiring", { count: expiring })}</p>
+      )}
+
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t(contacts.length === 0 ? "empty" : "noMatches")}
@@ -71,6 +76,11 @@ export function ContactList({
                   {[c.firstName, c.lastName].filter(Boolean).join(" ")}
                   <Badge variant="outline">{t(`stages.${c.stage}`)}</Badge>
                   {c.inherited && <Badge>{t("inherited")}</Badge>}
+                  {c.deletionInDays !== null && (
+                    <Badge variant="destructive">
+                      {t("deletionSoon", { days: c.deletionInDays })}
+                    </Badge>
+                  )}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {[c.email, c.phone].filter(Boolean).join(" · ")}

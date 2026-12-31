@@ -78,6 +78,13 @@ export function ContactDetails({
           </CardContent>
         </Card>
       )}
+      {contact.deletionInDays !== null && (
+        <p className="rounded-lg border p-3 text-sm">
+          {t(contact.email ? "deletionWarning" : "deletionWarningNoEmail", {
+            days: contact.deletionInDays,
+          })}
+        </p>
+      )}
       {contact.email && (
         <p className="text-sm text-muted-foreground">
           {t(contact.confirmed ? "emailConfirmed" : "emailUnconfirmed")}

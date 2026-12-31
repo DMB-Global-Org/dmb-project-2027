@@ -22,7 +22,8 @@ import {
   type ContactRow,
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
-import { anonymizeContact } from './anonymize.js';
+import { anonymizeContact, removeContact } from './anonymize.js';
+import { deletionInDays } from './retention-rules.js';
 import { ContactMailService } from './contact-mail.service.js';
 import { ContactSettingsService } from './contact-settings.service.js';
 import type { ConsentTextModel } from './contact-settings.models.js';
@@ -82,6 +83,7 @@ const toContact = (
   amwayCustomerNumber: row.amwayCustomerNumber,
   amwayCustomerCountry: row.amwayCustomerCountry,
   confirmed: row.confirmedAt !== null,
+  deletionInDays: deletionInDays(row),
   inherited: row.inheritedAt !== null,
   createdAt: row.createdAt,
   interestIds,
@@ -469,7 +471,7 @@ export class ContactsService {
       await this.log(tx, auth, 'contact.delete', id, meta, {});
       if (row.email) await this.mail.forget(tx, row.email);
       if (!row.confirmedAt) {
-        await tx.delete(contacts).where(eq(contacts.id, id));
+        await removeContact(tx, id);
         return;
       }
       await anonymizeContact(tx, id);

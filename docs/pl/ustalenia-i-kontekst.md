@@ -213,6 +213,7 @@ Decyzje oznaczone „(zastąpione)” zmieniła sekcja „Zmiany z 30.10.2026”
 152. (formularz i kod QR, 31.12.2026; uzupełnia 136, 138, 140 i 145) 1) Kod QR i formularz Partnera działają dopiero, gdy są dane spółki jako administratora danych oraz opublikowane: regulamin, informacja o przetwarzaniu danych i obie treści zgód marketingowych. 2) Gdy Partner zapisał osobę szybkim wpisem, a ona potem wypełni jego formularz z tym samym e-mailem, dopisujemy tylko jej zgody (i potwierdzenie wieku); pozostałych danych nie nadpisujemy, a Partner dostaje informację, że ta osoba jest już w dMb. Dotyczy to wpisu, którego e-mail nie został jeszcze potwierdzony.
 153. (e-maile do Kontaktów, 31.12.2026; uzupełnia 136) 1) Ponowne wysłanie tego samego formularza nie wysyła kolejnego e-maila; nowe podziękowanie wychodzi tylko wtedy, gdy doszła nowa zgoda. 2) Link potwierdzający e-mail działa 30 dni.
 154. (samoobsługa Kontaktu i Klienta, 31.12.2026; uzupełnia 136 i 141) 1) Link do swoich danych działa godzinę; o link można prosić najwyżej 3 razy na 15 minut na jeden adres. 2) Otwarcie linku potwierdza adres e-mail. 3) Nowy adres zaczyna obowiązywać po otwarciu linku, który na niego wysłaliśmy. 4) Gdy osoba usuwa swoje dane, jej opiekun widzi w aplikacji informację, że ktoś z listy je usunął, bez nazwiska (dane są już zanonimizowane).
+155. (numer klienta Amway, 31.12.2026; uzupełnia 134 i 151) Klient z numerem klienta Amway musi mieć w kartotece adres e-mail: bez niego nie mógłby zarejestrować się w Amway.
 
 ## Sprawy otwarte
 

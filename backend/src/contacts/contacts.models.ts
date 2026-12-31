@@ -34,6 +34,10 @@ export class Contact {
   @Field()
   confirmed!: boolean;
 
+  /** Set during the last week before an unconfirmed entry is removed. */
+  @Field(() => Int, { nullable: true })
+  deletionInDays!: number | null;
+
   /** Passed to the caller from a removed account and not opened yet. */
   @Field()
   inherited!: boolean;
