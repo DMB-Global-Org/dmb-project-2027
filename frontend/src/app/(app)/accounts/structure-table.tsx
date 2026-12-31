@@ -4,9 +4,9 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -22,6 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { searchMatcher } from "@/lib/search";
+import { structureView } from "@/lib/structure-tree";
 import {
   displayName,
   isPlatinumLevel,
@@ -133,10 +134,22 @@ function searchStructure(
   return { matching, visible };
 }
 
+/** The person the view is focused on stays in the address: Back goes up. */
+const FOCUS_PARAM = "focus";
+
+function focusOn(id: string | null) {
+  window.history.pushState(
+    null,
+    "",
+    id === null
+      ? window.location.pathname
+      : `?${new URLSearchParams({ [FOCUS_PARAM]: id })}`,
+  );
+}
+
 /**
- * The structure arrives as a flat list in tree order (a person is followed by
- * everybody below them), so a person has sub-levels when the next entry is
- * deeper, and collapsing hides the following entries that are deeper than it.
+ * The structure arrives as a flat list in tree order. It is shown one level at
+ * a time (see `structureView`); only a search shows the tree in depth.
  */
 export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const format = useFormatter();
@@ -145,7 +158,6 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
   const ta = useTranslations("administrator");
   const ts = useTranslations("statuses");
   const tst = useTranslations("states");
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState("");
   const matches = searchMatcher(query);
   const search = matches && searchStructure(structure, matches);
@@ -154,36 +166,17 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
     readIndentLevels,
     () => DEFAULT_INDENT_LEVELS,
   );
+  const focusId = useSearchParams().get(FOCUS_PARAM);
+  const view = structureView(structure, focusId);
 
-  const toggle = (id: string) =>
-    setCollapsed((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-
-  const parentIds = structure.flatMap((entry, index) =>
-    (structure[index + 1]?.depth ?? 0) > entry.depth ? [entry.account.id] : [],
-  );
-
-  const rows: { entry: StructureEntry; hasChildren: boolean }[] = [];
-  let hiddenBelow: number | null = null;
-  structure.forEach((entry, index) => {
-    // A search shows its results whatever is collapsed.
-    if (search) {
-      if (search.visible.has(entry.account.id))
-        rows.push({ entry, hasChildren: false });
-      return;
-    }
-    if (hiddenBelow !== null) {
-      if (entry.depth > hiddenBelow) return;
-      hiddenBelow = null;
-    }
-    const hasChildren = (structure[index + 1]?.depth ?? 0) > entry.depth;
-    rows.push({ entry, hasChildren });
-    if (hasChildren && collapsed.has(entry.account.id))
-      hiddenBelow = entry.depth;
-  });
+  const rows = search
+    ? structure
+        .filter((entry) => search.visible.has(entry.account.id))
+        .map((entry) => ({ entry, level: entry.depth, hasChildren: false }))
+    : view.rows;
+  const focused = view.path.at(-1);
+  // How far below the own account the person on top stands.
+  const topLevel = search ? 0 : Math.max(view.path.length - 1, 0);
 
   return (
     <div className="flex min-h-0 flex-col gap-2">
@@ -198,50 +191,76 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
             className="min-w-0 flex-1 text-foreground md:w-80 md:flex-none"
           />
         </label>
-        {parentIds.length > 0 && (
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCollapsed(new Set())}
-              disabled={search !== null || collapsed.size === 0}
-            >
-              {t("expandAll")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCollapsed(new Set(parentIds))}
-              disabled={
-                search !== null || parentIds.every((id) => collapsed.has(id))
-              }
-            >
-              {t("collapseAll")}
-            </Button>
-            <label className="ml-auto hidden items-center gap-2 text-sm whitespace-nowrap text-muted-foreground md:flex">
-              {t("indentLevels")}
-              <input
-                type="range"
-                min={MIN_INDENT_LEVELS}
-                max={MAX_INDENT_LEVELS}
-                step={INDENT_LEVELS_STEP}
-                value={indentLevels}
-                onChange={(e) => saveIndentLevels(Number(e.target.value))}
-                className="w-32 accent-gold"
-              />
-              <span className="w-6 text-right tabular-nums text-foreground" aria-hidden>
-                {indentLevels}
-              </span>
-            </label>
-          </>
+        {/* Only search results go deep enough to need the limit. */}
+        {search && (
+          <label className="ml-auto hidden items-center gap-2 text-sm whitespace-nowrap text-muted-foreground md:flex">
+            {t("indentLevels")}
+            <input
+              type="range"
+              min={MIN_INDENT_LEVELS}
+              max={MAX_INDENT_LEVELS}
+              step={INDENT_LEVELS_STEP}
+              value={indentLevels}
+              onChange={(e) => saveIndentLevels(Number(e.target.value))}
+              className="w-32 accent-gold"
+            />
+            <span className="w-6 text-right tabular-nums text-foreground" aria-hidden>
+              {indentLevels}
+            </span>
+          </label>
         )}
       </div>
-      <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border *:data-[slot=table-container]:min-h-0 *:data-[slot=table-container]:overflow-auto">
+      {!search && view.path.length > 1 && (
+        <nav
+          aria-label={t("breadcrumbs")}
+          className="rounded-lg border bg-muted/40 px-3 py-2 text-sm"
+        >
+          <ol className="flex flex-wrap items-center gap-1">
+            {view.path.map(({ account }, index) => (
+              <li key={account.id} className="flex min-w-0 items-center gap-1">
+                {index > 0 && (
+                  <ChevronRight
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden
+                  />
+                )}
+                {account === focused?.account ? (
+                  <span aria-current="page" className="font-medium">
+                    {displayName(account)}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => focusOn(account.id)}
+                    className="rounded text-muted-foreground hover:text-foreground hover:underline"
+                  >
+                    {displayName(account)}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <div
+        key={focused?.account.id}
+        className="flex min-h-0 flex-col overflow-hidden rounded-lg border *:data-[slot=table-container]:min-h-0 *:data-[slot=table-container]:overflow-auto"
+      >
         <Table>
           {/* The header row stays in place while the rows scroll under it. */}
           <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-background [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
             <TableRow>
-              <TableHead>{t("person")}</TableHead>
+              <TableHead>
+                {t("person")}
+                {!search && focused && (
+                  <span className="ml-1 font-normal text-muted-foreground">
+                    {/* The rows below the person on top are their front line. */}
+                    {topLevel > 0
+                      ? t("levelWidth", { level: topLevel, width: rows.length - 1 })
+                      : t("width", { width: rows.length - 1 })}
+                  </span>
+                )}
+              </TableHead>
               <TableHead className="w-px">{t("state")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -256,9 +275,9 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                 </TableCell>
               </TableRow>
             )}
-            {rows.map(({ entry: { depth, account }, hasChildren }) => {
-              const isCollapsed = collapsed.has(account.id);
-              const Chevron = isCollapsed ? ChevronRight : ChevronDown;
+            {rows.map(({ entry: { account }, level, hasChildren }) => {
+              const isOpen = account.id === focused?.account.id;
+              const Chevron = isOpen ? ChevronDown : ChevronRight;
               return (
                 <TableRow
                   // A detached Platinum is listed twice for a SuperAdministrator:
@@ -280,17 +299,24 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                       className="flex items-start gap-1 pl-(--indent-mobile) md:pl-(--indent-desktop)"
                       style={
                         {
-                          "--indent-mobile": indentOf(depth, MOBILE_INDENT_LEVELS),
-                          "--indent-desktop": indentOf(depth, indentLevels),
+                          "--indent-mobile": indentOf(level, MOBILE_INDENT_LEVELS),
+                          "--indent-desktop": indentOf(level, indentLevels),
                         } as CSSProperties
                       }
                     >
                       {hasChildren ? (
                         <button
                           type="button"
-                          onClick={() => toggle(account.id)}
-                          aria-expanded={!isCollapsed}
-                          aria-label={isCollapsed ? t("expand") : t("collapse")}
+                          // Closing the person on top goes one level up.
+                          onClick={() =>
+                            focusOn(
+                              isOpen
+                                ? (view.path.at(-2)?.account.id ?? null)
+                                : account.id,
+                            )
+                          }
+                          aria-expanded={isOpen}
+                          aria-label={isOpen ? t("collapse") : t("expand")}
                           className="mt-0.5 size-5 shrink-0 rounded text-muted-foreground hover:bg-muted"
                         >
                           <Chevron className="size-4" aria-hidden />
@@ -305,14 +331,14 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
                             title={displayName(account)}
                             className="min-w-0 truncate font-medium hover:underline"
                           >
-                            {depth > Math.min(MOBILE_INDENT_LEVELS, indentLevels) && (
+                            {level > Math.min(MOBILE_INDENT_LEVELS, indentLevels) && (
                               <span
                                 className={`mr-1 text-xs font-normal tabular-nums text-muted-foreground${
-                                  depth > indentLevels ? "" : " md:hidden"
+                                  level > indentLevels ? "" : " md:hidden"
                                 }`}
-                                title={t("level", { level: depth })}
+                                title={t("level", { level })}
                               >
-                                ↳{depth}
+                                ↳{level}
                               </span>
                             )}
                             {displayName(account)}
