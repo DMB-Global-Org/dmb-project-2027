@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormField } from "@/components/form-field";
@@ -98,6 +98,7 @@ export function MyDataView({
         </CardContent>
       </Card>
       {wording && <Consents token={token} data={data} wording={wording} onChange={setData} />}
+      <History events={data.events} />
       <DeleteData token={token} onDeleted={() => setDeleted(true)} />
     </div>
   );
@@ -186,6 +187,37 @@ function DataForm({ token, data }: { token: string; data: MyData }) {
         {t("save")}
       </Button>
     </form>
+  );
+}
+
+function History({ events }: { events: MyData["events"] }) {
+  const t = useTranslations("events");
+  const format = useFormatter();
+
+  if (events.length === 0) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("title")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul className="flex flex-col divide-y text-sm">
+          {events.map((event, index) => (
+            <li key={index} className="flex flex-wrap items-center gap-2 py-2">
+              <span className="font-medium">{event.kind}</span>
+              <span className="text-muted-foreground">
+                {format.dateTime(new Date(event.happenedOn), {
+                  dateStyle: "medium",
+                  timeZone: "UTC",
+                })}
+                {event.partnerName && ` · ${event.partnerName}`}
+                {event.testConsent && ` · ${t("testConsent")}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }
 

@@ -192,6 +192,7 @@ Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, be
 - Numer klienta Amway jest opcjonalny, z krajem nadania. Struktura w Amway jest tylko wzorcem: przesunięcia w dMb Global nie muszą się w niej odbijać.
 - Zainteresowania: dowolnie wiele pozycji z listy edytowanej przez SuperAdministratora. Na start: myBodyID, Body Cleansing Program, Derma Architect, eSpring, Energy Program, Artistry, Nutrilite, Home. Przypisuje je Partner; gość nie zaznacza ich w formularzu.
 - Zdarzenia: BOM, POM i QMRA z datą i Partnerem, bez notatek.
+- Zapisujemy tylko zdarzenia odbyte; nie zmieniają etapu osoby. Dodaje je aktualny opiekun, a poprawia i usuwa tylko własne wpisy (decyzje 160 i 161).
 
 **Dodawanie osoby** (każdy Partner z aktywnym kontem, niezależnie od statusu). Przed pierwszym Kontaktem Partner akceptuje w aplikacji zasady: poufność i użycie danych tylko do współpracy (zapisujemy datę i wersję). Pozycji listy zainteresowań nie usuwamy, tylko wyłączamy.
 

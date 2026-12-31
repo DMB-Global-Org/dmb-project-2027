@@ -21,6 +21,7 @@ import type { ContactCard, Interest } from "@/lib/graphql/types";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { ContactForm } from "../../contact-form";
 import { AmwayRegistration } from "./amway-registration";
+import { EventsCard } from "./events-card";
 
 /** What a person agrees to on the registration form. */
 const CONSENT_KINDS = [
@@ -134,6 +135,7 @@ export function ContactDetails({
           </CardContent>
         </Card>
       )}
+      <EventsCard contactId={contact.id} events={card.events} canAdd={card.canAddEvent} />
       <Card>
         <CardContent>
           <ContactForm

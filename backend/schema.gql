@@ -103,10 +103,12 @@ type Contact {
 }
 
 type ContactCard {
+  canAddEvent: Boolean!
   canDelete: Boolean!
   canInvite: Boolean!
   consents: [ContactConsent!]!
   contact: Contact!
+  events: [ContactEvent!]!
   infoMessage: String
   partnerCountries: [String!]!
 }
@@ -122,6 +124,21 @@ type ContactDeparture {
   createdAt: DateTime!
   id: ID!
   name: String!
+}
+
+type ContactEvent {
+  canChange: Boolean!
+  happenedOn: String!
+  id: ID!
+  kind: String!
+  partnerName: String
+  testConsent: Boolean!
+}
+
+input ContactEventInput {
+  happenedOn: String!
+  kind: String!
+  testConsent: Boolean
 }
 
 input ContactFormInput {
@@ -344,6 +361,7 @@ type MessageText {
 type Mutation {
   acceptPartnerRules(textId: ID!): Boolean!
   activateAccount(id: ID!): AccountNode!
+  addContactEvent(contactId: ID!, input: ContactEventInput!): Boolean!
   addPasskey(name: String!, passkey: PasskeyProofInput!): Boolean!
   changeAccountEmail(email: String!, id: ID!): AccountNode!
   changeAccountRecommender(id: ID!, recommenderId: ID!): AccountNode!
@@ -358,6 +376,7 @@ type Mutation {
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
   deleteContact(id: ID!): Boolean!
+  deleteContactEvent(id: ID!): Boolean!
   deleteMyData(token: String!): Boolean!
   disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   discardWaiting(id: ID!): Boolean!
@@ -416,6 +435,7 @@ type Mutation {
   unlockGuestMode(passkey: PasskeyProofInput, password: String): Boolean!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateContact(id: ID!, input: ContactInput!): Contact!
+  updateContactEvent(id: ID!, input: ContactEventInput!): Boolean!
   updateMyData(input: MyDataInput!, token: String!): Boolean!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
@@ -437,6 +457,7 @@ type MyContactForm {
 type MyData {
   consents: [MyConsent!]!
   email: String!
+  events: [MyEvent!]!
   firstName: String!
   lastName: String!
   locale: String!
@@ -451,6 +472,13 @@ input MyDataInput {
   lastName: String!
   locale: String!
   phone: String!
+}
+
+type MyEvent {
+  happenedOn: String!
+  kind: String!
+  partnerName: String!
+  testConsent: Boolean!
 }
 
 type MyProfile {

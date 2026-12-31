@@ -7,6 +7,7 @@ import {
 } from '../common/field-schemas.js';
 import { configuredCountries } from '../common/partner-countries.js';
 import { SUPPORTED_LOCALES } from '../common/locales.js';
+import { CONTACT_EVENT_KINDS } from '../db/schema/contacts.js';
 import { socialLinksSchema } from '../common/social-links.js';
 
 const name = z.string().trim().min(1).max(100);
@@ -53,3 +54,24 @@ export const contactSchema = z.preprocess(
     ),
 );
 export type ContactData = z.infer<typeof contactSchema>;
+
+/** Today where the meetings happen, as YYYY-MM-DD. */
+export const today = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(now);
+
+/** Only what took place is recorded (decision 160). */
+export const contactEventSchema = z.preprocess(
+  stripNulls,
+  z
+    .object({
+      kind: z.enum(CONTACT_EVENT_KINDS),
+      happenedOn: z.iso.date().refine((d) => d >= '2000-01-01' && d <= today()),
+      testConsent: z.boolean().default(false),
+    })
+    // The consent belongs to the test alone.
+    .transform((v) => ({
+      ...v,
+      testConsent: v.kind === 'QMRA' && v.testConsent,
+    })),
+);
+export type ContactEventData = z.infer<typeof contactEventSchema>;

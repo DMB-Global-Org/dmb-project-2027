@@ -94,6 +94,8 @@ export type Action =
   | 'CONTACT_VIEW'
   | 'CONTACT_UPDATE'
   | 'CONTACT_DELETE'
+  | 'CONTACT_EVENT_ADD'
+  | 'CONTACT_EVENT_CHANGE'
   | 'MANAGE_CONTACT_SETTINGS';
 
 export type Request =
@@ -127,6 +129,14 @@ export type Request =
   | {
       action: 'CONTACT_VIEW' | 'CONTACT_UPDATE' | 'CONTACT_DELETE';
       contact: ContactFacts;
+    }
+  // Events of a contact (decision 160): added by the care Partner, changed
+  // only by the Partner who recorded them.
+  | { action: 'CONTACT_EVENT_ADD'; contact: ContactFacts }
+  | {
+      action: 'CONTACT_EVENT_CHANGE';
+      contact: ContactFacts;
+      isAuthor: boolean;
     }
   // Data controller, consent texts, catalog of interests.
   | { action: 'MANAGE_CONTACT_SETTINGS' }
@@ -164,7 +174,8 @@ export type DenyReason =
   | 'rules_not_accepted'
   | 'not_caretaker'
   | 'contact_confirmed'
-  | 'contact_anonymized';
+  | 'contact_anonymized'
+  | 'not_event_author';
 
 export type Decision =
   { allowed: true } | { allowed: false; reason: DenyReason };

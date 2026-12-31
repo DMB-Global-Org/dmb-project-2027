@@ -47,6 +47,13 @@ const REGISTER = `mutation ($input: RegisterInput!) {
   register(input: $input) { id } }`;
 const DEPARTURES = `{ contactsOverview { departures { id name } } }`;
 const DISMISS = 'mutation ($id: ID!) { dismissContactDeparture(id: $id) }';
+const EVENTS = `mutation ($id: ID!) { openContact(id: $id) {
+  canAddEvent events { id kind happenedOn testConsent partnerName canChange } } }`;
+const ADD_EVENT = `mutation ($contactId: ID!, $input: ContactEventInput!) {
+  addContactEvent(contactId: $contactId, input: $input) }`;
+const UPDATE_EVENT = `mutation ($id: ID!, $input: ContactEventInput!) {
+  updateContactEvent(id: $id, input: $input) }`;
+const DELETE_EVENT = 'mutation ($id: ID!) { deleteContactEvent(id: $id) }';
 const DELETE = 'mutation ($id: ID!) { deleteContact(id: $id) }';
 const REMOVE = 'mutation ($id: ID!) { removeAccountFromStructure(id: $id) }';
 
@@ -112,6 +119,44 @@ describe('contacts (integration)', () => {
   afterAll(async () => {
     await app.close();
     await testDb.close();
+  });
+
+  it('keeps the history of events, for the care Partner to change', async () => {
+    const { agent } = await partner();
+    const other = await partner();
+    const contactId = (await create(agent, person())).data!.createContact.id;
+    const events = async () =>
+      (await gql(agent, EVENTS, { id: contactId })).data!.openContact.events;
+    const add = (who: Agent, input: object) =>
+      gql(who, ADD_EVENT, { contactId, input });
+
+    expect(
+      errorOf(await add(agent, { kind: 'BOM', happenedOn: '2999-01-01' })),
+    ).toMatchObject({ code: 'VALIDATION_FAILED', field: 'happenedOn' });
+    expect(
+      errorOf(
+        await add(other.agent, { kind: 'BOM', happenedOn: '2026-01-01' }),
+      ),
+    ).toMatchObject({ code: 'NOT_FOUND' });
+
+    await add(agent, { kind: 'BOM', happenedOn: '2026-01-01' });
+    await add(agent, { kind: 'QMRA', happenedOn: '2026-02-01' });
+    const [test, meeting] = await events();
+    expect(test).toMatchObject({
+      kind: 'QMRA',
+      testConsent: false,
+      partnerName: null,
+      canChange: true,
+    });
+    expect(meeting.happenedOn).toBe('2026-01-01');
+
+    const input = { kind: 'QMRA', happenedOn: '2026-02-01', testConsent: true };
+    expect(
+      errorOf(await gql(other.agent, UPDATE_EVENT, { id: test.id, input })),
+    ).toMatchObject({ code: 'NOT_FOUND' });
+    await gql(agent, UPDATE_EVENT, { id: test.id, input });
+    await gql(agent, DELETE_EVENT, { id: meeting.id });
+    expect(await events()).toMatchObject([{ testConsent: true }]);
   });
 
   it('wants the rules accepted before the first contact', async () => {

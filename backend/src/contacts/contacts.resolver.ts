@@ -13,14 +13,30 @@ import { configuredCountries } from '../common/partner-countries.js';
 import {
   Contact,
   ContactCard,
+  ContactEventInput,
   ContactInput,
   ContactsOverview,
 } from './contacts.models.js';
-import { contactSchema, type ContactData } from './contacts.schemas.js';
+import {
+  contactEventSchema,
+  contactSchema,
+  type ContactData,
+  type ContactEventData,
+} from './contacts.schemas.js';
 import { ContactsService } from './contacts.service.js';
 
 function parse(input: ContactInput): ContactData {
   const parsed = contactSchema.safeParse(input);
+  if (!parsed.success) {
+    throw appError('VALIDATION_FAILED', {
+      field: firstInvalidField(parsed.error),
+    });
+  }
+  return parsed.data;
+}
+
+function parseEvent(input: ContactEventInput): ContactEventData {
+  const parsed = contactEventSchema.safeParse(input);
   if (!parsed.success) {
     throw appError('VALIDATION_FAILED', {
       field: firstInvalidField(parsed.error),
@@ -132,6 +148,48 @@ export class ContactsResolver {
       parse(input),
       requestMeta(ctx.req),
     );
+  }
+
+  @Mutation(() => Boolean)
+  async addContactEvent(
+    @Args('contactId', { type: () => ID }) contactId: string,
+    @Args('input') input: ContactEventInput,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.contacts.addEvent(
+      auth,
+      parseId(contactId),
+      parseEvent(input),
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async updateContactEvent(
+    @Args('id', { type: () => ID }) id: string,
+    @Args('input') input: ContactEventInput,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.contacts.updateEvent(
+      auth,
+      parseId(id),
+      parseEvent(input),
+      requestMeta(ctx.req),
+    );
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async deleteContactEvent(
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+    @Context() ctx: GqlContext,
+  ): Promise<boolean> {
+    await this.contacts.deleteEvent(auth, parseId(id), requestMeta(ctx.req));
+    return true;
   }
 
   @Mutation(() => Boolean)

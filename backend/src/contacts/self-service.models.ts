@@ -13,6 +13,22 @@ export class MyConsent {
   given!: boolean;
 }
 
+/** A meeting or test of the person, as they see it (decision 143). */
+@ObjectType()
+export class MyEvent {
+  @Field()
+  kind!: string;
+
+  @Field()
+  happenedOn!: string;
+
+  @Field()
+  testConsent!: boolean;
+
+  @Field()
+  partnerName!: string;
+}
+
 /** A contact's own record, opened with a link from an e-mail. */
 @ObjectType()
 export class MyData {
@@ -41,6 +57,10 @@ export class MyData {
 
   @Field(() => [MyConsent])
   consents!: MyConsent[];
+
+  /** The whole history, newest first. */
+  @Field(() => [MyEvent])
+  events!: MyEvent[];
 }
 
 @InputType()

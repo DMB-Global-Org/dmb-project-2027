@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -51,7 +53,10 @@ export const contacts = appSchema.table(
     lastName: text('last_name'),
     email: text('email'),
     phone: text('phone'),
-    socialLinks: jsonb('social_links').$type<SocialLinks>().notNull().default({}),
+    socialLinks: jsonb('social_links')
+      .$type<SocialLinks>()
+      .notNull()
+      .default({}),
     locale: text('locale').notNull().default('pl'),
     stage: text('stage').$type<ContactStage>().notNull().default('CONTACT'),
     // The Partner who works with the person; only they see the data (142).
@@ -321,7 +326,10 @@ export const messageTexts = appSchema.table(
   },
   (t) => [
     unique('message_texts_kind_version_key').on(t.kind, t.version),
-    check('message_texts_kind', sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS')`),
+    check(
+      'message_texts_kind',
+      sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS')`,
+    ),
   ],
 );
 
@@ -348,4 +356,43 @@ export const contactEmailTokens = appSchema.table(
     createdAt: createdAt(),
   },
   (t) => [index('contact_email_tokens_contact_idx').on(t.contactId)],
+);
+
+export const CONTACT_EVENT_KINDS = ['BOM', 'POM', 'QMRA'] as const;
+export type ContactEventKind = (typeof CONTACT_EVENT_KINDS)[number];
+
+/**
+ * A meeting or test that took place (decisions 143 and 160). It belongs to the
+ * person and goes with them to the next care Partner; no notes and nothing
+ * about health (rule 8).
+ */
+export const contactEvents = appSchema.table(
+  'contact_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => contacts.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<ContactEventKind>().notNull(),
+    happenedOn: date('happened_on', { mode: 'string' }).notNull(),
+    // The Partner who recorded it.
+    partnerAccountId: uuid('partner_account_id')
+      .notNull()
+      .references(() => accounts.id),
+    // QMRA only: "zgoda na test - jest" (decision 144).
+    testConsent: boolean('test_consent').notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index('contact_events_contact_idx').on(t.contactId),
+    check('contact_events_kind', sql`${t.kind} in ('BOM', 'POM', 'QMRA')`),
+    check(
+      'contact_events_test_consent',
+      sql`${t.kind} = 'QMRA' or not ${t.testConsent}`,
+    ),
+  ],
 );

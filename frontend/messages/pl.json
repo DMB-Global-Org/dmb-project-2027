@@ -1,4 +1,21 @@
 {
+  "events": {
+    "title": "Zdarzenia",
+    "add": "Dodaj zdarzenie",
+    "edit": "Popraw",
+    "empty": "Nie ma jeszcze zdarzeń.",
+    "hint": "Zapisujemy tylko to, co już się odbyło.",
+    "kind": "Rodzaj",
+    "date": "Data",
+    "testConsent": "Zgoda na test – jest",
+    "testConsentMissing": "Brak zgody na test",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "delete": "Usuń",
+    "deleteConfirm": "Na pewno usunąć",
+    "saved": "Zapisano zdarzenie.",
+    "deleted": "Usunięto zdarzenie."
+  },
   "social": {
     "title": "Socialmedia",
     "hint": "Adresy Twoich profili. Widzą je te same osoby, które widzą Twój telefon.",
@@ -71,6 +88,7 @@
     "en": "English"
   },
   "fields": {
+    "happenedOn": "Data",
     "tiktok": "TikTok",
     "x": "X",
     "instagram": "Instagram",
@@ -303,6 +321,7 @@
     "resetSecondFactorText": "Weryfikacja dwuskładnikowa tego konta zostanie wyłączona, a kody zapasowe i zaufane urządzenia usunięte. Właściciel konta dostanie e-mail. Zrób to tylko wtedy, gdy masz pewność, że prosi o to właśnie ta osoba."
   },
   "reasons": {
+    "not_event_author": "To zdarzenie może zmienić tylko osoba, która je zapisała.",
     "actor_not_active": "Twoje konto nie jest aktywne.",
     "insufficient_role": "Twoja rola nie pozwala na tę operację.",
     "not_in_scope": "Ta osoba jest poza Twoją dolną linią.",
