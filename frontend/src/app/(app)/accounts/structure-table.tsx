@@ -261,7 +261,9 @@ export function StructureTable({ structure }: { structure: StructureEntry[] }) {
               const Chevron = isCollapsed ? ChevronRight : ChevronDown;
               return (
                 <TableRow
-                  key={account.id}
+                  // A detached Platinum is listed twice for a SuperAdministrator:
+                  // as the marker they left and as the root of their own tree.
+                  key={`${account.id}:${account.detachedOrg}`}
                   // The text of an account that is not active is dimmed.
                   className={[
                     account.state !== "ACTIVE" && "text-muted-foreground",
