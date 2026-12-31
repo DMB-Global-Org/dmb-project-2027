@@ -236,7 +236,7 @@ Mit „(ersetzt)“ markierte Entscheidungen wurden durch den Abschnitt „Ände
 - [ ] Soll die Nummer des Sponsors des Platins ein eigenes Länderfeld haben (standardmäßig das Land des Kontoinhabers)? Das Feld für diese Nummer gibt es in der Anwendung noch nicht; die Frage bei seinem Aufbau wieder aufgreifen.
 - [x] Wer aktiviert und deaktiviert das Platin selbst: der SuperAdministrator oder ein Administrator in der oberen Linie (Entscheidung 95).
 - [ ] Telefonverifizierung: SMS oder WhatsApp wählen (Verfügbarkeit und Preise der Dienste vergleichen).
-- [ ] Mit einem Anwalt: Markierung der MRA-Erklärung, Anonymisierung, Aufbewahrung des Protokolls ohne Löschung.
+- [ ] Mit einem Anwalt: das Feld „Zustimmung zum Test – liegt vor“ bei QMRA (Entscheidung 144), Anonymisierung, Aufbewahrung des Protokolls ohne Löschung.
 - [ ] Mit einem Anwalt: Darf ein Konto aus den Daten eines Amway-Exports (E-Mail, Telefon) vor der Einwilligung der Person angelegt und ihr eine E-Mail mit Link gesendet werden (Entscheidung 96); der Export trägt eine Vertraulichkeitsklausel von Amway.
 - [ ] Mit einem Anwalt: das Wartezimmer des Imports (Entscheidung 101) speichert Daten von Personen ohne deren Einwilligung (Nummer, Name, Telefon): Aufbewahrungsdauer und Verfall der Einträge; die Partnernummer im Systemlog.
 - [x] Import: Zeilen ohne E-Mail: durch Entscheidung 101 geklärt (Wartezimmer, die E-Mail bleibt eindeutig).
