@@ -93,6 +93,14 @@ Die Migrationen 0021–0030 und die Organisationsmigration 0008 führt `db-migra
 - **Filterung des Dumps:** Restore überspringt `DROP TRIGGER IF EXISTS` aus dem Aufräumabschnitt (Supabase lehnt das ab, solange das Schema noch nicht existiert: `--wipe`, leere Datenbank) sowie die Spaltenoptionen `SET (pg_attver=…)` aus Dumps der lokalen Datenbank. Daten in `COPY`-Blöcken bleiben unverändert; Backup-Dateien müssen nicht angepasst werden.
 - **Personenbezogene Daten:** Die Sicherung enthält Kontakte, Einwilligungen und das Protokoll. Lokal aufbewahren, nicht versenden und nicht committen; alte Sicherungen löschen.
 
+### Produktion
+
+Aus dem Hauptverzeichnis; die Adresse der Datenbank steht nur in `backend/.env.production.local`.
+
+- **Sicherung:** `pnpm --filter backend db:backup:prod` (nur lesend). Die Datei liegt in `backend/_backup/`, ihr Name beginnt mit dem Supabase-Host. Vor jeder Bereitstellung mit Migrationen anlegen.
+- **Wiederherstellung:** `pnpm --filter backend db:restore:prod _backup/<Datei>.zip` (Pfad relativ zu `backend/`). Die Datei muss angegeben und danach `host:port` der Datenbank eingetippt werden.
+- **Achtung:** Die Wiederherstellung löscht die Schemas der Anwendung und lädt die Sicherung (`--wipe`); alles danach Entstandene geht verloren. Stammt die Sicherung von vor einer Bereitstellung mit Migrationen, müssen auch Backend und Frontend auf diese Version zurück. Der Hinweis zur Anonymisierung gilt (Daten später gelöschter Personen kommen zurück).
+
 ## Lokale Entwicklungsdatenbank (Kopie der Produktion)
 
 Der dauerhafte Container `postgres-dev` (Port 5435, Datenbank `dmb_dev`, Volume `dmb-dev-data`) dient Versuchen mit einer Kopie der Produktionsdaten. Er ist getrennt von `postgres-test` (Port 5434), den die Integrationstests leeren. Die Standardadresse der lokalen Datenbank ist `postgres://postgres:postgres@localhost:5435/dmb_dev` (`DATABASE_URL_LOCAL`, braucht keinen Eintrag in `.env`).

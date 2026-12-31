@@ -8,6 +8,8 @@
 // --wipe first drops every application schema (app, drizzle, org_*) in the target,
 // so schemas created after the backup disappear too: a true rollback.
 // --url-env=DATABASE_URL_LOCAL is the docker-compose dev database (port 5435).
+// --production (`db:restore:prod`) targets the database of .env.production.local
+// and needs the file named: the newest zip may be a copy of a test database.
 import { spawn } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,6 +25,7 @@ import {
   splitConnection,
   wipeSql,
 } from './db-backup.lib.js';
+import { readProductionUrl } from './production-url.js';
 
 try {
   process.loadEnvFile();
@@ -33,8 +36,11 @@ try {
 const arg = (name: string) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-const urlEnv = arg('url-env') ?? 'DATABASE_DIRECT_URL';
-const url = resolveDbUrl(urlEnv);
+const production = process.argv.includes('--production');
+const urlEnv = production
+  ? '.env.production.local'
+  : (arg('url-env') ?? 'DATABASE_DIRECT_URL');
+const url = production ? readProductionUrl() : resolveDbUrl(urlEnv);
 const wipe = process.argv.includes('--wipe');
 const noTransaction = process.argv.includes('--no-transaction');
 
@@ -52,8 +58,14 @@ function newestBackup(): string {
   return newest;
 }
 
-const zipFile =
-  process.argv.slice(2).find((a) => !a.startsWith('--')) ?? newestBackup();
+const named = process.argv.slice(2).find((a) => !a.startsWith('--'));
+if (production && !named) {
+  console.error(
+    'Name the backup: pnpm --filter backend db:restore:prod _backup/<file>.zip',
+  );
+  process.exit(1);
+}
+const zipFile = named ?? newestBackup();
 // Checked before anything touches the database: when unzip fails while streaming,
 // psql only sees the end of its input and COMMITS what it got so far (with --wipe,
 // possibly nothing but the DROPs).

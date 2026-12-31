@@ -3,6 +3,7 @@
 // SQL into backend/_backup/<server>_<YYYY-MM-DD>_<HH-MM-SS>.zip (git-ignored).
 // Uses DATABASE_DIRECT_URL (port 5432); `--url-env=NAME` picks another variable.
 // Options: --out-dir=DIR, --name=LABEL (used by `pnpm local snap`).
+// --production (`db:backup:prod`) takes the address from .env.production.local.
 // The backup contains personal data: keep it local, never commit or e-mail it.
 import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +18,7 @@ import {
   resolveDbUrl,
   splitConnection,
 } from './db-backup.lib.js';
+import { readProductionUrl } from './production-url.js';
 
 try {
   process.loadEnvFile();
@@ -31,7 +33,9 @@ const urlEnv =
   process.argv
     .find((a) => a.startsWith('--url-env='))
     ?.slice('--url-env='.length) ?? 'DATABASE_DIRECT_URL';
-const url = resolveDbUrl(urlEnv);
+const url = process.argv.includes('--production')
+  ? readProductionUrl()
+  : resolveDbUrl(urlEnv);
 
 const sql = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
 let schemas: string[];

@@ -30,6 +30,8 @@
     "db:check": "drizzle-kit check",
     "db:backup": "tsx src/scripts/db-backup.ts",
     "db:restore": "tsx src/scripts/db-restore.ts",
+    "db:backup:prod": "tsx src/scripts/db-backup.ts --production",
+    "db:restore:prod": "tsx src/scripts/db-restore.ts --production --wipe",
     "db:backup:local": "tsx src/scripts/db-backup.ts --url-env=DATABASE_URL_LOCAL",
     "db:restore:local": "tsx src/scripts/db-restore.ts --url-env=DATABASE_URL_LOCAL --wipe",
     "db:migrate:all:local": "node --env-file=.env.docker node_modules/drizzle-kit/bin.cjs migrate && tsx --env-file=.env.docker src/db/org-migrator/cli.ts",
