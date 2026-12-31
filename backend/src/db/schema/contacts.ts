@@ -258,7 +258,12 @@ export const contactDepartures = appSchema.table(
   (t) => [index('contact_departures_account_idx').on(t.accountId)],
 );
 
-export const FORM_NOTICE_KINDS = ['ALREADY_KNOWN', 'ALREADY_PARTNER'] as const;
+export const FORM_NOTICE_KINDS = [
+  'ALREADY_KNOWN',
+  'ALREADY_PARTNER',
+  // Somebody deleted their own data; the note names nobody (decision 154).
+  'SELF_DELETED',
+] as const;
 export type FormNoticeKind = (typeof FORM_NOTICE_KINDS)[number];
 
 /**
@@ -283,12 +288,12 @@ export const contactFormNotices = appSchema.table(
     index('contact_form_notices_account_idx').on(t.accountId),
     check(
       'contact_form_notices_kind',
-      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER')`,
+      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER', 'SELF_DELETED')`,
     ),
   ],
 );
 
-export const MESSAGE_KINDS = ['CONFIRMATION', 'INFO'] as const;
+export const MESSAGE_KINDS = ['CONFIRMATION', 'INFO', 'ACCESS'] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export interface MessageContent {
@@ -314,11 +319,17 @@ export const messageTexts = appSchema.table(
   },
   (t) => [
     unique('message_texts_kind_version_key').on(t.kind, t.version),
-    check('message_texts_kind', sql`${t.kind} in ('CONFIRMATION', 'INFO')`),
+    check('message_texts_kind', sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS')`),
   ],
 );
 
-/** The links of thank-you e-mails; only their hashes are kept. */
+/**
+ * CONFIRM only confirms an address; ACCESS opens one's own data for a short
+ * while; EMAIL does the same and moves the record to the new address.
+ */
+export type EmailTokenPurpose = 'CONFIRM' | 'ACCESS' | 'EMAIL';
+
+/** The links of e-mails to contacts; only their hashes are kept. */
 export const contactEmailTokens = appSchema.table(
   'contact_email_tokens',
   {
@@ -328,6 +339,10 @@ export const contactEmailTokens = appSchema.table(
       .references(() => contacts.id, { onDelete: 'cascade' }),
     // A link confirms the address it was sent to, not a later one.
     email: text('email').notNull(),
+    purpose: text('purpose')
+      .$type<EmailTokenPurpose>()
+      .notNull()
+      .default('CONFIRM'),
     createdAt: createdAt(),
   },
   (t) => [index('contact_email_tokens_contact_idx').on(t.contactId)],

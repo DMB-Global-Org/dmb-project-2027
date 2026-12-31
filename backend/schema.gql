@@ -354,6 +354,7 @@ type Mutation {
   createInvitation(input: CreateInvitationInput!): CreatedInvitation!
   deactivateAccount(id: ID!): AccountNode!
   deleteContact(id: ID!): Boolean!
+  deleteMyData(token: String!): Boolean!
   disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   discardWaiting(id: ID!): Boolean!
   dismissContactDeparture(id: ID!): Boolean!
@@ -368,6 +369,7 @@ type Mutation {
   login(email: String!, password: String!): Viewer!
   logout: Boolean!
   openContact(id: ID!): ContactCard!
+  openMyData(token: String!): MyData
   promoteAccount(id: ID!): AccountNode!
   publishConsentText(content: [LocalizedTextInput!]!, kind: String!): ConsentTextModel!
   regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!, totp: String): [String!]!
@@ -376,6 +378,7 @@ type Mutation {
   removePasskey(code: String, id: ID!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   removeTotp(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   renewContactForm: MyContactForm!
+  requestMyDataLink(email: String!): Boolean!
   requestPasswordReset(email: String!): Boolean!
   resendSecondFactorCode(token: String!): SecondFactorChallenge!
   resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
@@ -393,6 +396,7 @@ type Mutation {
   sendSetupEmailCode(input: SendEmailCodeInput!): EmailCodeSent!
   sendTestMessage(kind: String!, message: MessageInput!): Boolean!
   setAccountAdministrator(id: ID!, value: Boolean!): AccountNode!
+  setMyConsent(accepted: Boolean!, given: Boolean!, kind: String!, token: String!): MyData!
   setSecondFactorEmailCode(code: String, enabled: Boolean!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   setWaitingEmail(email: String!, id: ID!): ID!
   signIn(email: String!, password: String!): SignInResult!
@@ -408,15 +412,41 @@ type Mutation {
   unlockGuestMode(passkey: PasskeyProofInput, password: String): Boolean!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateContact(id: ID!, input: ContactInput!): Contact!
+  updateMyData(input: MyDataInput!, token: String!): Boolean!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
   verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String, trustDevice: Boolean!): Viewer!
+}
+
+type MyConsent {
+  given: Boolean!
+  kind: String!
+  textId: String!
 }
 
 type MyContactForm {
   blocked: String
   qrCode: String
   url: String
+}
+
+type MyData {
+  consents: [MyConsent!]!
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  needsAcceptance: Boolean!
+  partnerName: String!
+  phone: String!
+}
+
+input MyDataInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  phone: String!
 }
 
 type MyProfile {
@@ -492,6 +522,7 @@ type Query {
   mailingAudience(minRole: Role): Int!
   messageTexts: [MessageText!]!
   myContactForm: MyContactForm!
+  myDataTexts: PublicContactForm
   myInvitations: [Invitation!]!
   myMailings: [Mailing!]!
   myProfile: MyProfile

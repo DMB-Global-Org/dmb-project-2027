@@ -205,7 +205,7 @@ describe('contact settings (integration)', () => {
       subject: 'Temat {firstName}',
       body,
     });
-    const full = '{company} {companyEmail} {link}';
+    const full = '{company} {companyEmail} {link} {myData}';
     const all = (body: string) =>
       ['pl', 'de', 'en'].map((l) => message(l, body));
 
@@ -213,6 +213,7 @@ describe('contact settings (integration)', () => {
     expect(before).toMatchObject([
       { kind: 'CONFIRMATION', version: 0 },
       { kind: 'INFO', version: 0 },
+      { kind: 'ACCESS', version: 0 },
     ]);
 
     for (const body of ['{company} {companyEmail}', `${full} {password}`]) {

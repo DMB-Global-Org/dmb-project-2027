@@ -90,7 +90,8 @@
     "forgot": "Passwort vergessen",
     "passkey": "Mit Passkey anmelden",
     "passkeyCancelled": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut oder melden Sie sich mit dem Passwort an.",
-    "usePassword": "Mit Passwort anmelden"
+    "usePassword": "Mit Passwort anmelden",
+    "myData": "Sind Sie Kunde? Meine Daten"
   },
   "register": {
     "title": "Konto anlegen",
@@ -628,7 +629,8 @@
     "messagesHint": "Betreff und Text in drei Sprachen. Absätze durch eine Leerzeile trennen.",
     "messageKinds": {
       "CONFIRMATION": "Dank mit Bestätigungslink",
-      "INFO": "Hinweis nach dem Schnelleintrag"
+      "INFO": "Hinweis nach dem Schnelleintrag",
+      "ACCESS": "Link zu den Daten"
     },
     "builtIn": "In der Anwendung enthaltener Entwurf",
     "messageLanguage": "Sprache der Nachricht",
@@ -703,7 +705,8 @@
     "withdrawn": "widerrufen",
     "formNotice": {
       "ALREADY_KNOWN": "{name}: Formular ausgefüllt, aber diese Person ist bereits in dMb. Ihre Daten wurden nicht geändert.",
-      "ALREADY_PARTNER": "{name}: Formular ausgefüllt, aber diese Person ist bereits Partner in dMb."
+      "ALREADY_PARTNER": "{name}: Formular ausgefüllt, aber diese Person ist bereits Partner in dMb.",
+      "SELF_DELETED": "Eine Person aus Ihrer Liste hat ihre Daten gelöscht."
     },
     "addPerson": "Person hinzufügen",
     "quickEntry": "Schnelleintrag",
@@ -749,5 +752,26 @@
     "errorTitle": "Das hat nicht geklappt",
     "errorText": "Prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
     "retry": "Erneut versuchen"
+  },
+  "my": {
+    "title": "Meine Daten",
+    "requestHint": "Geben Sie Ihre E-Mail-Adresse an. Wenn wir sie kennen, senden wir Ihnen einen Link zu Ihren Daten.",
+    "send": "Link senden",
+    "requested": "Wenn diese Adresse bei uns gespeichert ist, ist der Link unterwegs. Er ist eine Stunde gültig.",
+    "loading": "Der Link wird geprüft…",
+    "invalidTitle": "Dieser Link funktioniert nicht mehr",
+    "invalidText": "Der Link zu den Daten ist eine Stunde gültig. Fordern Sie einen neuen an.",
+    "newLink": "Neuen Link anfordern",
+    "partner": "Ihre Betreuung: {name}",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "savedNewEmail": "Gespeichert. Die neue Adresse gilt, sobald Sie den Link öffnen, den wir dorthin geschickt haben.",
+    "consentsTitle": "Einwilligungen",
+    "consentsHint": "Freiwillig. Änderungen werden sofort gespeichert.",
+    "acceptFirst": "Bitte bestätigen Sie zuerst Ihr Alter und die Nutzungsbedingungen.",
+    "delete": "Meine Daten löschen",
+    "deleteText": "Ihre Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deletedTitle": "Gelöscht",
+    "deletedText": "Ihre Daten wurden gelöscht."
   }
 }

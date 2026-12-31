@@ -200,7 +200,7 @@ Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, be
 - Kod QR i formularz działają dopiero, gdy są dane spółki oraz opublikowane: regulamin, informacja o przetwarzaniu danych i obie treści zgód marketingowych. Gdy osoba zapisana szybkim wpisem (e-mail jeszcze niepotwierdzony) wypełni formularz swojego opiekuna z tym samym e-mailem, dopisujemy tylko jej zgody i potwierdzenie wieku, bez nadpisywania danych (decyzja 152).
 - **Szybki wpis** robi Partner: imię oraz e-mail albo telefon, np. żeby wysłać link do spotkania. Dane służą wtedy tylko temu spotkaniu. Aplikacja wysyła e-mail z informacją, kto ma dane, po co i jak je usunąć albo uzupełnić zgody; przy samym telefonie Partner dostaje przycisk „Kopiuj wiadomość” do WhatsAppa. Link do spotkania Partner wysyła sam, poza aplikacją.
 
-**Logowanie Kontaktu i Klienta**: bez hasła, przez link wysłany e-mailem. Można zmienić swoje dane i zgody, zobaczyć historię i usunąć konto. Nie ma dostępu do repozytorium ani do struktury.
+**Logowanie Kontaktu i Klienta**: bez hasła, przez link wysłany e-mailem. Można zmienić swoje dane i zgody, zobaczyć historię i usunąć konto. Nie ma dostępu do repozytorium ani do struktury. Link działa godzinę (najwyżej 3 prośby na 15 minut na adres) i potwierdza adres e-mail. Nowy adres obowiązuje po otwarciu linku, który na niego wysłaliśmy. O usunięciu danych opiekun dostaje w aplikacji informację bez nazwiska (decyzja 154).
 
 **Rozpoznanie i zmiana Partnera-opiekuna** („z kim osoba rozmawia, z tym współpracuje”)
 

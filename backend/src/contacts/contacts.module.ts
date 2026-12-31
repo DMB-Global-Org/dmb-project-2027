@@ -6,6 +6,8 @@ import { MailModule } from '../mail/mail.module.js';
 import { OrgModule } from '../org/org.module.js';
 import { ContactMailService } from './contact-mail.service.js';
 import { ContactMessageResolver } from './contact-message.resolver.js';
+import { SelfServiceResolver } from './self-service.resolver.js';
+import { SelfService } from './self-service.service.js';
 import { ContactFormResolver } from './contact-form.resolver.js';
 import { ContactFormService } from './contact-form.service.js';
 import { FormThrottle } from './form-throttle.js';
@@ -27,6 +29,8 @@ import { ContactsService } from './contacts.service.js';
     FormThrottle,
     ContactMailService,
     ContactMessageResolver,
+    SelfService,
+    SelfServiceResolver,
   ],
   exports: [ContactSettingsService, ContactFormService, FormThrottle],
 })

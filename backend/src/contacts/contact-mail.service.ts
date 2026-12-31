@@ -65,26 +65,32 @@ export class ContactMailService {
     tx: Tx,
     kind: MessageKind,
     contact: Recipient,
-    caretakerId: string,
+    caretakerId: string | null,
+    /** The ACCESS message that also moves the record to this address. */
+    newAddress = false,
   ): Promise<void> {
     const controller = await this.settings.controller(tx);
     if (!controller) return;
     const values: Record<string, string> = {
       firstName: plainName(contact.firstName ?? ''),
-      partnerName: await partnerName(tx, caretakerId),
+      partnerName: caretakerId ? await partnerName(tx, caretakerId) : '',
       company: controller.name,
       companyEmail: controller.email,
     };
     const locale = resolveLocale(contact.locale);
-    if (kind === 'CONFIRMATION') {
+    values.myData = this.url(`/my?lang=${locale}`);
+    if (kind !== 'INFO') {
       const token = randomToken();
       await tx.insert(contactEmailTokens).values({
         tokenHash: hashToken(token),
         contactId: contact.id,
         email: contact.email,
+        purpose:
+          kind === 'CONFIRMATION' ? 'CONFIRM' : newAddress ? 'EMAIL' : 'ACCESS',
       });
       // The page opens in the language of the e-mail.
-      values.link = this.url(`/confirm/${token}?lang=${locale}`);
+      const page = kind === 'CONFIRMATION' ? 'confirm' : 'my';
+      values.link = this.url(`/${page}/${token}?lang=${locale}`);
     }
     const content = (await this.current(tx, kind)).content[locale]!;
     await this.outbox.enqueue(tx, {
@@ -120,7 +126,9 @@ export class ContactMailService {
         .from(contactEmailTokens)
         .where(eq(contactEmailTokens.tokenHash, hashToken(token)));
       const limit = Date.now() - LINK_DAYS * 24 * 60 * 60 * 1000;
-      if (!link || link.createdAt.getTime() < limit) return false;
+      if (link?.purpose !== 'CONFIRM' || link.createdAt.getTime() < limit) {
+        return false;
+      }
       const [contact] = await tx
         .select()
         .from(contacts)
@@ -245,7 +253,14 @@ export class ContactMailService {
       partnerName: 'Jan Kowalski',
       company: controller?.name ?? 'dMb Global',
       companyEmail: controller?.email ?? 'privacy@example.com',
-      ...(kind === 'CONFIRMATION' ? { link: this.url('/confirm/test') } : {}),
+      myData: this.url('/my'),
+      ...(kind === 'INFO'
+        ? {}
+        : {
+            link: this.url(
+              kind === 'CONFIRMATION' ? '/confirm/test' : '/my/test',
+            ),
+          }),
     };
   }
 

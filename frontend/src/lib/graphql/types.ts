@@ -399,3 +399,14 @@ export interface MessagePreview {
   subject: string;
   text: string;
 }
+
+export interface MyData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  locale: string;
+  partnerName: string;
+  needsAcceptance: boolean;
+  consents: { kind: string; textId: string; given: boolean }[];
+}

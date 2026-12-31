@@ -200,3 +200,19 @@ export const SEND_TEST_MESSAGE_MUTATION = `mutation ($kind: String!, $message: M
   sendTestMessage(kind: $kind, message: $message) }`;
 export const CONFIRM_CONTACT_EMAIL_MUTATION = `mutation ($token: String!) {
   confirmContactEmail(token: $token) }`;
+
+// Contacts and customers looking after their own record, without a password.
+export const REQUEST_MY_DATA_LINK_MUTATION = `mutation ($email: String!) {
+  requestMyDataLink(email: $email) }`;
+const MY_DATA_FIELDS = `firstName lastName email phone locale partnerName needsAcceptance
+  consents { kind textId given }`;
+export const OPEN_MY_DATA_MUTATION = `mutation ($token: String!) {
+  openMyData(token: $token) { ${MY_DATA_FIELDS} } }`;
+export const UPDATE_MY_DATA_MUTATION = `mutation ($token: String!, $input: MyDataInput!) {
+  updateMyData(token: $token, input: $input) }`;
+export const SET_MY_CONSENT_MUTATION = `mutation ($token: String!, $kind: String!, $given: Boolean!, $accepted: Boolean!) {
+  setMyConsent(token: $token, kind: $kind, given: $given, accepted: $accepted) { ${MY_DATA_FIELDS} } }`;
+export const DELETE_MY_DATA_MUTATION = `mutation ($token: String!) { deleteMyData(token: $token) }`;
+export const MY_DATA_TEXTS_QUERY = `query { myDataTexts { partnerName
+  controller { name street postalCode city country registryNumber email phone }
+  texts { id kind version createdAt content { locale text } } } }`;

@@ -1,11 +1,10 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { LanguageFromLink } from "@/components/language-from-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { setLocale } from "@/i18n/actions";
 import { gql } from "@/lib/graphql/client";
 import { CONFIRM_CONTACT_EMAIL_MUTATION } from "@/lib/graphql/operations";
 
@@ -17,8 +16,6 @@ type State = "working" | "done" | "invalid" | "error";
  */
 export function ConfirmView({ token, lang }: { token: string; lang: string | null }) {
   const t = useTranslations("confirm");
-  const locale = useLocale();
-  const router = useRouter();
   const [state, setState] = useState<State>("working");
   const [attempt, setAttempt] = useState(0);
 
@@ -33,14 +30,9 @@ export function ConfirmView({ token, lang }: { token: string; lang: string | nul
     };
   }, [token, attempt]);
 
-  // Once, on arrival: the header's language switcher stays in charge after that.
-  useEffect(() => {
-    if (lang && lang !== locale) void setLocale(lang).then(() => router.refresh());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <Card>
+      <LanguageFromLink lang={lang} />
       <CardHeader>
         <CardTitle className="text-xl" role="status">
           {t(`${state}Title`)}

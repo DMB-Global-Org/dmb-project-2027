@@ -95,7 +95,8 @@
     "forgot": "Nie pamiętam hasła",
     "passkey": "Zaloguj kluczem dostępu",
     "passkeyCancelled": "Nie udało się użyć klucza. Spróbuj ponownie albo zaloguj się hasłem.",
-    "usePassword": "Zaloguj hasłem"
+    "usePassword": "Zaloguj hasłem",
+    "myData": "Jesteś klientem? Moje dane"
   },
   "register": {
     "title": "Załóż konto",
@@ -628,7 +629,8 @@
     "messagesHint": "Temat i treść w trzech językach. Akapity oddziel pustym wierszem.",
     "messageKinds": {
       "CONFIRMATION": "Podziękowanie z linkiem potwierdzającym",
-      "INFO": "Informacja po szybkim wpisie"
+      "INFO": "Informacja po szybkim wpisie",
+      "ACCESS": "Link do danych"
     },
     "builtIn": "Projekt wbudowany w aplikację",
     "messageLanguage": "Język wiadomości",
@@ -703,7 +705,8 @@
     "withdrawn": "wycofana",
     "formNotice": {
       "ALREADY_KNOWN": "{name}: formularz wypełniony, ale ta osoba jest już w dMb. Jej dane się nie zmieniły.",
-      "ALREADY_PARTNER": "{name}: formularz wypełniony, ale ta osoba jest już Partnerem w dMb."
+      "ALREADY_PARTNER": "{name}: formularz wypełniony, ale ta osoba jest już Partnerem w dMb.",
+      "SELF_DELETED": "Jedna z osób z Twojej listy usunęła swoje dane."
     },
     "addPerson": "Dodaj osobę",
     "quickEntry": "Szybki wpis",
@@ -749,5 +752,26 @@
     "errorTitle": "Nie udało się",
     "errorText": "Sprawdź połączenie z internetem i spróbuj ponownie.",
     "retry": "Spróbuj ponownie"
+  },
+  "my": {
+    "title": "Moje dane",
+    "requestHint": "Podaj swój adres e-mail. Jeśli go znamy, wyślemy na niego link do Twoich danych.",
+    "send": "Wyślij link",
+    "requested": "Jeśli ten adres jest u nas zapisany, link jest już w drodze. Działa przez godzinę.",
+    "loading": "Sprawdzamy link…",
+    "invalidTitle": "Ten link już nie działa",
+    "invalidText": "Link do danych działa przez godzinę. Poproś o nowy.",
+    "newLink": "Poproś o nowy link",
+    "partner": "Twój opiekun: {name}",
+    "save": "Zapisz",
+    "saved": "Zapisano.",
+    "savedNewEmail": "Zapisano. Nowy adres zacznie obowiązywać, gdy otworzysz link, który na niego wysłaliśmy.",
+    "consentsTitle": "Zgody",
+    "consentsHint": "Dobrowolne. Zmiana zapisuje się od razu.",
+    "acceptFirst": "Najpierw potwierdź wiek i zaakceptuj regulamin.",
+    "delete": "Usuń moje dane",
+    "deleteText": "Usuniemy Twoje dane na stałe. Tego nie da się cofnąć.",
+    "deletedTitle": "Usunięte",
+    "deletedText": "Twoje dane zostały usunięte."
   }
 }

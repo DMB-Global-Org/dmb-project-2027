@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
-import { destroyContactKey } from '../audit/contact-seal.js';
 import type { AuthContext, RequestMeta } from '../auth/auth.types.js';
 import { can } from '../authz/can.js';
 import type { Decision } from '../authz/types.js';
@@ -23,6 +22,7 @@ import {
   type ContactRow,
 } from '../db/schema/index.js';
 import { TxRunner, type Tx } from '../db/tx-runner.js';
+import { anonymizeContact } from './anonymize.js';
 import { ContactMailService } from './contact-mail.service.js';
 import { ContactSettingsService } from './contact-settings.service.js';
 import type { ConsentTextModel } from './contact-settings.models.js';
@@ -472,26 +472,7 @@ export class ContactsService {
         await tx.delete(contacts).where(eq(contacts.id, id));
         return;
       }
-      await tx
-        .delete(contactInterests)
-        .where(eq(contactInterests.contactId, id));
-      await tx
-        .update(contacts)
-        .set({
-          firstName: null,
-          lastName: null,
-          email: null,
-          phone: null,
-          amwayCustomerNumber: null,
-          amwayCustomerCountry: null,
-          caretakerAccountId: null,
-          anonymizedAt: new Date(),
-        })
-        .where(eq(contacts.id, id));
-      await tx
-        .delete(contactFormNotices)
-        .where(eq(contactFormNotices.contactId, id));
-      await destroyContactKey(tx, id);
+      await anonymizeContact(tx, id);
     });
   }
 

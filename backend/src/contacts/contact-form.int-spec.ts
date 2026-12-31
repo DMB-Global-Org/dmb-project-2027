@@ -56,6 +56,19 @@ const UPDATE = `mutation ($id: ID!, $input: ContactInput!) {
   updateContact(id: $id, input: $input) { id } }`;
 const DELETE = 'mutation ($id: ID!) { deleteContact(id: $id) }';
 
+const REQUEST =
+  'mutation ($email: String!) { requestMyDataLink(email: $email) }';
+const MY_FIELDS = 'firstName email needsAcceptance consents { kind given }';
+const OPEN_MINE = `mutation ($token: String!) {
+  openMyData(token: $token) { ${MY_FIELDS} } }`;
+const UPDATE_MINE = `mutation ($token: String!, $input: MyDataInput!) {
+  updateMyData(token: $token, input: $input) }`;
+const CONSENT = `mutation ($token: String!, $kind: String!, $given: Boolean!, $accepted: Boolean!) {
+  setMyConsent(token: $token, kind: $kind, given: $given, accepted: $accepted) {
+    ${MY_FIELDS} } }`;
+const DELETE_MINE =
+  'mutation ($token: String!) { deleteMyData(token: $token) }';
+
 const KINDS = [
   'REGULATIONS',
   'DATA_NOTICE',
@@ -361,6 +374,137 @@ describe('public contact form (integration)', () => {
 
     await gql(agent, DELETE, { id });
     expect(await mailTo(other)).toEqual([]);
+  });
+
+  const linkToken = async (email: string): Promise<string> => {
+    const rows = await mailTo(email);
+    rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return tokenIn(rows[0]!);
+  };
+  const stored = async (email: string) =>
+    (
+      await testDb.db.select().from(contacts).where(eq(contacts.email, email))
+    )[0];
+
+  it('opens a person their own record through an e-mailed link', async () => {
+    const { agent, code } = await partner();
+    const email = uniqueEmail();
+    await submit(code, { email });
+
+    const unknown = uniqueEmail();
+    expect(
+      (await gql(anonymous(), REQUEST, { email: unknown })).data,
+    ).toMatchObject({ requestMyDataLink: true });
+    expect(await mailTo(unknown)).toEqual([]);
+
+    // The thank-you link confirms and does nothing else.
+    const confirmation = await linkToken(email);
+    expect(
+      (await gql(anonymous(), OPEN_MINE, { token: confirmation })).data!
+        .openMyData,
+    ).toBeNull();
+
+    await testDb.db
+      .delete(notifications)
+      .where(eq(notifications.recipientEmail, email));
+    await gql(anonymous(), REQUEST, { email });
+    const token = await linkToken(email);
+    const mine = (await gql(anonymous(), OPEN_MINE, { token })).data!
+      .openMyData;
+    expect(mine).toMatchObject({
+      firstName: 'Jan',
+      needsAcceptance: false,
+      consents: [
+        { kind: 'MARKETING_EMAIL', given: true },
+        { kind: 'MARKETING_PARTNER', given: false },
+      ],
+    });
+    expect((await stored(email))?.confirmedAt).toBeInstanceOf(Date);
+
+    const set = async (kind: string, given: boolean) =>
+      (
+        await gql(anonymous(), CONSENT, {
+          token,
+          kind,
+          given,
+          accepted: false,
+        })
+      ).data!.setMyConsent.consents.map((c: { given: boolean }) => c.given);
+    expect(await set('MARKETING_EMAIL', false)).toEqual([false, false]);
+    expect(await set('MARKETING_PARTNER', true)).toEqual([false, true]);
+
+    const input = {
+      firstName: 'Janusz',
+      lastName: 'Gość',
+      phone: '+48 600 100 999',
+      locale: 'de',
+      email,
+    };
+    expect(
+      (await gql(anonymous(), UPDATE_MINE, { token, input })).data,
+    ).toMatchObject({ updateMyData: false });
+    expect((await stored(email))?.firstName).toBe('Janusz');
+
+    // A new address takes over only when its own link is opened.
+    const next = uniqueEmail();
+    await gql(anonymous(), UPDATE_MINE, {
+      token,
+      input: { ...input, email: next },
+    });
+    expect(await stored(next)).toBeUndefined();
+    const moved = await linkToken(next);
+    expect(
+      (await gql(anonymous(), OPEN_MINE, { token: moved })).data!.openMyData,
+    ).toMatchObject({ email: next });
+    expect(await stored(email)).toBeUndefined();
+    expect(
+      (await gql(anonymous(), OPEN_MINE, { token })).data!.openMyData,
+    ).toBeNull();
+
+    const id = (await stored(next))!.id;
+    await gql(anonymous(), DELETE_MINE, { token: moved });
+    const [gone] = await testDb.db
+      .select()
+      .from(contacts)
+      .where(eq(contacts.id, id));
+    expect(gone).toMatchObject({ email: null, firstName: null, phone: null });
+    expect(await mailTo(next)).toEqual([]);
+    expect((await overview(agent)).formNotices).toMatchObject([
+      { kind: 'SELF_DELETED', name: '' },
+    ]);
+    expect(
+      errorOf(await gql(anonymous(), DELETE_MINE, { token: moved })),
+    ).toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('asks a quickly entered person for age and regulations first', async () => {
+    const { agent } = await partner();
+    const email = uniqueEmail();
+    await gql(agent, CREATE, {
+      input: {
+        firstName: 'Ola',
+        email,
+        locale: 'pl',
+        stage: 'CONTACT',
+        interestIds: [],
+      },
+    });
+    await gql(anonymous(), REQUEST, { email });
+    const token = await linkToken(email);
+    await gql(anonymous(), OPEN_MINE, { token });
+
+    const give = (accepted: boolean) =>
+      gql(anonymous(), CONSENT, {
+        token,
+        kind: 'MARKETING_EMAIL',
+        given: true,
+        accepted,
+      });
+    expect(errorOf(await give(false))).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      field: 'accepted',
+    });
+    expect((await give(true)).data!.setMyConsent.needsAcceptance).toBe(false);
   });
 
   it('limits how often one address may submit', async () => {

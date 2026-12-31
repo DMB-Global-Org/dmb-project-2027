@@ -90,7 +90,8 @@
     "forgot": "I forgot my password",
     "passkey": "Sign in with a passkey",
     "passkeyCancelled": "The passkey could not be used. Try again or sign in with your password.",
-    "usePassword": "Sign in with a password"
+    "usePassword": "Sign in with a password",
+    "myData": "Are you a customer? My data"
   },
   "register": {
     "title": "Create your account",
@@ -628,7 +629,8 @@
     "messagesHint": "Subject and text in three languages. Separate paragraphs with an empty line.",
     "messageKinds": {
       "CONFIRMATION": "Thank-you with a confirmation link",
-      "INFO": "Notice after a quick entry"
+      "INFO": "Notice after a quick entry",
+      "ACCESS": "Link to your data"
     },
     "builtIn": "Draft built into the application",
     "messageLanguage": "Message language",
@@ -703,7 +705,8 @@
     "withdrawn": "withdrawn",
     "formNotice": {
       "ALREADY_KNOWN": "{name}: the form was filled in, but this person is already in dMb. Their data has not changed.",
-      "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb."
+      "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb.",
+      "SELF_DELETED": "Somebody on your list deleted their data."
     },
     "addPerson": "Add a person",
     "quickEntry": "Quick entry",
@@ -749,5 +752,26 @@
     "errorTitle": "That did not work",
     "errorText": "Check your internet connection and try again.",
     "retry": "Try again"
+  },
+  "my": {
+    "title": "My data",
+    "requestHint": "Enter your e-mail address. If we know it, we will send it a link to your data.",
+    "send": "Send the link",
+    "requested": "If this address is saved with us, the link is on its way. It works for one hour.",
+    "loading": "Checking the link…",
+    "invalidTitle": "This link no longer works",
+    "invalidText": "A link to your data works for one hour. Ask for a new one.",
+    "newLink": "Ask for a new link",
+    "partner": "Looking after you: {name}",
+    "save": "Save",
+    "saved": "Saved.",
+    "savedNewEmail": "Saved. The new address takes over once you open the link we sent to it.",
+    "consentsTitle": "Consents",
+    "consentsHint": "Optional. A change is saved at once.",
+    "acceptFirst": "First confirm your age and accept the terms.",
+    "delete": "Delete my data",
+    "deleteText": "Your data will be deleted for good. This cannot be undone.",
+    "deletedTitle": "Deleted",
+    "deletedText": "Your data has been deleted."
   }
 }

@@ -202,7 +202,7 @@ Agreed on 30–31.12.2026 (decisions 134–147). Built in two stages, with no fi
 - The QR code and the form work only once the company details are filled in and the terms of use, the data processing notice and both marketing consent texts are published. When a person saved by a quick entry (e-mail not confirmed yet) fills in their caretaker's form with the same e-mail, we add only their consents and age confirmation, without overwriting data (decision 152).
 - A **quick entry** is made by the Partner: first name and e-mail or phone, e.g. to send a meeting link. The data then serves only that meeting. The application sends an e-mail saying who holds the data, why, and how to delete it or complete the consents; with a phone only, the Partner gets a "Copy message" button for WhatsApp. The Partner sends the meeting link themselves, outside the application.
 
-**Login of a Contact or Customer**: without a password, through a link sent by e-mail. They can change their data and consents, see the history and delete the account. No access to the repository or the structure.
+**Login of a Contact or Customer**: without a password, through a link sent by e-mail. They can change their data and consents, see the history and delete the account. No access to the repository or the structure. The link works for one hour (at most 3 requests in 15 minutes per address) and confirms the e-mail address. A new address takes over once the link sent to it is opened. The caretaker gets an in-app note, without a name, when a person deletes their data (decision 154).
 
 **Recognition and change of the care Partner** ("whoever the person talks to is whom they work with")
 

@@ -104,7 +104,7 @@ export class ContactFormService {
   /** The form of a Partner; null when there is none or it is not ready. */
   async pageFor(owner: string | null): Promise<PublicContactForm | null> {
     const controller = await this.settings.controller(this.db);
-    const texts = await this.texts();
+    const texts = await this.currentFormTexts();
     if (!owner || !controller || !texts) return null;
     return {
       partnerName: await partnerName(this.db, owner),
@@ -146,7 +146,7 @@ export class ContactFormService {
     meta: RequestMeta,
     channel: 'FORM_QR' | 'FORM_GUEST',
   ): Promise<void> {
-    const texts = await this.texts();
+    const texts = await this.currentFormTexts();
     if (!owner || !texts || !(await this.settings.controller(this.db))) {
       throw appError('FORM_UNAVAILABLE');
     }
@@ -301,8 +301,15 @@ export class ContactFormService {
       .values({ accountId, kind, name, contactId });
   }
 
+  /** The texts and who keeps the data, for a page that names no Partner. */
+  async texts(): Promise<PublicContactForm | null> {
+    const controller = await this.settings.controller(this.db);
+    const texts = await this.currentFormTexts();
+    return controller && texts ? { partnerName: '', controller, texts } : null;
+  }
+
   /** Current versions of the form's texts, or null when one is missing. */
-  private async texts(): Promise<ConsentTextModel[] | null> {
+  private async currentFormTexts(): Promise<ConsentTextModel[] | null> {
     const current = await this.settings.currentTexts();
     const texts = current.filter((t) =>
       FORM_TEXTS.includes(t.kind as ConsentTextKind),
@@ -347,7 +354,8 @@ export class ContactFormService {
     });
     if (!decision.allowed) return decision.reason;
     const ready =
-      (await this.settings.controller(this.db)) && (await this.texts());
+      (await this.settings.controller(this.db)) &&
+      (await this.currentFormTexts());
     return ready ? null : 'form_not_ready';
   }
 
