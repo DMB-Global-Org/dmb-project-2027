@@ -219,7 +219,9 @@
     "CONTACT_EXISTS": "This person is already in dMb.",
     "CONTACT_IS_PARTNER": "This person is already a Partner in dMb.",
     "PHONE_KNOWN": "Somebody with this phone number is already in dMb. If it is a different person, save anyway.",
-    "EMAIL_LOCKED": "This person has confirmed the e-mail address, so only they can change it."
+    "EMAIL_LOCKED": "This person has confirmed the e-mail address, so only they can change it.",
+    "FORM_UNAVAILABLE": "This form is not available.",
+    "TEXTS_CHANGED": "The texts have just changed. Read them and send the form again."
   },
   "account": {
     "back": "Structure",
@@ -305,7 +307,8 @@
     "rules_not_accepted": "Accept the rules for working with contacts first.",
     "not_caretaker": "Another Partner looks after this person.",
     "contact_confirmed": "Only the person or the SuperAdministrator can delete a confirmed record.",
-    "contact_anonymized": "This person's data has been deleted."
+    "contact_anonymized": "This person's data has been deleted.",
+    "form_not_ready": "The form is not ready yet: the company details or consent texts are missing."
   },
   "mailing": {
     "title": "Organizational mailing",
@@ -672,6 +675,34 @@
     "amwayHint": "Once this person has registered with Amway under you, enter the Partner number from the notification and give them the link. After registering in dMb they are a Partner.",
     "prepareLink": "Create link",
     "linkHint": "Give this link to the person. It is valid for 72 hours and will not be shown again.",
-    "copyLink": "Copy link"
+    "copyLink": "Copy link",
+    "myQr": "My QR code",
+    "qrNone": "You have no code yet.",
+    "qrCreate": "Create code",
+    "qrHint": "Let people scan it with their phone, or print it. Whoever scans it fills in the form and appears on your list.",
+    "qrDownload": "Download for printing",
+    "qrRenew": "New code",
+    "qrRevoke": "Revoke",
+    "qrWarning": "The current code will stop working, printed copies too.",
+    "consentsTitle": "Consents and acceptances",
+    "withdrawn": "withdrawn",
+    "formNotice": {
+      "ALREADY_KNOWN": "{name}: the form was filled in, but this person is already in dMb. Their data has not changed.",
+      "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb."
+    }
+  },
+  "join": {
+    "title": "Register with dMb Global",
+    "intro": "Leave your details so that we can get in touch.",
+    "from": "Your details go to: {name}.",
+    "controller": "Data controller:",
+    "age": "I am at least 18 years old.",
+    "accept": "I accept the terms of use and confirm that I have seen the data processing notice.",
+    "optional": "Optional consents",
+    "submit": "Send",
+    "required": "This field is required.",
+    "done": "Thank you! Your details have been sent.",
+    "unavailableTitle": "Form not available",
+    "unavailableText": "This code does not work. Ask the person who showed it to you for a new one."
   }
 }

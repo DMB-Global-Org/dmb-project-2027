@@ -18,6 +18,7 @@ import { createTestDb, type TestDb } from '../../test/support/test-db.js';
 import {
   appSettings,
   auditLog,
+  consents,
   consentTexts,
   contactKeys,
   contacts,
@@ -90,6 +91,7 @@ describe('contacts (integration)', () => {
   beforeAll(async () => {
     testDb = createTestDb();
     app = await createTestApp();
+    await testDb.db.delete(consents);
     await testDb.db.delete(partnerRuleAcceptances);
     await testDb.db.delete(consentTexts);
     await testDb.db.insert(consentTexts).values({

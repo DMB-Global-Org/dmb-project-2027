@@ -101,6 +101,15 @@ export class ContactsResolver {
     return true;
   }
 
+  @Mutation(() => Boolean)
+  async dismissContactFormNotice(
+    @Args('id', { type: () => ID }) id: string,
+    @RequireAuth() auth: AuthContext,
+  ): Promise<boolean> {
+    await this.contacts.dismissFormNotice(auth, parseId(id));
+    return true;
+  }
+
   @Mutation(() => Contact)
   createContact(
     @Args('input') input: ContactInput,

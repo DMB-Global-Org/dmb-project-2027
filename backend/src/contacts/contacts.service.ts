@@ -10,10 +10,12 @@ import { InvitationsService } from '../invitations/invitations.service.js';
 import { OrgSchemaService } from '../org/org-schema.service.js';
 import { resolveLocale } from '../mail/templates/index.js';
 import { DB, type Database } from '../db/database.tokens.js';
-import { orgTables } from '../db/org/org-tables.js';
 import {
   accounts,
+  consents,
+  consentTexts,
   contactDepartures,
+  contactFormNotices,
   contactInterests,
   contacts,
   interests,
@@ -30,6 +32,7 @@ import type {
 } from './contacts.models.js';
 import type { ContactData } from './contacts.schemas.js';
 import { infoMessage } from './info-message.js';
+import { partnerNames } from './partner-name.js';
 
 function assertAllowed(decision: Decision): void {
   if (decision.allowed) return;
@@ -116,7 +119,10 @@ export class ContactsService {
       .orderBy(desc(contacts.createdAt));
     const chosen = await this.interestsOf(rows.map((r) => r.id));
     const names = all
-      ? await this.partnerNames(rows.map((r) => r.caretakerAccountId))
+      ? await partnerNames(
+          this.db,
+          rows.map((r) => r.caretakerAccountId),
+        )
       : new Map<string, string>();
     const catalog = await this.db
       .select()
@@ -138,6 +144,16 @@ export class ContactsService {
       })),
       countries,
       departures: await this.departures(auth),
+      formNotices: await this.db
+        .select({
+          id: contactFormNotices.id,
+          kind: contactFormNotices.kind,
+          name: contactFormNotices.name,
+          createdAt: contactFormNotices.createdAt,
+        })
+        .from(contactFormNotices)
+        .where(eq(contactFormNotices.accountId, auth.accountId))
+        .orderBy(desc(contactFormNotices.createdAt)),
       canCreate: can(auth.actor, {
         action: 'CONTACT_CREATE',
         rulesAccepted: true,
@@ -239,17 +255,37 @@ export class ContactsService {
       const chosen = (await this.interestsOf([id], tx)).get(id) ?? [];
       const names = facts.isCaretaker
         ? new Map<string, string>()
-        : await this.partnerNames([row.caretakerAccountId]);
+        : await partnerNames(tx, [row.caretakerAccountId]);
+
+      const given = await tx
+        .select({
+          kind: consentTexts.kind,
+          version: consentTexts.version,
+          givenAt: consents.givenAt,
+          withdrawnAt: consents.withdrawnAt,
+        })
+        .from(consents)
+        .innerJoin(consentTexts, eq(consentTexts.id, consents.textId))
+        .where(eq(consents.contactId, id))
+        .orderBy(asc(consentTexts.kind));
 
       return {
+        consents: given.map((c) => ({
+          kind: c.kind,
+          version: c.version,
+          givenAt: c.givenAt,
+          withdrawn: c.withdrawnAt !== null,
+        })),
         contact: toContact(
           row,
           chosen,
           names.get(row.caretakerAccountId ?? '') ?? null,
         ),
-        infoMessage: facts.isCaretaker
-          ? await this.message(tx, auth, row)
-          : null,
+        // Who filled in a form has read it all there already.
+        infoMessage:
+          facts.isCaretaker && given.length === 0
+            ? await this.message(tx, auth, row)
+            : null,
         canDelete: can(auth.actor, {
           action: 'CONTACT_DELETE',
           contact: facts,
@@ -316,6 +352,17 @@ export class ContactsService {
       meta,
     );
     return url;
+  }
+
+  async dismissFormNotice(auth: AuthContext, id: string): Promise<void> {
+    await this.db
+      .delete(contactFormNotices)
+      .where(
+        and(
+          eq(contactFormNotices.id, id),
+          eq(contactFormNotices.accountId, auth.accountId),
+        ),
+      );
   }
 
   async dismissDeparture(auth: AuthContext, id: string): Promise<void> {
@@ -432,6 +479,9 @@ export class ContactsService {
           anonymizedAt: new Date(),
         })
         .where(eq(contacts.id, id));
+      await tx
+        .delete(contactFormNotices)
+        .where(eq(contactFormNotices.contactId, id));
       await destroyContactKey(tx, id);
     });
   }
@@ -575,36 +625,6 @@ export class ContactsService {
     return map;
   }
 
-  /** Names (e-mail when there is none yet) by account. */
-  private async partnerNames(
-    ids: (string | null)[],
-  ): Promise<Map<string, string>> {
-    const wanted = [...new Set(ids.filter((id) => id !== null))];
-    const map = new Map<string, string>();
-    if (wanted.length === 0) return map;
-    const found = await this.db
-      .select()
-      .from(accounts)
-      .where(inArray(accounts.id, wanted));
-    for (const account of found) {
-      map.set(account.id, account.email);
-      if (!account.orgSchema) continue;
-      const { partners } = orgTables(account.orgSchema);
-      const [partner] = await this.db
-        .select({
-          firstName: partners.firstName,
-          lastName: partners.lastName,
-        })
-        .from(partners)
-        .where(eq(partners.accountId, account.id));
-      const name = [partner?.firstName, partner?.lastName]
-        .filter(Boolean)
-        .join(' ');
-      if (name) map.set(account.id, name);
-    }
-    return map;
-  }
-
   private async message(
     tx: Tx,
     auth: AuthContext,
@@ -612,7 +632,7 @@ export class ContactsService {
   ): Promise<string | null> {
     const controller = await this.settings.controller(tx);
     if (!controller) return null;
-    const names = await this.partnerNames([auth.accountId]);
+    const names = await partnerNames(tx, [auth.accountId]);
     return infoMessage(resolveLocale(row.locale), {
       firstName: row.firstName ?? '',
       partnerName: names.get(auth.accountId) ?? auth.email,

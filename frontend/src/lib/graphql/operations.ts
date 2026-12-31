@@ -150,11 +150,11 @@ export const SAVE_INTEREST_MUTATION = `mutation ($id: ID, $name: String!, $activ
 const CONTACT_FIELDS = `id firstName lastName email phone locale stage amwayCustomerNumber
   amwayCustomerCountry confirmed inherited createdAt interestIds caretakerName`;
 export const CONTACTS_QUERY = `query { contactsOverview { countries canCreate ready rulesPublished
-  departures { id name createdAt }
+  departures { id name createdAt } formNotices { id kind name createdAt }
   rulesToAccept { id kind version createdAt content { locale text } }
   interests { id name active } contacts { ${CONTACT_FIELDS} } } }`;
 export const OPEN_CONTACT_MUTATION = `mutation ($id: ID!) { openContact(id: $id) {
-  infoMessage canDelete canInvite partnerCountries contact { ${CONTACT_FIELDS} } } }`;
+  infoMessage consents { kind version givenAt withdrawn } canDelete canInvite partnerCountries contact { ${CONTACT_FIELDS} } } }`;
 export const ACCEPT_PARTNER_RULES_MUTATION = `mutation ($textId: ID!) {
   acceptPartnerRules(textId: $textId) }`;
 export const CREATE_CONTACT_MUTATION = `mutation ($input: ContactInput!) {
@@ -165,3 +165,13 @@ export const DELETE_CONTACT_MUTATION = `mutation ($id: ID!) { deleteContact(id: 
 export const INVITE_CONTACT_MUTATION = `mutation ($id: ID!, $partnerNumber: String!, $partnerCountry: String!) {
   inviteContact(id: $id, partnerNumber: $partnerNumber, partnerCountry: $partnerCountry) }`;
 export const DISMISS_DEPARTURE_MUTATION = `mutation ($id: ID!) { dismissContactDeparture(id: $id) }`;
+// The public form behind a Partner's QR code.
+export const CONTACT_FORM_QUERY = `query ($code: String!) { contactForm(code: $code) { partnerName
+  controller { name street postalCode city country registryNumber email phone }
+  texts { id kind version createdAt content { locale text } } } }`;
+export const SUBMIT_CONTACT_FORM_MUTATION = `mutation ($input: ContactFormInput!) {
+  submitContactForm(input: $input) }`;
+export const MY_CONTACT_FORM_QUERY = `query { myContactForm { blocked url qrCode } }`;
+export const RENEW_CONTACT_FORM_MUTATION = `mutation { renewContactForm { url } }`;
+export const REVOKE_CONTACT_FORM_MUTATION = `mutation { revokeContactForm }`;
+export const DISMISS_FORM_NOTICE_MUTATION = `mutation ($id: ID!) { dismissContactFormNotice(id: $id) }`;

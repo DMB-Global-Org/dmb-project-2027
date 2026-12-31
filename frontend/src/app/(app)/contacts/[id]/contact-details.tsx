@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +31,8 @@ export function ContactDetails({
   countries: string[];
 }) {
   const t = useTranslations("contacts");
+  const tk = useTranslations("contactSettings.kinds");
+  const format = useFormatter();
   const errorText = useApiErrorText();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
@@ -90,6 +92,27 @@ export function ContactDetails({
           />
         </CardContent>
       </Card>
+      {card.consents.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("consentsTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-1 text-sm">
+              {card.consents.map((c) => (
+                <li key={`${c.kind}-${c.version}`}>
+                  {tk(c.kind)}
+                  <span className="text-muted-foreground">
+                    {" · "}
+                    {format.dateTime(new Date(c.givenAt), { dateStyle: "medium" })}
+                    {c.withdrawn && ` · ${t("withdrawn")}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
       {card.canInvite && <AmwayRegistration id={contact.id} countries={card.partnerCountries} />}
       {canDelete && (
         <div>

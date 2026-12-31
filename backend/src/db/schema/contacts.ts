@@ -257,3 +257,33 @@ export const contactDepartures = appSchema.table(
   },
   (t) => [index('contact_departures_account_idx').on(t.accountId)],
 );
+
+export const FORM_NOTICE_KINDS = ['ALREADY_KNOWN', 'ALREADY_PARTNER'] as const;
+export type FormNoticeKind = (typeof FORM_NOTICE_KINDS)[number];
+
+/**
+ * Tells a Partner that somebody who filled in their form is in dMb already
+ * (decision 140). Deleted once read: it holds a name.
+ */
+export const contactFormNotices = appSchema.table(
+  'contact_form_notices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    contactId: uuid('contact_id').references(() => contacts.id, {
+      onDelete: 'cascade',
+    }),
+    kind: text('kind').$type<FormNoticeKind>().notNull(),
+    name: text('name').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('contact_form_notices_account_idx').on(t.accountId),
+    check(
+      'contact_form_notices_kind',
+      sql`${t.kind} in ('ALREADY_KNOWN', 'ALREADY_PARTNER')`,
+    ),
+  ],
+);

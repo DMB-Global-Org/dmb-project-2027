@@ -352,6 +352,7 @@ export interface ContactsOverview {
   interests: Interest[];
   countries: string[];
   departures: { id: string; name: string; createdAt: string }[];
+  formNotices: { id: string; kind: string; name: string; createdAt: string }[];
   canCreate: boolean;
   ready: boolean;
   rulesToAccept: ConsentText | null;
@@ -359,9 +360,22 @@ export interface ContactsOverview {
 }
 
 export interface ContactCard {
+  consents: { kind: string; version: number; givenAt: string; withdrawn: boolean }[];
   contact: Contact;
   infoMessage: string | null;
   canDelete: boolean;
   canInvite: boolean;
   partnerCountries: string[];
+}
+
+export interface PublicContactForm {
+  partnerName: string;
+  controller: Record<string, string>;
+  texts: ConsentText[];
+}
+
+export interface MyContactForm {
+  blocked: string | null;
+  url: string | null;
+  qrCode: string | null;
 }

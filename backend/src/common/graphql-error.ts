@@ -28,6 +28,10 @@ export type ErrorCode =
   | 'CONTACT_IS_PARTNER'
   | 'PHONE_KNOWN'
   | 'EMAIL_LOCKED'
+  // The public form behind a QR code: unknown, revoked or not ready; or its
+  // texts were replaced while the person was reading them.
+  | 'FORM_UNAVAILABLE'
+  | 'TEXTS_CHANGED'
   // An invitation for an address that already has an account (decision 119):
   // in the inviter's reach (it can be found in the structure) or not (nothing
   // more is said, so the answer does not reveal who or where).

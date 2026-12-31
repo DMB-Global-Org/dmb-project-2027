@@ -102,14 +102,43 @@ type Contact {
 type ContactCard {
   canDelete: Boolean!
   canInvite: Boolean!
+  consents: [ContactConsent!]!
   contact: Contact!
   infoMessage: String
   partnerCountries: [String!]!
 }
 
+type ContactConsent {
+  givenAt: DateTime!
+  kind: String!
+  version: Int!
+  withdrawn: Boolean!
+}
+
 type ContactDeparture {
   createdAt: DateTime!
   id: ID!
+  name: String!
+}
+
+input ContactFormInput {
+  accepted: Boolean!
+  ageConfirmed: Boolean!
+  code: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  locale: String!
+  marketingEmail: Boolean!
+  marketingPartner: Boolean!
+  phone: String!
+  textIds: [String!]!
+}
+
+type ContactFormNotice {
+  createdAt: DateTime!
+  id: ID!
+  kind: String!
   name: String!
 }
 
@@ -138,6 +167,7 @@ type ContactsOverview {
   contacts: [Contact!]!
   countries: [String!]!
   departures: [ContactDeparture!]!
+  formNotices: [ContactFormNotice!]!
   interests: [InterestModel!]!
   ready: Boolean!
   rulesPublished: Boolean!
@@ -282,6 +312,7 @@ type Mutation {
   disableSecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   discardWaiting(id: ID!): Boolean!
   dismissContactDeparture(id: ID!): Boolean!
+  dismissContactFormNotice(id: ID!): Boolean!
   enableSecondFactor(code: String!, token: String!): [String!]!
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
   forgetTrustedDevice(id: ID!): Boolean!
@@ -298,10 +329,12 @@ type Mutation {
   removeAccountFromStructure(id: ID!): Boolean!
   removePasskey(code: String, id: ID!, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
   removeTotp(code: String, passkey: PasskeyProofInput, token: String!, totp: String): Boolean!
+  renewContactForm: MyContactForm!
   requestPasswordReset(email: String!): Boolean!
   resendSecondFactorCode(token: String!): SecondFactorChallenge!
   resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
   resetSecondFactor(id: ID!): AccountNode!
+  revokeContactForm: Boolean!
   revokeInvitation(id: ID!): Invitation!
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
   saveDataController(input: DataControllerInput!): Boolean!
@@ -320,11 +353,18 @@ type Mutation {
   startPasskeyRegistration(code: String, passkey: PasskeyProofInput, token: String!, totp: String): PasskeyRequest!
   startSecondFactorChange(password: String!): SecondFactorChallenge!
   startTotpSetup(code: String, passkey: PasskeyProofInput, token: String!, totp: String): TotpSetup!
+  submitContactForm(input: ContactFormInput!): Boolean!
   updateAccountData(id: ID!, input: UpdateAccountDataInput!): AccountNode!
   updateContact(id: ID!, input: ContactInput!): Contact!
   updateMyProfile(input: UpdateProfileInput!): MyProfile!
   updatePartnerNumber(id: ID!, input: PartnerNumberInput!): AccountNode!
   verifySecondFactor(code: String, passkey: PasskeyProofInput, token: String!, totp: String, trustDevice: Boolean!): Viewer!
+}
+
+type MyContactForm {
+  blocked: String
+  qrCode: String
+  url: String
 }
 
 type MyProfile {
@@ -380,15 +420,23 @@ type PasswordResetPreview {
   expiresAt: DateTime!
 }
 
+type PublicContactForm {
+  controller: DataControllerModel!
+  partnerName: String!
+  texts: [ConsentTextModel!]!
+}
+
 type Query {
   account(id: ID!): AccountNode
   accountSetup(token: String!): AccountSetupPreview
+  contactForm(code: String!): PublicContactForm
   contactSettings: ContactSettings!
   contactsOverview: ContactsOverview!
   health: String!
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview
   mailingAudience(minRole: Role): Int!
+  myContactForm: MyContactForm!
   myInvitations: [Invitation!]!
   myMailings: [Mailing!]!
   myProfile: MyProfile

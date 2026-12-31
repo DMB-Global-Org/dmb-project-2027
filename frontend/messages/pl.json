@@ -219,7 +219,9 @@
     "CONTACT_EXISTS": "Ta osoba jest już w dMb.",
     "CONTACT_IS_PARTNER": "Ta osoba jest już Partnerem w dMb.",
     "PHONE_KNOWN": "Ktoś z tym numerem telefonu jest już w dMb. Jeśli to inna osoba, zapisz mimo to.",
-    "EMAIL_LOCKED": "Ta osoba potwierdziła adres e-mail, więc tylko ona może go zmienić."
+    "EMAIL_LOCKED": "Ta osoba potwierdziła adres e-mail, więc tylko ona może go zmienić.",
+    "FORM_UNAVAILABLE": "Ten formularz nie jest dostępny.",
+    "TEXTS_CHANGED": "Treści zostały właśnie zmienione. Przeczytaj je i wyślij formularz ponownie."
   },
   "account": {
     "back": "Struktura",
@@ -305,7 +307,8 @@
     "rules_not_accepted": "Najpierw zaakceptuj zasady pracy z kontaktami.",
     "not_caretaker": "Tą osobą opiekuje się inny Partner.",
     "contact_confirmed": "Potwierdzoną kartotekę może usunąć tylko sama osoba albo SuperAdministrator.",
-    "contact_anonymized": "Dane tej osoby zostały usunięte."
+    "contact_anonymized": "Dane tej osoby zostały usunięte.",
+    "form_not_ready": "Formularz nie jest jeszcze gotowy: brakuje danych spółki albo treści zgód."
   },
   "mailing": {
     "title": "Mailing organizacyjny",
@@ -672,6 +675,34 @@
     "amwayHint": "Gdy ta osoba zarejestrowała się w Amway u Ciebie, wpisz numer PA z powiadomienia i przekaż jej link. Po rejestracji w dMb będzie Partnerem.",
     "prepareLink": "Przygotuj link",
     "linkHint": "Przekaż ten link tej osobie. Jest ważny 72 godziny i nie pokaże się ponownie.",
-    "copyLink": "Kopiuj link"
+    "copyLink": "Kopiuj link",
+    "myQr": "Mój kod QR",
+    "qrNone": "Nie masz jeszcze kodu.",
+    "qrCreate": "Utwórz kod",
+    "qrHint": "Daj go do zeskanowania telefonem albo wydrukuj. Kto go zeskanuje, wypełni formularz i trafi na Twoją listę.",
+    "qrDownload": "Pobierz do druku",
+    "qrRenew": "Nowy kod",
+    "qrRevoke": "Unieważnij",
+    "qrWarning": "Obecny kod przestanie działać, także ten już wydrukowany.",
+    "consentsTitle": "Zgody i akceptacje",
+    "withdrawn": "wycofana",
+    "formNotice": {
+      "ALREADY_KNOWN": "{name}: formularz wypełniony, ale ta osoba jest już w dMb. Jej dane się nie zmieniły.",
+      "ALREADY_PARTNER": "{name}: formularz wypełniony, ale ta osoba jest już Partnerem w dMb."
+    }
+  },
+  "join": {
+    "title": "Rejestracja w dMb Global",
+    "intro": "Zostaw swoje dane, żeby można było się z Tobą skontaktować.",
+    "from": "Twoje dane trafią do osoby: {name}.",
+    "controller": "Administrator danych:",
+    "age": "Mam ukończone 18 lat.",
+    "accept": "Akceptuję regulamin i potwierdzam, że znam informację o przetwarzaniu danych.",
+    "optional": "Zgody dobrowolne",
+    "submit": "Wyślij",
+    "required": "To pole jest wymagane.",
+    "done": "Dziękujemy! Twoje dane zostały przekazane.",
+    "unavailableTitle": "Formularz niedostępny",
+    "unavailableText": "Ten kod nie działa. Poproś o nowy osobę, która Ci go pokazała."
   }
 }

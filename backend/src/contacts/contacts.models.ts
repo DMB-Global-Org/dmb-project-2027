@@ -1,4 +1,4 @@
-import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
+import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { ConsentTextModel, InterestModel } from './contact-settings.models.js';
 
 @ObjectType()
@@ -49,8 +49,43 @@ export class Contact {
   caretakerName!: string | null;
 }
 
+/** A consent the person gave, with the version of its wording. */
+@ObjectType()
+export class ContactConsent {
+  @Field()
+  kind!: string;
+
+  @Field(() => Int)
+  version!: number;
+
+  @Field(() => Date)
+  givenAt!: Date;
+
+  @Field()
+  withdrawn!: boolean;
+}
+
+/** Somebody who filled in the caller's form and is in dMb already. */
+@ObjectType()
+export class ContactFormNotice {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  kind!: string;
+
+  @Field()
+  name!: string;
+
+  @Field(() => Date)
+  createdAt!: Date;
+}
+
 @ObjectType()
 export class ContactCard {
+  @Field(() => [ContactConsent])
+  consents!: ContactConsent[];
+
   @Field(() => Contact)
   contact!: Contact;
 
@@ -97,6 +132,9 @@ export class ContactsOverview {
 
   @Field(() => [ContactDeparture])
   departures!: ContactDeparture[];
+
+  @Field(() => [ContactFormNotice])
+  formNotices!: ContactFormNotice[];
 
   @Field()
   canCreate!: boolean;

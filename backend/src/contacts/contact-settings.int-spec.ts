@@ -16,6 +16,7 @@ import { createTestDb, type TestDb } from '../../test/support/test-db.js';
 import {
   appSettings,
   auditLog,
+  consents,
   consentTexts,
   interests,
   partnerRuleAcceptances,
@@ -64,6 +65,7 @@ describe('contact settings (integration)', () => {
     testDb = createTestDb();
     app = await createTestApp();
     // Shared database: start from unpublished settings.
+    await testDb.db.delete(consents);
     await testDb.db.delete(partnerRuleAcceptances);
     await testDb.db.delete(consentTexts);
     await testDb.db.delete(appSettings);
