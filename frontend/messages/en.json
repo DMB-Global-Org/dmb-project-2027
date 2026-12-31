@@ -254,7 +254,8 @@
     "EMAIL_LOCKED": "This person has confirmed the e-mail address, so only they can change it.",
     "FORM_UNAVAILABLE": "This form is not available.",
     "TEXTS_CHANGED": "The texts have just changed. Read them and send the form again.",
-    "MESSAGE_PLACEHOLDERS": "A required placeholder is missing from the text, or there is an unknown one in '{}'."
+    "MESSAGE_PLACEHOLDERS": "A required placeholder is missing from the text, or there is an unknown one in '{}'.",
+    "HANDOVER_RECIPIENT": "This address cannot receive contacts. It has to be a Partner with an active account who accepted the rules."
   },
   "account": {
     "back": "Structure",
@@ -342,7 +343,8 @@
     "not_caretaker": "Another Partner looks after this person.",
     "contact_confirmed": "Only the person or the SuperAdministrator can delete a confirmed record.",
     "contact_anonymized": "This person's data has been deleted.",
-    "form_not_ready": "The form is not ready yet: the company details or consent texts are missing."
+    "form_not_ready": "The form is not ready yet: the company details or consent texts are missing.",
+    "contact_is_partner": "This person’s record already belongs to a Partner account."
   },
   "mailing": {
     "title": "Organizational mailing",
@@ -663,7 +665,8 @@
       "CONFIRMATION": "Thank-you with a confirmation link",
       "INFO": "Notice after a quick entry",
       "ACCESS": "Link to your data",
-      "CARETAKER_CHANGE": "Change of Partner to confirm"
+      "CARETAKER_CHANGE": "Change of Partner to confirm",
+      "CARETAKER_CHANGED": "Notice of the new care Partner"
     },
     "builtIn": "Draft built into the application",
     "messageLanguage": "Message language",
@@ -746,7 +749,8 @@
       "ALREADY_KNOWN": "{name}: the form was filled in, but this person is already in dMb. Their data has not changed.",
       "ALREADY_PARTNER": "{name}: the form was filled in, but this person is already a Partner in dMb.",
       "SELF_DELETED": "Somebody on your list deleted their data.",
-      "CHANGED_TO_YOU": "{name} chose you and is now on your list."
+      "CHANGED_TO_YOU": "{name} chose you and is now on your list.",
+      "HANDED_TO_YOU": "{name} was handed over to you and is on your list."
     },
     "addPerson": "Add a person",
     "quickEntry": "Quick entry",
@@ -832,5 +836,29 @@
     "errorTitle": "Something went wrong",
     "errorText": "Check your internet connection and try again.",
     "retry": "Try again"
+  },
+  "handover": {
+    "title": "Hand over to another Partner",
+    "hint": "Enter the e-mail address the Partner signs in to dMb with. After the hand-over you no longer see this record.",
+    "check": "Check",
+    "confirm": "Hand over",
+    "confirmText": "The contact will go to: {name}.",
+    "done": "Handed over. New care Partner: {name}.",
+    "formerTitle": "Formerly in my care ({count})",
+    "reassignTitle": "This Partner's contacts",
+    "reassignHint": "The account is blocked. Tick the people and choose who is to look after them.",
+    "recipient": "New care Partner",
+    "choose": "Choose",
+    "reassign": "Assign",
+    "reassigned": "Contacts assigned: {count}.",
+    "emailsTitle": "E-mails on a change of care Partner",
+    "emailsHint": "Who receives an e-mail when a Contact or Customer changes care Partner?",
+    "who": {
+      "previous": "Previous Partner",
+      "next": "New Partner",
+      "person": "Contact / Customer"
+    },
+    "save": "Save",
+    "emailsSaved": "Saved."
   }
 }

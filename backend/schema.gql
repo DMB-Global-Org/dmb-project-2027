@@ -66,6 +66,12 @@ type CaretakerChangeOffer {
   partnerName: String!
 }
 
+type CaretakerEmailsModel {
+  next: Boolean!
+  person: Boolean!
+  previous: Boolean!
+}
+
 input CompleteAccountSetupInput {
   email: String!
   password: String!
@@ -109,6 +115,7 @@ type Contact {
 type ContactCard {
   canAddEvent: Boolean!
   canDelete: Boolean!
+  canHandOver: Boolean!
   canInvite: Boolean!
   consents: [ContactConsent!]!
   contact: Contact!
@@ -187,6 +194,7 @@ input ContactInput {
 }
 
 type ContactSettings {
+  caretakerEmails: CaretakerEmailsModel!
   consentTexts: [ConsentTextModel!]!
   controller: DataControllerModel
   interests: [InterestModel!]!
@@ -199,6 +207,7 @@ type ContactsOverview {
   countries: [String!]!
   departures: [ContactDeparture!]!
   formNotices: [ContactFormNotice!]!
+  former: [FormerContact!]!
   interests: [InterestModel!]!
   ready: Boolean!
   rulesPublished: Boolean!
@@ -251,6 +260,12 @@ type EmailCodeSent {
   resendAt: DateTime!
 }
 
+type FormerContact {
+  events: [ContactDepartureEvent!]!
+  id: ID!
+  name: String!
+}
+
 input GuestFormInput {
   accepted: Boolean!
   ageConfirmed: Boolean!
@@ -267,6 +282,11 @@ input GuestFormInput {
 type GuestMode {
   form: PublicContactForm
   passkey: Boolean!
+}
+
+type HandoverPerson {
+  id: ID!
+  name: String!
 }
 
 type ImportWaitingEntry {
@@ -398,6 +418,7 @@ type Mutation {
   finishPasskeyLogin(passkey: PasskeyProofInput!): Viewer!
   forgetTrustedDevice(id: ID!): Boolean!
   forgetTrustedDevices: Boolean!
+  handOverContact(contactId: ID!, email: String!): Boolean!
   inviteContact(id: ID!, partnerCountry: String!, partnerNumber: String!): String!
   inviteWaiting(id: ID!): WaitingInvitation!
   login(email: String!, password: String!): Viewer!
@@ -406,6 +427,7 @@ type Mutation {
   openMyData(token: String!): MyData
   promoteAccount(id: ID!): AccountNode!
   publishConsentText(content: [LocalizedTextInput!]!, kind: String!): ConsentTextModel!
+  reassignContacts(accountId: ID!, contactIds: [ID!]!, recipientId: ID!): Boolean!
   regenerateRecoveryCodes(code: String, passkey: PasskeyProofInput, token: String!, totp: String): [String!]!
   register(input: RegisterInput!): Viewer!
   removeAccountFromStructure(id: ID!): Boolean!
@@ -420,6 +442,7 @@ type Mutation {
   revokeContactForm: Boolean!
   revokeInvitation(id: ID!): Invitation!
   runStructureImport(anchorId: ID!, csv: String!): StructureImport!
+  saveCaretakerEmails(next: Boolean!, person: Boolean!, previous: Boolean!): Boolean!
   saveDataController(input: DataControllerInput!): Boolean!
   saveInterest(active: Boolean!, id: ID, name: String!): InterestModel!
   saveMessageText(content: [MessageInput!]!, kind: String!): MessageText!
@@ -561,6 +584,7 @@ type Query {
   contactsOverview: ContactsOverview!
   guestLocked: Boolean!
   guestMode: GuestMode
+  handoverRecipient(contactId: ID!, email: String!): HandoverPerson!
   health: String!
   importWaiting: [ImportWaitingEntry!]!
   invitation(token: String!): InvitationPreview
@@ -574,11 +598,17 @@ type Query {
   passwordReset(token: String!): PasswordResetPreview
   previewMessageText(kind: String!, message: MessageInput!): MessagePreview!
   previewStructureImport(anchorId: ID!, csv: String!): StructureImport!
+  reassignableContacts(accountId: ID!): ReassignableContacts
   recommenderCandidates(id: ID!): [RecommenderCandidate!]!
   secondFactorSettings: SecondFactorSettings!
   structure: [StructureEntry!]!
   version: String!
   viewer: Viewer
+}
+
+type ReassignableContacts {
+  contacts: [HandoverPerson!]!
+  recipients: [HandoverPerson!]!
 }
 
 type RecommenderCandidate {

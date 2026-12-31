@@ -26,6 +26,7 @@ export type ErrorCode =
   | 'CONTACTS_NOT_READY'
   | 'CONTACT_EXISTS'
   | 'CONTACT_IS_PARTNER'
+  | 'HANDOVER_RECIPIENT'
   | 'PHONE_KNOWN'
   | 'EMAIL_LOCKED'
   // The public form behind a QR code: unknown, revoked or not ready; or its

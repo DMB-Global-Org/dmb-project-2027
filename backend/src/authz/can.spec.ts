@@ -1111,6 +1111,15 @@ describe('completeness', () => {
         contact: contactFacts(),
         isAuthor: true,
       },
+      CONTACT_HAND_OVER: {
+        action: 'CONTACT_HAND_OVER',
+        contact: contactFacts(),
+        isPartner: false,
+      },
+      CONTACT_REASSIGN: {
+        action: 'CONTACT_REASSIGN',
+        target: downlineTarget(),
+      },
     };
 
     for (const request of Object.values(everything)) {
@@ -1451,11 +1460,47 @@ describe('contacts (decisions 141, 142 and 148)', () => {
       ).toBe('not_caretaker');
     });
 
+    it('hands over a contact in their care, but not a Partner', () => {
+      const handOver = (isCaretaker: boolean, isPartner: boolean) =>
+        can(actor, {
+          action: 'CONTACT_HAND_OVER',
+          contact: contactFacts({ isCaretaker }),
+          isPartner,
+        });
+      expect(ok(handOver(true, false))).toBe(true);
+      expect(reasonOf(handOver(false, false))).toBe('not_caretaker');
+      expect(reasonOf(handOver(true, true))).toBe('contact_is_partner');
+    });
+
     it('does not manage the settings', () => {
       expect(reasonOf(can(actor, { action: 'MANAGE_CONTACT_SETTINGS' }))).toBe(
         'insufficient_role',
       );
     });
+  });
+
+  it('lets the Platinum reassign the contacts of a blocked Partner only', () => {
+    const reassign = (actor: Actor, over: Partial<TargetFacts> = {}) =>
+      can(actor, {
+        action: 'CONTACT_REASSIGN',
+        target: downlineTarget({ state: 'DEACTIVATED', ...over }),
+      });
+    for (const persona of ['PLATINUM', 'EMERALD', 'DIAMOND'] as const) {
+      expect(ok(reassign(actorOf(persona)))).toBe(true);
+      expect(reasonOf(reassign(actorOf(persona), { sameOrg: false }))).toBe(
+        'not_in_scope',
+      );
+      expect(reasonOf(reassign(actorOf(persona), { state: 'ACTIVE' }))).toBe(
+        'invalid_state',
+      );
+    }
+    for (const persona of ['GENERAL', 'SILVER', 'ADMINISTRATOR'] as const) {
+      expect(reasonOf(reassign(actorOf(persona)))).toBe('insufficient_role');
+    }
+    expect(ok(reassign(superAdmin, { sameOrg: false }))).toBe(true);
+    expect(reasonOf(reassign(superAdmin, { removed: true }))).toBe(
+      'target_removed',
+    );
   });
 
   it('gives the SuperAdministrator the history to read only', () => {

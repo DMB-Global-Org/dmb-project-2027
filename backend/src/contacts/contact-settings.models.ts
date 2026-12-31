@@ -106,7 +106,22 @@ export class InterestModel {
 }
 
 @ObjectType()
+export class CaretakerEmailsModel {
+  @Field()
+  previous!: boolean;
+
+  @Field()
+  next!: boolean;
+
+  @Field()
+  person!: boolean;
+}
+
+@ObjectType()
 export class ContactSettings {
+  @Field(() => CaretakerEmailsModel)
+  caretakerEmails!: CaretakerEmailsModel;
+
   @Field(() => DataControllerModel, { nullable: true })
   controller!: DataControllerModel | null;
 

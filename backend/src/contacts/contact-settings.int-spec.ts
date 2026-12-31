@@ -215,6 +215,7 @@ describe('contact settings (integration)', () => {
       { kind: 'INFO', version: 0 },
       { kind: 'ACCESS', version: 0 },
       { kind: 'CARETAKER_CHANGE', version: 0 },
+      { kind: 'CARETAKER_CHANGED', version: 0 },
     ]);
 
     for (const body of ['{company} {companyEmail}', `${full} {password}`]) {

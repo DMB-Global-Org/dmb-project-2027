@@ -22,6 +22,7 @@ import { useApiErrorText } from "@/lib/use-api-error";
 import { ContactForm } from "../../contact-form";
 import { AmwayRegistration } from "./amway-registration";
 import { EventsCard } from "./events-card";
+import { HandOverCard } from "./hand-over-card";
 
 /** What a person agrees to on the registration form. */
 const CONSENT_KINDS = [
@@ -150,6 +151,7 @@ export function ContactDetails({
           />
         </CardContent>
       </Card>
+      {card.canHandOver && <HandOverCard contactId={contact.id} />}
       {card.canInvite && <AmwayRegistration id={contact.id} countries={card.partnerCountries} />}
       {canDelete && (
         <div className="flex justify-end">

@@ -3,6 +3,7 @@ import type { AuditService } from '../audit/audit.service.js';
 import type { RequestMeta } from '../auth/auth.types.js';
 import { contactDepartures, contacts } from '../db/schema/index.js';
 import type { Tx } from '../db/tx-runner.js';
+import type { Move } from './caretaker-move.service.js';
 
 export interface NewPartner {
   accountId: string;
@@ -24,7 +25,7 @@ export async function linkContactToAccount(
   audit: AuditService,
   partner: NewPartner,
   meta: RequestMeta,
-): Promise<void> {
+): Promise<Move | null> {
   const free = and(isNull(contacts.accountId), isNull(contacts.anonymizedAt));
   const find = async (where: ReturnType<typeof eq>) =>
     (await tx.select().from(contacts).where(and(where, free)).for('update'))[0];
@@ -35,7 +36,7 @@ export async function linkContactToAccount(
     (partner.contactId
       ? await find(eq(contacts.id, partner.contactId))
       : undefined);
-  if (!row) return;
+  if (!row) return null;
 
   const previous = row.caretakerAccountId;
   await tx
@@ -66,4 +67,8 @@ export async function linkContactToAccount(
     after: { stage: 'PARTNER', caretakerAccountId: partner.sponsorAccountId },
     meta,
   });
+  const next = partner.sponsorAccountId;
+  return previous && previous !== next
+    ? { row, previous, next, tellPrevious: true }
+    : null;
 }

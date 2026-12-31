@@ -216,9 +216,9 @@ Ustalenia z 30–31.12.2026 (decyzje 134–147). Realizacja w dwóch etapach, be
 - Zmianę zaczyna i wykonuje wyłącznie osoba (decyzja 162): wypełnia formularz nowego Partnera i potwierdza zmianę linkiem z e-maila (ważny 30 dni). Partner niczego nie proponuje i nie może wymusić przepięcia. Nowy Partner widzi od razu tylko informację, że osoba jest już w dMb, bez nazwiska dotychczasowego opiekuna.
 - Po potwierdzeniu nowy opiekun widzi kartotekę i historię zdarzeń bez nazwisk, a poprzedni tylko imię, nazwisko i własne zdarzenia. Zgody z nowego formularza są dopisywane. Szybki wpis innego Partnera niczego nie zmienia. Wszystko jest w logu.
 - **E-maile o zmianie opiekuna** (decyzja 149): SuperAdministrator zaznacza w ustawieniu „Kto otrzymuje e-mail, gdy Kontakt lub Klient zmienia opiekuna?” dowolne z: Poprzedni Partner (domyślnie nie), Nowy Partner (domyślnie tak), Kontakt / Klient (domyślnie nie). Niezależnie od zaznaczeń osoba dostaje e-mail z linkiem potwierdzającym zmianę. Informacje w aplikacji (nowe i odziedziczone Kontakty, ślad u poprzedniego Partnera) są zawsze. Zmiany ustawienia trafiają do logu. Ustawienie obejmuje też przejście Klienta do struktury jako Partnera.
-- Opiekun może sam przekazać Kontakt innemu Partnerowi; powiadomienie dostaje nowy opiekun, nie osoba.
+- Opiekun może sam przekazać Kontakt lub Klienta innemu Partnerowi, podając jego e-mail; odbiorca musi mieć aktywne konto i zaakceptowane zasady (decyzja 163). Informację w aplikacji dostaje nowy opiekun; e-maile według ustawienia. Poprzedni opiekun ma listę „Byli pod moją opieką” z własnymi zdarzeniami.
 - Opiekun może usunąć tylko wpis niepotwierdzony. Potwierdzoną kartotekę usuwa sama osoba albo SuperAdministrator.
-- Gdy konto opiekuna jest usuwane, jego Kontakty przechodzą do jego Rekomendującego; osób nie powiadamiamy, a nowy opiekun dostaje informację, że je odziedziczył. Przy blokadzie konta zostają, a Platyna może je przepiąć.
+- Gdy konto opiekuna jest usuwane, jego Kontakty przechodzą do jego Rekomendującego; osób nie powiadamiamy, a nowy opiekun dostaje informację, że je odziedziczył. Przy blokadzie konta zostają, a Platyna może je przepiąć aktywnym Partnerom ze swojej organizacji (decyzja 163).
 
 **Kto widzi dane**
 

@@ -254,7 +254,8 @@
     "EMAIL_LOCKED": "Ta osoba potwierdziła adres e-mail, więc tylko ona może go zmienić.",
     "FORM_UNAVAILABLE": "Ten formularz nie jest dostępny.",
     "TEXTS_CHANGED": "Treści zostały właśnie zmienione. Przeczytaj je i wyślij formularz ponownie.",
-    "MESSAGE_PLACEHOLDERS": "W treści brakuje obowiązkowego pola albo jest nieznane pole w nawiasach '{}'."
+    "MESSAGE_PLACEHOLDERS": "W treści brakuje obowiązkowego pola albo jest nieznane pole w nawiasach '{}'.",
+    "HANDOVER_RECIPIENT": "Nie można przekazać na ten adres. Odbiorca musi być Partnerem z aktywnym kontem i zaakceptowanymi zasadami."
   },
   "account": {
     "back": "Struktura",
@@ -342,7 +343,8 @@
     "not_caretaker": "Tą osobą opiekuje się inny Partner.",
     "contact_confirmed": "Potwierdzoną kartotekę może usunąć tylko sama osoba albo SuperAdministrator.",
     "contact_anonymized": "Dane tej osoby zostały usunięte.",
-    "form_not_ready": "Formularz nie jest jeszcze gotowy: brakuje danych spółki albo treści zgód."
+    "form_not_ready": "Formularz nie jest jeszcze gotowy: brakuje danych spółki albo treści zgód.",
+    "contact_is_partner": "Kartoteka tej osoby jest już związana z kontem Partnera."
   },
   "mailing": {
     "title": "Mailing organizacyjny",
@@ -663,7 +665,8 @@
       "CONFIRMATION": "Podziękowanie z linkiem potwierdzającym",
       "INFO": "Informacja po szybkim wpisie",
       "ACCESS": "Link do danych",
-      "CARETAKER_CHANGE": "Zmiana opiekuna do potwierdzenia"
+      "CARETAKER_CHANGE": "Zmiana opiekuna do potwierdzenia",
+      "CARETAKER_CHANGED": "Informacja o nowym opiekunie"
     },
     "builtIn": "Projekt wbudowany w aplikację",
     "messageLanguage": "Język wiadomości",
@@ -746,7 +749,8 @@
       "ALREADY_KNOWN": "{name}: formularz wypełniony, ale ta osoba jest już w dMb. Jej dane się nie zmieniły.",
       "ALREADY_PARTNER": "{name}: formularz wypełniony, ale ta osoba jest już Partnerem w dMb.",
       "SELF_DELETED": "Jedna z osób z Twojej listy usunęła swoje dane.",
-      "CHANGED_TO_YOU": "{name}: ta osoba wybrała Ciebie i jest teraz na Twojej liście."
+      "CHANGED_TO_YOU": "{name}: ta osoba wybrała Ciebie i jest teraz na Twojej liście.",
+      "HANDED_TO_YOU": "{name}: ta osoba została Ci przekazana i jest na Twojej liście."
     },
     "addPerson": "Dodaj osobę",
     "quickEntry": "Szybki wpis",
@@ -832,5 +836,29 @@
     "errorTitle": "Nie udało się",
     "errorText": "Sprawdź połączenie z internetem i spróbuj ponownie.",
     "retry": "Spróbuj ponownie"
+  },
+  "handover": {
+    "title": "Przekaż innemu Partnerowi",
+    "hint": "Podaj e-mail, którym ta osoba loguje się do dMb. Po przekazaniu przestaniesz widzieć tę kartotekę.",
+    "check": "Sprawdź",
+    "confirm": "Przekazuję",
+    "confirmText": "Kontakt trafi do: {name}.",
+    "done": "Przekazano. Nowy opiekun: {name}.",
+    "formerTitle": "Byli pod moją opieką ({count})",
+    "reassignTitle": "Kontakty tego Partnera",
+    "reassignHint": "Konto jest zablokowane. Zaznacz osoby i wskaż, kto ma się nimi opiekować.",
+    "recipient": "Nowy opiekun",
+    "choose": "Wybierz",
+    "reassign": "Przypisz",
+    "reassigned": "Przypisano kontakty: {count}.",
+    "emailsTitle": "E-maile o zmianie opiekuna",
+    "emailsHint": "Kto otrzymuje e-mail, gdy Kontakt lub Klient zmienia opiekuna?",
+    "who": {
+      "previous": "Poprzedni Partner",
+      "next": "Nowy Partner",
+      "person": "Kontakt / Klient"
+    },
+    "save": "Zapisz",
+    "emailsSaved": "Zapisano."
   }
 }

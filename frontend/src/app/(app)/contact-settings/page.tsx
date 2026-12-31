@@ -4,6 +4,7 @@ import { CONTACT_SETTINGS_QUERY, MESSAGE_TEXTS_QUERY } from "@/lib/graphql/opera
 import { serverGql } from "@/lib/graphql/server";
 import type { ContactSettings, MessageText } from "@/lib/graphql/types";
 import { requireActiveViewer } from "@/lib/graphql/viewer";
+import { CaretakerEmails } from "./caretaker-emails";
 import { ControllerForm } from "./controller-form";
 import { Interests } from "./interests";
 import { ConsentTexts } from "./consent-texts";
@@ -37,6 +38,7 @@ export default async function ContactSettingsPage() {
       )}
       <ControllerForm controller={contactSettings.controller} />
       <ConsentTexts texts={contactSettings.consentTexts} />
+      <CaretakerEmails value={contactSettings.caretakerEmails} />
       <MessageTexts texts={messageTexts} />
       <Interests interests={contactSettings.interests} />
     </div>

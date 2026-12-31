@@ -254,7 +254,8 @@
     "EMAIL_LOCKED": "Diese Person hat die E-Mail-Adresse bestätigt, deshalb kann nur sie selbst sie ändern.",
     "FORM_UNAVAILABLE": "Dieses Formular ist nicht verfügbar.",
     "TEXTS_CHANGED": "Die Texte wurden gerade geändert. Lies sie und sende das Formular erneut.",
-    "MESSAGE_PLACEHOLDERS": "Im Text fehlt ein erforderlicher Platzhalter oder es gibt einen unbekannten in '{}'."
+    "MESSAGE_PLACEHOLDERS": "Im Text fehlt ein erforderlicher Platzhalter oder es gibt einen unbekannten in '{}'.",
+    "HANDOVER_RECIPIENT": "An diese Adresse kann nicht übergeben werden. Die empfangende Person muss Partner mit aktivem Konto und akzeptierten Regeln sein."
   },
   "account": {
     "back": "Struktur",
@@ -342,7 +343,8 @@
     "not_caretaker": "Diese Person wird von einem anderen Partner betreut.",
     "contact_confirmed": "Eine bestätigte Karteikarte können nur die Person selbst oder der SuperAdministrator löschen.",
     "contact_anonymized": "Die Daten dieser Person wurden gelöscht.",
-    "form_not_ready": "Das Formular ist noch nicht bereit: Angaben zur Gesellschaft oder Einwilligungstexte fehlen."
+    "form_not_ready": "Das Formular ist noch nicht bereit: Angaben zur Gesellschaft oder Einwilligungstexte fehlen.",
+    "contact_is_partner": "Die Karteikarte dieser Person gehört bereits zu einem Partnerkonto."
   },
   "mailing": {
     "title": "Organisations-Mailing",
@@ -663,7 +665,8 @@
       "CONFIRMATION": "Dank mit Bestätigungslink",
       "INFO": "Hinweis nach dem Schnelleintrag",
       "ACCESS": "Link zu den Daten",
-      "CARETAKER_CHANGE": "Betreuerwechsel zur Bestätigung"
+      "CARETAKER_CHANGE": "Betreuerwechsel zur Bestätigung",
+      "CARETAKER_CHANGED": "Information über die neue Betreuung"
     },
     "builtIn": "In der Anwendung enthaltener Entwurf",
     "messageLanguage": "Sprache der Nachricht",
@@ -746,7 +749,8 @@
       "ALREADY_KNOWN": "{name}: Formular ausgefüllt, aber diese Person ist bereits in dMb. Ihre Daten wurden nicht geändert.",
       "ALREADY_PARTNER": "{name}: Formular ausgefüllt, aber diese Person ist bereits Partner in dMb.",
       "SELF_DELETED": "Eine Person aus Ihrer Liste hat ihre Daten gelöscht.",
-      "CHANGED_TO_YOU": "{name} hat dich gewählt und steht jetzt auf deiner Liste."
+      "CHANGED_TO_YOU": "{name} hat dich gewählt und steht jetzt auf deiner Liste.",
+      "HANDED_TO_YOU": "{name} wurde an dich übergeben und steht auf deiner Liste."
     },
     "addPerson": "Person hinzufügen",
     "quickEntry": "Schnelleintrag",
@@ -832,5 +836,29 @@
     "errorTitle": "Das hat nicht geklappt",
     "errorText": "Prüfe die Internetverbindung und versuche es erneut.",
     "retry": "Erneut versuchen"
+  },
+  "handover": {
+    "title": "An einen anderen Partner übergeben",
+    "hint": "Gib die E-Mail-Adresse an, mit der sich die Person bei dMb anmeldet. Nach der Übergabe siehst du diese Karteikarte nicht mehr.",
+    "check": "Prüfen",
+    "confirm": "Übergeben",
+    "confirmText": "Der Kontakt geht an: {name}.",
+    "done": "Übergeben. Neue Betreuung: {name}.",
+    "formerTitle": "Früher von mir betreut ({count})",
+    "reassignTitle": "Kontakte dieses Partners",
+    "reassignHint": "Das Konto ist gesperrt. Wähle Personen aus und lege fest, wer sie betreut.",
+    "recipient": "Neue Betreuung",
+    "choose": "Auswählen",
+    "reassign": "Zuordnen",
+    "reassigned": "Zugeordnete Kontakte: {count}.",
+    "emailsTitle": "E-Mails beim Betreuerwechsel",
+    "emailsHint": "Wer erhält eine E-Mail, wenn ein Kontakt oder Kunde den Betreuer wechselt?",
+    "who": {
+      "previous": "Bisheriger Partner",
+      "next": "Neuer Partner",
+      "person": "Kontakt / Kunde"
+    },
+    "save": "Speichern",
+    "emailsSaved": "Gespeichert."
   }
 }

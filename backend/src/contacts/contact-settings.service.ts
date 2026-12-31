@@ -45,6 +45,14 @@ const toInterest = (row: typeof interests.$inferSelect): InterestModel => ({
   active: row.deactivatedAt === null,
 });
 
+const CARETAKER_EMAILS_KEY = 'caretaker_emails';
+
+export interface CaretakerEmails {
+  previous: boolean;
+  next: boolean;
+  person: boolean;
+}
+
 @Injectable()
 export class ContactSettingsService {
   constructor(
@@ -71,6 +79,7 @@ export class ContactSettingsService {
       .orderBy(asc(interests.position), asc(interests.name));
     return {
       controller,
+      caretakerEmails: await this.caretakerEmails(this.db),
       consentTexts: texts,
       interests: rows.map(toInterest),
       missing: [
@@ -87,6 +96,52 @@ export class ContactSettingsService {
       .from(consentTexts)
       .orderBy(consentTexts.kind, desc(consentTexts.version));
     return rows.map(toText);
+  }
+
+  /** Who gets an e-mail when a person's care Partner changes (decision 149). */
+  async caretakerEmails(executor: Database | Tx): Promise<CaretakerEmails> {
+    const [row] = await executor
+      .select({ value: appSettings.value })
+      .from(appSettings)
+      .where(eq(appSettings.key, CARETAKER_EMAILS_KEY));
+    return row
+      ? (row.value as CaretakerEmails)
+      : { previous: false, next: true, person: false };
+  }
+
+  async saveCaretakerEmails(
+    auth: AuthContext,
+    value: CaretakerEmails,
+    meta: RequestMeta,
+  ): Promise<void> {
+    this.assertMayManage(auth);
+    await this.tx.run(async (tx) => {
+      const before = await this.caretakerEmails(tx);
+      await tx
+        .insert(appSettings)
+        .values({
+          key: CARETAKER_EMAILS_KEY,
+          value,
+          updatedByAccountId: auth.accountId,
+        })
+        .onConflictDoUpdate({
+          target: appSettings.key,
+          set: {
+            value,
+            updatedByAccountId: auth.accountId,
+            updatedAt: new Date(),
+          },
+        });
+      await this.audit.record(tx, {
+        actorAccountId: auth.accountId,
+        action: 'settings.caretaker_emails.update',
+        objectType: 'app_setting',
+        objectId: CARETAKER_EMAILS_KEY,
+        before,
+        after: value,
+        meta,
+      });
+    });
   }
 
   async controller(executor: Database | Tx): Promise<DataController | null> {
