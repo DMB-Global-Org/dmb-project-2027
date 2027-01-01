@@ -8,6 +8,7 @@ import { AccountsModule } from './accounts/accounts.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { MessagesModule } from './messages/messages.module.js';
 import { ContactsModule } from './contacts/contacts.module.js';
 import { GuestModule } from './guest/guest.module.js';
 import type { GqlContext } from './auth/auth.types.js';
@@ -40,6 +41,7 @@ import { PasswordResetModule } from './password-reset/password-reset.module.js';
     AccountsModule,
     MailingModule,
     ContactsModule,
+    MessagesModule,
     GuestModule,
     HealthModule,
   ],

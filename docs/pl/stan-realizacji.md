@@ -58,7 +58,7 @@ Sprawdzone testami (473 jednostkowe, 398 integracyjnych), lintem i buildem. **Ni
 
 Przed wdrożeniem: przegląd treści zgód i wiadomości przez prawnika, decyzja właściciela o rozpoczęciu wysyłek, kroki z `docs/pl/wdrozenie.md`.
 
-Etap 2 (w toku; od 01.01.2027): zrobione, jeszcze niewdrożone: historia zdarzeń BOM, POM i QMRA ze „zgodą na test” (decyzje 160–161), zmiana opiekuna potwierdzana przez osobę (decyzja 162), przekazanie Kontaktu, przepięcie przez Platynę i e-maile o zmianie (decyzje 149 i 163). Zostało: edycja dotychczasowych wiadomości, anonimizacja po 3 latach.
+Etap 2 (w toku; od 01.01.2027): zrobione, jeszcze niewdrożone: historia zdarzeń BOM, POM i QMRA ze „zgodą na test” (decyzje 160–161), zmiana opiekuna potwierdzana przez osobę (decyzja 162), przekazanie Kontaktu, przepięcie przez Platynę i e-maile o zmianie (decyzje 149 i 163) oraz edycja wszystkich wiadomości na ekranie „Wiadomości” (decyzje 146 i 164). Zostało: anonimizacja po 3 latach.
 
 ## Wycięte lub odroczone
 

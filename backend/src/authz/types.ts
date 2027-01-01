@@ -98,7 +98,8 @@ export type Action =
   | 'CONTACT_EVENT_CHANGE'
   | 'CONTACT_HAND_OVER'
   | 'CONTACT_REASSIGN'
-  | 'MANAGE_CONTACT_SETTINGS';
+  | 'MANAGE_CONTACT_SETTINGS'
+  | 'MANAGE_MESSAGES';
 
 export type Request =
   | { action: 'INVITE'; recommender: InviteRecommenderFacts }
@@ -151,6 +152,8 @@ export type Request =
   | { action: 'CONTACT_REASSIGN'; target: TargetFacts }
   // Data controller, consent texts, catalog of interests.
   | { action: 'MANAGE_CONTACT_SETTINGS' }
+  // The wording of every e-mail of the application (decision 146).
+  | { action: 'MANAGE_MESSAGES' }
   | { action: 'VIEW_STRUCTURE' }
   // The actor is the account that created the invitation.
   | { action: 'REVOKE_INVITATION'; isInviter: boolean }

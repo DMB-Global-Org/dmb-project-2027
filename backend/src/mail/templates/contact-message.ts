@@ -1,4 +1,4 @@
-import { escapeHtml } from './invitation.js';
+import { escapeHtml } from './html.js';
 
 export interface ContactMessageMailPayload {
   /** The wording in the recipient's language, with {placeholders}. */

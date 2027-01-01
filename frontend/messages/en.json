@@ -52,7 +52,8 @@
     "upline": "Sponsorship upline",
     "security": "Security",
     "contactSettings": "Contact settings",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "messages": "Messages"
   },
   "roles": {
     "GENERAL": "none",
@@ -658,24 +659,7 @@
       "pl": "Polish",
       "de": "German",
       "en": "English"
-    },
-    "messagesTitle": "E-mail messages",
-    "messagesHint": "Subject and text in three languages. Separate paragraphs with an empty line.",
-    "messageKinds": {
-      "CONFIRMATION": "Thank-you with a confirmation link",
-      "INFO": "Notice after a quick entry",
-      "ACCESS": "Link to your data",
-      "CARETAKER_CHANGE": "Change of Partner to confirm",
-      "CARETAKER_CHANGED": "Notice of the new care Partner"
-    },
-    "builtIn": "Draft built into the application",
-    "messageLanguage": "Message language",
-    "subject": "Subject",
-    "body": "Text",
-    "placeholders": "Placeholders: {all}. Required in the text: {required}.",
-    "preview": "Preview",
-    "sendTest": "Send a test to me",
-    "testSent": "The test message is queued for your address. Its link does not work."
+    }
   },
   "contacts": {
     "consentStates": {
@@ -860,5 +844,65 @@
     },
     "save": "Save",
     "emailsSaved": "Saved."
+  },
+  "messages": {
+    "version": "Version {version} of {date}",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "builtIn": "Draft built into the application",
+    "messageLanguage": "Message language",
+    "subject": "Subject",
+    "body": "Text",
+    "placeholders": "Placeholders: {all}. Required in the text: {required}.",
+    "preview": "Preview",
+    "sendTest": "Send a test to me",
+    "testSent": "The test message is queued for your address. Its link does not work.",
+    "save": "Save",
+    "saved": "Saved.",
+    "locales": {
+      "pl": "Polish",
+      "de": "German",
+      "en": "English"
+    },
+    "title": "Messages",
+    "hint": "Subject and text of the e-mails in three languages. Separate paragraphs with an empty line. A line \"Label: '{link}'\" becomes a clickable label in the e-mail. In messages about passwords and codes the application adds the warning.",
+    "restore": "Restore the built-in text",
+    "restoreConfirm": "Restore for sure",
+    "groups": {
+      "accounts": "Account and invitations",
+      "security": "Security",
+      "structure": "Structure",
+      "contacts": "Contacts and customers"
+    },
+    "kinds": {
+      "INVITATION_PARTNER": "Partner invitation",
+      "INVITATION_PLATINUM": "Platinum invitation",
+      "ACCOUNT_SETUP": "Setting the password of an imported account",
+      "PROFILE_COMPLETED": "Profile completed",
+      "PROMOTED": "Promotion to Platinum",
+      "PASSWORD_RESET": "New password (link)",
+      "PASSWORD_CHANGED": "Password changed",
+      "EMAIL_VERIFICATION": "E-mail verification code",
+      "SECOND_FACTOR_CODE": "Sign-in code",
+      "SECOND_FACTOR_ENABLED": "Two-factor authentication turned on",
+      "SECOND_FACTOR_DISABLED": "Two-factor authentication turned off",
+      "SECOND_FACTOR_RESET": "Two-factor authentication reset",
+      "SECOND_FACTOR_TOTP_ADDED": "Authenticator app added",
+      "SECOND_FACTOR_TOTP_REMOVED": "Authenticator app removed",
+      "SECOND_FACTOR_PASSKEY_ADDED": "Passkey added",
+      "SECOND_FACTOR_PASSKEY_REMOVED": "Passkey removed",
+      "SECOND_FACTOR_EMAIL_CODE_OFF": "E-mail code turned off",
+      "SECOND_FACTOR_EMAIL_CODE_ON": "E-mail code turned on",
+      "RECOMMENDER_MOVED": "New sponsor: to the person moved",
+      "RECOMMENDER_NEW": "New sponsor: to the new sponsor",
+      "RECOMMENDER_PREVIOUS": "New sponsor: to the previous sponsor",
+      "CARETAKER_NEW": "New contact: to the new care Partner",
+      "CARETAKER_PREVIOUS": "Change of care Partner: to the previous one",
+      "CONFIRMATION": "Thank-you with a confirmation link",
+      "INFO": "Notice after a quick entry",
+      "ACCESS": "Link to your data",
+      "CARETAKER_CHANGE": "Change of Partner to confirm",
+      "CARETAKER_CHANGED": "Notice of the new care Partner"
+    }
   }
 }

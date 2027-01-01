@@ -6,62 +6,74 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { gql } from "@/lib/graphql/client";
 import {
   PREVIEW_MESSAGE_QUERY,
+  RESET_MESSAGE_MUTATION,
   SAVE_MESSAGE_MUTATION,
   SEND_TEST_MESSAGE_MUTATION,
 } from "@/lib/graphql/operations";
 import type { MessagePreview, MessageText } from "@/lib/graphql/types";
 import { errorField, useApiErrorText } from "@/lib/use-api-error";
 
+/** The groups of the list; a kind not named here lands in the last one. */
+const GROUPS: { id: string; matches: RegExp }[] = [
+  { id: "accounts", matches: /^(INVITATION_|ACCOUNT_SETUP|PROFILE_COMPLETED|PROMOTED)/ },
+  { id: "security", matches: /^(PASSWORD_|EMAIL_VERIFICATION|SECOND_FACTOR_)/ },
+  { id: "structure", matches: /^(RECOMMENDER_|CARETAKER_NEW|CARETAKER_PREVIOUS)/ },
+  { id: "contacts", matches: /./ },
+];
+
+const groupOf = (kind: string) => GROUPS.find((group) => group.matches.test(kind))!.id;
+
 export function MessageTexts({ texts }: { texts: MessageText[] }) {
-  const t = useTranslations("contactSettings");
+  const t = useTranslations("messages");
   const format = useFormatter();
   const [editing, setEditing] = useState<string | null>(null);
 
-  return (
-    <Card>
+  return GROUPS.map(({ id }) => (
+    <Card key={id}>
       <CardHeader>
-        <CardTitle>{t("messagesTitle")}</CardTitle>
-        <CardDescription>{t("messagesHint")}</CardDescription>
+        <CardTitle>{t(`groups.${id}`)}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col divide-y">
-        {texts.map((text) => (
-          <div key={text.kind} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-sm font-medium">{t(`messageKinds.${text.kind}`)}</p>
-                <p className="text-xs text-muted-foreground">
-                  {text.createdAt
-                    ? t("version", {
-                        version: text.version,
-                        date: format.dateTime(new Date(text.createdAt), { dateStyle: "medium" }),
-                      })
-                    : t("builtIn")}
-                </p>
+        {texts
+          .filter((text) => groupOf(text.kind) === id)
+          .map((text) => (
+            <div key={text.kind} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">{t(`kinds.${text.kind}`)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {text.createdAt
+                      ? t("version", {
+                          version: text.version,
+                          date: format.dateTime(new Date(text.createdAt), { dateStyle: "medium" }),
+                        })
+                      : t("builtIn")}
+                  </p>
+                </div>
+                {editing !== text.kind && (
+                  <Button variant="outline" onClick={() => setEditing(text.kind)}>
+                    {t("edit")}
+                  </Button>
+                )}
               </div>
-              {editing !== text.kind && (
-                <Button variant="outline" onClick={() => setEditing(text.kind)}>
-                  {t("edit")}
-                </Button>
+              {editing === text.kind && (
+                <MessageForm text={text} onClose={() => setEditing(null)} />
               )}
             </div>
-            {editing === text.kind && (
-              <MessageForm text={text} onClose={() => setEditing(null)} />
-            )}
-          </div>
-        ))}
+          ))}
       </CardContent>
     </Card>
-  );
+  ));
 }
 
 function MessageForm({ text, onClose }: { text: MessageText; onClose: () => void }) {
-  const t = useTranslations("contactSettings");
+  const t = useTranslations("messages");
   const errorText = useApiErrorText();
   const router = useRouter();
   const own = useLocale();
@@ -72,6 +84,7 @@ function MessageForm({ text, onClose }: { text: MessageText; onClose: () => void
   const [preview, setPreview] = useState<MessagePreview | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const current = content.find((c) => c.locale === locale)!;
 
   const change = (field: "subject" | "body", value: string) => {
@@ -188,6 +201,25 @@ function MessageForm({ text, onClose }: { text: MessageText; onClose: () => void
         >
           {t("sendTest")}
         </Button>
+        {text.version > 0 && (
+          <Button
+            variant="outline"
+            disabled={busy}
+            // The second press restores.
+            onClick={() =>
+              restoring
+                ? void run(async () => {
+                    await gql(RESET_MESSAGE_MUTATION, { kind: text.kind });
+                    toast.success(t("saved"));
+                    router.refresh();
+                    onClose();
+                  })
+                : setRestoring(true)
+            }
+          >
+            {t(restoring ? "restoreConfirm" : "restore")}
+          </Button>
+        )}
         <Button variant="outline" onClick={onClose}>
           {t("cancel")}
         </Button>

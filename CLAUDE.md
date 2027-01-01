@@ -9,7 +9,7 @@ Właściciel produktu: Marek Kustosz. Rozmawiamy po polsku.
 ## Gdzie są wymagania
 
 - `docs/pl/specyfikacja.md`: obowiązująca specyfikacja (role, uprawnienia, konta, Kontakty, mailing, model danych, RODO). Czytaj ją przed każdą większą zmianą.
-- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–163 (które są zastąpione i dlaczego).
+- `docs/pl/ustalenia-i-kontekst.md`: dziennik decyzji 1–164 (które są zastąpione i dlaczego).
 - `docs/pl/funkcjonalnosci-2026-10-30.md`: zakres na termin **30.11.2026** (wersja DE Marka: `docs/de/funkcjonalnosci-2026-10-30-de.md`).
 - `docs/pl/stan-realizacji.md`: co jest zrobione, wycięte i zostało do 30.11. `docs/pl/wdrozenie.md`: środowiska, adresy, zmienne, procedura wdrożenia, test dymny, znane pułapki.
 - Nie zgaduj reguł biznesowych. Gdy specyfikacja milczy albo jest niejasna, zapytaj i zaproponuj dopisanie decyzji do `docs/pl/`.
@@ -21,7 +21,7 @@ Właściciel produktu: Marek Kustosz. Rozmawiamy po polsku.
 
 Monorepo pnpm + Turborepo (`pnpm-workspace.yaml`: `frontend`, `backend`), Node >= 24.
 
-- `backend/`: NestJS 12, GraphQL (Apollo, code-first, schemat zapisywany do `backend/schema.gql`), Drizzle ORM + `postgres` (postgres.js), walidacja env przez zod (`src/config/env.ts`), testy Vitest, lint oxlint. Moduły w `src/`: `auth` (logowanie, sesje, guard), `mfa` (weryfikacja dwuskładnikowa: kod e-mail, klucze dostępu i TOTP, decyzje 124, 126 i 127), `password-reset` (decyzja 125), `authz` (`can()`), `accounts` (administrowanie kontami, promocja), `invitations` (zaproszenia i rejestracja), `structure` (`RelationLoader`: fakty o drzewie), `org` (schematy organizacji), `audit` (log systemowy), `mail` (skrzynka nadawcza, adapter, szablony), `mailing` (mailing organizacyjny), `db`, `config`.
+- `backend/`: NestJS 12, GraphQL (Apollo, code-first, schemat zapisywany do `backend/schema.gql`), Drizzle ORM + `postgres` (postgres.js), walidacja env przez zod (`src/config/env.ts`), testy Vitest, lint oxlint. Moduły w `src/`: `auth` (logowanie, sesje, guard), `mfa` (weryfikacja dwuskładnikowa: kod e-mail, klucze dostępu i TOTP, decyzje 124, 126 i 127), `password-reset` (decyzja 125), `authz` (`can()`), `accounts` (administrowanie kontami, promocja), `invitations` (zaproszenia i rejestracja), `structure` (`RelationLoader`: fakty o drzewie), `org` (schematy organizacji), `audit` (log systemowy), `mail` (skrzynka nadawcza, adapter, szablony), `mailing` (mailing organizacyjny), `messages` (edycja treści e-maili, decyzja 146), `db`, `config`.
 - `frontend/`: Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui (Base UI), next-intl, @tanstack/react-query, next-themes, zod. Przed pisaniem kodu Next.js przeczytaj `frontend/AGENTS.md`. Układ: `src/app/(public)` (logowanie, rejestracja z linku) i `src/app/(app)` (po zalogowaniu), `messages/{pl,de,en}.json`, `src/lib/graphql` (`gql` z przeglądarki przez `/api/graphql`, `serverGql` z Server Components z przekazaniem ciasteczek).
 - Baza: Supabase Postgres. Tabele aplikacji w schemacie `app` (`backend/src/db/schema/app.schema.ts`); nigdy nie zmieniaj schematów Supabase (`auth`, `storage` itd.).
 - Uwierzytelnianie: własne, w backendzie (nie Supabase Auth; decyzja 63). E-mail: MailerSend (decyzja 67) przez skrzynkę nadawczą `app.notifications` (decyzja 83); wiadomości zawsze kolejkuj w transakcji operacji (`OutboxService.enqueue(tx, ...)`), nie wysyłaj bezpośrednio.

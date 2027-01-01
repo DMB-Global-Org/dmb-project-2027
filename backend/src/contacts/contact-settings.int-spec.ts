@@ -199,6 +199,35 @@ describe('contact settings (integration)', () => {
     await testDb.db.delete(interests).where(eq(interests.id, added.id));
   });
 
+  it('queues a test of a system message and goes back to the built-in text', async () => {
+    const SEND = `mutation ($kind: String!, $message: MessageInput!) {
+      sendTestMessage(kind: $kind, message: $message) }`;
+    const SAVE = `mutation ($kind: String!, $content: [MessageInput!]!) {
+      saveMessageText(kind: $kind, content: $content) { version } }`;
+    const RESET = `mutation ($kind: String!) { resetMessageText(kind: $kind) {
+      version content { locale subject } } }`;
+    const content = ['pl', 'de', 'en'].map((locale) => ({
+      locale,
+      subject: 'Mine',
+      body: 'Go: {link}',
+    }));
+    const kind = 'PROMOTED';
+    expect(
+      errorOf(
+        await gql(admin, SAVE, {
+          kind,
+          content: content.map((c) => ({ ...c, body: 'no link' })),
+        }),
+      ),
+    ).toMatchObject({ code: 'MESSAGE_PLACEHOLDERS' });
+    await gql(admin, SAVE, { kind, content });
+    const sent = await gql(admin, SEND, { kind, message: content[0] });
+    expect(sent.errors).toBeUndefined();
+    const reset = (await gql(admin, RESET, { kind })).data!.resetMessageText;
+    expect(reset.version).toBe(2);
+    expect(reset.content[0].subject).toContain('Platyną');
+  });
+
   it('rewords the e-mails, keeping the link and who holds the data', async () => {
     const message = (locale: string, body: string) => ({
       locale,
@@ -210,7 +239,9 @@ describe('contact settings (integration)', () => {
       ['pl', 'de', 'en'].map((l) => message(l, body));
 
     const before = (await gql(admin, MESSAGES)).data!.messageTexts;
-    expect(before).toMatchObject([
+    // The system messages come first, then those to contacts.
+    expect(before).toHaveLength(28);
+    expect(before.slice(-5)).toMatchObject([
       { kind: 'CONFIRMATION', version: 0 },
       { kind: 'INFO', version: 0 },
       { kind: 'ACCESS', version: 0 },

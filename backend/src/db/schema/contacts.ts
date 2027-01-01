@@ -315,6 +315,35 @@ export const MESSAGE_KINDS = [
 ] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
+/** The messages to accounts; one kind per wording (decision 146). */
+export const SYSTEM_MESSAGE_KINDS = [
+  'INVITATION_PARTNER',
+  'INVITATION_PLATINUM',
+  'ACCOUNT_SETUP',
+  'PASSWORD_RESET',
+  'PASSWORD_CHANGED',
+  'EMAIL_VERIFICATION',
+  'SECOND_FACTOR_CODE',
+  'SECOND_FACTOR_ENABLED',
+  'SECOND_FACTOR_DISABLED',
+  'SECOND_FACTOR_RESET',
+  'SECOND_FACTOR_TOTP_ADDED',
+  'SECOND_FACTOR_TOTP_REMOVED',
+  'SECOND_FACTOR_PASSKEY_ADDED',
+  'SECOND_FACTOR_PASSKEY_REMOVED',
+  'SECOND_FACTOR_EMAIL_CODE_OFF',
+  'SECOND_FACTOR_EMAIL_CODE_ON',
+  'PROFILE_COMPLETED',
+  'PROMOTED',
+  'RECOMMENDER_MOVED',
+  'RECOMMENDER_NEW',
+  'RECOMMENDER_PREVIOUS',
+  'CARETAKER_NEW',
+  'CARETAKER_PREVIOUS',
+] as const;
+export type SystemMessageKind = (typeof SYSTEM_MESSAGE_KINDS)[number];
+export type AnyMessageKind = MessageKind | SystemMessageKind;
+
 export interface MessageContent {
   subject: string;
   body: string;
@@ -328,7 +357,7 @@ export const messageTexts = appSchema.table(
   'message_texts',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    kind: text('kind').$type<MessageKind>().notNull(),
+    kind: text('kind').$type<AnyMessageKind>().notNull(),
     version: integer('version').notNull(),
     content: jsonb('content').$type<Record<string, MessageContent>>().notNull(),
     createdByAccountId: uuid('created_by_account_id').references(
@@ -340,7 +369,9 @@ export const messageTexts = appSchema.table(
     unique('message_texts_kind_version_key').on(t.kind, t.version),
     check(
       'message_texts_kind',
-      sql`${t.kind} in ('CONFIRMATION', 'INFO', 'ACCESS', 'CARETAKER_CHANGE', 'CARETAKER_CHANGED')`,
+      sql.raw(
+        `"kind" in ('CONFIRMATION', 'INFO', 'ACCESS', 'CARETAKER_CHANGE', 'CARETAKER_CHANGED', 'INVITATION_PARTNER', 'INVITATION_PLATINUM', 'ACCOUNT_SETUP', 'PASSWORD_RESET', 'PASSWORD_CHANGED', 'EMAIL_VERIFICATION', 'SECOND_FACTOR_CODE', 'SECOND_FACTOR_ENABLED', 'SECOND_FACTOR_DISABLED', 'SECOND_FACTOR_RESET', 'SECOND_FACTOR_TOTP_ADDED', 'SECOND_FACTOR_TOTP_REMOVED', 'SECOND_FACTOR_PASSKEY_ADDED', 'SECOND_FACTOR_PASSKEY_REMOVED', 'SECOND_FACTOR_EMAIL_CODE_OFF', 'SECOND_FACTOR_EMAIL_CODE_ON', 'PROFILE_COMPLETED', 'PROMOTED', 'RECOMMENDER_MOVED', 'RECOMMENDER_NEW', 'RECOMMENDER_PREVIOUS', 'CARETAKER_NEW', 'CARETAKER_PREVIOUS')`,
+      ),
     ),
   ],
 );

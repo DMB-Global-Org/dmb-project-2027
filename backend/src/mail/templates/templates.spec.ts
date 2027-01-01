@@ -362,3 +362,41 @@ describe('contact e-mail', () => {
     expect(mail.html).not.toContain('<b>');
   });
 });
+
+describe('an edited wording (decision 146)', () => {
+  const wording = {
+    subject: 'Code {code}',
+    body: 'Hi,\n\n{code}\n\nOpen here: {link} {name}\nFrom {name}',
+  };
+
+  it('replaces the text and keeps the warning under it', () => {
+    const mail = renderMail(
+      'emailVerification',
+      { code: '048213', validMinutes: 15 },
+      'en',
+      'a@b.pl',
+      { subject: 'Code {code}', body: 'Mine:\n\n{code}' },
+    );
+    expect(mail.subject).toBe('Code 048213');
+    expect(mail.text).toContain('Mine:\n\n048 213\n\nIf you did not ask');
+    expect(mail.html).toContain('letter-spacing:4px">048 213</p>');
+  });
+
+  it('never turns what a name contains into a link of its own', () => {
+    const mail = renderMail(
+      'accountSetup',
+      {
+        url: 'https://app/setup/t',
+        expiresAt: '2027-01-08T10:00:00Z',
+        senderName: '<b>{link}</b>',
+      },
+      'en',
+      'a@b.pl',
+      { ...wording, body: 'From {name}\nSet password: {link}' },
+    );
+    expect(mail.html).toContain('From &lt;b&gt;{link}&lt;/b&gt;');
+    expect(mail.html).toContain(
+      '<a href="https://app/setup/t">Set password</a>',
+    );
+  });
+});

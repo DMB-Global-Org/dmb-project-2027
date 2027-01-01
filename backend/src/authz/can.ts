@@ -124,6 +124,7 @@ export function can(actor: Actor, request: Request): Decision {
     case 'CONTACT_REASSIGN':
       return canReassignContacts(actor, request.target);
     case 'MANAGE_CONTACT_SETTINGS':
+    case 'MANAGE_MESSAGES':
       return isSuperAdmin(actor) ? ALLOW : deny('insufficient_role');
   }
 }

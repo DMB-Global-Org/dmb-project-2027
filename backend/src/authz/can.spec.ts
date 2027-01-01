@@ -1102,6 +1102,7 @@ describe('completeness', () => {
       CONTACT_UPDATE: { action: 'CONTACT_UPDATE', contact: contactFacts() },
       CONTACT_DELETE: { action: 'CONTACT_DELETE', contact: contactFacts() },
       MANAGE_CONTACT_SETTINGS: { action: 'MANAGE_CONTACT_SETTINGS' },
+      MANAGE_MESSAGES: { action: 'MANAGE_MESSAGES' },
       CONTACT_EVENT_ADD: {
         action: 'CONTACT_EVENT_ADD',
         contact: contactFacts(),
@@ -1501,6 +1502,14 @@ describe('contacts (decisions 141, 142 and 148)', () => {
     expect(reasonOf(reassign(superAdmin, { removed: true }))).toBe(
       'target_removed',
     );
+  });
+
+  it('leaves the wording of e-mails to the SuperAdministrator', () => {
+    const manage = (actor: Actor) => can(actor, { action: 'MANAGE_MESSAGES' });
+    expect(ok(manage(superAdmin))).toBe(true);
+    for (const persona of PARTNERS) {
+      expect(reasonOf(manage(actorOf(persona)))).toBe('insufficient_role');
+    }
   });
 
   it('gives the SuperAdministrator the history to read only', () => {

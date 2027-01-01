@@ -52,7 +52,8 @@
     "upline": "Górna linia rekomendacji",
     "security": "Bezpieczeństwo",
     "contactSettings": "Ustawienia kontaktów",
-    "contacts": "Kontakty"
+    "contacts": "Kontakty",
+    "messages": "Wiadomości"
   },
   "roles": {
     "GENERAL": "brak",
@@ -658,24 +659,7 @@
       "pl": "Polski",
       "de": "Niemiecki",
       "en": "Angielski"
-    },
-    "messagesTitle": "Wiadomości e-mail",
-    "messagesHint": "Temat i treść w trzech językach. Akapity oddziel pustym wierszem.",
-    "messageKinds": {
-      "CONFIRMATION": "Podziękowanie z linkiem potwierdzającym",
-      "INFO": "Informacja po szybkim wpisie",
-      "ACCESS": "Link do danych",
-      "CARETAKER_CHANGE": "Zmiana opiekuna do potwierdzenia",
-      "CARETAKER_CHANGED": "Informacja o nowym opiekunie"
-    },
-    "builtIn": "Projekt wbudowany w aplikację",
-    "messageLanguage": "Język wiadomości",
-    "subject": "Temat",
-    "body": "Treść",
-    "placeholders": "Pola do wstawienia: {all}. Obowiązkowe w treści: {required}.",
-    "preview": "Podgląd",
-    "sendTest": "Wyślij próbną do mnie",
-    "testSent": "Wiadomość próbna czeka na wysłanie na Twój adres. Link w niej nie działa."
+    }
   },
   "contacts": {
     "consentStates": {
@@ -860,5 +844,65 @@
     },
     "save": "Zapisz",
     "emailsSaved": "Zapisano."
+  },
+  "messages": {
+    "version": "Wersja {version} z {date}",
+    "edit": "Edytuj",
+    "cancel": "Anuluj",
+    "builtIn": "Projekt wbudowany w aplikację",
+    "messageLanguage": "Język wiadomości",
+    "subject": "Temat",
+    "body": "Treść",
+    "placeholders": "Pola do wstawienia: {all}. Obowiązkowe w treści: {required}.",
+    "preview": "Podgląd",
+    "sendTest": "Wyślij próbną do mnie",
+    "testSent": "Wiadomość próbna czeka na wysłanie na Twój adres. Link w niej nie działa.",
+    "save": "Zapisz",
+    "saved": "Zapisano.",
+    "locales": {
+      "pl": "Polski",
+      "de": "Niemiecki",
+      "en": "Angielski"
+    },
+    "title": "Wiadomości",
+    "hint": "Temat i treść e-maili w trzech językach. Akapity oddziel pustym wierszem. Linia „Napis: '{link}'” będzie w e-mailu klikalnym napisem. W wiadomościach o haśle i kodach ostrzeżenie dokłada aplikacja.",
+    "restore": "Przywróć tekst wbudowany",
+    "restoreConfirm": "Na pewno przywrócić",
+    "groups": {
+      "accounts": "Konto i zaproszenia",
+      "security": "Bezpieczeństwo",
+      "structure": "Struktura",
+      "contacts": "Kontakty i Klienci"
+    },
+    "kinds": {
+      "INVITATION_PARTNER": "Zaproszenie Partnera",
+      "INVITATION_PLATINUM": "Zaproszenie Platyny",
+      "ACCOUNT_SETUP": "Ustawienie hasła do zaimportowanego konta",
+      "PROFILE_COMPLETED": "Profil uzupełniony",
+      "PROMOTED": "Awans na Platynę",
+      "PASSWORD_RESET": "Nowe hasło (link)",
+      "PASSWORD_CHANGED": "Hasło zmienione",
+      "EMAIL_VERIFICATION": "Kod weryfikacyjny adresu e-mail",
+      "SECOND_FACTOR_CODE": "Kod logowania",
+      "SECOND_FACTOR_ENABLED": "Weryfikacja dwuskładnikowa włączona",
+      "SECOND_FACTOR_DISABLED": "Weryfikacja dwuskładnikowa wyłączona",
+      "SECOND_FACTOR_RESET": "Weryfikacja dwuskładnikowa zresetowana",
+      "SECOND_FACTOR_TOTP_ADDED": "Dodana aplikacja uwierzytelniająca",
+      "SECOND_FACTOR_TOTP_REMOVED": "Usunięta aplikacja uwierzytelniająca",
+      "SECOND_FACTOR_PASSKEY_ADDED": "Dodany klucz dostępu",
+      "SECOND_FACTOR_PASSKEY_REMOVED": "Usunięty klucz dostępu",
+      "SECOND_FACTOR_EMAIL_CODE_OFF": "Kod e-mail wyłączony",
+      "SECOND_FACTOR_EMAIL_CODE_ON": "Kod e-mail włączony",
+      "RECOMMENDER_MOVED": "Nowy rekomendujący: do przeniesionej osoby",
+      "RECOMMENDER_NEW": "Nowy rekomendujący: do nowego sponsora",
+      "RECOMMENDER_PREVIOUS": "Nowy rekomendujący: do poprzedniego sponsora",
+      "CARETAKER_NEW": "Nowy kontakt: do nowego opiekuna",
+      "CARETAKER_PREVIOUS": "Zmiana opiekuna: do poprzedniego",
+      "CONFIRMATION": "Podziękowanie z linkiem potwierdzającym",
+      "INFO": "Informacja po szybkim wpisie",
+      "ACCESS": "Link do danych",
+      "CARETAKER_CHANGE": "Zmiana opiekuna do potwierdzenia",
+      "CARETAKER_CHANGED": "Informacja o nowym opiekunie"
+    }
   }
 }

@@ -19,7 +19,7 @@ import {
 import { TxRunner, type Tx } from '../db/tx-runner.js';
 import { OutboxDispatcher } from '../mail/outbox-dispatcher.js';
 import { OutboxService } from '../mail/outbox.service.js';
-import type { SecondFactorChangedMailPayload } from '../mail/templates/second-factor.js';
+import type { SecondFactorChangedMailPayload } from '../mail/templates/system.js';
 import {
   hashEmailCode,
   hashRecoveryCode,
