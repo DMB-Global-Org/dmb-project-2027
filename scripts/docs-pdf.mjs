@@ -12,9 +12,11 @@ const DOCUMENTS = [
   'pl/specyfikacja',
   'pl/funkcjonalnosci-2026-10-30',
   'pl/stan-realizacji',
+  'pl/ustalenia-i-kontekst',
   'de/specyfikacja-de',
   'de/funkcjonalnosci-2026-10-30-de',
   'de/stan-realizacji-de',
+  'de/ustalenia-i-kontekst-de',
 ];
 
 const CSS = `

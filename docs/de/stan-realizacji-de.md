@@ -60,7 +60,7 @@ Geprüft durch Tests (473 Unit-, 398 Integrationstests), Lint und Build. **Nicht
 
 Vor der Bereitstellung: Prüfung der Einwilligungs- und Nachrichtentexte durch eine Anwältin oder einen Anwalt, Entscheidung der Eigentümerseite über den Beginn des Versands, Schritte aus `docs/de/wdrozenie-de.md`.
 
-Etappe 2 (seit 01.01.2027 in Arbeit): fertig, noch nicht bereitgestellt: Ereignishistorie BOM, POM und QMRA mit „Zustimmung zum Test“ (Entscheidungen 160–161), der von der Person bestätigte Betreuerwechsel (Entscheidung 162), Übergabe, Neuzuordnung durch die Platin und E-Mails zum Wechsel (Entscheidungen 149 und 163) sowie die Bearbeitung aller Nachrichten auf dem Bildschirm „Nachrichten“ (Entscheidungen 146 und 164). Offen: Anonymisierung nach 3 Jahren.
+Etappe 2 (seit 01.01.2027 in der Produktion): Ereignishistorie BOM, POM und QMRA mit „Zustimmung zum Test“ (Entscheidungen 160–161), der von der Person bestätigte Betreuerwechsel (Entscheidung 162), Übergabe, Neuzuordnung durch die Platin und E-Mails zum Wechsel (Entscheidungen 149 und 163) sowie die Bearbeitung aller Nachrichten auf dem Bildschirm „Nachrichten“ (Entscheidungen 146 und 164). Offen: Anonymisierung nach 3 Jahren.
 
 ## Gestrichen oder verschoben
 

@@ -60,7 +60,7 @@ Checked by tests (473 unit, 398 integration), lint and build. **Not checked by h
 
 Before deployment: a lawyer's review of the consent and message wording, the owner's decision to start sending, the steps in `docs/en/wdrozenie-en.md`.
 
-Stage 2 (in progress since 01.01.2027): done, not yet deployed: history of BOM, POM and QMRA events with the "consent to test" (decisions 160–161), the change of caretaker confirmed by the person (decision 162), hand-over, reassignment by the Platinum and e-mails about a change (decisions 149 and 163), and editing of all messages on the "Messages" screen (decisions 146 and 164). Left: anonymization after 3 years.
+Stage 2 (in production since 01.01.2027): history of BOM, POM and QMRA events with the "consent to test" (decisions 160–161), the change of caretaker confirmed by the person (decision 162), hand-over, reassignment by the Platinum and e-mails about a change (decisions 149 and 163), and editing of all messages on the "Messages" screen (decisions 146 and 164). Left: anonymization after 3 years.
 
 ## Cut or postponed
 
