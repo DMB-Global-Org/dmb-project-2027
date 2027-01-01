@@ -1,5 +1,5 @@
 import type { Locale } from '../../common/locales.js';
-import { escapeHtml } from './invitation.js';
+import { escapeHtml } from './html.js';
 
 export interface OrgMailingMailPayload {
   /** Who sends it (name, or e-mail when they have no name yet). */

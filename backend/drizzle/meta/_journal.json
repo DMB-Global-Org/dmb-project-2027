@@ -239,6 +239,13 @@
       "when": 1798760888391,
       "tag": "0033_spooky_gauntlet",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798762769313,
+      "tag": "0034_boring_gunslinger",
+      "breakpoints": true
     }
   ]
 }

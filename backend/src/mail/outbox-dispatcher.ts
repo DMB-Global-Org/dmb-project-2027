@@ -6,17 +6,28 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, eq, inArray, lte, sql } from 'drizzle-orm';
+import { and, eq, desc, inArray, lte, sql } from 'drizzle-orm';
 import type { Env } from '../config/env.js';
 import { DB, type Database } from '../db/database.tokens.js';
-import { notifications, type NotificationRow } from '../db/schema/index.js';
+import {
+  messageTexts,
+  notifications,
+  type NotificationRow,
+} from '../db/schema/index.js';
 import { TxRunner } from '../db/tx-runner.js';
 import { MAIL_TRANSPORT, MailError, type MailTransport } from './mail.types.js';
 import {
   isNotificationType,
+  resolveLocale,
+  type NotificationType,
   type NotificationPayloads,
   renderMail,
 } from './templates/index.js';
+import {
+  describeSystemMessage,
+  isSystemType,
+  type SystemPayloads,
+} from './templates/system.js';
 
 /** After this many tries a message is given up (status FAILED). */
 export const MAX_ATTEMPTS = 5;
@@ -103,6 +114,28 @@ export class OutboxDispatcher implements OnModuleInit, OnApplicationShutdown {
     return result;
   }
 
+  /** The SuperAdministrator's own text, when they saved one (decision 146). */
+  private async wording(
+    type: NotificationType,
+    payload: unknown,
+    locale: string,
+  ): Promise<{ subject: string; body: string } | undefined> {
+    if (!isSystemType(type)) return undefined;
+    const language = resolveLocale(locale);
+    const { kind } = describeSystemMessage(
+      type,
+      payload as SystemPayloads[typeof type],
+      language,
+    );
+    const [row] = await this.db
+      .select({ content: messageTexts.content })
+      .from(messageTexts)
+      .where(eq(messageTexts.kind, kind))
+      .orderBy(desc(messageTexts.version))
+      .limit(1);
+    return row?.content[language];
+  }
+
   /** Takes due rows and leases them, counting the attempt. */
   private claim(now: Date): Promise<NotificationRow[]> {
     return this.tx.run(async (tx) => {
@@ -143,11 +176,13 @@ export class OutboxDispatcher implements OnModuleInit, OnApplicationShutdown {
       if (!isNotificationType(row.type) || row.payload == null) {
         throw new MailError(`Cannot render notification ${row.id}`, true);
       }
+      const payload = row.payload as NotificationPayloads[typeof row.type];
       const message = renderMail(
         row.type,
-        row.payload as NotificationPayloads[typeof row.type],
+        payload,
         row.locale,
         row.recipientEmail,
+        await this.wording(row.type, payload, row.locale),
       );
       await this.transport.send(message);
       await this.db

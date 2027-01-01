@@ -437,6 +437,7 @@ type Mutation {
   requestMyDataLink(email: String!): Boolean!
   requestPasswordReset(email: String!): Boolean!
   resendSecondFactorCode(token: String!): SecondFactorChallenge!
+  resetMessageText(kind: String!): MessageText!
   resetPassword(password: String!, passwordConfirmation: String!, token: String!): Boolean!
   resetSecondFactor(id: ID!): AccountNode!
   revokeContactForm: Boolean!

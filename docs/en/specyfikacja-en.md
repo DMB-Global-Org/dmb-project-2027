@@ -257,7 +257,7 @@ Marketing mailing serves the third main goal of the application, e-marketing. Fo
 
 Mailings are handled by MailerSend. Mailings are sent by: a Platinum to their organization, and an Administrator and the SuperAdministrator to their reach. Blocked accounts do not receive organizational mailing, and neither do accounts pending activation (decision 88). The sender chooses the lowest role of the recipients (people with that role and higher receive it); the content is in Polish, with optional DE and EN versions. The mailing goes to the Partners within the sender's reach, without the Platinums of detached organizations.
 
-**Message texts** (decision 146): the SuperAdministrator edits subject and paragraphs in PL, DE and EN in the application, without a new deployment; links and codes are protected against removal. A preview and a test send to oneself are available.
+**Message texts** (decision 146): the SuperAdministrator edits subject and paragraphs in PL, DE and EN in the application, without a new deployment; links and codes are protected against removal. A preview and a test send to oneself are available. This covers all system messages and those to Contacts; the built-in text can be restored, and security warnings are added by the application (decision 164).
 
 ## Data model (draft)
 

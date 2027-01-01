@@ -3,84 +3,47 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from '../../common/locales.js';
+import type { SystemMessageKind } from '../../db/schema/contacts.js';
 import type { MailMessage } from '../mail.types.js';
-import {
-  type AccountSetupMailPayload,
-  renderAccountSetup,
-} from './account-setup.js';
-import {
-  type CaretakerChangedMailPayload,
-  renderCaretakerChanged,
-} from './caretaker-changed.js';
 import {
   type ContactMessageMailPayload,
   renderContactMessage,
 } from './contact-message.js';
-import {
-  type EmailVerificationMailPayload,
-  renderEmailVerification,
-} from './email-verification.js';
-import { type InvitationMailPayload, renderInvitation } from './invitation.js';
 import { type OrgMailingMailPayload, renderOrgMailing } from './org-mailing.js';
-import { type PromotedMailPayload, renderPromoted } from './promoted.js';
 import {
-  type RecommenderChangedMailPayload,
-  renderRecommenderChanged,
-} from './recommender-changed.js';
-import {
-  renderSecondFactorChanged,
-  renderSecondFactorCode,
-  type SecondFactorChangedMailPayload,
-  type SecondFactorCodeMailPayload,
-} from './second-factor.js';
-import {
-  type PasswordChangedMailPayload,
-  type PasswordResetMailPayload,
-  renderPasswordChanged,
-  renderPasswordReset,
-} from './password-reset.js';
-import {
-  type ProfileCompletedMailPayload,
-  renderProfileCompleted,
-} from './profile-completed.js';
+  describeSystemMessage,
+  isSystemType,
+  renderSystemMessage,
+  type SystemPayloads,
+  type SystemType,
+} from './system.js';
+
+/** A draft the SuperAdministrator sends to themselves, filled with made-up values. */
+export interface MessageTestMailPayload {
+  kind: SystemMessageKind;
+  content: { subject: string; body: string };
+  values: Record<string, string>;
+}
 
 /** Template name -> the data it needs. New messages are added here. */
-export interface NotificationPayloads {
-  invitation: InvitationMailPayload;
-  profileCompleted: ProfileCompletedMailPayload;
-  recommenderChanged: RecommenderChangedMailPayload;
-  promoted: PromotedMailPayload;
+export interface NotificationPayloads extends SystemPayloads {
   orgMailing: OrgMailingMailPayload;
-  accountSetup: AccountSetupMailPayload;
-  emailVerification: EmailVerificationMailPayload;
-  secondFactorCode: SecondFactorCodeMailPayload;
-  secondFactorChanged: SecondFactorChangedMailPayload;
-  passwordReset: PasswordResetMailPayload;
-  passwordChanged: PasswordChangedMailPayload;
   contactMessage: ContactMessageMailPayload;
-  caretakerChanged: CaretakerChangedMailPayload;
+  messageTest: MessageTestMailPayload;
 }
 export type NotificationType = keyof NotificationPayloads;
 
+/** Messages whose text does not come from `system-messages.ts`. */
 const RENDERERS: {
-  [T in NotificationType]: (
+  [T in Exclude<NotificationType, SystemType>]: (
     payload: NotificationPayloads[T],
     locale: Locale,
   ) => Omit<MailMessage, 'to'>;
 } = {
-  invitation: renderInvitation,
-  profileCompleted: renderProfileCompleted,
-  recommenderChanged: renderRecommenderChanged,
-  promoted: renderPromoted,
   orgMailing: renderOrgMailing,
-  accountSetup: renderAccountSetup,
-  emailVerification: renderEmailVerification,
-  secondFactorCode: renderSecondFactorCode,
-  secondFactorChanged: renderSecondFactorChanged,
-  passwordReset: renderPasswordReset,
-  passwordChanged: renderPasswordChanged,
   contactMessage: renderContactMessage,
-  caretakerChanged: renderCaretakerChanged,
+  messageTest: (payload, locale) =>
+    renderSystemMessage(payload.kind, locale, payload.values, payload.content),
 };
 
 /** An unknown or unsupported language falls back to Polish (rule 10). */
@@ -91,14 +54,29 @@ export function resolveLocale(locale: string): Locale {
 }
 
 export function isNotificationType(type: string): type is NotificationType {
-  return type in RENDERERS;
+  return type in RENDERERS || isSystemType(type);
 }
 
+/** `wording` replaces the built-in text of a system message. */
 export function renderMail<T extends NotificationType>(
   type: T,
   payload: NotificationPayloads[T],
   locale: string,
   to: string,
+  wording?: { subject: string; body: string },
 ): MailMessage {
-  return { to, ...RENDERERS[type](payload, resolveLocale(locale)) };
+  const language = resolveLocale(locale);
+  if (isSystemType(type)) {
+    const { kind, values } = describeSystemMessage(
+      type,
+      payload as unknown as SystemPayloads[typeof type],
+      language,
+    );
+    return { to, ...renderSystemMessage(kind, language, values, wording) };
+  }
+  const render = RENDERERS[type as keyof typeof RENDERERS] as unknown as (
+    payload: unknown,
+    locale: Locale,
+  ) => Omit<MailMessage, 'to'>;
+  return { to, ...render(payload, language) };
 }

@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           "invitations",
           "import",
           ...(canSendMailing(viewer) ? (["mailing"] as const) : []),
-          ...(viewer.isSuperAdmin ? (["contactSettings"] as const) : []),
+          ...(viewer.isSuperAdmin ? (["contactSettings", "messages"] as const) : []),
           ...profile,
         ]
       : profile;

@@ -7,6 +7,7 @@ import {
   FileCheckIcon,
   IdCardIcon,
   MailIcon,
+  MailsIcon,
   NetworkIcon,
   SendIcon,
   Share2Icon,
@@ -29,6 +30,7 @@ export type NavKey =
   | "import"
   | "mailing"
   | "contactSettings"
+  | "messages"
   | "profileData"
   | "socialmedia"
   | "consents"
@@ -42,6 +44,7 @@ const ICONS: Record<NavKey, LucideIcon> = {
   import: UploadIcon,
   mailing: MailIcon,
   contactSettings: SlidersHorizontalIcon,
+  messages: MailsIcon,
   profileData: IdCardIcon,
   socialmedia: Share2Icon,
   consents: FileCheckIcon,
@@ -78,7 +81,7 @@ const GROUPS: readonly {
     icon: BookUserIcon,
     keys: ["contacts", "contactSettings"],
   },
-  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing"] },
+  { id: "actions", label: "actions", icon: ZapIcon, keys: ["mailing", "messages"] },
   {
     id: "profile",
     label: "profile",

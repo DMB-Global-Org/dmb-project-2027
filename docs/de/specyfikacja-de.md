@@ -257,7 +257,7 @@ Das Marketing-Mailing verwirklicht das dritte übergeordnete Ziel der Anwendung,
 
 Versendungen übernimmt MailerSend. Mailings versenden: ein Platin an seine Organisation sowie ein Administrator und der SuperAdministrator an ihre Reichweite. Gesperrte Konten erhalten kein Organisations-Mailing, auf Aktivierung wartende ebenfalls nicht (Entscheidung 88). Der Absender wählt die niedrigste Rolle der Empfänger (es erhalten sie Personen mit dieser und höheren Rollen); der Inhalt ist auf Polnisch, mit optionalen Versionen DE und EN. Das Mailing geht an die Partner in der Reichweite des Absenders, ohne die Platins abgetrennter Organisationen.
 
-**Nachrichtentexte** (Entscheidung 146): Der SuperAdministrator bearbeitet Betreff und Absätze in PL, DE und EN in der Anwendung, ohne neues Deployment; Links und Codes sind vor dem Entfernen geschützt. Es gibt eine Vorschau und einen Testversand an sich selbst.
+**Nachrichtentexte** (Entscheidung 146): Der SuperAdministrator bearbeitet Betreff und Absätze in PL, DE und EN in der Anwendung, ohne neues Deployment; Links und Codes sind vor dem Entfernen geschützt. Es gibt eine Vorschau und einen Testversand an sich selbst. Das gilt für alle Systemnachrichten und die an Kontakte; der eingebaute Text lässt sich wiederherstellen, Sicherheitshinweise ergänzt die Anwendung (Entscheidung 164).
 
 ## Datenmodell (Entwurf)
 

@@ -52,7 +52,8 @@
     "upline": "Sponsorenlinie nach oben",
     "security": "Sicherheit",
     "contactSettings": "Kontakt-Einstellungen",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "messages": "Nachrichten"
   },
   "roles": {
     "GENERAL": "keine",
@@ -658,24 +659,7 @@
       "pl": "Polnisch",
       "de": "Deutsch",
       "en": "Englisch"
-    },
-    "messagesTitle": "E-Mail-Nachrichten",
-    "messagesHint": "Betreff und Text in drei Sprachen. Absätze durch eine Leerzeile trennen.",
-    "messageKinds": {
-      "CONFIRMATION": "Dank mit Bestätigungslink",
-      "INFO": "Hinweis nach dem Schnelleintrag",
-      "ACCESS": "Link zu den Daten",
-      "CARETAKER_CHANGE": "Betreuerwechsel zur Bestätigung",
-      "CARETAKER_CHANGED": "Information über die neue Betreuung"
-    },
-    "builtIn": "In der Anwendung enthaltener Entwurf",
-    "messageLanguage": "Sprache der Nachricht",
-    "subject": "Betreff",
-    "body": "Text",
-    "placeholders": "Platzhalter: {all}. Im Text erforderlich: {required}.",
-    "preview": "Vorschau",
-    "sendTest": "Testnachricht an mich senden",
-    "testSent": "Die Testnachricht wird an Ihre Adresse gesendet. Der Link darin funktioniert nicht."
+    }
   },
   "contacts": {
     "consentStates": {
@@ -860,5 +844,65 @@
     },
     "save": "Speichern",
     "emailsSaved": "Gespeichert."
+  },
+  "messages": {
+    "version": "Version {version} vom {date}",
+    "edit": "Bearbeiten",
+    "cancel": "Abbrechen",
+    "builtIn": "In der Anwendung enthaltener Entwurf",
+    "messageLanguage": "Sprache der Nachricht",
+    "subject": "Betreff",
+    "body": "Text",
+    "placeholders": "Platzhalter: {all}. Im Text erforderlich: {required}.",
+    "preview": "Vorschau",
+    "sendTest": "Testnachricht an mich senden",
+    "testSent": "Die Testnachricht wird an Ihre Adresse gesendet. Der Link darin funktioniert nicht.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "locales": {
+      "pl": "Polnisch",
+      "de": "Deutsch",
+      "en": "Englisch"
+    },
+    "title": "Nachrichten",
+    "hint": "Betreff und Text der E-Mails in drei Sprachen. Absätze durch eine Leerzeile trennen. Eine Zeile „Beschriftung: '{link}'“ wird in der E-Mail zu einem anklickbaren Text. In Nachrichten zu Passwort und Codes ergänzt die Anwendung den Warnhinweis.",
+    "restore": "Eingebauten Text wiederherstellen",
+    "restoreConfirm": "Wirklich wiederherstellen",
+    "groups": {
+      "accounts": "Konto und Einladungen",
+      "security": "Sicherheit",
+      "structure": "Struktur",
+      "contacts": "Kontakte und Kunden"
+    },
+    "kinds": {
+      "INVITATION_PARTNER": "Einladung eines Partners",
+      "INVITATION_PLATINUM": "Einladung einer Platin",
+      "ACCOUNT_SETUP": "Passwort für ein importiertes Konto",
+      "PROFILE_COMPLETED": "Profil vervollständigt",
+      "PROMOTED": "Aufstieg zur Platin",
+      "PASSWORD_RESET": "Neues Passwort (Link)",
+      "PASSWORD_CHANGED": "Passwort geändert",
+      "EMAIL_VERIFICATION": "Bestätigungscode der E-Mail-Adresse",
+      "SECOND_FACTOR_CODE": "Anmeldecode",
+      "SECOND_FACTOR_ENABLED": "Zwei-Faktor-Authentifizierung eingeschaltet",
+      "SECOND_FACTOR_DISABLED": "Zwei-Faktor-Authentifizierung ausgeschaltet",
+      "SECOND_FACTOR_RESET": "Zwei-Faktor-Authentifizierung zurückgesetzt",
+      "SECOND_FACTOR_TOTP_ADDED": "Authenticator-App hinzugefügt",
+      "SECOND_FACTOR_TOTP_REMOVED": "Authenticator-App entfernt",
+      "SECOND_FACTOR_PASSKEY_ADDED": "Passkey hinzugefügt",
+      "SECOND_FACTOR_PASSKEY_REMOVED": "Passkey entfernt",
+      "SECOND_FACTOR_EMAIL_CODE_OFF": "E-Mail-Code ausgeschaltet",
+      "SECOND_FACTOR_EMAIL_CODE_ON": "E-Mail-Code eingeschaltet",
+      "RECOMMENDER_MOVED": "Neuer Sponsor: an die verschobene Person",
+      "RECOMMENDER_NEW": "Neuer Sponsor: an den neuen Sponsor",
+      "RECOMMENDER_PREVIOUS": "Neuer Sponsor: an den bisherigen Sponsor",
+      "CARETAKER_NEW": "Neuer Kontakt: an die neue Betreuung",
+      "CARETAKER_PREVIOUS": "Betreuerwechsel: an die bisherige Betreuung",
+      "CONFIRMATION": "Dank mit Bestätigungslink",
+      "INFO": "Hinweis nach dem Schnelleintrag",
+      "ACCESS": "Link zu den Daten",
+      "CARETAKER_CHANGE": "Betreuerwechsel zur Bestätigung",
+      "CARETAKER_CHANGED": "Information über die neue Betreuung"
+    }
   }
 }

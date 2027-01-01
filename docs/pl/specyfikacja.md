@@ -255,7 +255,7 @@ Mailing marketingowy realizuje trzeci nadrzędny cel aplikacji, czyli e-marketin
 
 Wysyłki obsługuje MailerSend. Mailingi wysyłają: Platyna do swojej organizacji oraz Administrator i SuperAdministrator do swojego zasięgu. Zablokowane konta nie dostają mailingu organizacyjnego, a oczekujące na aktywację też nie (decyzja 88). Wysyłający wybiera najniższą rolę adresatów (dostają ją osoby z tą rolą i wyższymi); treść jest po polsku, z opcjonalnymi wersjami DE i EN. Mailing idzie do Partnerów z zasięgu wysyłającego, bez Platyn z odpiętych organizacji.
 
-**Treści wiadomości** (decyzja 146): SuperAdministrator edytuje w aplikacji temat i akapity w PL, DE i EN, bez nowego wdrożenia; linki i kody są chronione przed usunięciem. Ma podgląd i wysyłkę testową do siebie.
+**Treści wiadomości** (decyzja 146): SuperAdministrator edytuje w aplikacji temat i akapity w PL, DE i EN, bez nowego wdrożenia; linki i kody są chronione przed usunięciem. Ma podgląd i wysyłkę testową do siebie. Dotyczy to wszystkich wiadomości systemowych i do Kontaktów; tekst wbudowany można przywrócić, a ostrzeżenia bezpieczeństwa dokłada aplikacja (decyzja 164).
 
 ## Model danych (szkic)
 

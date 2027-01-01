@@ -214,6 +214,8 @@ export const MESSAGE_TEXTS_QUERY = `query { messageTexts { kind version createdA
   placeholders required content { locale subject body } } }`;
 export const SAVE_MESSAGE_MUTATION = `mutation ($kind: String!, $content: [MessageInput!]!) {
   saveMessageText(kind: $kind, content: $content) { version } }`;
+export const RESET_MESSAGE_MUTATION = `mutation ($kind: String!) {
+  resetMessageText(kind: $kind) { version } }`;
 export const PREVIEW_MESSAGE_QUERY = `query ($kind: String!, $message: MessageInput!) {
   previewMessageText(kind: $kind, message: $message) { subject text } }`;
 export const SEND_TEST_MESSAGE_MUTATION = `mutation ($kind: String!, $message: MessageInput!) {
